@@ -23,7 +23,11 @@ export class FailureCodesService {
     });
   }
 
-  async update(id: string, organizationId: string, updateDto: UpdateFailureCodeDto) {
+  async update(
+    id: string,
+    organizationId: string,
+    updateDto: UpdateFailureCodeDto,
+  ) {
     const existing = await this.prisma.failureCode.findFirst({
       where: { id, organizationId },
     });

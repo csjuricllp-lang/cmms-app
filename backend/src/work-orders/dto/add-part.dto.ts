@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsNumber, IsString } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsString, IsPositive } from 'class-validator';
 
 export class AddWorkOrderPartDto {
   @IsString()
@@ -7,5 +7,6 @@ export class AddWorkOrderPartDto {
 
   @IsNumber()
   @IsNotEmpty()
+  @IsPositive()
   quantity: number;
 }

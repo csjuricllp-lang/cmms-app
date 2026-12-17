@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { 
   Search, MapPin, Building2, Users, Network, Plus, Loader2, 
   Map as MapIcon, SlidersHorizontal, Download, X, ChevronDown, List, Shield, UserCheck, Briefcase,
-  MoreHorizontal, Calendar
+  MoreHorizontal, Calendar, QrCode
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '../lib/utils';
@@ -45,6 +45,7 @@ interface MobileLocationsProps {
   onEditLocation: (loc: any) => void;
   onDeleteLocation: (id: string) => void;
   onAddSubLocation: (id: string) => void;
+  onPrintQR?: (loc: any) => void;
   onSaveView: () => void;
 }
 
@@ -70,6 +71,7 @@ export const MobileLocations = ({
   onEditLocation,
   onDeleteLocation,
   onAddSubLocation,
+  onPrintQR,
   onSaveView
 }: MobileLocationsProps) => {
   const [activeFilter, setActiveFilter] = useState<'ALL' | 'PARENTS' | 'SUBS'>('ALL');
@@ -85,13 +87,18 @@ export const MobileLocations = ({
   const [isVendorDropdownOpen, setIsVendorDropdownOpen] = useState(false);
 
   // Fetch reference lists for filters
-  const { data: users = [] } = useUsers();
-  const { data: teams = [] } = useTeams();
-  const { data: customers = [] } = useCustomers();
-  const { data: vendors = [] } = useVendors();
+  const { data: rawUsers } = useUsers();
+  const { data: rawTeams } = useTeams();
+  const { data: rawCustomers } = useCustomers();
+  const { data: rawVendors } = useVendors();
+
+  const users: any[] = Array.isArray(rawUsers) ? rawUsers : (rawUsers as any)?.items || [];
+  const teams: any[] = Array.isArray(rawTeams) ? rawTeams : (rawTeams as any)?.items || [];
+  const customers: any[] = Array.isArray(rawCustomers) ? rawCustomers : (rawCustomers as any)?.items || [];
+  const vendors: any[] = Array.isArray(rawVendors) ? rawVendors : (rawVendors as any)?.items || [];
 
   // Local hierarchy list filtering
-  const filteredLocations = locations.filter((loc) => {
+  const filteredLocations = (locations || []).filter((loc) => {
     const isSub = !!loc.parentId || !!loc.parent;
     if (activeFilter === 'PARENTS') return !isSub;
     if (activeFilter === 'SUBS') return isSub;
@@ -146,7 +153,7 @@ export const MobileLocations = ({
                     Default View
                     <div className="w-1.5 h-1.5 rounded-full bg-primary" />
                   </button>
-                  {savedViews.map((view) => (
+                  {(savedViews || []).map((view) => (
                     <button
                       key={view.id}
                       onClick={() => {
@@ -163,7 +170,7 @@ export const MobileLocations = ({
                       {view.name}
                     </button>
                   ))}
-                  {savedViews.length === 0 && (
+                  {(!savedViews || savedViews.length === 0) && (
                     <div className="px-3 py-2 text-[10px] text-slate-400 font-bold italic">No custom views.</div>
                   )}
                 </div>
@@ -407,8 +414,8 @@ export const MobileLocations = ({
                     className="w-full h-11 bg-card border border-border rounded-xl px-4 flex items-center justify-between text-sm font-semibold hover:border-indigo-655 transition-all cursor-pointer text-foreground"
                   >
                     <span className="truncate">
-                      {activeFilters.selectedAssignees?.length > 0 
-                        ? users.filter(u => activeFilters.selectedAssignees.includes(u.id)).map(u => u.name).join(', ')
+                      {(activeFilters.selectedAssignees || []).length > 0 
+                        ? (users || []).filter(u => (activeFilters.selectedAssignees || []).includes(u.id)).map(u => u.name).join(', ')
                         : 'Select Worker...'}
                     </span>
                     <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
@@ -446,7 +453,7 @@ export const MobileLocations = ({
                       >
                         Unassigned
                       </button>
-                      {users.map(u => {
+                      {(users || []).map(u => {
                         const isSelected = activeFilters.selectedAssignees?.includes(u.id);
                         return (
                           <button
@@ -487,8 +494,8 @@ export const MobileLocations = ({
                     className="w-full h-11 bg-card border border-border rounded-xl px-4 flex items-center justify-between text-sm font-semibold hover:border-indigo-655 transition-all cursor-pointer text-foreground"
                   >
                     <span className="truncate">
-                      {activeFilters.selectedTeams?.length > 0 
-                        ? teams.filter(t => activeFilters.selectedTeams.includes(t.id)).map(t => t.name).join(', ')
+                      {(activeFilters.selectedTeams || []).length > 0 
+                        ? (teams || []).filter(t => (activeFilters.selectedTeams || []).includes(t.id)).map(t => t.name).join(', ')
                         : 'Select Team...'}
                     </span>
                     <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
@@ -508,7 +515,7 @@ export const MobileLocations = ({
                       >
                         All Teams
                       </button>
-                      {teams.map(t => {
+                      {(teams || []).map(t => {
                         const isSelected = activeFilters.selectedTeams?.includes(t.id);
                         return (
                           <button
@@ -550,7 +557,7 @@ export const MobileLocations = ({
                   >
                     <span className="truncate">
                       {activeFilters.customerId 
-                        ? customers.find(c => c.id === activeFilters.customerId)?.name || 'Select Customer...'
+                        ? (customers || []).find(c => c.id === activeFilters.customerId)?.name || 'Select Customer...'
                         : 'Select Customer...'}
                     </span>
                     <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
@@ -570,7 +577,7 @@ export const MobileLocations = ({
                       >
                         All Customers
                       </button>
-                      {customers.map(c => (
+                      {(customers || []).map(c => (
                         <button
                           key={c.id}
                           type="button"
@@ -604,8 +611,8 @@ export const MobileLocations = ({
                     className="w-full h-11 bg-card border border-border rounded-xl px-4 flex items-center justify-between text-sm font-semibold hover:border-indigo-655 transition-all cursor-pointer text-foreground"
                   >
                     <span className="truncate">
-                      {activeFilters.vendorIds?.length > 0 
-                        ? vendors.filter(v => activeFilters.vendorIds.includes(v.id)).map(v => v.name).join(', ')
+                      {(activeFilters.vendorIds || []).length > 0 
+                        ? (vendors || []).filter(v => (activeFilters.vendorIds || []).includes(v.id)).map(v => v.name).join(', ')
                         : 'Select Vendor...'}
                     </span>
                     <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
@@ -625,7 +632,7 @@ export const MobileLocations = ({
                       >
                         All Vendors
                       </button>
-                      {vendors.map(v => {
+                      {(vendors || []).map(v => {
                         const isSelected = activeFilters.vendorIds?.includes(v.id);
                         return (
                           <button
@@ -843,6 +850,24 @@ export const MobileLocations = ({
                   </div>
                   <span className="text-[13px] font-bold text-slate-750">Add Sub Location</span>
                 </button>
+
+                {onPrintQR && (
+                  <button
+                    onClick={() => {
+                      setIsActionsDrawerOpen(false);
+                      onPrintQR(selectedLocationForActions);
+                    }}
+                    className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-transparent rounded-xl transition-colors text-left"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+                      <QrCode className="w-4.5 h-4.5" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <span className="text-[13px] font-bold text-slate-750 block">Print QR Code</span>
+                      <span className="text-[10px] text-muted-foreground font-medium">Scannable location QR badge</span>
+                    </div>
+                  </button>
+                )}
 
                 <button
                   onClick={() => {

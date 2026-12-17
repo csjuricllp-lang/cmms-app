@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '../lib/utils';
 import { TableEmptyState } from '../components/EmptyState';
 import { useShifts } from '../hooks/useData';
+import { useUsers } from '../hooks/useUsers';
 import { toast } from 'react-hot-toast';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { MobileShifts } from './MobileShifts';
@@ -16,12 +17,23 @@ export const ShiftsPage = () => {
     const [currentView, setCurrentView] = useState<'List' | 'Calendar'>('List');
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [selectedShift, setSelectedShift] = useState<any>(null);
+    const { data: users } = useUsers();
 
     // Form states
     const [name, setName] = useState('');
     const [startTime, setStartTime] = useState('09:00');
     const [endTime, setEndTime] = useState('17:00');
     const [workDays, setWorkDays] = useState<number[]>([1, 2, 3, 4, 5]);
+    const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
+    
+    // Team member search
+    const [searchTerm, setSearchTerm] = useState('');
+    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+
+    const filteredUsers = users?.filter(u => 
+        !selectedUserIds.includes(u.userOrgId) && 
+        u.name?.toLowerCase().includes(searchTerm.toLowerCase())
+    ) || [];
 
     const filteredShifts = (shifts || []).filter(s => s.name.toLowerCase().includes(searchQuery.toLowerCase()));
 
@@ -34,6 +46,9 @@ export const ShiftsPage = () => {
         setStartTime('09:00');
         setEndTime('17:00');
         setWorkDays([1, 2, 3, 4, 5]);
+        setSelectedUserIds([]);
+        setSearchTerm('');
+        setIsDropdownOpen(false);
         setIsCreateModalOpen(true);
     };
 
@@ -43,6 +58,9 @@ export const ShiftsPage = () => {
         setStartTime(shift.startTime);
         setEndTime(shift.endTime);
         setWorkDays(shift.workDays);
+        setSelectedUserIds(shift.userIds || []);
+        setSearchTerm('');
+        setIsDropdownOpen(false);
         setIsCreateModalOpen(true);
     };
 
@@ -54,7 +72,7 @@ export const ShiftsPage = () => {
         );
     };
 
-    const handleSave = async () => {
+    const handleSave = async (addAnother: boolean = false) => {
         if (!name.trim()) {
             toast.error('Shift name is required');
             return;
@@ -67,7 +85,8 @@ export const ShiftsPage = () => {
                     name,
                     startTime,
                     endTime,
-                    workDays
+                    workDays,
+                    userIds: selectedUserIds
                 });
                 toast.success('Shift updated successfully');
             } else {
@@ -75,12 +94,21 @@ export const ShiftsPage = () => {
                     name,
                     startTime,
                     endTime,
-                    workDays
+                    workDays,
+                    userIds: selectedUserIds
                 });
                 toast.success('Shift created successfully');
             }
-            setIsCreateModalOpen(false);
-            setSelectedShift(null);
+            
+            if (addAnother) {
+                setName('');
+                setSelectedUserIds([]);
+                setSearchTerm('');
+                // keep the modal open and reset name
+            } else {
+                setIsCreateModalOpen(false);
+                setSelectedShift(null);
+            }
         } catch (error) {
             toast.error('Failed to save shift');
         }
@@ -103,25 +131,25 @@ export const ShiftsPage = () => {
         <div className="flex h-full bg-transparent overflow-hidden animate-in fade-in duration-500">
             <div className="flex-1 flex flex-col h-full overflow-hidden bg-transparent">
                 {/* Header */}
-                <div className="h-14 flex items-center px-4 bg-card border-b border-slate-100 z-50 shrink-0">
-                    <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/10 flex items-center justify-center">
+                <div className="h-12 flex items-center px-4 md:px-6 bg-card border-b border-slate-100 z-50 shrink-0">
+                    <div className="flex items-center gap-2.5">
+                        <div className="w-7 h-7 rounded-lg bg-primary/10 border border-primary/10 flex items-center justify-center">
                             <Clock className="w-4 h-4 text-primary" />
                         </div>
-                        <h1 className="text-[18px] font-black text-foreground tracking-tight whitespace-nowrap">Shifts Management</h1>
+                        <h1 className="text-[18px] font-semibold text-primary tracking-tight whitespace-nowrap">Shifts Management</h1>
                     </div>
 
                     <div className="flex-1" />
 
-                    <div className="flex items-center gap-3">
-                        <div className="flex bg-muted p-1 rounded-xl">
+                    <div className="flex items-center gap-2.5">
+                        <div className="flex bg-muted p-0.5 rounded-lg">
                             {['List', 'Calendar'].map((view) => (
                                 <button
                                     key={view}
                                     onClick={() => setCurrentView(view as any)}
                                     className={cn(
-                                        "flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12px] font-black uppercase tracking-wider transition-all",
-                                        currentView === view ? "bg-card text-primary shadow-sm" : "text-slate-400 hover:text-slate-600"
+                                        "flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider transition-all",
+                                        currentView === view ? "bg-card text-primary shadow-2xs" : "text-slate-400 hover:text-slate-600"
                                     )}
                                 >
                                     {view === 'List' ? <Users className="w-3.5 h-3.5" /> : <CalendarIcon className="w-3.5 h-3.5" />}
@@ -129,28 +157,32 @@ export const ShiftsPage = () => {
                                 </button>
                             ))}
                         </div>
-                        <div className="h-6 w-px bg-slate-200" />
+                        <div className="h-5 w-px bg-slate-200" />
                         <button 
                             onClick={handleCreateClick}
-                            className="flex items-center gap-1.5 px-3 py-1.5 bg-primary hover:bg-primary/90 text-white rounded-lg text-[13px] font-black transition-all shadow-sm active:scale-95"
+                            className="flex items-center gap-1.5 h-8 px-3 bg-primary hover:bg-primary/90 text-white rounded-lg text-xs font-bold transition-all shadow-sm active:scale-95 whitespace-nowrap"
                         >
-                            <Plus className="w-4 h-4" />
+                            <Plus className="w-3.5 h-3.5" />
                             <span>Create Shift</span>
                         </button>
                     </div>
                 </div>
 
                 {/* Filter Bar */}
-                <div className="h-12 bg-card border-b border-slate-100 flex items-center px-4 z-40">
-                    <div className="relative w-64">
+                <div className="h-11 bg-card border-b border-slate-100 flex items-center justify-between px-4 md:px-6 z-40 shrink-0">
+                    <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">
+                        <span className="font-bold text-primary mr-1">{filteredShifts.length}</span>
+                        Shift{filteredShifts.length !== 1 ? 's' : ''} Returned
+                    </span>
+                    <div className="relative w-56">
                         <input
                             type="text"
                             placeholder="Search shifts..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-3 pr-10 py-1.5 bg-muted/50 border border-transparent rounded-lg text-[13px] text-foreground outline-none focus:bg-card focus:border-primary/80/40 transition-all font-medium"
+                            className="w-full h-8 pl-3 pr-8 bg-muted/50 border border-border/60 rounded-lg text-xs text-foreground outline-none focus:bg-card focus:border-primary/80 transition-all font-medium"
                         />
-                        <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                        <Search className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
                     </div>
                 </div>
 
@@ -160,16 +192,16 @@ export const ShiftsPage = () => {
                         <div className="w-8 h-8 rounded-full border-4 border-primary/10 border-t-indigo-600 animate-spin" />
                     </div>
                 ) : currentView === 'List' ? (
-                    <div className="flex-1 p-6 overflow-auto custom-scrollbar">
-                        <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
+                    <div className="flex-1 p-4 overflow-auto custom-scrollbar">
+                        <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
                             <table className="w-full text-left border-collapse">
-                                <thead className="bg-transparent border-b border-border">
-                                    <tr>
-                                        <th className="px-6 py-3 text-[11px] font-black uppercase tracking-widest text-slate-600">Shift Name</th>
-                                        <th className="px-6 py-3 text-[11px] font-black uppercase tracking-widest text-slate-600">Schedule</th>
-                                        <th className="px-6 py-3 text-[11px] font-black uppercase tracking-widest text-slate-600">Work Days</th>
-                                        <th className="px-6 py-3 text-[11px] font-black uppercase tracking-widest text-slate-600">Assigned Users</th>
-                                        <th className="px-6 py-3 text-[11px] font-black uppercase tracking-widest text-slate-600 text-right">Actions</th>
+                                <thead className="bg-primary text-white">
+                                    <tr className="border-b border-primary/20">
+                                        <th className="px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-white/95">Shift Name</th>
+                                        <th className="px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-white/95">Schedule</th>
+                                        <th className="px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-white/95">Work Days</th>
+                                        <th className="px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-white/95">Assigned Users</th>
+                                        <th className="px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-white/95 text-right">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
@@ -182,23 +214,23 @@ export const ShiftsPage = () => {
                                         />
                                     ) : (
                                         filteredShifts.map(shift => (
-                                            <tr key={shift.id} className="hover:bg-transparent/80 transition-colors group">
-                                                <td className="px-6 py-4">
-                                                    <span className="text-[14px] font-black text-foreground">{shift.name}</span>
+                                            <tr key={shift.id} className="hover:bg-muted/40 transition-colors group">
+                                                <td className="px-4 py-2.5">
+                                                    <span className="text-[13px] font-bold text-foreground">{shift.name}</span>
                                                 </td>
-                                                <td className="px-6 py-4">
-                                                    <div className="flex items-center gap-2">
-                                                        <Clock className="w-4 h-4 text-slate-400" />
-                                                        <span className="text-[13px] font-bold text-foreground/90">{shift.startTime} - {shift.endTime}</span>
+                                                <td className="px-4 py-2.5">
+                                                    <div className="flex items-center gap-1.5">
+                                                        <Clock className="w-3.5 h-3.5 text-slate-400" />
+                                                        <span className="text-[13px] font-semibold text-foreground/90">{shift.startTime} - {shift.endTime}</span>
                                                     </div>
                                                 </td>
-                                                <td className="px-6 py-4">
+                                                <td className="px-4 py-2.5">
                                                     <div className="flex items-center gap-1">
                                                         {DAYS.map((day, index) => (
                                                             <div 
                                                                 key={day} 
                                                                 className={cn(
-                                                                    "w-7 h-7 rounded flex items-center justify-center text-[10px] font-black transition-colors",
+                                                                    "w-6 h-6 rounded flex items-center justify-center text-[10px] font-black transition-colors",
                                                                     shift.workDays.includes(index) ? "bg-primary/15 text-primary/90 border border-primary/20" : "bg-transparent text-slate-300 border border-slate-100"
                                                                 )}
                                                             >
@@ -207,7 +239,7 @@ export const ShiftsPage = () => {
                                                         ))}
                                                     </div>
                                                 </td>
-                                                <td className="px-6 py-4">
+                                                <td className="px-4 py-2.5">
                                                     <div className="flex items-center gap-2">
                                                         <div className="flex -space-x-2">
                                                             {[...Array(Math.min(3, shift.usersCount))].map((_, i) => (
@@ -216,10 +248,10 @@ export const ShiftsPage = () => {
                                                                 </div>
                                                             ))}
                                                         </div>
-                                                        <span className="text-[12px] font-bold text-muted-foreground">{shift.usersCount} users</span>
+                                                        <span className="text-xs font-semibold text-muted-foreground">{shift.usersCount} users</span>
                                                     </div>
                                                 </td>
-                                                <td className="px-6 py-4 text-right">
+                                                <td className="px-4 py-2.5 text-right">
                                                     <div className="flex items-center justify-end gap-2">
                                                         <button 
                                                             onClick={() => handleEditClick(shift)}
@@ -392,11 +424,65 @@ export const ShiftsPage = () => {
                                     </div>
                                 </div>
 
-                                <div className="pt-4 border-t border-slate-100">
-                                    <button className="flex items-center gap-2 text-[13px] font-black text-primary hover:text-primary/90 transition-colors">
-                                        <UserPlus className="w-4 h-4" />
-                                        Assign Users to Shift
-                                    </button>
+                                {/* Team Members */}
+                                <div className="space-y-2 relative border-t border-slate-100 pt-4">
+                                    <label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Team Members</label>
+                                    
+                                    {/* Selected Members Chips */}
+                                    {selectedUserIds.length > 0 && (
+                                        <div className="flex flex-wrap gap-2 mb-2">
+                                            {selectedUserIds.map(id => {
+                                                const user = users?.find(u => u.userOrgId === id);
+                                                return (
+                                                    <div key={id} className="flex items-center gap-2 px-3 py-1.5 bg-primary/10 text-primary rounded-lg text-[13px] font-bold">
+                                                        {user?.name || 'Unknown'}
+                                                        <button onClick={() => setSelectedUserIds(prev => prev.filter(uid => uid !== id))}>
+                                                            <X className="w-3 h-3 hover:text-red-500" />
+                                                        </button>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+
+                                    <div className="relative">
+                                        <input 
+                                            type="text"
+                                            placeholder="Search team members..."
+                                            value={searchTerm}
+                                            onChange={(e) => setSearchTerm(e.target.value)}
+                                            onFocus={() => setIsDropdownOpen(true)}
+                                            className="w-full px-4 py-2 bg-transparent border border-border rounded-xl text-[14px] font-medium text-foreground focus:border-primary/50 outline-none"
+                                        />
+                                        {isDropdownOpen && filteredUsers.length > 0 && (
+                                            <div className="absolute z-50 bottom-full mb-2 left-0 right-0 bg-card border border-border rounded-xl shadow-lg max-h-48 overflow-y-auto">
+                                                {filteredUsers.map(user => (
+                                                    <div 
+                                                        key={user.userOrgId} 
+                                                        className="px-4 py-3 hover:bg-muted cursor-pointer text-[14px] font-medium text-slate-700"
+                                                        onClick={() => {
+                                                            if (user.shift && user.shift.id !== selectedShift?.id) {
+                                                                if (!window.confirm(`${user.name} is currently assigned to the "${user.shift.name}" shift.\n\nAre you sure you want to move them to this shift?`)) {
+                                                                    return;
+                                                                }
+                                                            }
+                                                            setSelectedUserIds(prev => [...prev, user.userOrgId]);
+                                                            setSearchTerm('');
+                                                            setIsDropdownOpen(false);
+                                                        }}
+                                                    >
+                                                        {user.name}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                        {isDropdownOpen && (
+                                            <div 
+                                                className="fixed inset-0 z-40" 
+                                                onClick={() => setIsDropdownOpen(false)} 
+                                            />
+                                        )}
+                                    </div>
                                 </div>
                             </div>
                             <div className="p-4 bg-transparent border-t border-slate-100 flex items-center justify-end gap-3">
@@ -406,8 +492,17 @@ export const ShiftsPage = () => {
                                 >
                                     Cancel
                                 </button>
+                                {!selectedShift && (
+                                    <button 
+                                        onClick={() => handleSave(true)}
+                                        disabled={createShift.isPending || updateShift.isPending}
+                                        className="px-4 py-2 bg-slate-100 text-slate-600 hover:bg-slate-200 text-[13px] font-black rounded-xl shadow-sm transition-colors disabled:opacity-50"
+                                    >
+                                        Save & Add Another
+                                    </button>
+                                )}
                                 <button 
-                                    onClick={handleSave}
+                                    onClick={() => handleSave(false)}
                                     disabled={createShift.isPending || updateShift.isPending}
                                     className="px-6 py-2 bg-primary hover:bg-primary/90 text-white text-[13px] font-black rounded-xl shadow-sm transition-colors disabled:opacity-50"
                                 >

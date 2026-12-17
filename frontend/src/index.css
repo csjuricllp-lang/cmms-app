@@ -6,65 +6,114 @@ html, body {
 
 @variant dark (html:not([data-theme^="light"]) &);
 
+/* ======================================================
+   WORKSPACE THEMES (picked in the header)
+   Ids starting with "light" are light themes; everything else is dark.
+   --primary-raw is the accent colour; the header picker sets it inline,
+   so the value here is only the starting point.
+   ====================================================== */
+
+/* --- Graphite (dark, neutral). Also the fallback before a theme is set. --- */
 :root {
-  /* --- Onyx (Default Dark) --- */
-  --background-raw: 240 10% 4%;
-  --foreground-raw: 0 0% 100%;
-  --primary-raw: 243 75% 59%;
-  --muted-raw: 240 3.7% 15.9%;
-  --muted-foreground-raw: 240 5% 75%;
-  --glass-bg: hsla(0, 0%, 100%, 0.035);
-  --glass-border: hsla(0, 0%, 100%, 0.1);
-  --card-bg: hsla(0, 0%, 100%, 0.05);
-  --bg-gradient: radial-gradient(circle at top left, #0e0e11, #060608 50%, #020203 100%);
+  --background-raw: 228 9% 8%;          /* #121316 */
+  --foreground-raw: 220 14% 96%;
+  --primary-raw: 226 84% 58%;
+  --muted-raw: 228 7% 16%;
+  --muted-foreground-raw: 220 9% 66%;
+  --glass-bg: hsl(228 7% 12%);
+  --glass-border: hsla(0, 0%, 100%, 0.09);
+  --card-bg: hsl(228 7% 12%);           /* #1c1d21 */
+  --bg-gradient: none;
 }
 
+/* --- Porcelain (light, the default) with Cobalt Royal Blue --- */
 :root[data-theme='light'] {
-  /* --- Clean Bright White Modern Theme — Crimson Red Palette (Default) --- */
-  --background-raw: 245 40% 98.2%;
+  --background-raw: 225 35% 97.5%; /* #F4F6FB Cool Studio Background */
   --foreground-raw: 222 47% 11%; /* #0F172A Primary Text */
-  --primary-raw: 346.8 77.2% 49.8%; /* Crimson Rose — signature brand red */
-  --muted-raw: 245 20% 96%;
-  --muted-foreground-raw: 215 14% 34%; /* Secondary Text */
+  --primary-raw: 226 84% 58%; /* #4361EE Cobalt Royal Blue — signature brand blue */
+  --muted-raw: 225 20% 95%;
+  --muted-foreground-raw: 215 16% 47%; /* #64748B Secondary Text */
   --glass-bg: hsla(0, 0%, 100%, 1); /* Pure White Cards */
-  --glass-border: hsla(214, 32%, 91%, 0.8);
+  --glass-border: hsla(220, 20%, 88%, 0.9); /* #E2E8F0 Subtle Border */
   --card-bg: hsla(0, 0%, 100%, 1);
   --bg-gradient: none;
 }
 
-:root[data-theme='light-blue'] {
-  --background-raw: 204 80% 93%;
-  --foreground-raw: 204 80% 15%;
-  --primary-raw: 204 90% 38%;   /* Deep Sky Blue — matches Frost Blue mood */
-  --muted-raw: 204 50% 88%;
-  --muted-foreground-raw: 204 20% 35%;
-  --glass-bg: hsl(204, 70%, 96%);
-  --glass-border: hsla(204, 30%, 80%, 0.8);
-  --card-bg: hsl(204, 70%, 96%);
+/* --- Paper White (light, pure white with crisp borders) --- */
+:root[data-theme='light-paper'] {
+  --background-raw: 0 0% 100%;
+  --foreground-raw: 222 47% 11%;
+  --primary-raw: 226 84% 58%;
+  --muted-raw: 220 14% 96%;
+  --muted-foreground-raw: 220 9% 44%;
+  --glass-bg: hsl(0 0% 100%);
+  --glass-border: hsl(220 13% 90%);
+  --card-bg: hsl(0 0% 100%);
   --bg-gradient: none;
 }
 
-:root[data-theme='light-mint'] {
-  --background-raw: 140 60% 93%;
-  --foreground-raw: 140 80% 12%;
-  --primary-raw: 140 55% 35%;   /* Forest Green — matches Mint Breeze mood */
-  --muted-raw: 140 40% 88%;
-  --muted-foreground-raw: 140 20% 35%;
-  --glass-bg: hsl(140, 50%, 96%);
-  --glass-border: hsla(140, 30%, 80%, 0.8);
-  --card-bg: hsl(140, 50%, 96%);
+/* --- Cloud Grey (light, neutral grey with no tint) --- */
+:root[data-theme='light-cloud'] {
+  --background-raw: 220 14% 96%;       /* #F3F4F6 */
+  --foreground-raw: 222 47% 11%;
+  --primary-raw: 226 84% 58%;
+  --muted-raw: 220 14% 94%;
+  --muted-foreground-raw: 220 9% 44%;
+  --glass-bg: hsl(0 0% 100%);
+  --glass-border: hsl(220 13% 89%);    /* #E5E7EB */
+  --card-bg: hsl(0 0% 100%);
   --bg-gradient: none;
 }
 
-:root[data-theme='light-peach'] {
-  --background-raw: 28 80% 92%;
-  --foreground-raw: 28 70% 15%;
-  --primary-raw: 20 85% 45%;    /* Warm Terracotta — matches Peach Dawn mood */
-  --muted-raw: 28 50% 87%;
-  --muted-foreground-raw: 28 20% 40%;
-  --glass-bg: hsl(28, 70%, 95%);
-  --glass-border: hsla(28, 30%, 80%, 0.8);
-  --card-bg: hsl(28, 70%, 95%);
+/* --- Warm Linen (light, soft warm paper) --- */
+:root[data-theme='light-linen'] {
+  --background-raw: 43 26% 95%;        /* #F6F4EF */
+  --foreground-raw: 30 12% 12%;
+  --primary-raw: 226 84% 58%;
+  --muted-raw: 40 22% 92%;
+  --muted-foreground-raw: 30 8% 40%;
+  --glass-bg: hsl(40 40% 99%);
+  --glass-border: hsl(40 18% 87%);     /* #E7E3DA */
+  --card-bg: hsl(40 40% 99%);          /* #FDFCFA */
+  --bg-gradient: none;
+}
+
+/* --- Sage Mist (light, calm grey-green) --- */
+:root[data-theme='light-sage'] {
+  --background-raw: 135 18% 92%;       /* #E7EEE9 */
+  --foreground-raw: 150 15% 12%;
+  --primary-raw: 226 84% 58%;
+  --muted-raw: 135 14% 88%;
+  --muted-foreground-raw: 150 6% 38%;
+  --glass-bg: hsl(120 25% 98.5%);
+  --glass-border: hsl(135 12% 83%);
+  --card-bg: hsl(120 25% 98.5%);
+  --bg-gradient: none;
+}
+
+/* --- Lavender Haze (light, soft lilac) --- */
+:root[data-theme='light-lavender'] {
+  --background-raw: 248 45% 95%;       /* #EEEDF8 */
+  --foreground-raw: 250 25% 14%;
+  --primary-raw: 226 84% 58%;
+  --muted-raw: 248 30% 91%;
+  --muted-foreground-raw: 250 8% 44%;
+  --glass-bg: hsl(250 50% 99%);
+  --glass-border: hsl(248 22% 86%);
+  --card-bg: hsl(250 50% 99%);
+  --bg-gradient: none;
+}
+
+/* --- Blush Rose (light, gentle rose) --- */
+:root[data-theme='light-blush'] {
+  --background-raw: 350 50% 95%;       /* #F9ECEE */
+  --foreground-raw: 345 20% 14%;
+  --primary-raw: 226 84% 58%;
+  --muted-raw: 350 35% 91%;
+  --muted-foreground-raw: 345 8% 42%;
+  --glass-bg: hsl(350 60% 99%);
+  --glass-border: hsl(350 25% 87%);
+  --card-bg: hsl(350 60% 99%);
   --bg-gradient: none;
 }
 
@@ -94,8 +143,11 @@ html, body {
    No per-file changes needed. This is the single source of truth.
    ====================================================== */
 
-/* --- Shared token overrides for ALL custom light themes --- */
-[data-theme^='light-'] {
+/* --- Tinted light themes: re-tint Tailwind's near-white greys so they match the page --- */
+[data-theme='light-linen'],
+[data-theme='light-sage'],
+[data-theme='light-lavender'],
+[data-theme='light-blush'] {
   /* Redefine 'white' so bg-white = theme card color */
   --color-white: var(--card-bg);
 
@@ -154,82 +206,37 @@ input[type="checkbox"], input[type="radio"] {
   accent-color: hsl(var(--primary-raw));
 }
 
+/* --- Midnight Navy (dark, deep blue) --- */
 :root[data-theme='midnight'] {
-  /* --- Midnight (Deep Navy) --- */
-  --background-raw: 222 47% 7%;
+  --background-raw: 220 49% 8%;        /* #0B1220 */
   --foreground-raw: 210 40% 98%;
-  --muted-raw: 217 33% 17%;
-  --muted-foreground-raw: 215 20% 65%;
-  --glass-bg: hsla(210, 40%, 100%, 0.04);
-  --glass-border: hsla(210, 40%, 100%, 0.12);
-  --card-bg: hsla(210, 40%, 100%, 0.06);
-  --bg-gradient: radial-gradient(circle at top left, #111a2e, #090e1a 50%, #03050a 100%);
+  --muted-raw: 221 33% 18%;
+  --muted-foreground-raw: 215 20% 68%;
+  --glass-bg: hsl(221 37% 13%);
+  --glass-border: hsla(215, 40%, 80%, 0.12);
+  --card-bg: hsl(221 37% 13%);         /* #151D2E */
+  --bg-gradient: none;
 }
 
-:root[data-theme='emerald'] {
-  /* --- Emerald Forest (Deep Green) --- */
-  --background-raw: 160 84% 4%;
-  --foreground-raw: 160 20% 98%;
-  --muted-raw: 160 30% 12%;
-  --muted-foreground-raw: 160 10% 60%;
-  --glass-bg: hsla(160, 40%, 100%, 0.03);
-  --glass-border: hsla(160, 40%, 100%, 0.1);
-  --card-bg: hsla(160, 40%, 100%, 0.05);
-  --bg-gradient: radial-gradient(circle at top left, #033a2e, #011e17 50%, #000b08 100%);
-}
-
+/* --- Slate Dusk (dark, softer and lower contrast) --- */
 :root[data-theme='slate'] {
-  /* --- Slate Industrial (Cool Grey) --- */
-  --background-raw: 215 25% 12%;
-  --foreground-raw: 210 40% 98%;
-  --muted-raw: 215 20% 20%;
-  --muted-foreground-raw: 215 15% 60%;
-  --glass-bg: hsla(210, 40%, 100%, 0.04);
-  --glass-border: hsla(210, 40%, 100%, 0.12);
-  --card-bg: hsla(210, 40%, 100%, 0.06);
-  --bg-gradient: radial-gradient(circle at top left, #243045, #171e2c 50%, #0a0d14 100%);
-}
-
-:root[data-theme='amethyst'] {
-  /* --- Amethyst Night (Deep Purple) --- */
-  --background-raw: 270 50% 5%;
-  --foreground-raw: 270 20% 98%;
-  --muted-raw: 270 30% 15%;
-  --muted-foreground-raw: 270 15% 65%;
-  --glass-bg: hsla(270, 40%, 100%, 0.04);
-  --glass-border: hsla(270, 40%, 100%, 0.12);
-  --card-bg: hsla(270, 40%, 100%, 0.06);
-  --bg-gradient: radial-gradient(circle at top left, #240930, #13031a 50%, #050008 100%);
-}
-
-:root[data-theme='sand'] {
-  /* --- Sandstone (Warm Beige Dark) --- */
-  --background-raw: 30 15% 6%;
-  --foreground-raw: 30 10% 98%;
-  --muted-raw: 30 10% 15%;
-  --muted-foreground-raw: 30 5% 65%;
-  --glass-bg: hsla(30, 40%, 100%, 0.03);
-  --glass-border: hsla(30, 40%, 100%, 0.1);
-  --card-bg: hsla(30, 40%, 100%, 0.05);
-  --bg-gradient: radial-gradient(circle at top left, #261f12, #141009 50%, #050402 100%);
-}
-
-:root[data-theme='ruby'] {
-  /* --- Ruby Sangria (Deep Red) --- */
-  --background-raw: 350 40% 6%;
-  --foreground-raw: 350 20% 98%;
-  --muted-raw: 350 30% 15%;
-  --muted-foreground-raw: 350 15% 65%;
-  --glass-bg: hsla(350, 40%, 100%, 0.04);
-  --glass-border: hsla(350, 40%, 100%, 0.12);
-  --card-bg: hsla(350, 40%, 100%, 0.06);
-  --bg-gradient: radial-gradient(circle at top left, #26050b, #140205 50%, #050001 100%);
+  --background-raw: 217 22% 14%;       /* #1C222C */
+  --foreground-raw: 210 30% 96%;
+  --muted-raw: 216 17% 23%;
+  --muted-foreground-raw: 215 16% 70%;
+  --glass-bg: hsl(216 19% 18%);
+  --glass-border: hsla(215, 30%, 85%, 0.12);
+  --card-bg: hsl(216 19% 18%);         /* #252C37 */
+  --bg-gradient: none;
 }
 
 @theme {
+  /* Inter is bundled with the app (see main.tsx) so it also works offline */
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --color-background: hsl(var(--background-raw));
   --color-foreground: hsl(var(--foreground-raw));
   --color-primary: hsl(var(--primary-raw));
+  --color-primary-foreground: #ffffff;
   --color-muted: hsl(var(--muted-raw));
   --color-muted-foreground: hsl(var(--muted-foreground-raw));
   --color-accent: hsl(var(--accent-raw));
@@ -269,6 +276,12 @@ input[type="checkbox"], input[type="radio"] {
       background-image 0.5s cubic-bezier(0.4, 0, 0.2, 1),
       color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
     letter-spacing: -0.01em;
+    font-feature-settings: 'cv11';
+  }
+
+  /* Figures in tables line up in columns */
+  table {
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -481,9 +494,9 @@ input[type="checkbox"], input[type="radio"] {
   }
 
   /* Disable blue glows in light mode */
-  [data-theme='light'] .cold-glow-1,
-  [data-theme='light'] .cold-glow-2,
-  [data-theme='light'] .cold-glow-3 {
+  [data-theme^='light'] .cold-glow-1,
+  [data-theme^='light'] .cold-glow-2,
+  [data-theme^='light'] .cold-glow-3 {
     display: none !important;
   }
 
@@ -508,7 +521,7 @@ input[type="checkbox"], input[type="radio"] {
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
   
-  [data-theme='light'] .glass-card-cold {
+  [data-theme^='light'] .glass-card-cold {
     background: #ffffff !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -524,7 +537,7 @@ input[type="checkbox"], input[type="radio"] {
                 0 0 0 1px hsla(190, 90%, 50%, 0.1) !important;
   }
 
-  [data-theme='light'] .glass-card-cold:hover {
+  [data-theme^='light'] .glass-card-cold:hover {
     border-color: hsla(var(--primary-raw) / 0.35) !important;
     box-shadow: 0 8px 24px -8px hsla(var(--primary-raw) / 0.12),
                 0 0 0 1px hsla(var(--primary-raw) / 0.08) !important;
@@ -538,6 +551,25 @@ input[type="checkbox"], input[type="radio"] {
 ::-webkit-scrollbar-thumb {
   background: hsla(var(--foreground-raw) / 0.15);
   border-radius: 20px;
+}
+
+/* Horizontal scrollbar for dynamic filter pill tracks */
+.pm-filter-track {
+  scrollbar-width: thin;
+  scrollbar-color: hsla(var(--foreground-raw) / 0.2) transparent;
+}
+.pm-filter-track::-webkit-scrollbar {
+  height: 4px;
+}
+.pm-filter-track::-webkit-scrollbar-track {
+  background: transparent;
+}
+.pm-filter-track::-webkit-scrollbar-thumb {
+  background: hsla(var(--foreground-raw) / 0.2);
+  border-radius: 4px;
+}
+.pm-filter-track::-webkit-scrollbar-thumb:hover {
+  background: hsla(var(--foreground-raw) / 0.4);
 }
 /* --- Professional Print Engine --- */
 @media print {

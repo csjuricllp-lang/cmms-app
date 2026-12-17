@@ -21,7 +21,7 @@ export const ScheduleRisksModal: React.FC<ScheduleRisksModalProps> = ({
 }) => {
     if (!isOpen) return null;
 
-    const overdueOrders = workOrders.filter(wo => {
+    const overdueOrders = (workOrders || []).filter(wo => {
         if (!wo.startDate || wo.status === 'COMPLETED' || wo.status === 'CLOSED') return false;
         return isBefore(parseISO(wo.startDate), new Date());
     });

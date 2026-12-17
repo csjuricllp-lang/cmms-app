@@ -8,12 +8,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
 import { AuditLogsModule } from '../audit-logs/audit-logs.module';
 
 @Module({
-  imports: [
-    PrismaModule,
-    AuthModule,
-    NotificationsModule,
-    AuditLogsModule,
-  ],
+  imports: [PrismaModule, AuthModule, NotificationsModule, AuditLogsModule],
   controllers: [PermitsController],
   providers: [PermitsService, PermitsScheduler],
   exports: [PermitsService],

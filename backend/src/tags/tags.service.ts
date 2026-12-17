@@ -29,4 +29,14 @@ export class TagsService {
       where: { id },
     });
   }
+
+  async update(id: string, organizationId: string, data: any) {
+    return this.prisma.tag.update({
+      where: { id },
+      data: {
+        name: data.name,
+        ...(data.model && { model: data.model }),
+      },
+    });
+  }
 }

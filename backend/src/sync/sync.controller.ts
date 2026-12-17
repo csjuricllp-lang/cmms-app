@@ -2,7 +2,7 @@ import {
   Controller,
   Get,
   Post,
-  Body,
+  GoneException,
   Query,
   Headers,
   UseGuards,
@@ -11,7 +11,6 @@ import {
 import { SyncService } from './sync.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../auth/guards/permissions.guard';
-import { TenancyContext } from '../common/tenancy.context';
 
 import { AllowAnyRole } from '../auth/decorators/allow-any-role.decorator';
 
@@ -21,15 +20,14 @@ export class SyncController {
   constructor(private readonly syncService: SyncService) {}
 
   /**
-   * Batched offline changes push.
+   * Retired: changes stored here were never applied. The app now replays offline
+   * actions through the normal endpoints. Failing (instead of accepting) makes an
+   * outdated app keep its changes until it has updated itself.
    */
   @AllowAnyRole()
   @Post('push')
-  push(@Body() payload: any[], @Headers('x-device-id') deviceId: string) {
-    if (!deviceId) throw new UnauthorizedException('Device ID required');
-    const userId = TenancyContext.userOrgId; // Or userId, depending on mapping
-
-    return this.syncService.push(payload, deviceId, userId);
+  push() {
+    throw new GoneException('Please update the app to send offline changes.');
   }
 
   /**

@@ -30,7 +30,7 @@ export const EditPinnedItemsModal = ({
         }
     };
 
-    const filteredDashboards = ALL_DASHBOARDS.filter(d => 
+    const filteredDashboards = (ALL_DASHBOARDS || []).filter(d => 
         d.label.toLowerCase().includes(search.toLowerCase())
     );
 
@@ -72,7 +72,7 @@ export const EditPinnedItemsModal = ({
                             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">{3 - tempIds.length} remaining</span>
                         </div>
                         <div className="space-y-2">
-                            {ALL_DASHBOARDS.filter(d => tempIds.includes(d.id)).map(d => (
+                            {(ALL_DASHBOARDS || []).filter(d => tempIds.includes(d.id)).map(d => (
                                 <div key={d.id} className="flex items-center justify-between p-3 rounded-lg bg-primary/10 border border-primary/10">
                                     <div className="flex items-center gap-3">
                                         <input type="checkbox" checked={true} onChange={() => toggleId(d.id)} className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary" />
@@ -85,11 +85,11 @@ export const EditPinnedItemsModal = ({
                     </div>
 
                     {/* Recommended Section */}
-                    {filteredDashboards.filter(d => d.recommended && !tempIds.includes(d.id)).length > 0 && (
+                    {(filteredDashboards || []).filter(d => d.recommended && !tempIds.includes(d.id)).length > 0 && (
                         <div className="space-y-4">
                             <span className="text-[13px] font-black text-slate-800 uppercase italic">Recommended Dashboards</span>
                             <div className="space-y-2">
-                                {filteredDashboards.filter(d => d.recommended && !tempIds.includes(d.id)).map(d => (
+                                {(filteredDashboards || []).filter(d => d.recommended && !tempIds.includes(d.id)).map(d => (
                                     <div key={d.id} className="flex items-center justify-between p-3 rounded-lg hover:bg-transparent border border-transparent hover:border-slate-100 transition-all cursor-pointer group" onClick={() => toggleId(d.id)}>
                                         <div className="flex items-center gap-3">
                                             <input type="checkbox" checked={false} onChange={() => {}} className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary" />
@@ -106,10 +106,10 @@ export const EditPinnedItemsModal = ({
                     <div className="space-y-4">
                         <div className="flex items-center justify-between">
                             <span className="text-[13px] font-black text-slate-800 uppercase italic">Other Dashboards</span>
-                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">{filteredDashboards.filter(d => !d.recommended && !tempIds.includes(d.id)).length} available</span>
+                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">{(filteredDashboards || []).filter(d => !d.recommended && !tempIds.includes(d.id)).length} available</span>
                         </div>
                         <div className="space-y-2">
-                            {filteredDashboards.filter(d => !d.recommended && !tempIds.includes(d.id)).map(d => (
+                            {(filteredDashboards || []).filter(d => !d.recommended && !tempIds.includes(d.id)).map(d => (
                                 <div key={d.id} className="flex items-center justify-between p-3 rounded-lg hover:bg-transparent border border-transparent hover:border-slate-100 transition-all cursor-pointer group" onClick={() => toggleId(d.id)}>
                                     <div className="flex items-center gap-3">
                                         <input type="checkbox" checked={false} onChange={() => {}} className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary" />

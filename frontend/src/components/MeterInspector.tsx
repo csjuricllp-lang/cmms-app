@@ -1,80 +1,132 @@
 import { useState } from 'react';
-import { X, BarChart3, ArrowLeft, Columns, MoreHorizontal, MoreVertical } from 'lucide-react';
+import { X, ArrowLeft, MoreHorizontal, Trash2, ExternalLink, Plus, BarChart3 } from 'lucide-react';
 import { useQueryClient, useMutation, useQuery } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
+import { format } from 'date-fns';
 import { api } from '../lib/api';
 import toast from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip as ChartTooltip, CartesianGrid } from 'recharts';
 import { EditMeterModal } from './EditMeterModal';
 import { CreateMeterTriggerModal } from './CreateMeterTriggerModal';
+import { Badge, Card, DetailRow, Empty, NotSet, StatTile, Tabs } from './DetailPage';
+import { TONES, th, td, outlineButton, primaryButton } from '../lib/detailPage';
+import { cn } from '../lib/utils';
 
 interface MeterInspectorProps {
     meter: any;
     onClose: () => void;
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const formatDate = (value: any, pattern = 'MMM d, yyyy') => {
+    if (!value) return '';
+    const d = new Date(value);
+    return isNaN(d.getTime()) ? '' : format(d, pattern);
+};
+
+const formatNumber = (value: any) => {
+    const n = Number(value);
+    return isNaN(n) ? String(value ?? '') : n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+};
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+const errorMessage = (err: unknown, fallback: string) =>
+    (err as { response?: { data?: { message?: string } } })?.response?.data?.message || fallback;
+
+/** Turns a PM schedule's meter trigger into plain words, e.g. "Every 500 Hours" or "Falls below 10 Litres (once)". */
+const describeTrigger = (pm: any, unit: string) => {
+    const type = String(pm.meterTriggerType || 'INTERVAL').toUpperCase();
+    const value = `${formatNumber(pm.meterInterval ?? 0)} ${unit}`;
+    const once = type.includes('ONE_TIME') || type.includes('ONETIME') || type === 'THRESHOLD';
+    let text: string;
+    if (type.startsWith('FALLS_BELOW')) text = `Falls below ${value}`;
+    else if (type.startsWith('EXCEEDS')) text = `Goes above ${value}`;
+    else if (type.startsWith('REACHES') || type === 'THRESHOLD') text = `Reaches ${value}`;
+    else text = `Every ${value}`;
+    return once ? `${text} (once)` : text;
+};
+
 export const MeterInspector = ({ meter, onClose }: MeterInspectorProps) => {
     const queryClient = useQueryClient();
+    const navigate = useNavigate();
+    const [now] = useState(() => Date.now());
     const [activeTab, setActiveTab] = useState<'details' | 'history'>('details');
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isCreateTriggerOpen, setIsCreateTriggerOpen] = useState(false);
     const [isArchiving, setIsArchiving] = useState(false);
-    
-    // New Reading State
+    const [isHeaderMenuOpen, setIsHeaderMenuOpen] = useState(false);
+    const [selectedReadingIds, setSelectedReadingIds] = useState<string[]>([]);
+
+    // Add reading dialog
     const [isAddingReading, setIsAddingReading] = useState(false);
     const [newReadingValue, setNewReadingValue] = useState<number | ''>('');
     const [readingMode, setReadingMode] = useState<'TOTAL' | 'ADDED'>('TOTAL');
+    const [readingNote, setReadingNote] = useState('');
 
-    // Fetch full meter details to get readings
     const { data: fullMeter, isLoading } = useQuery({
         queryKey: ['meters', meter.id],
-        queryFn: async () => {
-            const response = await api.get(`/meters/${meter.id}`);
-            return response.data;
-        },
-        enabled: !isArchiving
+        queryFn: async () => (await api.get(`/meters/${meter.id}`)).data,
+        enabled: !isArchiving,
     });
 
-    // Fetch PM schedules to get actual triggers
-    const { data: schedules } = useQuery<any[]>({
+    // Meter triggers are PM schedules linked to this meter
+    const { data: schedules } = useQuery<any>({
         queryKey: ['pm-schedules'],
-        queryFn: async () => {
-            const response = await api.get('/preventive-maintenance');
-            return response.data;
-        }
+        queryFn: async () => (await api.get('/preventive-maintenance')).data,
     });
 
-    const displayMeter = fullMeter || meter;
-    const unit = displayMeter.unit || 'Units';
- 
-    const meterTriggers = (schedules || []).filter((s: any) => s.meterId === meter.id);
- 
-    const isHoursOrTime = unit.toLowerCase().includes('hour') || unit.toLowerCase().includes('time') || unit.toLowerCase() === 'h';
- 
-    const displayTriggers = meterTriggers;
+    const m = fullMeter || meter;
+    const unit: string = m.unit || 'units';
+    const readings: any[] = m.readings || [];
+    const lastReading = readings[0];
+    const previousReading = readings[1];
+    const scheduleList: any[] = Array.isArray(schedules) ? schedules : (schedules?.items || schedules?.data || []);
+    const triggers = scheduleList.filter((s: any) => s.meterId === meter.id && !s.deletedAt);
+    const isArchived = Boolean(m.deletedAt);
 
-    const isAlreadyArchived = !!(displayMeter?.deletedAt);
+    // Readings are expected every `frequency` days, counted from the last reading
+    // (or from when the meter was created if it has never been read).
+    const frequencyDays = Number(m.frequency) || 0;
+    const readFrom = lastReading?.createdAt || m.createdAt;
+    const nextDue = frequencyDays > 0 && readFrom ? new Date(readFrom).getTime() + frequencyDays * DAY_MS : null;
+    const daysOverdue = nextDue && nextDue < now ? Math.floor((now - nextDue) / DAY_MS) : 0;
+    const isOverdue = Boolean(nextDue && nextDue < now);
+    const overLimit = m.threshold != null && lastReading && Number(m.currentValue ?? 0) > Number(m.threshold);
+
+    const location = m.location || m.asset?.location;
+    const locationId = m.locationId || m.location?.id || m.asset?.locationId || m.asset?.location?.id;
+    const assigneeName: string | undefined = m.assignedTo?.user?.name;
+
+    const refreshMeter = () => {
+        queryClient.invalidateQueries({ queryKey: ['meters'] });
+        queryClient.invalidateQueries({ queryKey: ['meters', meter.id] });
+    };
+
+    const goTo = (path: string) => {
+        onClose();
+        navigate(path);
+    };
 
     const deleteMutation = useMutation({
-        mutationFn: async () => {
-            return api.delete(`/meters/${meter.id}`);
-        },
+        mutationFn: async () => api.delete(`/meters/${meter.id}`),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['meters'] });
-            toast.success(isAlreadyArchived ? 'Meter permanently deleted successfully' : 'Meter archived successfully');
+            toast.success(isArchived ? 'Meter deleted' : 'Meter archived');
             onClose();
         },
         onError: () => {
             setIsArchiving(false);
-            toast.error(isAlreadyArchived ? 'Failed to permanently delete meter' : 'Failed to archive meter');
-        }
+            toast.error(isArchived ? 'Failed to delete meter' : 'Failed to archive meter');
+        },
     });
 
     const handleDelete = () => {
-        const confirmMsg = isAlreadyArchived 
-            ? 'Are you sure you want to permanently delete this meter? This action cannot be undone.'
-            : 'Are you sure you want to archive this meter? The reading history will be preserved, but it will be hidden from lists and detached from active PM triggers.';
-        
+        const confirmMsg = isArchived
+            ? 'Permanently delete this meter? This cannot be undone.'
+            : 'Archive this meter? Its reading history is kept, but it is hidden from lists and its triggers stop.';
         if (window.confirm(confirmMsg)) {
             setIsArchiving(true);
             deleteMutation.mutate();
@@ -82,443 +134,461 @@ export const MeterInspector = ({ meter, onClose }: MeterInspectorProps) => {
     };
 
     const addReadingMutation = useMutation({
-        mutationFn: async (value: number) => {
-            return api.post(`/meters/${meter.id}/readings`, { value });
-        },
+        mutationFn: async (payload: { value: number; notes?: string }) => api.post(`/meters/${meter.id}/readings`, payload),
         onSuccess: (response: any) => {
-            queryClient.invalidateQueries({ queryKey: ['meters'] });
-            toast.success('Reading logged successfully');
-            
-            const data = response?.data;
-            if (data?.triggeredPMs && data.triggeredPMs.length > 0) {
-                const names = data.triggeredPMs.map((pm: any) => pm.name).join(', ');
-                toast.success(`Work Order queued for: ${names}`, { duration: 6000, icon: '⚡' });
+            refreshMeter();
+            queryClient.invalidateQueries({ queryKey: ['pm-schedules'] });
+            toast.success('Reading saved');
+            const fired = response?.data?.triggeredPMs || [];
+            if (fired.length > 0) {
+                toast.success(`Job card being created for: ${fired.map((pm: any) => pm.name).join(', ')}`, { duration: 6000 });
             }
-
             setIsAddingReading(false);
             setNewReadingValue('');
+            setReadingNote('');
         },
-        onError: () => {
-            toast.error('Failed to log reading');
-        }
+        onError: (err) => toast.error(errorMessage(err, 'Failed to save reading')),
     });
 
+    const deleteReadingMutation = useMutation({
+        mutationFn: async (readingId: string) => api.delete(`/meters/${meter.id}/readings/${readingId}`),
+        onSuccess: (_res, readingId) => {
+            refreshMeter();
+            setSelectedReadingIds(prev => prev.filter(id => id !== readingId));
+            toast.success('Reading deleted');
+        },
+        onError: (err) => toast.error(errorMessage(err, 'Failed to delete reading')),
+    });
+
+    const bulkDeleteReadingsMutation = useMutation({
+        mutationFn: async (ids: string[]) => api.post(`/meters/${meter.id}/readings/bulk-delete`, { ids }),
+        onSuccess: () => {
+            refreshMeter();
+            setSelectedReadingIds([]);
+            toast.success('Readings deleted');
+        },
+        onError: (err) => toast.error(errorMessage(err, 'Failed to delete readings')),
+    });
+
+    const deleteTriggerMutation = useMutation({
+        mutationFn: async (triggerId: string) => api.delete(`/preventive-maintenance/${triggerId}`),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['pm-schedules'] });
+            toast.success('Trigger deleted');
+        },
+        onError: (err) => toast.error(errorMessage(err, 'Failed to delete trigger')),
+    });
+
+    const currentValue = Number(m.currentValue ?? 0);
+    const enteredValue = newReadingValue === '' ? null : Number(newReadingValue);
+    const newTotal = enteredValue === null ? null : readingMode === 'ADDED' ? currentValue + enteredValue : enteredValue;
+    const readingTooLow = Boolean(lastReading) && newTotal !== null && newTotal < currentValue;
+
     const handleLogReading = () => {
-        if (newReadingValue === '') {
-            toast.error('Please enter a reading value');
+        if (newTotal === null) {
+            toast.error('Enter a reading value');
             return;
         }
-        
-        let finalValue = Number(newReadingValue);
-        if (readingMode === 'ADDED') {
-            finalValue = Number(displayMeter.currentValue || 0) + finalValue;
-        }
-        
-        addReadingMutation.mutate(finalValue);
+        addReadingMutation.mutate({ value: newTotal, notes: readingNote.trim() || undefined });
     };
 
-    const formatTriggerValue = (pm: any) => {
-        const triggerType = pm.meterTriggerType || 'INTERVAL';
-        const interval = pm.meterInterval || '0';
-        if (triggerType === 'THRESHOLD') {
-            if (pm.name?.toLowerCase().includes('low') || pm.name?.toLowerCase().includes('min')) {
-                return `Less than ${interval} ${unit}`;
-            }
-            return `Greater than ${interval} ${unit}`;
-        } else if (triggerType === 'RELATIVE') {
-            return `Increases by ${interval} ${unit}`;
-        } else {
-            return `Every ${interval} ${unit}`;
-        }
-    };
+    const chartData = [...readings]
+        .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+        .map((r) => ({ label: formatDate(r.createdAt, 'MMM d'), value: Number(r.value), at: r.createdAt }));
+    const hasNotes = readings.some((r) => r.notes);
+    const allSelected = readings.length > 0 && selectedReadingIds.length === readings.length;
 
-    const formatDate = (dateStr: any) => {
-        if (!dateStr) return '-';
-        const d = new Date(dateStr);
-        if (isNaN(d.getTime())) return '-';
-        const mm = String(d.getMonth() + 1).padStart(2, '0');
-        const dd = String(d.getDate()).padStart(2, '0');
-        const yy = String(d.getFullYear()).slice(-2);
-        return `${mm}/${dd}/${yy}`;
+    const recordedBy = (r: any) => {
+        const name = r.user?.name;
+        return name && !(name === 'System User' && !r.user?.email) ? name : null;
     };
 
     return (
-        <motion.div 
+        <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-slate-900/30 backdrop-blur-sm z-[1000] flex items-center justify-center p-4 md:p-8"
+            className="fixed inset-0 bg-black/40 z-[1000] flex items-center justify-center p-4 md:p-8"
         >
             <motion.div
-                initial={{ opacity: 0, scale: 0.98, y: 10 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.98, y: 10 }}
-                className="w-full max-w-[1400px] h-[90vh] bg-[#F8F9FA] rounded-[1.5rem] shadow-[0_24px_70px_-15px_rgba(0,0,0,0.15)] border border-slate-200/50 overflow-hidden flex flex-col"
+                initial={{ opacity: 0, scale: 0.99 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.99 }}
+                className="w-full max-w-[1280px] h-[90vh] bg-background rounded-xl shadow-xl border border-border overflow-hidden flex flex-col"
             >
-                {/* Top Header */}
-                <div className="bg-card px-8 py-5 border-b border-slate-100 flex items-center justify-between shrink-0 select-none">
-                    <div className="flex items-center gap-5">
-                        <div className="flex items-center gap-2">
-                            <button className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-muted/50 transition-colors">
-                                <Columns className="w-5 h-5 rotate-90" />
+                {/* Header */}
+                <div className="bg-card px-6 pt-4 border-b border-border shrink-0">
+                    <div className="flex items-start justify-between gap-4 flex-wrap">
+                        <div className="flex items-start gap-3 min-w-0">
+                            <button onClick={onClose} className="mt-0.5 p-1.5 -ml-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted" title="Back">
+                                <ArrowLeft className="w-4 h-4" />
                             </button>
-                            <button onClick={onClose} className="p-1.5 text-slate-600 hover:text-slate-950 rounded-lg hover:bg-muted/50 transition-colors">
-                                <ArrowLeft className="w-5 h-5" />
-                            </button>
+                            <div className="min-w-0">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                    <h2 className="text-[20px] font-semibold text-foreground">{m.name}</h2>
+                                    {isArchived && <Badge className={TONES.plain}>Archived</Badge>}
+                                    {!isArchived && isOverdue && <Badge className={TONES.warn}>Reading overdue</Badge>}
+                                    {!isArchived && overLimit && <Badge className={TONES.bad}>Above limit</Badge>}
+                                </div>
+                                <p className="text-[13px] text-muted-foreground mt-0.5">
+                                    {[m.asset?.name, location?.name].filter(Boolean).join(' · ') || 'Not linked to an asset'}
+                                </p>
+                            </div>
                         </div>
-                        <h2 className="text-[20px] font-bold text-foreground">{displayMeter.name}</h2>
+
+                        <div className="flex items-center gap-2">
+                            <button onClick={() => setIsEditModalOpen(true)} className={outlineButton}>
+                                Edit
+                            </button>
+                            <button
+                                onClick={handleDelete}
+                                disabled={deleteMutation.isPending}
+                                className="px-4 py-1.5 bg-rose-600 text-white rounded-md text-[13px] font-medium hover:bg-rose-700 disabled:opacity-50"
+                            >
+                                {deleteMutation.isPending
+                                    ? (isArchived ? 'Deleting...' : 'Archiving...')
+                                    : (isArchived ? 'Delete permanently' : 'Archive')}
+                            </button>
+                            {!isArchived && (
+                                <button onClick={() => setIsAddingReading(true)} className={primaryButton}>
+                                    Add reading
+                                </button>
+                            )}
+                            <div className="relative">
+                                <button
+                                    onClick={() => setIsHeaderMenuOpen(prev => !prev)}
+                                    className="p-1.5 rounded-md border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                                    title="More"
+                                >
+                                    <MoreHorizontal className="w-4 h-4" />
+                                </button>
+                                {isHeaderMenuOpen && (
+                                    <>
+                                        <div className="fixed inset-0 z-30" onClick={() => setIsHeaderMenuOpen(false)} />
+                                        <div className="absolute right-0 top-full mt-1 w-52 bg-card border border-border shadow-lg rounded-lg z-40 py-1 text-[13px]">
+                                            {!isArchived && (
+                                                <button
+                                                    onClick={() => { setIsHeaderMenuOpen(false); setIsCreateTriggerOpen(true); }}
+                                                    className="w-full px-3 py-2 text-left hover:bg-muted/50 text-foreground"
+                                                >
+                                                    Add job card trigger
+                                                </button>
+                                            )}
+                                            {m.asset && (
+                                                <button
+                                                    onClick={() => { setIsHeaderMenuOpen(false); goTo(`/assets/${m.assetId || m.asset.id}`); }}
+                                                    className="w-full px-3 py-2 text-left hover:bg-muted/50 text-foreground"
+                                                >
+                                                    Open asset
+                                                </button>
+                                            )}
+                                        </div>
+                                    </>
+                                )}
+                            </div>
+                        </div>
                     </div>
 
-                    <div className="flex items-center gap-2.5">
-                        <button 
-                            onClick={() => setIsEditModalOpen(true)}
-                            className="px-5 py-2 bg-card border border-border rounded-xl hover:bg-muted/50 transition-all font-bold text-[13px] text-foreground/90 shadow-sm"
-                        >
-                            Edit
-                        </button>
-                        <button 
-                            onClick={handleDelete}
-                            disabled={deleteMutation.isPending}
-                            className="px-5 py-2 bg-rose-600 text-white rounded-xl hover:bg-rose-700 transition-all font-bold text-[13px] shadow-sm disabled:opacity-50"
-                        >
-                            {deleteMutation.isPending 
-                                ? (isAlreadyArchived ? 'Deleting...' : 'Archiving...') 
-                                : (isAlreadyArchived ? 'Delete Permanently' : 'Archive')
-                            }
-                        </button>
-                        <button 
-                            onClick={() => setIsAddingReading(true)}
-                            className="px-5 py-2 bg-primary text-white rounded-xl hover:bg-primary/90 transition-all font-bold text-[13px] shadow-sm"
-                        >
-                            Add Reading
-                        </button>
-                        <button className="p-2 hover:bg-muted/50 rounded-xl text-slate-400 hover:text-slate-600 transition-colors">
-                            <MoreHorizontal className="w-5 h-5" />
-                        </button>
+                    <div className="mt-4">
+                        <Tabs
+                            tabs={[
+                                { id: 'details', label: 'Details' },
+                                { id: 'history', label: `Reading history (${readings.length})` },
+                            ]}
+                            active={activeTab}
+                            onChange={setActiveTab}
+                        />
                     </div>
                 </div>
 
-                {/* Subheader Navigation Tabs */}
-                <div className="bg-card px-8 border-b border-slate-100 flex items-center shrink-0">
-                    <button
-                        onClick={() => setActiveTab('details')}
-                        className={`py-4 px-2 text-[14px] font-bold border-b-[3px] transition-all relative ${activeTab === 'details' ? 'border-primary text-primary font-extrabold' : 'border-transparent text-muted-foreground hover:text-foreground/90'}`}
-                    >
-                        Details
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('history')}
-                        className={`py-4 px-2 ml-6 text-[14px] font-bold border-b-[3px] transition-all relative ${activeTab === 'history' ? 'border-primary text-primary font-extrabold' : 'border-transparent text-muted-foreground hover:text-foreground/90'}`}
-                    >
-                        History
-                    </button>
-                </div>
+                {/* Body */}
+                <div className="flex-1 overflow-y-auto p-6 custom-scrollbar">
+                    {activeTab === 'details' ? (
+                        <div className="space-y-5">
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <StatTile
+                                    label="Current reading"
+                                    value={lastReading ? `${formatNumber(m.currentValue)} ${unit}` : '—'}
+                                    note={lastReading ? `Read ${formatDate(lastReading.createdAt)}` : 'No readings yet'}
+                                />
+                                <StatTile
+                                    label="Next reading due"
+                                    value={nextDue ? formatDate(nextDue, 'MMM d') : '—'}
+                                    note={nextDue
+                                        ? (isOverdue ? (daysOverdue > 0 ? `${plural(daysOverdue, 'day')} overdue` : 'Due today') : `Every ${plural(frequencyDays, 'day')}`)
+                                        : 'No reading frequency set'}
+                                    alert={isOverdue}
+                                />
+                                <StatTile
+                                    label="Change since previous reading"
+                                    value={previousReading ? `+${formatNumber(Number(lastReading.value) - Number(previousReading.value))} ${unit}` : '—'}
+                                    note={previousReading ? `From ${formatNumber(previousReading.value)} ${unit} on ${formatDate(previousReading.createdAt)}` : 'Needs two readings'}
+                                />
+                            </div>
 
-                {/* Main Body */}
-                <div className="flex-1 flex overflow-hidden">
-                    {/* Left Main Scrollable content */}
-                    <div className="flex-1 overflow-y-auto p-8 bg-[#F8F9FA] custom-scrollbar">
-                        {activeTab === 'details' ? (
-                            <div className="space-y-8 animate-in fade-in duration-300">
-                                {/* Details Card */}
-                                <div className="bg-card rounded-2xl border border-slate-200/60 shadow-xs overflow-hidden">
-                                    <div className="px-6 py-5 border-b border-slate-100">
-                                        <h3 className="text-[15px] font-bold text-slate-800">Details</h3>
-                                    </div>
-                                    <div className="divide-y divide-slate-100 text-[14px]">
-                                        <div className="px-6 py-4.5 flex items-center">
-                                            <span className="w-1/3 text-muted-foreground font-medium">Update Frequency</span>
-                                            <span className="flex-1 text-slate-800 font-medium">Every {displayMeter.frequency || 1} days</span>
-                                        </div>
-                                        <div className="px-6 py-4.5 flex items-center">
-                                            <span className="w-1/3 text-muted-foreground font-medium">Units</span>
-                                            <span className="flex-1 text-slate-800 font-medium">{unit}</span>
-                                        </div>
-                                        <div className="px-6 py-4.5 flex items-center">
-                                            <span className="w-1/3 text-muted-foreground font-medium">Last Reading</span>
-                                            <span className="flex-1 text-slate-800 font-medium">
-                                                {displayMeter.currentValue !== undefined && displayMeter.currentValue !== null 
-                                                    ? `${displayMeter.currentValue} ${unit} (${formatDate(displayMeter.updatedAt)})` 
-                                                    : `-`}
-                                            </span>
-                                        </div>
-                                        <div className="px-6 py-4.5 flex items-center">
-                                            <span className="w-1/3 text-muted-foreground font-medium">Next Reading</span>
-                                            <span className="flex-1 flex items-center">
-                                                {displayMeter.currentValue > (displayMeter.threshold || 100) ? (
-                                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200/50">
-                                                        Past due
-                                                    </span>
-                                                ) : (
-                                                    <span className="text-muted-foreground font-medium">Scheduled</span>
-                                                )}
-                                            </span>
-                                        </div>
-                                        <div className="px-6 py-4.5 flex items-center">
-                                            <span className="w-1/3 text-muted-foreground font-medium">Category</span>
-                                            <span className="flex-1 text-slate-800 font-medium">{displayMeter.category?.name || 'Ambient'}</span>
-                                        </div>
-                                        <div className="px-6 py-4.5 flex items-center">
-                                            <span className="w-1/3 text-muted-foreground font-medium">Date Created</span>
-                                            <span className="flex-1 text-slate-800 font-medium">{formatDate(displayMeter.createdAt)}</span>
-                                        </div>
-                                    </div>
+                            <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-5 items-start">
+                                <div className="space-y-5 min-w-0">
+                                    <Card
+                                        title="Job card triggers"
+                                        count={triggers.length}
+                                        action={!isArchived && (
+                                            <button onClick={() => setIsCreateTriggerOpen(true)} className={cn(primaryButton, 'flex items-center gap-1.5')}>
+                                                <Plus className="w-3.5 h-3.5" />
+                                                Add trigger
+                                            </button>
+                                        )}
+                                    >
+                                        {triggers.length === 0 ? (
+                                            <Empty>
+                                                No triggers yet. Add one to create a job card automatically when this meter reaches a value.
+                                            </Empty>
+                                        ) : (
+                                            <div className="overflow-x-auto">
+                                                <table className="w-full">
+                                                    <thead>
+                                                        <tr className="border-b border-border">
+                                                            <th className={th}>Trigger</th>
+                                                            <th className={th}>When</th>
+                                                            <th className={th}>Next at</th>
+                                                            <th className={th}>Last job card</th>
+                                                            <th className={th}>Status</th>
+                                                            <th className="w-10" />
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody className="divide-y divide-border">
+                                                        {triggers.map((pm: any) => {
+                                                            const active = pm.isActive !== false && (pm.status || 'ACTIVE') === 'ACTIVE';
+                                                            return (
+                                                                <tr key={pm.id} className="hover:bg-muted/30">
+                                                                    <td className={td}>
+                                                                        <button onClick={() => goTo(`/pm/${pm.id}`)} className="font-medium text-foreground hover:text-primary text-left">
+                                                                            {pm.name}
+                                                                        </button>
+                                                                    </td>
+                                                                    <td className={cn(td, 'text-muted-foreground whitespace-nowrap')}>{describeTrigger(pm, unit)}</td>
+                                                                    <td className={cn(td, 'whitespace-nowrap')}>
+                                                                        {pm.nextMeterReading != null ? `${formatNumber(pm.nextMeterReading)} ${unit}` : <NotSet>—</NotSet>}
+                                                                    </td>
+                                                                    <td className={cn(td, 'whitespace-nowrap')}>
+                                                                        {pm.lastGenerated ? formatDate(pm.lastGenerated) : <NotSet>Never</NotSet>}
+                                                                    </td>
+                                                                    <td className={td}>
+                                                                        <Badge className={active ? TONES.good : TONES.plain}>{active ? 'Active' : 'Stopped'}</Badge>
+                                                                    </td>
+                                                                    <td className="px-3 text-right">
+                                                                        <button
+                                                                            onClick={() => {
+                                                                                if (window.confirm(`Delete the trigger "${pm.name}"? This deletes its PM schedule too.`)) {
+                                                                                    deleteTriggerMutation.mutate(pm.id);
+                                                                                }
+                                                                            }}
+                                                                            className="p-1.5 rounded-md text-muted-foreground hover:text-rose-600 hover:bg-rose-50"
+                                                                            title="Delete trigger"
+                                                                        >
+                                                                            <Trash2 className="w-3.5 h-3.5" />
+                                                                        </button>
+                                                                    </td>
+                                                                </tr>
+                                                            );
+                                                        })}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        )}
+                                    </Card>
+
+                                    <Card
+                                        title="Recent readings"
+                                        action={readings.length > 5 && (
+                                            <button onClick={() => setActiveTab('history')} className="text-[12px] font-medium text-primary hover:underline">
+                                                View all
+                                            </button>
+                                        )}
+                                    >
+                                        {readings.length === 0 ? (
+                                            <Empty>{isLoading ? 'Loading readings...' : 'No readings yet. Use “Add reading” to log the first one.'}</Empty>
+                                        ) : (
+                                            <ul className="divide-y divide-border">
+                                                {readings.slice(0, 5).map((r) => (
+                                                    <li key={r.id} className="px-5 py-2.5 flex items-center justify-between gap-4 text-[13px]">
+                                                        <span className="font-medium text-foreground">{formatNumber(r.value)} {unit}</span>
+                                                        <span className="text-muted-foreground text-right">
+                                                            {formatDate(r.createdAt, 'MMM d, yyyy h:mm a')}
+                                                            {recordedBy(r) && <> · {recordedBy(r)}</>}
+                                                        </span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        )}
+                                    </Card>
                                 </div>
 
-                                {/* Work Order Triggers Card */}
-                                <div className="bg-card rounded-2xl border border-slate-200/60 shadow-xs overflow-hidden">
-                                    <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
-                                        <h3 className="text-[15px] font-bold text-slate-800">Work Order Triggers</h3>
-                                        <button 
-                                            onClick={() => setIsCreateTriggerOpen(true)}
-                                            className="px-4 py-2.5 bg-primary text-white rounded-xl text-[13px] font-bold hover:bg-primary/90 transition-colors shadow-sm flex items-center gap-1.5"
-                                        >
-                                            Create Trigger
-                                        </button>
-                                    </div>
-                                    <div className="overflow-x-auto">
-                                        <table className="w-full text-left border-collapse">
-                                            <thead>
-                                                <tr className="bg-transparent border-b border-slate-100">
-                                                    <th className="px-6 py-4 text-[12px] font-bold text-slate-400 uppercase tracking-wider">Title</th>
-                                                    <th className="px-6 py-4 text-[12px] font-bold text-slate-400 uppercase tracking-wider">Trigger Value</th>
-                                                    <th className="px-6 py-4 text-[12px] font-bold text-slate-400 uppercase tracking-wider">Last Work Order Created At</th>
-                                                    <th className="px-6 py-4 text-[12px] font-bold text-slate-400 uppercase tracking-wider">Date Created</th>
-                                                    <th className="px-6 py-4 w-12"></th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-slate-100 text-[14px]">
-                                                {displayTriggers.map((pm: any) => (
-                                                    <tr key={pm.id} className="hover:bg-transparent transition-colors">
-                                                        <td className="px-6 py-4 font-bold text-foreground">{pm.name}</td>
-                                                        <td className="px-6 py-4 text-slate-600 font-medium">{formatTriggerValue(pm)}</td>
-                                                        <td className="px-6 py-4 text-slate-600 font-medium">
-                                                            {pm.lastMeterReading !== null && pm.lastMeterReading !== undefined 
-                                                                ? `${pm.lastMeterReading} ${unit}` 
-                                                                : `-`}
-                                                        </td>
-                                                        <td className="px-6 py-4 text-slate-400 font-medium">{formatDate(pm.createdAt)}</td>
-                                                        <td className="px-6 py-4 text-right">
-                                                            <button className="text-slate-400 hover:text-slate-600">
-                                                                <MoreVertical className="w-4 h-4" />
-                                                            </button>
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
+                                <div className="space-y-5">
+                                    <Card title="Details">
+                                        <dl className="px-5 py-1 divide-y divide-border">
+                                            <DetailRow label="Unit">{unit}</DetailRow>
+                                            <DetailRow label="Read every">{frequencyDays > 0 ? plural(frequencyDays, 'day') : <NotSet />}</DetailRow>
+                                            {m.threshold != null && <DetailRow label="Alert limit">{formatNumber(m.threshold)} {unit}</DetailRow>}
+                                            <DetailRow label="Category">{m.category?.name || <NotSet />}</DetailRow>
+                                            <DetailRow label="Created">{formatDate(m.createdAt)}</DetailRow>
+                                        </dl>
+                                    </Card>
+
+                                    <Card title="Linked to">
+                                        <dl className="px-5 py-1 divide-y divide-border">
+                                            <DetailRow label="Asset">
+                                                {m.asset ? (
+                                                    <button onClick={() => goTo(`/assets/${m.assetId || m.asset.id}`)} className="inline-flex items-center gap-1 text-primary hover:underline text-right">
+                                                        {m.asset.name}
+                                                        <ExternalLink className="w-3 h-3 shrink-0" />
+                                                    </button>
+                                                ) : <NotSet />}
+                                            </DetailRow>
+                                            <DetailRow label="Location">
+                                                {location && locationId ? (
+                                                    <button onClick={() => goTo(`/locations/${locationId}`)} className="inline-flex items-center gap-1 text-primary hover:underline text-right">
+                                                        {location.name}
+                                                        <ExternalLink className="w-3 h-3 shrink-0" />
+                                                    </button>
+                                                ) : <NotSet />}
+                                            </DetailRow>
+                                            <DetailRow label="Assigned to">
+                                                {assigneeName ? (
+                                                    <span className="inline-flex items-center gap-2">
+                                                        <span className="w-6 h-6 rounded-full bg-muted text-foreground flex items-center justify-center text-[11px] font-semibold uppercase">
+                                                            {assigneeName[0]}
+                                                        </span>
+                                                        {assigneeName}
+                                                    </span>
+                                                ) : <NotSet>Unassigned</NotSet>}
+                                            </DetailRow>
+                                        </dl>
+                                    </Card>
                                 </div>
                             </div>
-                        ) : (() => {
-                            // Format table date exactly as 05/18/26 - 09:16:26 AM
-                            const formatReadingDate = (dateStr: string) => {
-                                const d = new Date(dateStr);
-                                if (isNaN(d.getTime())) return '';
-                                const mm = String(d.getMonth() + 1).padStart(2, '0');
-                                const dd = String(d.getDate()).padStart(2, '0');
-                                const yy = String(d.getFullYear()).slice(-2);
-                                let hours = d.getHours();
-                                const minutes = String(d.getMinutes()).padStart(2, '0');
-                                const seconds = String(d.getSeconds()).padStart(2, '0');
-                                const ampm = hours >= 12 ? 'AM' : 'PM';
-                                hours = hours % 12;
-                                hours = hours ? hours : 12;
-                                const hh = String(hours).padStart(2, '0');
-                                return `${mm}/${dd}/${yy} - ${hh}:${minutes}:${seconds} ${ampm}`;
-                            };
-
-                            // High-fidelity fallback readings data from mockup (May 11 to May 18)
-                            const mockReadings = [
-                                { id: 'mock-1', value: 81, createdAt: '2026-05-18T09:16:26.548Z', recordedBy: { user: { name: 'telecast r r' } } },
-                                { id: 'mock-2', value: 78, createdAt: '2026-05-17T09:16:26.548Z', recordedBy: { user: { name: 'telecast r r' } } },
-                                { id: 'mock-3', value: 78, createdAt: '2026-05-16T03:46:26.548Z', recordedBy: { user: { name: 'telecast r r' } } },
-                                { id: 'mock-4', value: 74, createdAt: '2026-05-15T09:16:26.548Z', recordedBy: { user: { name: 'telecast r r' } } },
-                                { id: 'mock-5', value: 75, createdAt: '2026-05-14T09:16:26.548Z', recordedBy: { user: { name: 'telecast r r' } } },
-                                { id: 'mock-6', value: 76, createdAt: '2026-05-13T09:16:26.548Z', recordedBy: { user: { name: 'telecast r r' } } },
-                                { id: 'mock-7', value: 75, createdAt: '2026-05-12T09:16:26.548Z', recordedBy: { user: { name: 'telecast r r' } } },
-                                { id: 'mock-8', value: 75, createdAt: '2026-05-11T09:16:26.548Z', recordedBy: { user: { name: 'telecast r r' } } },
-                            ];
-                            const actualReadings = displayMeter.readings || [];
-                            const readingsToUse = actualReadings.length > 0 ? actualReadings : mockReadings;
-
-                            // Sort chronologically for the chart
-                            const chartReadings = [...readingsToUse].sort(
-                                (a: any, b: any) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-                            );
-                            
-                            const chartData = chartReadings.map((r: any) => {
-                                const d = new Date(r.createdAt);
-                                const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-                                const timeStr = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-                                return {
-                                    name: `${dateStr}, ${timeStr}`,
-                                    value: Number(r.value),
-                                    isoDate: r.createdAt,
-                                };
-                            });
-
-                            // Tooltip for the Recharts line chart matching screenshot tooltip styling
-                            const CustomTooltip = ({ active, payload }: any) => {
-                                if (active && payload && payload.length) {
-                                    const data = payload[0].payload;
-                                    return (
-                                        <div className="bg-card border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.06)] rounded-xl px-4 py-3 select-none text-[12px] flex flex-col gap-1.5 pointer-events-none">
-                                            <p className="text-muted-foreground font-mono tracking-tight text-[11px]">{formatReadingDate(data.isoDate)}</p>
-                                            <p className="font-bold text-primary text-[13px]">{data.value} {unit}</p>
-                                        </div>
-                                    );
-                                }
-                                return null;
-                            };
-
-                            return (
-                                <div className="space-y-6 animate-in fade-in duration-300">
-                                    {/* Line Chart Card */}
-                                    <div className="bg-card p-6 rounded-2xl border border-slate-200/60 shadow-xs relative overflow-hidden select-none">
-                                        <div className="text-[13px] font-bold text-slate-400 uppercase tracking-wider mb-5">
-                                            Reading History ({unit})
-                                        </div>
-                                        <div className="h-[280px] w-full">
-                                            <ResponsiveContainer width="100%" height="100%">
-                                                <LineChart data={chartData} margin={{ top: 10, right: 30, left: 10, bottom: 5 }}>
-                                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                                                    <XAxis 
-                                                        dataKey="name" 
-                                                        axisLine={false} 
-                                                        tickLine={false} 
-                                                        tick={{ fontSize: 11, fill: '#94A3B8', fontWeight: 500 }} 
-                                                        dy={10}
-                                                    />
-                                                    <YAxis 
-                                                        axisLine={false} 
-                                                        tickLine={false} 
-                                                        tick={{ fontSize: 11, fill: '#94A3B8', fontWeight: 500 }} 
-                                                        dx={-10}
-                                                        domain={['auto', 'auto']}
-                                                    />
-                                                    <ChartTooltip content={<CustomTooltip />} cursor={{ stroke: '#E2E8F0', strokeWidth: 1 }} />
-                                                    <Line 
-                                                        type="linear" 
-                                                        dataKey="value" 
-                                                        stroke="#2563eb" // Royal Blue to match the screenshot exactly
-                                                        strokeWidth={1.5} 
-                                                        dot={{ r: 3, fill: '#2563eb', strokeWidth: 0 }} 
-                                                        activeDot={{ r: 5, fill: '#2563eb', stroke: '#FFFFFF', strokeWidth: 2 }} 
-                                                    />
-                                                </LineChart>
-                                            </ResponsiveContainer>
-                                        </div>
+                        </div>
+                    ) : (
+                        <div className="space-y-5">
+                            <Card title={`Readings over time (${unit})`}>
+                                {chartData.length > 1 ? (
+                                    <div className="h-[280px] w-full px-3 py-4">
+                                        <ResponsiveContainer width="100%" height="100%">
+                                            <LineChart data={chartData} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
+                                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border, #E2E8F0)" />
+                                                <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94A3B8' }} minTickGap={24} />
+                                                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#94A3B8' }} domain={['auto', 'auto']} width={56} />
+                                                <ChartTooltip
+                                                    cursor={{ stroke: '#E2E8F0', strokeWidth: 1 }}
+                                                    content={({ active, payload }: any) =>
+                                                        active && payload?.length ? (
+                                                            <div className="bg-card border border-border shadow-md rounded-md px-3 py-2 text-[12px]">
+                                                                <p className="text-muted-foreground">{formatDate(payload[0].payload.at, 'MMM d, yyyy h:mm a')}</p>
+                                                                <p className="font-semibold text-foreground">{formatNumber(payload[0].payload.value)} {unit}</p>
+                                                            </div>
+                                                        ) : null
+                                                    }
+                                                />
+                                                <Line type="linear" dataKey="value" stroke="#2563eb" strokeWidth={1.5} dot={{ r: 3, fill: '#2563eb', strokeWidth: 0 }} activeDot={{ r: 5 }} />
+                                            </LineChart>
+                                        </ResponsiveContainer>
                                     </div>
+                                ) : (
+                                    <div className="py-10 flex flex-col items-center text-center">
+                                        <BarChart3 className="w-6 h-6 text-muted-foreground mb-2" />
+                                        <p className="text-[13px] text-muted-foreground">The chart appears once there are at least two readings.</p>
+                                    </div>
+                                )}
+                            </Card>
 
-                                    {/* Readings List Table */}
-                                    <div className="bg-card border border-slate-200/60 rounded-2xl overflow-hidden shadow-xs">
-                                        <table className="w-full text-left border-collapse">
+                            <Card
+                                title="All readings"
+                                count={readings.length}
+                                action={selectedReadingIds.length > 0 && (
+                                    <button
+                                        onClick={() => {
+                                            if (window.confirm(`Delete ${plural(selectedReadingIds.length, 'reading')}?`)) {
+                                                bulkDeleteReadingsMutation.mutate(selectedReadingIds);
+                                            }
+                                        }}
+                                        disabled={bulkDeleteReadingsMutation.isPending}
+                                        className="h-7 px-2.5 flex items-center gap-1 rounded-md border border-rose-200 text-[12px] font-medium text-rose-600 hover:bg-rose-50 disabled:opacity-50"
+                                    >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                        Delete selected ({selectedReadingIds.length})
+                                    </button>
+                                )}
+                            >
+                                {isLoading ? (
+                                    <Empty>Loading readings...</Empty>
+                                ) : readings.length === 0 ? (
+                                    <Empty>No readings yet. Use “Add reading” to log the first one.</Empty>
+                                ) : (
+                                    <div className="overflow-x-auto">
+                                        <table className="w-full">
                                             <thead>
-                                                <tr className="bg-transparent border-b border-slate-100">
-                                                    <th className="px-6 py-4 w-12 text-center">
-                                                        <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary cursor-pointer" />
+                                                <tr className="border-b border-border">
+                                                    <th className="pl-5 pr-2 py-2 w-8 text-left">
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={allSelected}
+                                                            onChange={() => setSelectedReadingIds(allSelected ? [] : readings.map((r) => r.id))}
+                                                            className="w-4 h-4 rounded border-border accent-primary cursor-pointer"
+                                                            title="Select all"
+                                                        />
                                                     </th>
-                                                    <th className="px-6 py-4 text-[12px] font-bold text-slate-400 uppercase tracking-wider">Meter Reading</th>
-                                                    <th className="px-6 py-4 text-[12px] font-bold text-slate-400 uppercase tracking-wider">Date</th>
-                                                    <th className="px-6 py-4 text-[12px] font-bold text-slate-400 uppercase tracking-wider">Created By</th>
-                                                    <th className="px-6 py-4 w-12"></th>
+                                                    <th className={th}>Reading</th>
+                                                    <th className={th}>Date</th>
+                                                    <th className={th}>Recorded by</th>
+                                                    {hasNotes && <th className={th}>Note</th>}
+                                                    <th className="w-10" />
                                                 </tr>
                                             </thead>
-                                            <tbody className="divide-y divide-slate-100 text-[14px]">
-                                                {isLoading ? (
-                                                    <tr>
-                                                        <td colSpan={5} className="px-6 py-8 text-center text-sm text-slate-400 font-medium">Loading readings...</td>
-                                                    </tr>
-                                                ) : readingsToUse.length > 0 ? (
-                                                    readingsToUse.map((reading: any) => (
-                                                        <tr key={reading.id} className="hover:bg-transparent transition-colors">
-                                                            <td className="px-6 py-4 w-12 text-center">
-                                                                <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary cursor-pointer" />
+                                            <tbody className="divide-y divide-border">
+                                                {readings.map((r) => {
+                                                    const isSelected = selectedReadingIds.includes(r.id);
+                                                    return (
+                                                        <tr key={r.id} className={cn('hover:bg-muted/30', isSelected && 'bg-primary/5')}>
+                                                            <td className="pl-5 pr-2 py-2.5">
+                                                                <input
+                                                                    type="checkbox"
+                                                                    checked={isSelected}
+                                                                    onChange={() => setSelectedReadingIds(prev => prev.includes(r.id) ? prev.filter(id => id !== r.id) : [...prev, r.id])}
+                                                                    className="w-4 h-4 rounded border-border accent-primary cursor-pointer"
+                                                                />
                                                             </td>
-                                                            <td className="px-6 py-4 text-foreground/90 font-bold">
-                                                                {reading.value} {unit}
-                                                            </td>
-                                                            <td className="px-6 py-4 text-slate-600 font-medium">
-                                                                {formatReadingDate(reading.createdAt)}
-                                                            </td>
-                                                            <td className="px-6 py-4">
-                                                                <div className="flex items-center gap-3">
-                                                                    <div className="w-7 h-7 rounded-full bg-muted text-slate-600 border border-slate-200/50 flex items-center justify-center font-bold text-[11px] uppercase">
-                                                                        {reading.recordedBy?.user?.name?.[0] || 'S'}
-                                                                    </div>
-                                                                    <span className="text-[14px] text-slate-600 font-medium">
-                                                                        {reading.recordedBy?.user?.name || 'System'}
-                                                                    </span>
-                                                                </div>
-                                                            </td>
-                                                            <td className="px-6 py-4 text-right">
-                                                                <button className="text-slate-400 hover:text-slate-600">
-                                                                    <MoreHorizontal className="w-4 h-4" />
+                                                            <td className={cn(td, 'font-medium whitespace-nowrap')}>{formatNumber(r.value)} {unit}</td>
+                                                            <td className={cn(td, 'whitespace-nowrap')}>{formatDate(r.createdAt, 'MMM d, yyyy h:mm a')}</td>
+                                                            <td className={td}>{recordedBy(r) || <NotSet>Not recorded</NotSet>}</td>
+                                                            {hasNotes && <td className={cn(td, 'text-muted-foreground')}>{r.notes || ''}</td>}
+                                                            <td className="px-3 text-right">
+                                                                <button
+                                                                    onClick={() => {
+                                                                        if (window.confirm(`Delete the reading of ${formatNumber(r.value)} ${unit}?`)) {
+                                                                            deleteReadingMutation.mutate(r.id);
+                                                                        }
+                                                                    }}
+                                                                    className="p-1.5 rounded-md text-muted-foreground hover:text-rose-600 hover:bg-rose-50"
+                                                                    title="Delete reading"
+                                                                >
+                                                                    <Trash2 className="w-3.5 h-3.5" />
                                                                 </button>
                                                             </td>
                                                         </tr>
-                                                    ))
-                                                ) : (
-                                                    <tr>
-                                                        <td colSpan={5} className="px-6 py-16 text-center">
-                                                            <div className="flex flex-col items-center">
-                                                                <BarChart3 className="w-9 h-9 text-slate-300 mb-3.5" />
-                                                                <h4 className="text-[14px] font-bold text-foreground">No Readings Yet</h4>
-                                                                <p className="text-[13px] text-slate-400 mt-1 font-medium">Log a reading to start tracking this meter.</p>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                )}
+                                                    );
+                                                })}
                                             </tbody>
                                         </table>
                                     </div>
-                                </div>
-                            );
-                        })()}
-                    </div>
-
-                    {/* Right Persistent Sidebar */}
-                    <div className="w-[380px] bg-card border-l border-slate-200/60 flex flex-col p-8 shrink-0 relative overflow-y-auto select-none">
-                        <div className="space-y-7">
-                            <div className="space-y-2">
-                                <span className="text-[12px] font-bold text-slate-400 uppercase tracking-wider block">Asset</span>
-                                <span className="text-[14px] font-bold text-foreground block hover:text-primary cursor-pointer transition-colors">
-                                    {displayMeter.asset?.name || 'TRANE HVAC Suite B'}
-                                </span>
-                            </div>
-
-                            <div className="space-y-2">
-                                <span className="text-[12px] font-bold text-slate-400 uppercase tracking-wider block">Location</span>
-                                <span className="text-[14px] font-bold text-foreground block hover:text-primary cursor-pointer transition-colors">
-                                    {displayMeter.location?.name || displayMeter.asset?.location?.name || 'Suite B'}
-                                </span>
-                            </div>
-
-                            <div className="space-y-3">
-                                <span className="text-[12px] font-bold text-slate-400 uppercase tracking-wider block">Assigned To</span>
-                                <div className="flex items-center gap-3">
-                                    <div className="w-9 h-9 rounded-full bg-amber-100 text-amber-800 border border-amber-200/30 flex items-center justify-center font-bold text-[13px] uppercase">
-                                        {displayMeter.assignedTo?.user?.name?.[0] || 'T'}
-                                    </div>
-                                    <span className="text-[14px] font-bold text-foreground">
-                                        {displayMeter.assignedTo?.user?.name || 'telecast r r'}
-                                    </span>
-                                </div>
-                            </div>
+                                )}
+                            </Card>
                         </div>
-                    </div>
+                    )}
                 </div>
             </motion.div>
 
-            {/* Modals & Popups overlays */}
             <AnimatePresence>
                 {isEditModalOpen && (
-                    <EditMeterModal 
-                        isOpen={isEditModalOpen}
-                        onClose={() => setIsEditModalOpen(false)}
-                        meter={displayMeter}
-                    />
+                    <EditMeterModal isOpen={isEditModalOpen} onClose={() => setIsEditModalOpen(false)} meter={m} />
                 )}
             </AnimatePresence>
 
@@ -530,74 +600,93 @@ export const MeterInspector = ({ meter, onClose }: MeterInspectorProps) => {
                             setIsCreateTriggerOpen(false);
                             queryClient.invalidateQueries({ queryKey: ['pm-schedules'] });
                         }}
-                        meter={displayMeter}
+                        meter={m}
                     />
                 )}
             </AnimatePresence>
 
-            {/* Add Reading sleek modal overlay */}
+            {/* Add reading dialog */}
             <AnimatePresence>
                 {isAddingReading && (
-                    <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-[2000] flex items-center justify-center p-4">
+                    <div className="fixed inset-0 bg-black/40 z-[2000] flex items-center justify-center p-4">
                         <motion.div
-                            initial={{ opacity: 0, scale: 0.95 }}
+                            initial={{ opacity: 0, scale: 0.98 }}
                             animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.95 }}
-                            className="bg-card rounded-2xl p-6 border border-border shadow-xl w-full max-w-[420px] space-y-5"
+                            exit={{ opacity: 0, scale: 0.98 }}
+                            className="bg-card rounded-xl border border-border shadow-xl w-full max-w-[420px]"
                         >
-                            <div className="flex items-center justify-between">
-                                <h4 className="text-[15px] font-bold text-foreground">Log New Reading</h4>
-                                <button onClick={() => setIsAddingReading(false)} className="text-slate-400 hover:text-slate-600 transition-colors">
-                                    <X className="w-5 h-5" />
+                            <div className="px-5 py-4 border-b border-border flex items-start justify-between gap-3">
+                                <div>
+                                    <h4 className="text-[16px] font-semibold text-foreground">Add reading</h4>
+                                    <p className="text-[13px] text-muted-foreground mt-0.5">
+                                        Current: {lastReading ? `${formatNumber(currentValue)} ${unit}` : 'no readings yet'}
+                                    </p>
+                                </div>
+                                <button onClick={() => setIsAddingReading(false)} className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted" title="Close">
+                                    <X className="w-4 h-4" />
                                 </button>
                             </div>
-                            <div className="space-y-5">
-                                <div className="flex items-center p-1 bg-muted rounded-xl">
-                                    <button
-                                        onClick={() => setReadingMode('TOTAL')}
-                                        className={`flex-1 py-1.5 text-[12px] font-bold rounded-lg transition-all ${readingMode === 'TOTAL' ? 'bg-white shadow-sm text-slate-800' : 'text-slate-500 hover:text-slate-700'}`}
-                                    >
-                                        Total Reading
-                                    </button>
-                                    <button
-                                        onClick={() => setReadingMode('ADDED')}
-                                        className={`flex-1 py-1.5 text-[12px] font-bold rounded-lg transition-all ${readingMode === 'ADDED' ? 'bg-white shadow-sm text-slate-800' : 'text-slate-500 hover:text-slate-700'}`}
-                                    >
-                                        Amount Added
-                                    </button>
+
+                            <div className="px-5 py-4 space-y-4">
+                                <div className="flex items-center p-0.5 bg-muted rounded-md">
+                                    {(['TOTAL', 'ADDED'] as const).map((mode) => (
+                                        <button
+                                            key={mode}
+                                            onClick={() => setReadingMode(mode)}
+                                            className={cn(
+                                                'flex-1 py-1.5 text-[12px] font-medium rounded',
+                                                readingMode === mode ? 'bg-card shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'
+                                            )}
+                                        >
+                                            {mode === 'TOTAL' ? 'Meter shows' : 'Amount added'}
+                                        </button>
+                                    ))}
                                 </div>
-                                
+
                                 <div className="space-y-1.5">
-                                    <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
-                                        {readingMode === 'TOTAL' ? `New Total Value (${unit})` : `Amount to Add (${unit})`}
+                                    <label className="text-[12px] font-medium text-muted-foreground block">
+                                        {readingMode === 'TOTAL' ? `Value on the meter (${unit})` : `Amount since last reading (${unit})`}
                                     </label>
-                                    <div className="relative">
-                                        <input 
-                                            type="number" 
-                                            value={newReadingValue}
-                                            onChange={(e) => setNewReadingValue(e.target.value === '' ? '' : Number(e.target.value))}
-                                            className="w-full h-11 px-4 bg-muted/50 border border-border rounded-xl text-[14px] font-bold text-slate-800 focus:outline-none focus:border-primary/80 focus:ring-1 focus:ring-primary focus:bg-card transition-all pr-12"
-                                            placeholder={`Enter value...`}
-                                            autoFocus
-                                        />
-                                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[12px] font-bold text-slate-400 uppercase select-none">{unit.slice(0, 4)}</span>
-                                    </div>
+                                    <input
+                                        type="number"
+                                        value={newReadingValue}
+                                        onChange={(e) => setNewReadingValue(e.target.value === '' ? '' : Number(e.target.value))}
+                                        onKeyDown={(e) => { if (e.key === 'Enter' && !readingTooLow) handleLogReading(); }}
+                                        className="w-full h-9 px-3 bg-card border border-border rounded-md text-[13px] text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                                        placeholder="0"
+                                        autoFocus
+                                    />
+                                    {readingMode === 'ADDED' && newTotal !== null && (
+                                        <p className="text-[12px] text-muted-foreground">New total: {formatNumber(newTotal)} {unit}</p>
+                                    )}
+                                    {readingTooLow && (
+                                        <p className="text-[12px] text-rose-600">The new reading can't be lower than the current {formatNumber(currentValue)} {unit}.</p>
+                                    )}
                                 </div>
-                                <div className="flex items-center gap-3 pt-2">
-                                    <button 
-                                        onClick={() => setIsAddingReading(false)}
-                                        className="flex-1 h-11 border border-border rounded-xl text-[13px] font-bold text-slate-600 hover:bg-muted/50 transition-colors"
-                                    >
-                                        Cancel
-                                    </button>
-                                    <button 
-                                        onClick={handleLogReading}
-                                        disabled={addReadingMutation.isPending || newReadingValue === ''}
-                                        className="flex-1 h-11 bg-primary text-white rounded-xl text-[13px] font-bold hover:bg-primary/90 transition-colors disabled:opacity-50 shadow-sm"
-                                    >
-                                        {addReadingMutation.isPending ? 'Saving...' : 'Save Reading'}
-                                    </button>
+
+                                <div className="space-y-1.5">
+                                    <label className="text-[12px] font-medium text-muted-foreground block">Note (optional)</label>
+                                    <input
+                                        type="text"
+                                        value={readingNote}
+                                        onChange={(e) => setReadingNote(e.target.value)}
+                                        className="w-full h-9 px-3 bg-card border border-border rounded-md text-[13px] text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                                        placeholder="e.g. read after shift change"
+                                    />
                                 </div>
+                            </div>
+
+                            <div className="px-5 py-3 border-t border-border flex items-center justify-end gap-2">
+                                <button onClick={() => setIsAddingReading(false)} className={outlineButton}>
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={handleLogReading}
+                                    disabled={addReadingMutation.isPending || newTotal === null || readingTooLow}
+                                    className={cn(primaryButton, 'disabled:opacity-50')}
+                                >
+                                    {addReadingMutation.isPending ? 'Saving...' : 'Save reading'}
+                                </button>
                             </div>
                         </motion.div>
                     </div>
@@ -606,4 +695,3 @@ export const MeterInspector = ({ meter, onClose }: MeterInspectorProps) => {
         </motion.div>
     );
 };
-

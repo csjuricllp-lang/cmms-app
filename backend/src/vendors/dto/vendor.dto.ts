@@ -6,16 +6,22 @@ import {
   IsNumber,
   IsBoolean,
   IsArray,
+  IsInt,
+  Min,
+  MaxLength,
+  ValidateIf,
 } from 'class-validator';
 
 export class CreateVendorDto {
   @IsString()
   @IsNotEmpty()
+  @MaxLength(200)
   name: string;
 
+  // Blank means "no email" (stored as null); anything else must be an address.
+  @ValidateIf((o) => o.email != null && String(o.email).trim() !== '')
   @IsEmail()
-  @IsOptional()
-  email?: string;
+  email?: string | null;
 
   @IsString()
   @IsOptional()
@@ -42,8 +48,19 @@ export class CreateVendorDto {
   description?: string;
 
   @IsNumber()
+  @Min(0)
   @IsOptional()
-  hourlyRate?: number;
+  hourlyRate?: number | null;
+
+  @IsInt()
+  @Min(0)
+  @IsOptional()
+  slaResponseHours?: number | null;
+
+  @IsInt()
+  @Min(0)
+  @IsOptional()
+  slaResolutionHours?: number | null;
 
   @IsBoolean()
   @IsOptional()
@@ -52,6 +69,10 @@ export class CreateVendorDto {
   @IsBoolean()
   @IsOptional()
   isFavorite?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  isPreferred?: boolean;
 
   @IsString()
   @IsOptional()
@@ -67,7 +88,8 @@ export class CreateVendorDto {
   @IsOptional()
   services?: string[];
 
-  @IsNumber()
+  @IsInt()
+  @Min(0)
   @IsOptional()
   serviceRadius?: number;
 
@@ -84,11 +106,13 @@ export class CreateVendorDto {
 export class UpdateVendorDto {
   @IsString()
   @IsOptional()
+  @MaxLength(200)
   name?: string;
 
+  // Blank means "no email" (stored as null); anything else must be an address.
+  @ValidateIf((o) => o.email != null && String(o.email).trim() !== '')
   @IsEmail()
-  @IsOptional()
-  email?: string;
+  email?: string | null;
 
   @IsString()
   @IsOptional()
@@ -115,8 +139,19 @@ export class UpdateVendorDto {
   description?: string;
 
   @IsNumber()
+  @Min(0)
   @IsOptional()
-  hourlyRate?: number;
+  hourlyRate?: number | null;
+
+  @IsInt()
+  @Min(0)
+  @IsOptional()
+  slaResponseHours?: number | null;
+
+  @IsInt()
+  @Min(0)
+  @IsOptional()
+  slaResolutionHours?: number | null;
 
   @IsBoolean()
   @IsOptional()
@@ -125,6 +160,10 @@ export class UpdateVendorDto {
   @IsBoolean()
   @IsOptional()
   isFavorite?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  isPreferred?: boolean;
 
   @IsString()
   @IsOptional()
@@ -140,7 +179,8 @@ export class UpdateVendorDto {
   @IsOptional()
   services?: string[];
 
-  @IsNumber()
+  @IsInt()
+  @Min(0)
   @IsOptional()
   serviceRadius?: number;
 
@@ -152,4 +192,22 @@ export class UpdateVendorDto {
 
   @IsOptional()
   certifications?: any;
+}
+
+export class SetVendorLocationsDto {
+  @IsArray()
+  @IsString({ each: true })
+  locationIds: string[];
+}
+
+export class ContactVendorDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(200)
+  subject: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(5000)
+  message: string;
 }

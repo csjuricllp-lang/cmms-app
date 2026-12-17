@@ -28,12 +28,13 @@ export class InventoryService {
     referenceId?: string,
     reason?: string,
     isAllocated?: boolean,
+    txClient?: any,
   ) {
     const userId = TenancyContext.userOrgId || '';
     const organizationId = TenancyContext.organizationId || '';
 
     try {
-      return await this.prisma.$transaction(async (tx) => {
+      const executeLogic = async (tx: any) => {
         const allocationUpdate = isAllocated
           ? { allocatedQuantity: { decrement: Math.abs(quantityDelta) } }
           : {};
@@ -54,7 +55,9 @@ export class InventoryService {
           });
 
           if (updateResult.count === 0) {
-            const part = await tx.part.findFirst({ where: { id: partId, organizationId } });
+            const part = await tx.part.findFirst({
+              where: { id: partId, organizationId },
+            });
             if (!part) throw new NotFoundException('Part not found');
             throw new BadRequestException(
               `Insufficient stock for ${part.name}. Available: ${part.quantity}, requested change: ${quantityDelta}.`,
@@ -96,7 +99,7 @@ export class InventoryService {
         });
 
         // CTO Governance: Global Audit Log
-        await (tx as any).auditLog
+        await tx.auditLog
           .create({
             data: {
               action: `INVENTORY_${type}`,
@@ -108,7 +111,9 @@ export class InventoryService {
               newData: { quantity: updatedPart.quantity },
             },
           })
-          .catch((e: Error) => this.logger.warn(`Failed to create CTO audit log: ${e.message}`));
+          .catch((e: Error) =>
+            this.logger.warn(`Failed to create CTO audit log: ${e.message}`),
+          );
 
         // 5. Trigger Low Stock Check Check (Background)
         if (updatedPart.quantity <= updatedPart.minQuantity) {
@@ -121,9 +126,18 @@ export class InventoryService {
         }
 
         return { newTx, updatedPart };
-      });
+      };
+
+      if (txClient) {
+        return await executeLogic(txClient);
+      } else {
+        return await this.prisma.$transaction(executeLogic);
+      }
     } catch (error) {
-      this.logger.error(`Error adjusting stock for part ${partId}: ${error.message}`, error.stack);
+      this.logger.error(
+        `Error adjusting stock for part ${partId}: ${error.message}`,
+        error.stack,
+      );
       throw error;
     }
   }
@@ -131,8 +145,9 @@ export class InventoryService {
   /**
    * Recalculates total parts cost for a Work Order
    */
-  async recalculateWorkOrderPartsCost(workOrderId: string) {
-    const parts = await this.prisma.workOrderPart.findMany({
+  async recalculateWorkOrderPartsCost(workOrderId: string, txClient?: any) {
+    const db = txClient || this.prisma;
+    const parts = await db.workOrderPart.findMany({
       where: { workOrderId },
     });
 
@@ -141,14 +156,24 @@ export class InventoryService {
       new Prisma.Decimal(0),
     );
 
-    await this.prisma.workOrder.update({
+    const wo = await db.workOrder.findUnique({
       where: { id: workOrderId },
-      data: { partsCost: totalCost },
+      select: { laborCost: true, additionalCost: true },
+    });
+    const totalCostAll = totalCost
+      .plus(new Prisma.Decimal(wo?.laborCost || 0))
+      .plus(new Prisma.Decimal(wo?.additionalCost || 0));
+
+    await db.workOrder.update({
+      where: { id: workOrderId },
+      data: {
+        partsCost: totalCost,
+        totalCost: totalCostAll,
+      },
     });
 
-    // Note: Re-calculating workOrder.totalCost can also be done here or via events
     this.logger.log(
-      `Recalculated parts cost for WO ${workOrderId}: $${totalCost}`,
+      `Recalculated parts cost for WO ${workOrderId}: $${totalCost}, totalCost: $${totalCostAll}`,
     );
     return totalCost;
   }
@@ -161,7 +186,9 @@ export class InventoryService {
     const organizationId = TenancyContext.organizationId || '';
 
     return this.prisma.$transaction(async (tx) => {
-      const part = await tx.part.findFirst({ where: { id: partId, organizationId } });
+      const part = await tx.part.findFirst({
+        where: { id: partId, organizationId },
+      });
       if (!part) throw new NotFoundException('Part not found');
 
       const available = part.quantity - part.allocatedQuantity;

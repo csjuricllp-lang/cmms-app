@@ -3,6 +3,7 @@ import { Job } from 'bullmq';
 import { Logger } from '@nestjs/common';
 import { FilesService } from '../../files/files.service';
 import { PrismaService } from '../../prisma/prisma.service';
+import { TenancyContext } from '../../common/tenancy.context';
 import * as fs from 'fs';
 
 @Processor('uploads')
@@ -18,7 +19,17 @@ export class UploadsQueueProcessor extends WorkerHost {
 
   async process(job: Job<any, any, string>): Promise<any> {
     this.logger.log(`Processing upload job ${job.id}`);
-    const { filePath, originalname, mimetype, size, folder, entityType, entityId, userId } = job.data;
+    const {
+      filePath,
+      originalname,
+      mimetype,
+      size,
+      folder,
+      entityType,
+      entityId,
+      userId,
+      organizationId,
+    } = job.data;
 
     try {
       // Ensure the temp file exists
@@ -30,16 +41,23 @@ export class UploadsQueueProcessor extends WorkerHost {
       const buffer = fs.readFileSync(filePath);
 
       // Upload it properly using FilesService
-      const uploadedPath = await this.filesService.uploadBuffer(buffer, originalname, mimetype, folder || 'offline-uploads');
+      const uploadedPath = await this.filesService.uploadBuffer(
+        buffer,
+        originalname,
+        mimetype,
+        folder || 'offline-uploads',
+      );
 
       this.logger.log(`Successfully processed offline upload: ${uploadedPath}`);
 
       // Link the uploaded file to the entity
       if (entityType === 'WorkOrder' && entityId) {
         if (!userId) {
-          this.logger.warn(`No userId provided for WorkOrderFile creation in job ${job.id}`);
+          this.logger.warn(
+            `No userId provided for WorkOrderFile creation in job ${job.id}`,
+          );
         }
-        
+
         await this.prisma.workOrderFile.create({
           data: {
             workOrderId: entityId,
@@ -48,9 +66,13 @@ export class UploadsQueueProcessor extends WorkerHost {
             mimeType: mimetype,
             size: size || buffer.length,
             uploadedById: userId || null,
+            organizationId:
+              organizationId || TenancyContext.organizationId || '',
           },
         });
-        this.logger.log(`Linked file ${uploadedPath.path} to WorkOrder ${entityId}`);
+        this.logger.log(
+          `Linked file ${uploadedPath.path} to WorkOrder ${entityId}`,
+        );
       }
 
       return { path: uploadedPath };

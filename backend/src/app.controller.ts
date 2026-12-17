@@ -25,7 +25,7 @@ export class AppController {
     const port = process.env.SMTP_PORT;
     const user = process.env.SMTP_USER;
     const pass = process.env.SMTP_PASS ? '***SET***' : 'MISSING';
-    
+
     let sendResult = 'Did not attempt';
     let errorMessage = null;
 
@@ -47,7 +47,8 @@ export class AppController {
         } as any);
 
         await transporter.sendMail({
-          from: process.env.SMTP_FROM || '"CMMS App Alert" <no-reply@example.com>',
+          from:
+            process.env.SMTP_FROM || '"CMMS App Alert" <no-reply@example.com>',
           to: 'nkdev26@gmail.com',
           subject: 'Diagnostic Test from Render',
           text: 'If you see this, the Render environment variables are working!',
@@ -58,14 +59,15 @@ export class AppController {
         errorMessage = e.message;
       }
     } else {
-      sendResult = 'Failed before trying because host or user is missing in process.env';
+      sendResult =
+        'Failed before trying because host or user is missing in process.env';
     }
 
     return {
       timestamp: new Date().toISOString(),
       renderEnvironmentVariables: { host, port, user, pass },
       testSendToNKDev26: sendResult,
-      exactError: errorMessage
+      exactError: errorMessage,
     };
   }
 }

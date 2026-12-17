@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery, keepPreviousData } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import { db, type WorkOrderSync } from '../lib/db';
+import { createOrQueueWorkOrder, isConnectionError, sendOrQueueChange, uploadOrQueueFile } from '../lib/offlineQueue';
 import toast from 'react-hot-toast';
 import { mapWorkOrder } from '../utils/workOrderMapper';
 import axios from 'axios';
@@ -27,12 +28,26 @@ export const useWorkOrders = (params?: {
     startDateStart?: string;
     startDateEnd?: string;
     category?: string;
+    createdAtStart?: string;
+    createdAtEnd?: string;
+    updatedAtStart?: string;
+    updatedAtEnd?: string;
+    completedAtStart?: string;
+    completedAtEnd?: string;
+    createdById?: string;
+    closedById?: string;
+    requestedById?: string;
+    hasParts?: string;
+    hasFiles?: string;
+    archived?: string;
+    jobType?: string;
+    progress?: string;
     enabled?: boolean;
 }) => {
     const queryClient = useQueryClient();
 
-    // Strip undefined values so React Query caching keys match perfectly with the prefetcher
-    const cleanParams = params ? Object.fromEntries(Object.entries(params).filter(([_, v]) => v !== undefined)) : undefined;
+    // Strip undefined values and internal query options so React Query caching keys match perfectly
+    const cleanParams = params ? Object.fromEntries(Object.entries(params).filter(([k, v]) => v !== undefined && k !== 'enabled')) : undefined;
 
     // Determine if we are doing a paginated server query or a full-sync fetch
     const isPaginated = !!(
@@ -54,14 +69,14 @@ export const useWorkOrders = (params?: {
         queryKey: ['work-orders', cleanParams],
         placeholderData: keepPreviousData,
         enabled: isQueryEnabled,
+        networkMode: 'always', // falls back to the local copy when offline
         queryFn: async () => {
             try {
                 // Try to get fresh data from server
                 let fetchParams: any = { ...params };
+                delete fetchParams.enabled;
                 if (!isPaginated) {
-                    const thirtyDaysAgo = new Date();
-                    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-                    fetchParams.createdAtStart = thirtyDaysAgo.toISOString();
+                    fetchParams.limit = 1000;
                 }
                 const response = await api.get('/work-orders', { params: fetchParams });
                 
@@ -86,8 +101,10 @@ export const useWorkOrders = (params?: {
                 if (!isPaginated) {
                     // Chunk the writes to avoid blocking the main thread
                     const chunkSize = 100;
+                    const dirtyItems = await db.workOrders.where('isDirty').equals(1).toArray();
+                    const dirtyMap = new Map(dirtyItems.map(d => [d.id, d]));
                     for (let i = 0; i < mappedData.length; i += chunkSize) {
-                        const chunk = mappedData.slice(i, i + chunkSize);
+                        const chunk = mappedData.slice(i, i + chunkSize).map(item => dirtyMap.has(item.id) ? { ...item, ...dirtyMap.get(item.id) } : item);
                         await db.workOrders.bulkPut(chunk);
                         // Brief pause to allow UI to breathe
                         await new Promise(resolve => setTimeout(resolve, 0));
@@ -121,16 +138,23 @@ export const useWorkOrders = (params?: {
                         const matchesTitle = wo.title?.toLowerCase().includes(searchLower);
                         const matchesDesc = wo.description?.toLowerCase().includes(searchLower);
                         const matchesCategory = wo.category?.toLowerCase().includes(searchLower);
-                        const matchesAsset = wo.assetName?.toLowerCase().includes(searchLower);
-                        const matchesLocation = wo.locationName?.toLowerCase().includes(searchLower);
-                        const matchesAssignee = wo.assignee?.toLowerCase().includes(searchLower);
+                        const matchesAsset = (wo.assetName || wo.asset?.name || wo.asset?.serialNumber || wo.asset?.model || wo.asset?.barCode)?.toLowerCase().includes(searchLower);
+                        const matchesLocation = (wo.locationName || wo.location?.name || wo.location?.address)?.toLowerCase().includes(searchLower);
+                        const matchesAssignee = (wo.assignee || wo.assignedTo?.name || wo.assignedTo?.email)?.toLowerCase().includes(searchLower);
+                        const matchesTeam = wo.assignedTeam?.name?.toLowerCase().includes(searchLower);
+                        const matchesPriority = wo.priority?.toLowerCase().includes(searchLower);
+                        const matchesStatus = (wo.status?.toLowerCase().includes(searchLower) || wo.customStatus?.label?.toLowerCase().includes(searchLower));
+                        const matchesProgress = wo.progress?.toLowerCase().includes(searchLower);
+                        const matchesNotes = (wo.resolutionNotes || wo.closeoutNotes || wo.deferredComments)?.toLowerCase().includes(searchLower);
+                        const matchesRequest = (wo.request?.requestNumber || wo.request?.title)?.toLowerCase().includes(searchLower);
+                        const matchesVendor = (wo.vendor?.name || wo.vendor?.companyName)?.toLowerCase().includes(searchLower);
                         
                         let matchesNumber = false;
                         if (matchNumber && !isNaN(Number(matchNumber))) {
-                            matchesNumber = String(wo.woNumber) === matchNumber;
+                            matchesNumber = String(wo.woNumber) === matchNumber || String(wo.workOrderNo) === matchNumber;
                         }
 
-                        return matchesTitle || matchesDesc || matchesCategory || matchesAsset || matchesLocation || matchesAssignee || matchesNumber;
+                        return matchesTitle || matchesDesc || matchesCategory || matchesAsset || matchesLocation || matchesAssignee || matchesTeam || matchesPriority || matchesStatus || matchesProgress || matchesNotes || matchesRequest || matchesVendor || matchesNumber;
                     });
                 }
 
@@ -140,10 +164,14 @@ export const useWorkOrders = (params?: {
                         if (s === 'OPEN') return 'Open';
                         if (s === 'IN_PROGRESS') return 'In Progress';
                         if (s === 'ON_HOLD') return 'On Hold';
+                        if (s === 'DEFERRED') return 'Deferred';
                         if (s === 'COMPLETED') return 'Complete';
                         if (s === 'PENDING_APPROVAL') return 'PENDING_APPROVAL';
                         return s;
                     });
+                    if (statuses.includes('On Hold') && !statuses.includes('Deferred')) {
+                        statuses.push('Deferred');
+                    }
                     mappedLocalData = mappedLocalData.filter(wo => statuses.includes(wo.status));
                 }
 
@@ -260,24 +288,16 @@ export const useWorkOrders = (params?: {
 
     // 2. UPDATE: Optimistic local update + queue for sync
     const updateStatus = useMutation({
-        mutationFn: async ({ id, status, resolutionNotes, rcaCode, onHoldReason }: { id: string; status: string; resolutionNotes?: string; rcaCode?: string; onHoldReason?: string }) => {
+        // Run without a connection too: React Query would otherwise hold it in memory only.
+        networkMode: 'always',
+        mutationFn: async ({ id, status, resolutionNotes, rcaCode, rootCauseCode, onHoldReason, signatureUrl }: { id: string; status: string; resolutionNotes?: string; rcaCode?: string; rootCauseCode?: string; onHoldReason?: string; signatureUrl?: string }) => {
             const updates: any = { status };
             if (resolutionNotes) updates.resolutionNotes = resolutionNotes;
-            if (rcaCode) updates.rcaCode = rcaCode;
+            if (rcaCode || rootCauseCode) updates.rootCauseCode = rcaCode || rootCauseCode;
             if (onHoldReason) updates.onHoldReason = onHoldReason;
+            if (signatureUrl) updates.signatureUrl = signatureUrl;
 
-            await db.workOrders.update(id, { ...updates, isDirty: 1 });
-            try {
-                const response = await api.patch(`/work-orders/${id}`, updates);
-                await db.workOrders.update(id, { isDirty: 0 });
-                return response.data;
-            } catch (error: any) {
-                if (error.response) {
-                    throw error;
-                }
-                console.log("Offline: Update saved locally and queued for sync.");
-                return { id, ...updates, offline: true };
-            }
+            return sendOrQueueChange({ workOrderId: id, method: 'patch', body: updates, local: updates });
         },
         onMutate: async (variables) => {
             await queryClient.cancelQueries({ queryKey: ['work-orders'] });
@@ -294,8 +314,13 @@ export const useWorkOrders = (params?: {
                 return oldData;
             });
         },
-        onSuccess: () => {
+        onSuccess: (_data, variables) => {
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['requests'] });
+            if (variables?.id) {
+                queryClient.invalidateQueries({ queryKey: ['work-orders', variables.id] });
+            }
         },
         onError: (error: any) => {
             const message = error.response?.data?.message || 'Failed to update status';
@@ -303,89 +328,86 @@ export const useWorkOrders = (params?: {
         }
     });
 
+    const updateProgress = useMutation({
+        networkMode: 'always',
+        mutationFn: async ({ id, progress }: { id: string; progress: string }) => {
+            return sendOrQueueChange({
+                workOrderId: id, method: 'patch', path: '/progress', body: { progress }, local: { progress },
+            });
+        },
+        onSuccess: (data, variables) => {
+            queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['requests'] });
+            if (variables?.id) {
+                queryClient.invalidateQueries({ queryKey: ['work-orders', variables.id] });
+            }
+            if (!data?.offline) toast.success(`Progress updated to ${variables.progress}`);
+        },
+        onError: (error: any) => {
+            const message = error.response?.data?.message || 'Failed to update progress';
+            toast.error(message);
+        }
+    });
+
     // 3. CREATE: Optimistic local add + queue for sync
     const createWorkOrder = useMutation({
-        mutationFn: async (newWo: any) => {
-            const id = crypto.randomUUID();
-            const tempWo = {
-                ...newWo,
-                id,
-                woNumber: 'PENDING',
-                status: 'OPEN',
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString(),
-                isDirty: 1,
-                isNew: 1
-            };
-
-            await db.workOrders.add(tempWo);
-
-            try {
-                const response = await api.post('/work-orders', newWo);
-                const serverWo = response.data;
-                const mappedWo = mapWorkOrder(serverWo);
-
-                await db.workOrders.delete(id);
-                await db.workOrders.put({
-                    ...mappedWo,
-                    isDirty: 0,
-                    isNew: 0
-                });
-                return mappedWo;
-            } catch (error: any) {
-                // If it's a handled server error (like 400), don't go offline. Throw it.
-                if (error.response) {
-                    throw error;
-                }
-                console.log("Offline: Work Order created locally and queued for sync.");
-                return tempWo;
-            }
-        },
+        networkMode: 'always',
+        mutationFn: (newWo: any) => createOrQueueWorkOrder(newWo),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
+        },
+        onError: (err: any) => {
+            const msg = err?.response?.data?.message || 'Failed to update schedule or assignment';
+            toast.error(msg);
+            queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
         },
     });
 
     // 4. ASSIGN & SCHEDULE: Update worker and date
     const updateAssignment = useMutation({
+        networkMode: 'always',
         mutationFn: async ({ id, assigneeId, startDate }: { id: string; assigneeId?: string | null; startDate?: string | null }) => {
             const updates: any = {};
             if (assigneeId !== undefined) updates.assignedToId = assigneeId;
             if (startDate !== undefined) updates.startDate = startDate;
 
-            await db.workOrders.update(id, { ...updates, isDirty: 1 });
-            try {
-                const response = await api.patch(`/work-orders/${id}`, updates);
-                await db.workOrders.update(id, { isDirty: 0 });
-                return response.data;
-            } catch {
-                console.log("Offline: Assignment saved locally.");
-                return { id, ...updates, offline: true };
-            }
+            return sendOrQueueChange({ workOrderId: id, method: 'patch', body: updates, local: updates });
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
+        },
+        onError: (err: any) => {
+            const msg = err?.response?.data?.message || 'Failed to update schedule or assignment';
+            toast.error(msg);
+            queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
         },
     });
 
     const completeLOTO = useMutation({
+        networkMode: 'always',
         mutationFn: async ({ workOrderId, data }: { workOrderId: string; data: any }) => {
-            const updates = { 
-                lotoAudit: data,
-                lotoVerified: true 
-            };
-            
-            await db.workOrders.update(workOrderId, { ...updates, isDirty: 1 });
-            try {
-                await api.post(`/work-orders/${workOrderId}/loto`, data);
-                await db.workOrders.update(workOrderId, { isDirty: 0 });
-            } catch {
-                console.log("Offline: LOTO Audit saved locally.");
-            }
+            return sendOrQueueChange({
+                workOrderId, method: 'post', path: '/loto', body: data,
+                local: { lotoAudit: data, lotoVerified: true },
+            });
         },
-        onSuccess: () => {
+        onSuccess: (result, variables) => {
+            queryClient.setQueryData(['work-orders', variables.workOrderId], (old: any) =>
+                old ? { ...old, lotoVerified: true, lotoAudit: variables.data } : old
+            );
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['work-orders', variables.workOrderId] });
+            if (!result?.offline) toast.success('LOTO Safety Verification Complete: Equipment Locked Out');
         },
+        onError: (err: any) => {
+            toast.error(err.response?.data?.message || 'Failed to complete LOTO audit');
+        }
     });
 
     const startTimer = useMutation({
@@ -397,6 +419,7 @@ export const useWorkOrders = (params?: {
             // Await the specific WO query invalidation to ensure UI doesn't re-enable before data is fresh
             await queryClient.invalidateQueries({ queryKey: ['work-orders', id] });
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
             toast.success('Timer started');
         },
         onError: () => {
@@ -412,6 +435,7 @@ export const useWorkOrders = (params?: {
         onSuccess: async (_, id) => {
             await queryClient.invalidateQueries({ queryKey: ['work-orders', id] });
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
             toast.success('Timer paused');
         },
         onError: () => {
@@ -426,6 +450,7 @@ export const useWorkOrders = (params?: {
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
             toast.success('Labor hours logged successfully');
         },
     });
@@ -437,6 +462,7 @@ export const useWorkOrders = (params?: {
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
             toast.success('Additional cost logged successfully');
         },
     });
@@ -447,7 +473,7 @@ export const useWorkOrders = (params?: {
             return response.data;
         },
         onMutate: async ({ workOrderId, status }) => {
-            const newStatus = status === 'APPROVED' ? 'COMPLETED' : 'IN_PROGRESS';
+            const newStatus = status === 'APPROVED' ? 'OPEN' : 'CANCELLED';
             await queryClient.cancelQueries({ queryKey: ['work-orders'] });
             queryClient.setQueriesData({ queryKey: ['work-orders'] }, (oldData: any) => {
                 if (!oldData) return oldData;
@@ -463,6 +489,7 @@ export const useWorkOrders = (params?: {
         },
         onSuccess: (_, { workOrderId }) => {
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
             queryClient.invalidateQueries({ queryKey: ['work-orders', workOrderId] });
             toast.success('Approval status updated successfully');
         },
@@ -492,6 +519,7 @@ export const useWorkOrders = (params?: {
         },
         onSuccess: (_, { workOrderId, status }) => {
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
             queryClient.invalidateQueries({ queryKey: ['work-orders', workOrderId] });
             if (status === 'CLOSED') {
                 toast.success('Work order successfully reviewed and closed');
@@ -512,6 +540,7 @@ export const useWorkOrders = (params?: {
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
             queryClient.invalidateQueries({ queryKey: ['parts'] });
             queryClient.invalidateQueries({ queryKey: ['inventory'] });
         }
@@ -524,8 +553,35 @@ export const useWorkOrders = (params?: {
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
             queryClient.invalidateQueries({ queryKey: ['parts'] });
         },
+    });
+
+    const rejectPlannedPart = useMutation({
+        mutationFn: async ({ workOrderId, plannedPartId }: { workOrderId: string; plannedPartId: string }) => {
+            const response = await api.patch(`/work-orders/${workOrderId}/planned-parts/${plannedPartId}/reject`);
+            return response.data;
+        },
+        onSuccess: (_, { workOrderId }) => {
+            queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['work-orders', workOrderId] });
+            queryClient.invalidateQueries({ queryKey: ['parts'] });
+        }
+    });
+
+    const deletePlannedPart = useMutation({
+        mutationFn: async ({ workOrderId, plannedPartId }: { workOrderId: string; plannedPartId: string }) => {
+            const response = await api.delete(`/work-orders/${workOrderId}/planned-parts/${plannedPartId}`);
+            return response.data;
+        },
+        onSuccess: (_, { workOrderId }) => {
+            queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['work-orders', workOrderId] });
+            queryClient.invalidateQueries({ queryKey: ['parts'] });
+        }
     });
 
     const addComment = useMutation({
@@ -535,6 +591,7 @@ export const useWorkOrders = (params?: {
         },
         onSuccess: (_, { workOrderId }) => {
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
             queryClient.invalidateQueries({ queryKey: ['work-orders', workOrderId] });
         }
     });
@@ -569,6 +626,7 @@ export const useWorkOrders = (params?: {
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
         }
     });
 
@@ -585,6 +643,7 @@ export const useWorkOrders = (params?: {
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
         }
     });
 
@@ -601,6 +660,7 @@ export const useWorkOrders = (params?: {
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
         }
     });
 
@@ -630,37 +690,16 @@ export const useWorkOrders = (params?: {
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
         }
     });
 
     const uploadFile = useMutation({
-        mutationFn: async ({ id, file }: { id: string; file: File }) => {
-            try {
-                const formData = new FormData();
-                formData.append('file', file);
-                const response = await api.post(`/work-orders/${id}/files`, formData, {
-                    headers: { 'Content-Type': 'multipart/form-data' }
-                });
-                return response.data;
-            } catch (error) {
-                console.warn("Offline: Staging file for later sync");
-                
-                // Save to IndexedDB mediaQueue
-                await db.mediaQueue.add({
-                    id: crypto.randomUUID(),
-                    workOrderId: id,
-                    file: file, // File is a Blob, Dexie handles it
-                    fileName: file.name,
-                    fileType: file.type,
-                    timestamp: Date.now()
-                });
-
-                toast.success('Offline: Photo saved and queued for sync');
-                return { offline: true };
-            }
-        },
+        networkMode: 'always',
+        mutationFn: ({ id, file }: { id: string; file: File }) => uploadOrQueueFile({ workOrderId: id }, file),
         onSuccess: (_, { id }) => {
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
             queryClient.invalidateQueries({ queryKey: ['work-orders', id] });
         }
     });
@@ -671,6 +710,7 @@ export const useWorkOrders = (params?: {
         },
         onSuccess: (_, { id }) => {
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
             queryClient.invalidateQueries({ queryKey: ['work-orders', id] });
         }
     });
@@ -681,6 +721,7 @@ export const useWorkOrders = (params?: {
         },
         onSuccess: (_, id) => {
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
             queryClient.invalidateQueries({ queryKey: ['work-orders', id] });
         }
     });
@@ -692,6 +733,7 @@ export const useWorkOrders = (params?: {
         },
         onSuccess: (_, { id }) => {
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
             queryClient.invalidateQueries({ queryKey: ['work-orders', id] });
             toast.success('Work order deferred');
         },
@@ -707,6 +749,7 @@ export const useWorkOrders = (params?: {
         },
         onSuccess: (_, id) => {
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
             queryClient.invalidateQueries({ queryKey: ['work-orders', id] });
             toast.success('Work order resumed');
         },
@@ -721,6 +764,7 @@ export const useWorkOrders = (params?: {
         },
         onSuccess: (_, id) => {
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
             queryClient.invalidateQueries({ queryKey: ['work-orders', id] });
         }
     });
@@ -731,6 +775,7 @@ export const useWorkOrders = (params?: {
         },
         onSuccess: (_, { sourceId, targetId }) => {
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
             queryClient.invalidateQueries({ queryKey: ['work-orders', sourceId] });
             queryClient.invalidateQueries({ queryKey: ['work-orders', targetId] });
         }
@@ -742,6 +787,7 @@ export const useWorkOrders = (params?: {
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
         }
     });
     
@@ -753,6 +799,7 @@ export const useWorkOrders = (params?: {
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
         }
     });
 
@@ -764,7 +811,113 @@ export const useWorkOrders = (params?: {
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
             queryClient.invalidateQueries({ queryKey: ['work-orders', null] }); // Clear details cache
+        }
+    });
+
+    // 7. DUPLICATE WORK ORDER
+    const duplicateWorkOrder = useMutation({
+        mutationFn: async (id: string) => {
+            const response = await api.post(`/work-orders/${id}/duplicate`);
+            return response.data;
+        },
+        onSuccess: (newWo) => {
+            queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
+            toast.success(`Work Order duplicated (#${newWo.workOrderNo})`);
+        },
+        onError: (err: any) => {
+            toast.error(err.response?.data?.message || 'Failed to duplicate work order');
+        }
+    });
+
+    // 8. ARCHIVE WORK ORDER
+    const archiveWorkOrder = useMutation({
+        mutationFn: async (id: string) => {
+            const response = await api.post(`/work-orders/${id}/archive`);
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
+            toast.success('Work order archived successfully');
+        },
+        onError: (err: any) => {
+            toast.error(err.response?.data?.message || 'Failed to archive work order');
+        }
+    });
+
+    // 8b. RESTORE WORK ORDER
+    const restoreWorkOrder = useMutation({
+        mutationFn: async (id: string) => {
+            const response = await api.post(`/work-orders/${id}/restore`);
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
+            toast.success('Work order restored successfully');
+        },
+        onError: (err: any) => {
+            toast.error(err.response?.data?.message || 'Failed to restore work order');
+        }
+    });
+
+    // 9. DELETE WORK ORDER
+    const deleteWorkOrder = useMutation({
+        mutationFn: async (id: string) => {
+            const response = await api.delete(`/work-orders/${id}`);
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['infinite-work-orders'] });
+            toast.success('Work order deleted successfully');
+        },
+        onError: (err: any) => {
+            toast.error(err.response?.data?.message || 'Failed to delete work order');
+        }
+    });
+
+    // 10. CONVERT TO TEMPLATE
+    const convertToTemplate = useMutation({
+        mutationFn: async (id: string) => {
+            const response = await api.post(`/work-orders/${id}/convert-to-template`);
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['work-order-templates'] });
+            toast.success('Converted to Work Order Template successfully');
+        },
+        onError: (err: any) => {
+            toast.error(err.response?.data?.message || 'Failed to convert to template');
+        }
+    });
+
+    // 11. CONVERT TO PM
+    const convertToPM = useMutation({
+        mutationFn: async (id: string) => {
+            const response = await api.post(`/work-orders/${id}/convert-to-pm`);
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['pm-schedules'] });
+            toast.success('Converted to PM Schedule successfully');
+        },
+        onError: (err: any) => {
+            toast.error(err.response?.data?.message || 'Failed to convert to PM');
+        }
+    });
+
+    // 12. GENERATE INVOICE
+    const generateInvoice = useMutation({
+        mutationFn: async (id: string) => {
+            const response = await api.post(`/work-orders/${id}/invoice`);
+            return response.data;
+        },
+        onError: (err: any) => {
+            toast.error(err.response?.data?.message || 'Failed to generate invoice');
         }
     });
 
@@ -773,6 +926,7 @@ export const useWorkOrders = (params?: {
         meta,
         isLoading,
         updateStatus,
+        updateProgress,
         createWorkOrder,
         updateWorkOrder,
         updateAssignment,
@@ -785,6 +939,8 @@ export const useWorkOrders = (params?: {
         reviewWorkOrder,
         consumePart,
         consumeParts,
+        rejectPlannedPart,
+        deletePlannedPart,
         addComment,
         addChecklistResponse,
         bulkUpdate,
@@ -799,6 +955,13 @@ export const useWorkOrders = (params?: {
         toggleBookmark,
         deferWorkOrder,
         resumeWorkOrder,
+        duplicateWorkOrder,
+        archiveWorkOrder,
+        restoreWorkOrder,
+        deleteWorkOrder,
+        convertToTemplate,
+        convertToPM,
+        generateInvoice,
         refetchWorkOrders: refetch
     };
 };
@@ -809,13 +972,20 @@ export const useWorkOrderDetail = (id: string | null) => {
         queryKey: ['work-orders', id],
         queryFn: async () => {
             if (!id) return null;
-            const response = await api.get(`/work-orders/${id}`);
-            const data = response.data;
-            const mapped = mapWorkOrder(data);
-            // Sync to local DB
-            await db.workOrders.put(mapped);
-            return mapped as WorkOrderSync;
+            const local = await db.workOrders.get(id);
+            if (local?.isNew) return mapWorkOrder(local); // created offline, not on the server yet
+            try {
+                const response = await api.get(`/work-orders/${id}`);
+                const mapped = mapWorkOrder(response.data);
+                // Sync to local DB, unless it holds changes that are still to be sent
+                if (!local?.isDirty) await db.workOrders.put(mapped);
+                return mapped as WorkOrderSync;
+            } catch (error) {
+                if (local && isConnectionError(error)) return mapWorkOrder(local);
+                throw error;
+            }
         },
+        networkMode: 'always',
         enabled: !!id
     });
 };

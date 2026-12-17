@@ -1,9 +1,13 @@
+import { resolveMemberAccess } from './constants/app-roles';
 import {
   Injectable,
   UnauthorizedException,
   ConflictException,
   NotImplementedException,
+  BadRequestException,
 } from '@nestjs/common';
+import * as qrcode from 'qrcode';
+import { authenticator } from 'otplib';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../users/users.service';
 import { LoginDto } from './dto/login.dto';
@@ -23,14 +27,22 @@ export class AuthService {
     private prisma: PrismaService,
     private onboardingService: OnboardingService,
     private mailService: MailService,
-  ) { }
+  ) {}
+
+  private async shouldEnforceBilling(): Promise<boolean> {
+    const config = await this.prisma.platformConfiguration.findUnique({
+      where: { id: 'global' },
+      select: { enforceSubscriptionBilling: true },
+    });
+    return config?.enforceSubscriptionBilling ?? true;
+  }
 
   async login(loginDto: LoginDto, ip: string, userAgent?: string) {
     // --- 1. Validate Credentials ---
     const user: any = await this.usersService.findByEmail(loginDto.email);
 
     if (!user || !(await bcrypt.compare(loginDto.password, user.password))) {
-      throw new UnauthorizedException('Invalid email or passphrase.');
+      throw new UnauthorizedException('Invalid email or password.');
     }
 
     // --- 2. Tenant Discovery (SaaS Multi-Tenant logic) ---
@@ -46,7 +58,7 @@ export class AuthService {
       // Smart select: Skip the system/global org and prefer a real org
       const SYSTEM_ORG_ID = '00000000-0000-0000-0000-000000000000';
       const realOrg = user.organizations.find(
-        (o: any) => o.organizationId !== SYSTEM_ORG_ID
+        (o: any) => o.organizationId !== SYSTEM_ORG_ID,
       );
       organizationId = realOrg
         ? realOrg.organizationId
@@ -71,7 +83,6 @@ export class AuthService {
 
     const now = new Date();
 
-
     // --- 4. Membership Check ---
     const membership = user.organizations.find(
       (org: any) => org.organizationId === organization.id,
@@ -90,7 +101,6 @@ export class AuthService {
       );
     }
 
-
     if (!user.isActive) {
       // Flowchart: Show Appropriate Message (locked etc.) + Audit Log
       await this.auditFailure(
@@ -103,21 +113,96 @@ export class AuthService {
       throw new UnauthorizedException('User account is locked/inactive.');
     }
 
-    // --- 5. MFA Check ---
-    const isMfaEnabled = user.mfaEnabled || false;
-    if (isMfaEnabled) {
-      // MFA is enabled for this user but the challenge flow is not yet implemented.
-      // We explicitly block login rather than silently bypassing MFA.
-      throw new NotImplementedException(
-        'Multi-factor authentication is required for your account but is not yet supported by this client. Please contact your administrator.',
+    // --- 5. 2FA Check (Only enforced if user explicitly enabled 2FA) ---
+    if (user.twoFactorEnabled && user.twoFactorSecret) {
+      const tempToken = this.jwtService.sign(
+        {
+          sub: user.id,
+          organizationId: organization.id,
+          purpose: '2fa_login',
+        },
+        { expiresIn: '5m' },
       );
+      return {
+        requires2FA: true,
+        tempToken,
+      };
     }
 
     // --- 6. Success: Create secure session / Issue Tokens ---
-    const activeOrgMembership = membership;
+    return this.createLoginSession(user, membership, organization, ip, userAgent);
+  }
+
+  async verifyLogin2FA(
+    tempToken: string,
+    code: string,
+    ip: string,
+    userAgent?: string,
+  ) {
+    let payload: any;
+    try {
+      payload = this.jwtService.verify(tempToken);
+    } catch {
+      throw new UnauthorizedException('2FA verification session expired. Please log in again.');
+    }
+
+    if (payload.purpose !== '2fa_login' || !payload.sub) {
+      throw new UnauthorizedException('Invalid 2FA session token.');
+    }
+
+    const user: any = await this.prisma.user.findUnique({
+      where: { id: payload.sub },
+      include: {
+        organizations: {
+          include: {
+            organization: { include: { settings: true } },
+            role: { include: { permissions: true } },
+
+          },
+        },
+      },
+    });
+
+    if (!user || !user.twoFactorEnabled || !user.twoFactorSecret) {
+      throw new UnauthorizedException('2FA is not active on this account or user not found.');
+    }
+
+    const isValid = authenticator.verify({
+      token: code,
+      secret: user.twoFactorSecret,
+    });
+
+    if (!isValid) {
+      throw new UnauthorizedException('Invalid 2FA code. Please check your authenticator app.');
+    }
+
+    const organizationId = payload.organizationId;
+    const organization = await this.prisma.organization.findUnique({
+      where: { id: organizationId },
+      include: { settings: true },
+    });
+
+    if (!organization) {
+      throw new UnauthorizedException('CMMS Organization not found.');
+    }
+
+    const activeOrgMembership =
+      user.organizations.find((org: any) => org.organizationId === organization.id) ||
+      user.organizations[0];
+
+    return this.createLoginSession(user, activeOrgMembership, organization, ip, userAgent);
+  }
+
+  private async createLoginSession(
+    user: any,
+    activeOrgMembership: any,
+    organization: any,
+    ip: string,
+    userAgent?: string,
+  ) {
     const payload = this.createTokenPayload(user, activeOrgMembership);
 
-    const accessExpiry = (process.env.JWT_ACCESS_EXPIRY || '15m') as any;
+    const accessExpiry = (process.env.JWT_ACCESS_EXPIRY || '7d') as any;
     const refreshExpiry = (process.env.JWT_REFRESH_EXPIRY || '7d') as any;
     const refreshExpiryDays = parseInt(
       process.env.JWT_REFRESH_EXPIRY_DAYS || '7',
@@ -145,7 +230,7 @@ export class AuthService {
       },
     });
 
-    // --- 7. Write Successful Login Audit Log ---
+    // --- Write Successful Login Audit Log ---
     await this.prisma.auditLog.create({
       data: {
         action: 'USER_LOGIN_SUCCESS',
@@ -167,7 +252,7 @@ export class AuthService {
       },
     });
 
-    // --- 8. Load Basic User Profile Context & Return tokens ---
+    // --- Return tokens & user context ---
     return {
       access_token: accessToken,
       refresh_token: refreshToken,
@@ -177,19 +262,22 @@ export class AuthService {
         name: user.name,
         roleName: activeOrgMembership.role?.name,
         systemRole: user.systemRole,
-        permissions: payload.permissions, // Added permissions for frontend UI RBAC
+        permissions: payload.permissions,
         organizations: user.organizations.map((org: any) => ({
           id: org.organization.id,
           name: org.organization.name,
           role: org.role?.name,
-          // Security Fix: Only disclose financial rates for the active organization context
-          hourlyRate: org.organizationId === activeOrgMembership.organizationId ? org.hourlyRate : null,
+          hourlyRate:
+            org.organizationId === activeOrgMembership.organizationId
+              ? org.hourlyRate
+              : null,
           skills: org.skills,
           settings: org.notificationSettings,
         })),
       },
       organizationConfig: {
         name: organization.name,
+        modules: organization.modules || [],
         plan: organization.plan,
         settings: organization.settings.reduce((acc: any, s: any) => {
           acc[s.key] = s.value;
@@ -218,7 +306,7 @@ export class AuthService {
           userAgent: userAgent || null,
         },
       })
-      .catch(() => { }); // Safety: don't crash the login for an audit-write failure
+      .catch(() => {}); // Safety: don't crash the login for an audit-write failure
   }
 
   private createTokenPayload(user: any, membership: any) {
@@ -235,6 +323,16 @@ export class AuthService {
       new Set([...rolePermissions, ...userOverrides]),
     );
 
+    const roleName = (membership.role?.name || '').toUpperCase();
+    if (roleName === 'REQUESTER') {
+      const essential = ['requests.create', 'requests.read', 'assets.read', 'locations.read', 'dashboard.access'];
+      for (const p of essential) {
+        if (!effectivePermissions.includes(p)) {
+          effectivePermissions.push(p);
+        }
+      }
+    }
+
     // --- 3. Apply Tenant Feature Flags ---
     // If an organization has certain modules disabled (via featureFlags), we strip those permissions here
     const flags = membership.organization?.featureFlags || {};
@@ -249,6 +347,14 @@ export class AuthService {
       );
     }
 
+    // --- 4. Apply the member's Admin / Verifier / External flags ---
+    const access = resolveMemberAccess(
+      roleName,
+      membership,
+      effectivePermissions as string[],
+    );
+    effectivePermissions = access.permissions;
+
     const teamIds = membership.teams?.map((t: any) => t.teamId) || [];
     const locationIds = membership.assignedLocationIds || [];
 
@@ -257,15 +363,45 @@ export class AuthService {
       sub: user.id,
       userOrgId: membership.id,
       organizationId: membership.organizationId,
+      tokenVersion: user.tokenVersion || 0,
       role: membership.role?.name,
       systemRole: user.systemRole,
       permissions: effectivePermissions,
+      verifierClasses: access.verifierClasses,
       teamIds,
       locationIds,
+      isImpersonation: false,
     };
   }
 
-  async switchOrganization(userId: string, targetOrgId: string, oldRefreshToken?: string) {
+  // --- NEW: Expose token generation for Impersonation (Super Admin Only) ---
+  public generateImpersonationToken(user: any, membership: any) {
+    const payload = this.createTokenPayload(user, membership);
+    payload.isImpersonation = true;
+
+    const accessExpiry = (process.env.JWT_ACCESS_EXPIRY || '7d') as any;
+    const refreshExpiry = (process.env.JWT_REFRESH_EXPIRY || '7d') as any;
+
+    const accessToken = this.jwtService.sign(payload, {
+      expiresIn: accessExpiry,
+    });
+    const refreshToken = this.jwtService.sign(
+      {
+        sub: user.id,
+        organizationId: membership.organizationId,
+        isImpersonation: true,
+      },
+      { expiresIn: refreshExpiry },
+    );
+
+    return { accessToken, refreshToken, payload };
+  }
+
+  async switchOrganization(
+    userId: string,
+    targetOrgId: string,
+    oldRefreshToken?: string,
+  ) {
     const user: any = await this.usersService.findOne(userId);
     const membership = user.organizations.find(
       (org: any) => org.organizationId === targetOrgId,
@@ -278,9 +414,11 @@ export class AuthService {
     }
 
     const now = new Date();
+    const enforceBilling = await this.shouldEnforceBilling();
 
     // Validate target organization subscription
     if (
+      enforceBilling &&
       membership.organization.subscriptionEndsAt &&
       membership.organization.subscriptionEndsAt < now
     ) {
@@ -290,7 +428,11 @@ export class AuthService {
     }
 
     // Validate user subscription in target organization
-    if (membership.subscriptionEndsAt && membership.subscriptionEndsAt < now) {
+    if (
+      enforceBilling &&
+      membership.subscriptionEndsAt &&
+      membership.subscriptionEndsAt < now
+    ) {
       throw new UnauthorizedException(
         'Your individual user subscription in this tenant has expired.',
       );
@@ -305,9 +447,11 @@ export class AuthService {
       try {
         const oldPayload = this.jwtService.verify(oldRefreshToken);
         if (oldPayload.jti) {
-          await this.prisma.refreshToken.delete({
-            where: { id: oldPayload.jti },
-          }).catch(() => { });
+          await this.prisma.refreshToken
+            .delete({
+              where: { id: oldPayload.jti },
+            })
+            .catch(() => {});
         }
       } catch (e) {
         // Ignore stale/invalid token errors on rotation
@@ -315,7 +459,7 @@ export class AuthService {
     }
 
     const payload = this.createTokenPayload(user, membership);
-    const accessExpiry = (process.env.JWT_ACCESS_EXPIRY || '15m') as any;
+    const accessExpiry = (process.env.JWT_ACCESS_EXPIRY || '7d') as any;
     const refreshExpiry = (process.env.JWT_REFRESH_EXPIRY || '7d') as any;
     const refreshExpiryDays = parseInt(
       process.env.JWT_REFRESH_EXPIRY_DAYS || '7',
@@ -368,10 +512,10 @@ export class AuthService {
         .deleteMany({
           where: { userId: user.id, expiresAt: { lte: now } },
         })
-        .catch(() => { });
+        .catch(() => {});
 
       let isValid = false;
-      let targetTokenId = tokenId;
+      const targetTokenId = tokenId;
 
       if (tokenId) {
         // M1 FIX: O(1) direct lookup by tokenId jti
@@ -386,7 +530,9 @@ export class AuthService {
           (await bcrypt.compare(oldRefreshToken, storedToken.token))
         ) {
           isValid = true;
-          await this.prisma.refreshToken.delete({ where: { id: storedToken.id } });
+          await this.prisma.refreshToken.delete({
+            where: { id: storedToken.id },
+          });
         }
       } else {
         // Fallback for legacy tokens issued before jti fix
@@ -410,15 +556,21 @@ export class AuthService {
       // Restore the organization context from the refresh token payload.
       // Falls back to first org for tokens issued before this fix was deployed.
       const membership = refreshOrganizationId
-        ? user.organizations.find(
-          (o: any) => o.organizationId === refreshOrganizationId,
-        ) ?? user.organizations[0]
+        ? (user.organizations.find(
+            (o: any) => o.organizationId === refreshOrganizationId,
+          ) ?? user.organizations[0])
         : user.organizations[0];
 
       if (!membership) {
-        throw new UnauthorizedException('User is not assigned to any organization.');
+        throw new UnauthorizedException(
+          'User is not assigned to any organization.',
+        );
       }
+
+      const enforceBilling = await this.shouldEnforceBilling();
+
       if (
+        enforceBilling &&
         membership.organization.subscriptionEndsAt &&
         membership.organization.subscriptionEndsAt < now
       ) {
@@ -427,15 +579,32 @@ export class AuthService {
 
       // Validate individual user subscription
       if (
+        enforceBilling &&
         membership.subscriptionEndsAt &&
         membership.subscriptionEndsAt < now
       ) {
         throw new UnauthorizedException('Your user subscription has expired.');
       }
 
-      const newPayload = this.createTokenPayload(user, membership);
+      // Check impersonation status if present
+      if (payload.sessionId) {
+        const impersonationSession =
+          await this.prisma.impersonationSession.findUnique({
+            where: { id: payload.sessionId },
+          });
+        if (!impersonationSession || impersonationSession.endedAt) {
+          throw new UnauthorizedException('Impersonation session has ended.');
+        }
+      }
 
-      const accessExpiry = (process.env.JWT_ACCESS_EXPIRY || '15m') as any;
+      const newPayload = this.createTokenPayload(user, membership) as any;
+      if (payload.isImpersonation) {
+        newPayload.isImpersonation = true;
+        newPayload.sessionId = payload.sessionId;
+        newPayload.impersonatedBy = payload.impersonatedBy;
+      }
+
+      const accessExpiry = (process.env.JWT_ACCESS_EXPIRY || '7d') as any;
       const refreshExpiry = (process.env.JWT_REFRESH_EXPIRY || '7d') as any;
       const refreshExpiryDays = parseInt(
         process.env.JWT_REFRESH_EXPIRY_DAYS || '7',
@@ -445,10 +614,20 @@ export class AuthService {
       const accessToken = this.jwtService.sign(newPayload, {
         expiresIn: accessExpiry,
       });
-      const newRefreshToken = this.jwtService.sign(
-        { sub: user.id, organizationId: membership.organizationId },
-        { expiresIn: refreshExpiry },
-      );
+
+      const newRefreshPayload: any = {
+        sub: user.id,
+        organizationId: membership.organizationId,
+      };
+      if (payload.isImpersonation) {
+        newRefreshPayload.isImpersonation = true;
+        newRefreshPayload.sessionId = payload.sessionId;
+        newRefreshPayload.impersonatedBy = payload.impersonatedBy;
+      }
+
+      const newRefreshToken = this.jwtService.sign(newRefreshPayload, {
+        expiresIn: refreshExpiry,
+      });
 
       const expiresAt = new Date();
       expiresAt.setDate(expiresAt.getDate() + refreshExpiryDays);
@@ -489,13 +668,15 @@ export class AuthService {
     });
 
     if (!dbUser || dbUser.organizations.length === 0) {
-      throw new UnauthorizedException('User is not linked to any organization.');
+      throw new UnauthorizedException(
+        'User is not linked to any organization.',
+      );
     }
 
     const membership = dbUser.organizations[0];
     const payload = this.createTokenPayload(dbUser, membership);
 
-    const accessExpiry = (process.env.JWT_ACCESS_EXPIRY || '15m') as any;
+    const accessExpiry = (process.env.JWT_ACCESS_EXPIRY || '7d') as any;
     const refreshExpiry = (process.env.JWT_REFRESH_EXPIRY || '7d') as any;
     const refreshExpiryDays = parseInt(
       process.env.JWT_REFRESH_EXPIRY_DAYS || '7',
@@ -534,9 +715,11 @@ export class AuthService {
         const payload = this.jwtService.verify(refreshToken);
         if (payload.jti) {
           // M2 FIX: Revoke only the current device's session token
-          await this.prisma.refreshToken.delete({
-            where: { id: payload.jti },
-          }).catch(() => { });
+          await this.prisma.refreshToken
+            .delete({
+              where: { id: payload.jti },
+            })
+            .catch(() => {});
           return;
         }
       } catch (e) {
@@ -557,94 +740,106 @@ export class AuthService {
         'Identity already registered in CMMS network.',
       );
 
-    return this.prisma.$transaction(async (tx: any) => {
-      // 1. Create Organization (Tenant)
-      const organization = await tx.organization.create({
-        data: {
-          name: data.companyName,
-          teamSize: data.teamSize,
-          plan: 'FREE',
-        },
-      });
+    const enforceBilling = await this.shouldEnforceBilling();
+    const assignedPlan = enforceBilling ? 'FREE' : 'ENTERPRISE';
 
-      // 2. Create Default 'OWNER' Role for this tenant
-      const ownerRole = await tx.role.create({
-        data: {
-          name: 'OWNER',
-          description: 'Full Administrative Authority',
-          isSystem: true,
-          organizationId: organization.id,
-        },
-      });
+    return this.prisma.$transaction(
+      async (tx: any) => {
+        // 1. Create Organization (Tenant)
+        const organization = await tx.organization.create({
+          data: {
+            name: data.companyName,
+            teamSize: data.teamSize,
+            plan: assignedPlan,
+            subscriptionEndsAt: enforceBilling
+              ? null
+              : new Date(new Date().setFullYear(new Date().getFullYear() + 10)),
+          },
+        });
 
-      // 3. Initialize Industrial Defaults (SAAS Provisioning)
-      await this.onboardingService.initializeOrganization(organization.id, tx);
+        // 2. Create Default 'OWNER' Role for this tenant
+        const ownerRole = await tx.role.create({
+          data: {
+            name: 'OWNER',
+            description: 'Full Administrative Authority',
+            isSystem: true,
+            organizationId: organization.id,
+          },
+        });
 
-      // 4. Create User Account
-      const hashedPassword = await bcrypt.hash(data.password, 10);
-      const user = await tx.user.create({
-        data: {
-          email: data.email,
-          password: hashedPassword,
-          firstName: data.firstName,
-          lastName: data.lastName,
-          name: `${data.firstName} ${data.lastName}`,
-          phone: data.phone,
-          isActive: true,
-        },
-      });
+        // 3. Initialize Industrial Defaults (SAAS Provisioning)
+        await this.onboardingService.initializeOrganization(
+          organization.id,
+          tx,
+        );
 
-      // 4. Link User to Organization
-      const membership = await tx.userOrganization.create({
-        data: {
-          userId: user.id,
-          organizationId: organization.id,
-          roleId: ownerRole.id,
-          customPermissions: ['ALL'],
-        },
-        include: {
-          organization: true,
-          role: {
-            include: {
-              permissions: true,
+        // 4. Create User Account
+        const hashedPassword = await bcrypt.hash(data.password, 10);
+        const user = await tx.user.create({
+          data: {
+            email: data.email,
+            password: hashedPassword,
+            firstName: data.firstName,
+            lastName: data.lastName,
+            name: `${data.firstName} ${data.lastName}`,
+            phone: data.phone,
+            isActive: true,
+          },
+        });
+
+        // 4. Link User to Organization
+        const membership = await tx.userOrganization.create({
+          data: {
+            userId: user.id,
+            organizationId: organization.id,
+            roleId: ownerRole.id,
+          },
+          include: {
+            organization: true,
+            role: {
+              include: {
+                permissions: true,
+              },
             },
           },
-        },
-      });
+        });
 
-      // 5. Audit Log Entry
-      await tx.auditLog.create({
-        data: {
-          action: 'USER_REGISTERED',
-          model: 'User',
-          entityId: user.id,
-          userId: user.id,
-          organizationId: organization.id,
-        },
-      });
+        // 5. Audit Log Entry
+        await tx.auditLog.create({
+          data: {
+            action: 'USER_REGISTERED',
+            model: 'User',
+            entityId: user.id,
+            userId: user.id,
+            organizationId: organization.id,
+          },
+        });
 
-      // 6. Generate Session Tokens
-      const payload = this.createTokenPayload(user, membership);
-      const accessToken = this.jwtService.sign(payload, {
-        expiresIn: (process.env.JWT_ACCESS_EXPIRY || '15m') as any,
-      });
+        // 6. Generate Session Tokens
+        const payload = this.createTokenPayload(user, membership);
+        const accessToken = this.jwtService.sign(payload, {
+          expiresIn: (process.env.JWT_ACCESS_EXPIRY || '7d') as any,
+        });
 
-      return {
-        accessToken,
-        user: {
-          id: user.id,
-          email: user.email,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          name: user.name,
-          roleName: 'OWNER',
-        },
-        organization: {
-          id: organization.id,
-          name: organization.name,
-        },
-      };
-    }, { timeout: 30000 });
+        return {
+          accessToken,
+          user: {
+            id: user.id,
+            email: user.email,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            name: user.name,
+            roleName: 'OWNER',
+          },
+          organization: {
+            id: organization.id,
+            name: organization.name,
+        modules: organization.modules || [],
+          },
+        };
+      },
+      { timeout: 30000 },
+    );
   }
 
   async registerOpen(data: import('./dto/register.dto').OpenRegisterDto) {
@@ -654,95 +849,100 @@ export class AuthService {
         'Identity already registered in CMMS network.',
       );
 
-    return this.prisma.$transaction(async (tx: any) => {
-      // 1. Verify Organization Exists
-      const organization = await tx.organization.findUnique({
-        where: { id: data.organizationId },
-      });
-      if (!organization) {
-        throw new UnauthorizedException('Organization not found.');
-      }
+    return this.prisma.$transaction(
+      async (tx: any) => {
+        // 1. Verify Organization Exists
+        const organization = await tx.organization.findUnique({
+          where: { id: data.organizationId },
+        });
+        if (!organization) {
+          throw new UnauthorizedException('Organization not found.');
+        }
 
-      // 2. Find Requested Role
-      const role = await tx.role.findFirst({
-        where: {
-          organizationId: organization.id,
-          name: {
-            equals: data.roleName,
-            mode: 'insensitive'
-          }
-        },
-      });
-
-      if (!role) {
-        throw new UnauthorizedException(`Role '${data.roleName}' not found in this organization.`);
-      }
-
-      // 3. Create User Account
-      const hashedPassword = await bcrypt.hash(data.password, 10);
-      const user = await tx.user.create({
-        data: {
-          email: data.email,
-          password: hashedPassword,
-          firstName: data.firstName,
-          lastName: data.lastName,
-          name: `${data.firstName} ${data.lastName}`,
-          phone: data.phone,
-          isActive: true,
-        },
-      });
-
-      // 4. Link User to Organization
-      const membership = await tx.userOrganization.create({
-        data: {
-          userId: user.id,
-          organizationId: organization.id,
-          roleId: role.id,
-          customPermissions: [],
-        },
-        include: {
-          organization: true,
-          role: {
-            include: {
-              permissions: true,
+        // 2. Find Requested Role
+        const role = await tx.role.findFirst({
+          where: {
+            organizationId: organization.id,
+            name: {
+              equals: data.roleName,
+              mode: 'insensitive',
             },
           },
-        },
-      });
+        });
 
-      // 5. Audit Log Entry
-      await tx.auditLog.create({
-        data: {
-          action: 'USER_REGISTERED_OPEN',
-          model: 'User',
-          entityId: user.id,
-          userId: user.id,
-          organizationId: organization.id,
-        },
-      });
+        if (!role) {
+          throw new UnauthorizedException(
+            `Role '${data.roleName}' not found in this organization.`,
+          );
+        }
 
-      // 6. Generate Session Tokens
-      const payload = this.createTokenPayload(user, membership);
-      const accessToken = this.jwtService.sign(payload, {
-        expiresIn: (process.env.JWT_ACCESS_EXPIRY || '15m') as any,
-      });
+        // 3. Create User Account
+        const hashedPassword = await bcrypt.hash(data.password, 10);
+        const user = await tx.user.create({
+          data: {
+            email: data.email,
+            password: hashedPassword,
+            firstName: data.firstName,
+            lastName: data.lastName,
+            name: `${data.firstName} ${data.lastName}`,
+            phone: data.phone,
+            isActive: true,
+          },
+        });
 
-      return {
-        accessToken,
-        user: {
-          id: user.id,
-          email: user.email,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          name: user.name,
-          roleName: role.name,
-        },
-        organization: {
-          id: organization.id,
-          name: organization.name,
-        },
-      };
-    }, { timeout: 30000 });
+        // 4. Link User to Organization
+        const membership = await tx.userOrganization.create({
+          data: {
+            userId: user.id,
+            organizationId: organization.id,
+            roleId: role.id,
+          },
+          include: {
+            organization: true,
+            role: {
+              include: {
+                permissions: true,
+              },
+            },
+          },
+        });
+
+        // 5. Audit Log Entry
+        await tx.auditLog.create({
+          data: {
+            action: 'USER_REGISTERED_OPEN',
+            model: 'User',
+            entityId: user.id,
+            userId: user.id,
+            organizationId: organization.id,
+          },
+        });
+
+        // 6. Generate Session Tokens
+        const payload = this.createTokenPayload(user, membership);
+        const accessToken = this.jwtService.sign(payload, {
+          expiresIn: (process.env.JWT_ACCESS_EXPIRY || '7d') as any,
+        });
+
+        return {
+          accessToken,
+          user: {
+            id: user.id,
+            email: user.email,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            name: user.name,
+            roleName: role.name,
+          },
+          organization: {
+            id: organization.id,
+            name: organization.name,
+        modules: organization.modules || [],
+          },
+        };
+      },
+      { timeout: 30000 },
+    );
   }
 
   async forgotPassword(email: string) {
@@ -776,11 +976,15 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new UnauthorizedException('Invalid or expired password reset token.');
+      throw new UnauthorizedException(
+        'Invalid or expired password reset token.',
+      );
     }
 
     if (!user.resetPasswordExpires || user.resetPasswordExpires < new Date()) {
-      throw new UnauthorizedException('Invalid or expired password reset token.');
+      throw new UnauthorizedException(
+        'Invalid or expired password reset token.',
+      );
     }
 
     const hashedPassword = await bcrypt.hash(newPassword, 10);
@@ -791,6 +995,112 @@ export class AuthService {
         password: hashedPassword,
         resetPasswordToken: null,
         resetPasswordExpires: null,
+      },
+    });
+  }
+
+  async generate2FASecret(userId: string, email: string) {
+    const secret = authenticator.generateSecret();
+    const otpauthUrl = authenticator.keyuri(email, 'CMMS-App', secret);
+
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { twoFactorSecret: secret },
+    });
+
+    const qrCodeDataUrl = await qrcode.toDataURL(otpauthUrl);
+    return {
+      secret,
+      qrCodeDataUrl,
+    };
+  }
+
+  async verify2FAAndEnable(userId: string, token: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user?.twoFactorSecret) {
+      throw new BadRequestException('2FA setup not initialized.');
+    }
+
+    const isValid = authenticator.verify({
+      token,
+      secret: user.twoFactorSecret,
+    });
+
+    if (!isValid) {
+      throw new UnauthorizedException('Invalid 2FA code.');
+    }
+
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { twoFactorEnabled: true },
+    });
+
+    return { success: true, message: '2FA setup successful.' };
+  }
+
+  async disable2FA(userId: string, token: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user || !user.twoFactorEnabled || !user.twoFactorSecret) {
+      throw new BadRequestException('2FA is not enabled for this user.');
+    }
+
+    const isValid = authenticator.verify({
+      token,
+      secret: user.twoFactorSecret,
+    });
+
+    if (!isValid) {
+      throw new BadRequestException('Invalid authentication code.');
+    }
+
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        twoFactorEnabled: false,
+        twoFactorSecret: null,
+      },
+    });
+
+    return { success: true, message: '2FA disabled successfully.' };
+  }
+
+  async findById(userId: string, organizationId?: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: organizationId
+        ? {
+            organizations: {
+              where: { organizationId, deletedAt: null },
+              select: {
+                id: true,
+                organizationId: true,
+                role: { select: { name: true } },
+              },
+            },
+          }
+        : undefined,
+    });
+    if (!user) return null;
+    const activeMembership = (user as any).organizations?.[0];
+    return {
+      ...user,
+      ...(activeMembership && {
+        roleName: activeMembership.role?.name || undefined,
+      }),
+    };
+  }
+
+  async getOrganizationDetails(orgId?: string) {
+    if (!orgId) return null;
+    return this.prisma.organization.findUnique({
+      where: { id: orgId },
+      select: {
+        id: true,
+        name: true,
+        plan: true,
+        status: true,
+        modules: true,
+        defaultCurrency: true,
       },
     });
   }

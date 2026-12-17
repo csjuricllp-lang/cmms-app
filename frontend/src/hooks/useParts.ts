@@ -53,3 +53,16 @@ export const useDeletePart = () => {
         },
     });
 };
+
+export const useBulkDeleteParts = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (ids: string[]) => {
+            const response = await api.post('/parts/bulk-delete', { ids });
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['parts'] });
+        },
+    });
+};

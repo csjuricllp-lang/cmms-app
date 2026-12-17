@@ -3,6 +3,7 @@ import { WorkOrderStatus } from '@prisma/client';
 export enum AppEvents {
   ASSET_UPDATED = 'asset.updated',
   ASSET_DOWN = 'asset.down',
+  ASSET_OPERATIONAL = 'asset.operational',
   METER_READING_LOGGED = 'meter.reading.logged',
   WORKORDER_CREATED = 'workorder.created',
   WORKORDER_STATUS_UPDATED = 'workorder.status.updated',
@@ -25,6 +26,15 @@ export interface AssetDownPayload {
   organizationId: string;
 }
 
+export interface AssetOperationalPayload {
+  id: string;
+  name: string;
+  organizationId: string;
+  fromStatus: string;
+  deferredDays: number;
+  reason?: string;
+}
+
 export interface MeterReadingLoggedPayload {
   assetId: string;
   meterId: string;
@@ -34,7 +44,7 @@ export interface MeterReadingLoggedPayload {
 
 export interface WorkOrderCreatedPayload {
   id: string;
-  userId: string;
+  userId?: string | null;
   organizationId: string;
   title: string;
   workOrderNo: number;

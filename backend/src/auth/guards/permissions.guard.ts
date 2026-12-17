@@ -1,3 +1,4 @@
+import { TenancyContext } from '../../common/tenancy.context';
 import {
   Injectable,
   CanActivate,
@@ -21,7 +22,7 @@ export class PermissionsGuard implements CanActivate {
     private reflector: Reflector,
     private prisma: PrismaService,
     @Optional() @Inject('BullQueue_audit') private auditQueue?: any,
-  ) { }
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     // 1. Bypass check for @Public() routes
@@ -37,7 +38,9 @@ export class PermissionsGuard implements CanActivate {
     const user = req.user;
 
     if (!user) {
-      this.logger.warn(`Fail-Closed: No authenticated user found on path ${req.url}`);
+      this.logger.warn(
+        `Fail-Closed: No authenticated user found on path ${req.url}`,
+      );
       return false;
     }
 
@@ -62,24 +65,26 @@ export class PermissionsGuard implements CanActivate {
         `Fail-Closed Security Triggered: Route [${req.method}] ${req.url} does not specify @RequirePermissions(), @AllowAnyRole(), or @Public(). Access DENIED by default.`,
       );
       // Non-blocking audit log execution
-      this.logToAuditTrail(user, ['FAIL_CLOSED_NO_PERMISSION_DECORATOR'], context).catch(() => { });
+      this.logToAuditTrail(
+        user,
+        ['FAIL_CLOSED_NO_PERMISSION_DECORATOR'],
+        context,
+      ).catch(() => {});
       return false;
     }
 
-    const userPermissions: string[] = user.permissions || [];
-
-    // Wildcard 'ALL' or exact match for permission key
+    // Rely on the DB-refreshed TenancyContext instead of stale JWT claims
     const hasPermission =
-      userPermissions.includes('ALL') ||
-      requiredPermissions.some((perm) => userPermissions.includes(perm));
+      user.permissions?.includes('ALL') ||
+      requiredPermissions.some((perm) => user.permissions?.includes(perm));
 
     if (!hasPermission) {
       this.logger.warn(
-        `Access Denied. User: ${user.email}, Required: ${requiredPermissions}, Has: ${userPermissions}`,
+        `Access Denied. User: ${user.email}, Required: ${requiredPermissions}, Has: ${user.permissions}`,
       );
 
       // Non-blocking audit log execution
-      this.logToAuditTrail(user, requiredPermissions, context).catch(() => { });
+      this.logToAuditTrail(user, requiredPermissions, context).catch(() => {});
 
       return false;
     }
@@ -92,13 +97,15 @@ export class PermissionsGuard implements CanActivate {
     required: string[],
     context: ExecutionContext,
   ) {
+    if (!user?.organizationId) return;
+
     const req = context.switchToHttp().getRequest();
     const auditPayload = {
       action: 'ACCESS_DENIED',
       model: 'Authorization',
       entityId: 'PERMISSIONS_GUARD',
-      userId: user.userId || user.id || 'ANONYMOUS',
-      organizationId: user.organizationId || 'NONE',
+      userId: user.userId || user.id || null,
+      organizationId: user.organizationId,
       newData: {
         required,
         userHas: user.permissions || [],

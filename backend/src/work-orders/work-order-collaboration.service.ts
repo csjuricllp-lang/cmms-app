@@ -14,9 +14,18 @@ export class WorkOrderCollaborationService {
 
   async addComment(workOrderId: string, dto: AddWorkOrderCommentDto) {
     const userOrgId = TenancyContext.userOrgId;
+    const organizationId = TenancyContext.organizationId || '';
+
+    // Vulnerability Fix: Verify work order belongs to the current tenant (IDOR)
+    const wo = await this.prisma.workOrder.findFirst({
+      where: { id: workOrderId, organizationId },
+    });
+    if (!wo)
+      throw new NotFoundException('Work Order not found or access denied.');
 
     const comment = await this.prisma.workOrderComment.create({
       data: {
+        organizationId: TenancyContext.organizationId || '',
         workOrderId,
         userId: userOrgId,
         text: dto.text,
@@ -29,15 +38,24 @@ export class WorkOrderCollaborationService {
 
   async addFile(workOrderId: string, file: Express.Multer.File) {
     const userOrgId = TenancyContext.userOrgId;
+    const organizationId = TenancyContext.organizationId || '';
+
+    // Vulnerability Fix: Verify work order belongs to the current tenant (IDOR)
+    const wo = await this.prisma.workOrder.findFirst({
+      where: { id: workOrderId, organizationId },
+    });
+    if (!wo)
+      throw new NotFoundException('Work Order not found or access denied.');
 
     return this.prisma.workOrderFile.create({
       data: {
         workOrderId,
         filename: file.originalname,
-        url: `/files/${file.filename}`,
+        url: `/files/serve/${file.filename}`,
         mimeType: file.mimetype,
         size: file.size,
         uploadedById: userOrgId,
+        organizationId,
       },
     });
   }
@@ -66,9 +84,10 @@ export class WorkOrderCollaborationService {
     });
   }
 
-  async removeFile(fileId: string) {
-    return this.prisma.workOrderFile.delete({
-      where: { id: fileId },
+  async removeFile(workOrderId: string, fileId: string) {
+    const organizationId = TenancyContext.organizationId || '';
+    return this.prisma.workOrderFile.deleteMany({
+      where: { id: fileId, workOrderId, organizationId },
     });
   }
 }

@@ -28,7 +28,7 @@ export const PartsInventory = ({ data }: { data: AnalyticsData }) => {
     const downloadInventory = () => {
         const csv = [
             ['#', 'Part Name', 'Part Number', 'Location', 'Quantity', 'Cost', 'Total Value'],
-            ...filteredItems.map((item: any, idx: number) => [
+            ...(filteredItems || []).map((item: any, idx: number) => [
                 idx + 1,
                 item.name,
                 item.partNumber || '',
@@ -119,7 +119,7 @@ export const PartsInventory = ({ data }: { data: AnalyticsData }) => {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-50">
-                            {filteredItems.map((item: any, idx: number) => (
+                            {(filteredItems || []).map((item: any, idx: number) => (
                                 <tr 
                                     key={item.id} 
                                     onClick={() => setSelectedPart(item)}

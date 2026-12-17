@@ -20,6 +20,7 @@ import { TenancyContext } from '../common/tenancy.context';
 export class WorkflowController {
   constructor(private prisma: PrismaService) {}
 
+  @RequirePermissions(Permissions.WORKFLOWS.READ, Permissions.WORKFLOWS.MANAGE)
   @Get()
   findAll() {
     const organizationId = TenancyContext.organizationId;

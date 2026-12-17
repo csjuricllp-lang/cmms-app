@@ -3,10 +3,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { MoreHorizontal, X, Edit2, Trash2 } from 'lucide-react';
 import { useTags } from '../hooks/useData';
 import { toast } from 'react-hot-toast';
+import { ConfirmationModal } from './ConfirmationModal';
 
 export const TagSettingsWorkspace: React.FC = () => {
     const [isAddModalOpen, setIsAddModalOpen] = React.useState(false);
     const [editingTag, setEditingTag] = React.useState<any>(null);
+    const [tagToDelete, setTagToDelete] = React.useState<any | null>(null);
     const [tagName, setTagName] = React.useState('');
     const [selectedModel, setSelectedModel] = React.useState('WORK_ORDER');
     const [activeMenu, setActiveMenu] = React.useState<string | null>(null);
@@ -14,21 +16,32 @@ export const TagSettingsWorkspace: React.FC = () => {
     const { data: tags, createTag, updateTag, deleteTag } = useTags();
 
     const handleConfirm = () => {
-        if (!tagName.trim()) return;
+        const trimmed = tagName.trim();
+        if (!trimmed) {
+            toast.error('Please enter a tag name');
+            return;
+        }
         if (editingTag) {
-            updateTag.mutate({ id: editingTag.id, name: tagName, model: selectedModel }, {
+            updateTag.mutate({ id: editingTag.id, name: trimmed, model: selectedModel }, {
                 onSuccess: () => {
                     setEditingTag(null);
                     setTagName('');
-                    toast.success('Tag updated');
+                    setIsAddModalOpen(false);
+                    toast.success(`Tag "${trimmed}" updated`);
+                },
+                onError: (err: any) => {
+                    toast.error(err?.response?.data?.message || 'Failed to update tag');
                 }
             });
         } else {
-            createTag.mutate({ name: tagName, model: selectedModel }, {
+            createTag.mutate({ name: trimmed, model: selectedModel }, {
                 onSuccess: () => {
                     setIsAddModalOpen(false);
                     setTagName('');
-                    toast.success('Tag created');
+                    toast.success(`Tag "${trimmed}" created`);
+                },
+                onError: (err: any) => {
+                    toast.error(err?.response?.data?.message || 'Failed to create tag');
                 }
             });
         }
@@ -41,6 +54,8 @@ export const TagSettingsWorkspace: React.FC = () => {
         { id: 'PURCHASE_ORDER', label: 'Purchase Order' },
         { id: 'METER', label: 'Meter' }
     ];
+
+    const isSubmitting = createTag.isPending || updateTag.isPending;
 
     return (
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -60,7 +75,7 @@ export const TagSettingsWorkspace: React.FC = () => {
                             setSelectedModel('WORK_ORDER');
                             setIsAddModalOpen(true);
                         }}
-                        className="px-6 py-2.5 bg-primary text-white text-[13px] font-bold rounded-lg hover:bg-primary transition-all shadow-md shadow-primary/20"
+                        className="px-6 py-2.5 bg-primary text-white text-[13px] font-bold rounded-lg hover:bg-primary/90 transition-all shadow-md shadow-primary/20 cursor-pointer"
                     >
                         Add
                     </button>
@@ -68,7 +83,7 @@ export const TagSettingsWorkspace: React.FC = () => {
             </div>
 
             {/* Table Container */}
-            <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-[0_2px_12px_rgba(0,0,0,0.03)] mt-8">
+            <div className="bg-card border border-border rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.03)] mt-8 overflow-visible pb-8">
                 <table className="w-full text-left border-collapse">
                     <thead>
                         <tr className="bg-card border-b border-gray-100">
@@ -78,13 +93,13 @@ export const TagSettingsWorkspace: React.FC = () => {
                         </tr>
                     </thead>
                     <tbody>
-                        {tags && tags.length > 0 ? (
-                            tags.map((tag: any) => (
-                                <tr key={tag.id} className="border-b border-gray-50 last:border-b-0 hover:bg-slate-50/30 transition-all group">
+                        {Array.isArray(tags) && tags.length > 0 ? (
+                            tags.map((tag: any, idx: number) => (
+                                <tr key={tag?.id || `tag-${idx}`} className="border-b border-gray-50 last:border-b-0 hover:bg-slate-50/30 transition-all group">
                                     <td className="px-10 py-6">
                                         <div className="space-y-1">
-                                            <div className="text-[15px] font-medium text-slate-600 italic">{tag.name}</div>
-                                            <div className="text-[10px] font-black text-slate-300 uppercase tracking-widest">
+                                            <div className="text-[15px] font-medium text-slate-700 italic">{tag.name}</div>
+                                            <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
                                                 {models.find(m => m.id === tag.model)?.label || tag.model}
                                             </div>
                                         </div>
@@ -93,52 +108,55 @@ export const TagSettingsWorkspace: React.FC = () => {
                                         {new Date(tag.createdAt).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit' })}
                                     </td>
                                     <td className="px-10 py-6 text-right relative">
-                                        <button 
-                                            onClick={() => setActiveMenu(activeMenu === tag.id ? null : tag.id)}
-                                            className="p-2 hover:bg-card rounded-lg transition-all"
-                                        >
-                                            <MoreHorizontal className="w-6 h-6 text-slate-400" />
-                                        </button>
-                                        
-                                        <AnimatePresence>
-                                            {activeMenu === tag.id && (
-                                                <>
-                                                    <div className="fixed inset-0 z-10" onClick={() => setActiveMenu(null)} />
-                                                    <motion.div 
-                                                        initial={{ opacity: 0, scale: 0.95, y: -10 }}
-                                                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                                                        exit={{ opacity: 0, scale: 0.95, y: -10 }}
-                                                        className="absolute right-10 top-14 w-40 bg-card border border-slate-100 rounded-2xl shadow-2xl z-20 overflow-hidden"
-                                                    >
-                                                        <button 
-                                                            onClick={() => {
-                                                                setEditingTag(tag);
-                                                                setTagName(tag.name);
-                                                                setSelectedModel(tag.model);
-                                                                setIsAddModalOpen(true);
-                                                                setActiveMenu(null);
-                                                            }}
-                                                            className="w-full px-5 py-4 text-left text-[14px] font-bold text-slate-600 hover:bg-muted/50 flex items-center gap-3 transition-all border-b border-slate-50"
-                                                        >
-                                                            <Edit2 className="w-4 h-4" />
-                                                            Edit
-                                                        </button>
-                                                        <button 
-                                                            onClick={() => deleteTag.mutate(tag.id, {
-                                                                onSuccess: () => {
-                                                                    toast.success('Tag deleted');
-                                                                    setActiveMenu(null);
-                                                                }
-                                                            })}
-                                                            className="w-full px-5 py-4 text-left text-[14px] font-bold text-rose-500 hover:bg-rose-50 flex items-center gap-3 transition-all"
-                                                        >
-                                                            <Trash2 className="w-4 h-4" />
-                                                            Delete
-                                                        </button>
-                                                    </motion.div>
-                                                </>
-                                            )}
-                                        </AnimatePresence>
+                                        <div className="flex items-center justify-end">
+                                            <div className="relative">
+                                                <button 
+                                                    onClick={() => setActiveMenu(activeMenu === tag.id ? null : tag.id)}
+                                                    className="p-2 hover:bg-muted/60 rounded-lg transition-all cursor-pointer"
+                                                    title="More actions"
+                                                >
+                                                    <MoreHorizontal className="w-5 h-5 text-slate-400 hover:text-slate-600" />
+                                                </button>
+                                                
+                                                <AnimatePresence>
+                                                    {activeMenu === tag.id && (
+                                                        <>
+                                                            <div className="fixed inset-0 z-40" onClick={() => setActiveMenu(null)} />
+                                                            <motion.div 
+                                                                initial={{ opacity: 0, scale: 0.95, y: -6 }}
+                                                                animate={{ opacity: 1, scale: 1, y: 0 }}
+                                                                exit={{ opacity: 0, scale: 0.95, y: -6 }}
+                                                                className="absolute right-0 top-11 w-44 bg-card border border-border rounded-xl shadow-2xl z-50 py-1.5 overflow-hidden"
+                                                            >
+                                                                <button 
+                                                                    onClick={() => {
+                                                                        setEditingTag(tag);
+                                                                        setTagName(tag.name);
+                                                                        setSelectedModel(tag.model || 'WORK_ORDER');
+                                                                        setIsAddModalOpen(true);
+                                                                        setActiveMenu(null);
+                                                                    }}
+                                                                    className="w-full px-4 py-2.5 text-left text-[13px] font-bold text-foreground/90 hover:bg-muted/60 flex items-center gap-2.5 transition-colors cursor-pointer"
+                                                                >
+                                                                    <Edit2 className="w-4 h-4 text-primary" />
+                                                                    <span>Edit</span>
+                                                                </button>
+                                                                <button 
+                                                                    onClick={() => {
+                                                                        setTagToDelete(tag);
+                                                                        setActiveMenu(null);
+                                                                    }}
+                                                                    className="w-full px-4 py-2.5 text-left text-[13px] font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center gap-2.5 transition-colors cursor-pointer border-t border-border/50"
+                                                                >
+                                                                    <Trash2 className="w-4 h-4 text-rose-500" />
+                                                                    <span>Delete</span>
+                                                                </button>
+                                                            </motion.div>
+                                                        </>
+                                                    )}
+                                                </AnimatePresence>
+                                            </div>
+                                        </div>
                                     </td>
                                 </tr>
                             ))
@@ -176,13 +194,14 @@ export const TagSettingsWorkspace: React.FC = () => {
                             <div className="p-8 space-y-8">
                                 <div className="flex items-center justify-between">
                                     <h2 className="text-[20px] font-bold text-slate-800">{editingTag ? 'Edit Tag' : 'Add Tag'}</h2>
-                                    <button onClick={() => setIsAddModalOpen(false)} className="p-2 hover:bg-muted/50 rounded-lg">
+                                    <button onClick={() => setIsAddModalOpen(false)} className="p-2 hover:bg-muted/50 rounded-lg cursor-pointer">
                                         <X className="w-5 h-5 text-slate-400" />
                                     </button>
                                 </div>
 
                                 <div className="space-y-6">
                                     <div className="space-y-2">
+                                        <label className="text-[13px] font-bold text-muted-foreground ml-1 uppercase tracking-widest">Tag Name</label>
                                         <input 
                                             autoFocus
                                             type="text"
@@ -199,7 +218,7 @@ export const TagSettingsWorkspace: React.FC = () => {
                                         <select 
                                             value={selectedModel}
                                             onChange={(e) => setSelectedModel(e.target.value)}
-                                            className="w-full bg-card border border-border rounded-xl px-4 py-3.5 text-[15px] font-medium text-slate-600 outline-none focus:border-primary/80 transition-all appearance-none cursor-pointer bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%236B7280%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E')] bg-[length:0.7rem_auto] bg-[right_15px_center] bg-no-repeat shadow-sm"
+                                            className="w-full bg-card border border-border rounded-xl px-4 py-3.5 text-[15px] font-medium text-slate-600 outline-none focus:border-primary/80 transition-all cursor-pointer shadow-sm"
                                         >
                                             {models.map(m => (
                                                 <option key={m.id} value={m.id}>{m.label}</option>
@@ -211,16 +230,16 @@ export const TagSettingsWorkspace: React.FC = () => {
                                 <div className="flex items-center justify-end gap-3 pt-4">
                                     <button 
                                         onClick={() => setIsAddModalOpen(false)}
-                                        className="px-6 py-2.5 border border-border text-slate-600 text-[14px] font-bold rounded-lg hover:bg-muted/50"
+                                        className="px-6 py-2.5 border border-border text-slate-600 text-[14px] font-bold rounded-lg hover:bg-muted/50 cursor-pointer"
                                     >
                                         Cancel
                                     </button>
                                     <button 
                                         onClick={handleConfirm}
-                                        disabled={!tagName.trim() || createTag.isPending}
-                                        className="px-8 py-2.5 bg-muted text-slate-400 text-[14px] font-bold rounded-lg hover:bg-primary hover:text-white transition-all disabled:opacity-50 shadow-lg shadow-primary/20"
+                                        disabled={isSubmitting}
+                                        className="px-8 py-2.5 bg-primary text-white text-[14px] font-bold rounded-lg hover:bg-primary/90 transition-all shadow-md shadow-primary/20 cursor-pointer disabled:opacity-60 flex items-center justify-center gap-2"
                                     >
-                                        {createTag.isPending ? 'Saving...' : 'Confirm'}
+                                        {isSubmitting ? 'Saving...' : (editingTag ? 'Save Changes' : 'Confirm')}
                                     </button>
                                 </div>
                             </div>
@@ -228,6 +247,31 @@ export const TagSettingsWorkspace: React.FC = () => {
                     </div>
                 )}
             </AnimatePresence>
+
+            {/* Delete Confirmation Modal */}
+            <ConfirmationModal
+                isOpen={!!tagToDelete}
+                onClose={() => setTagToDelete(null)}
+                onConfirm={() => {
+                    if (!tagToDelete) return;
+                    deleteTag.mutate(tagToDelete.id, {
+                        onSuccess: () => {
+                            toast.success(`Tag "${tagToDelete.name}" deleted`);
+                            setTagToDelete(null);
+                        },
+                        onError: (err: any) => {
+                            toast.error(err?.response?.data?.message || 'Failed to delete tag');
+                            setTagToDelete(null);
+                        }
+                    });
+                }}
+                title="Delete Tag"
+                message={`Are you sure you want to delete tag "${tagToDelete?.name}"? This action cannot be undone.`}
+                confirmText="Delete"
+                cancelText="Cancel"
+                variant="danger"
+                isLoading={deleteTag.isPending}
+            />
         </div>
     );
 };

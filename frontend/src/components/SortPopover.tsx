@@ -10,6 +10,7 @@ interface SortPopoverProps {
     onSortChange: (sortBy: string) => void;
     onOrderChange: (order: 'asc' | 'desc') => void;
     anchorRect?: DOMRect;
+    options?: string[];
 }
 
 export const SortPopover: React.FC<SortPopoverProps> = ({
@@ -19,11 +20,14 @@ export const SortPopover: React.FC<SortPopoverProps> = ({
     sortOrder,
     onSortChange,
     onOrderChange,
-    anchorRect
+    anchorRect,
+    options
 }) => {
     if (!isOpen || !anchorRect) return null;
 
-    const SORT_OPTIONS = ['Name', 'Address', 'No. of Children', 'Date Created'];
+    const SORT_OPTIONS = options && options.length > 0 
+        ? options 
+        : ['Name', 'Address', 'No. of Children', 'Date Created'];
 
     return (
         <>
@@ -32,7 +36,7 @@ export const SortPopover: React.FC<SortPopoverProps> = ({
                 className="fixed z-[260] w-64 bg-card border border-slate-100 rounded-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200"
                 style={{ 
                     top: anchorRect.bottom + 8, 
-                    left: anchorRect.left - 160 // Adjusting to align right side if needed
+                    right: window.innerWidth - anchorRect.right 
                 }}
             >
                 {/* Sort By Section */}

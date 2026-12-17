@@ -7,6 +7,7 @@ import {
   Min,
   IsEnum,
   IsBoolean,
+  IsArray,
 } from 'class-validator';
 import { PartialType } from '@nestjs/mapped-types';
 import { InventoryTransactionType } from '@prisma/client';
@@ -27,6 +28,10 @@ export class CreatePartDto {
   @IsString()
   @IsOptional()
   category?: string;
+
+  @IsString()
+  @IsOptional()
+  categoryId?: string;
 
   @IsString()
   @IsOptional()
@@ -90,14 +95,47 @@ export class CreatePartDto {
   @IsBoolean()
   @IsOptional()
   autoReorderEnabled?: boolean;
+
+  @IsOptional()
+  customFields?: any;
+
+  @IsBoolean()
+  @IsOptional()
+  syncAllLines?: boolean;
+
+  @IsArray()
+  @IsOptional()
+  attachments?: Array<{
+    filename: string;
+    url: string;
+    mimeType?: string;
+    size?: number;
+  }>;
+
+  @IsArray()
+  @IsOptional()
+  inventoryLines?: Array<{
+    id?: string;
+    locationId?: string;
+    area?: string;
+    minQty?: number;
+    maxQty?: number;
+    quantity?: number;
+    cost?: number;
+    barcode?: string;
+  }>;
 }
 
 export class UpdatePartDto extends PartialType(CreatePartDto) {}
 
 export class AdjustStockDto {
   @IsNumber()
-  @IsNotEmpty()
-  quantity: number;
+  @IsOptional()
+  quantity?: number;
+
+  @IsNumber()
+  @IsOptional()
+  delta?: number;
 
   @IsEnum(InventoryTransactionType)
   @IsNotEmpty()
@@ -110,6 +148,10 @@ export class AdjustStockDto {
   @IsString()
   @IsOptional()
   notes?: string;
+
+  @IsString()
+  @IsOptional()
+  reason?: string;
 }
 
 export class AddInventoryLineDto {

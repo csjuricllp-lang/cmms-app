@@ -12,6 +12,9 @@ export class ShiftsService {
         _count: {
           select: { users: true },
         },
+        users: {
+          select: { id: true },
+        },
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -21,8 +24,10 @@ export class ShiftsService {
       name: s.name,
       startTime: s.startTime,
       endTime: s.endTime,
+      color: s.color,
       workDays: s.workDays,
       usersCount: s._count.users,
+      userIds: s.users.map((u) => u.id),
     }));
   }
 
@@ -32,6 +37,9 @@ export class ShiftsService {
       include: {
         _count: {
           select: { users: true },
+        },
+        users: {
+          select: { id: true },
         },
       },
     });
@@ -45,47 +53,92 @@ export class ShiftsService {
       name: shift.name,
       startTime: shift.startTime,
       endTime: shift.endTime,
+      color: shift.color,
       workDays: shift.workDays,
       usersCount: shift._count.users,
+      userIds: shift.users.map((u) => u.id),
     };
   }
 
-  async create(organizationId: string, data: { name: string; startTime: string; endTime: string; workDays: number[] }) {
+  async create(
+    organizationId: string,
+    data: {
+      name: string;
+      startTime: string;
+      endTime: string;
+      workDays: number[];
+      color?: string;
+      userIds?: string[];
+    },
+  ) {
     const shift = await this.prisma.shift.create({
       data: {
         name: data.name,
         startTime: data.startTime,
         endTime: data.endTime,
+        color: data.color || '#3B82F6',
         workDays: data.workDays,
         organizationId,
       },
     });
+
+    if (data.userIds && data.userIds.length > 0) {
+      await this.prisma.userOrganization.updateMany({
+        where: { id: { in: data.userIds }, organizationId },
+        data: { shiftId: shift.id },
+      });
+    }
+
     return {
       ...shift,
-      usersCount: 0,
+      usersCount: data.userIds ? data.userIds.length : 0,
     };
   }
 
   async update(
     id: string,
     organizationId: string,
-    data: { name?: string; startTime?: string; endTime?: string; workDays?: number[] },
+    data: {
+      name?: string;
+      startTime?: string;
+      endTime?: string;
+      workDays?: number[];
+      color?: string;
+      userIds?: string[];
+    },
   ) {
     await this.findOne(id, organizationId);
+    const { userIds, ...updateData } = data;
     const updated = await this.prisma.shift.update({
       where: { id },
-      data,
+      data: updateData,
       include: {
         _count: {
           select: { users: true },
         },
       },
     });
+
+    if (userIds !== undefined) {
+      await this.prisma.userOrganization.updateMany({
+        where: { shiftId: id },
+        data: { shiftId: null },
+      });
+      if (userIds.length > 0) {
+        await this.prisma.userOrganization.updateMany({
+          where: { id: { in: userIds }, organizationId },
+          data: { shiftId: id },
+        });
+      }
+      updated._count.users = userIds.length;
+    }
+
     return {
       id: updated.id,
       name: updated.name,
       startTime: updated.startTime,
       endTime: updated.endTime,
+      color: updated.color,
       workDays: updated.workDays,
       usersCount: updated._count.users,
     };

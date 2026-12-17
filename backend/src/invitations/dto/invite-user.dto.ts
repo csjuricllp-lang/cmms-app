@@ -5,6 +5,7 @@ import {
   IsArray,
   IsOptional,
   IsNumber,
+  IsBoolean,
 } from 'class-validator';
 
 export class InviteUserDto {
@@ -32,6 +33,14 @@ export class InviteUserDto {
   @IsString({ each: true })
   @IsOptional()
   teamIds?: string[];
+
+  @IsBoolean()
+  @IsOptional()
+  isExternal?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  isAdmin?: boolean;
 
   @IsNumber()
   @IsOptional()

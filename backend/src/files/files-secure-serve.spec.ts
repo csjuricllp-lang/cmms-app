@@ -12,9 +12,14 @@ describe('Secure Authenticated File Serving & Storage (C5 Audit Fix)', () => {
   };
 
   const mockPrisma = {
-    workOrderFile: {
-      findFirst: jest.fn(),
-    },
+    document: { findFirst: jest.fn().mockResolvedValue(null) },
+    workOrderFile: { findFirst: jest.fn().mockResolvedValue(null) },
+    assetFile: { findFirst: jest.fn().mockResolvedValue(null) },
+    purchaseOrderFile: { findFirst: jest.fn().mockResolvedValue(null) },
+    vendorFile: { findFirst: jest.fn().mockResolvedValue(null) },
+    permitFile: { findFirst: jest.fn().mockResolvedValue(null) },
+    pMScheduleFile: { findFirst: jest.fn().mockResolvedValue(null) },
+    locationFile: { findFirst: jest.fn().mockResolvedValue(null) },
   };
 
   const mockQueue = {
@@ -41,16 +46,23 @@ describe('Secure Authenticated File Serving & Storage (C5 Audit Fix)', () => {
     const req = { user: {}, params: { '0': 'general/sample.png' } };
     const res = {};
 
-    await expect(controller.serveFile(req, res)).rejects.toThrow(ForbiddenException);
+    await expect(controller.serveFile(req, res)).rejects.toThrow(
+      ForbiddenException,
+    );
   });
 
   it('serveFile should REJECT request if file does not belong to the user organization', async () => {
     mockPrisma.workOrderFile.findFirst.mockResolvedValue(null); // foreign org file
 
-    const req = { user: { organizationId: 'org-A' }, params: { '0': 'general/sample.png' } };
+    const req = {
+      user: { organizationId: 'org-A' },
+      params: { '0': 'general/sample.png' },
+    };
     const res = {};
 
-    await expect(controller.serveFile(req, res)).rejects.toThrow(ForbiddenException);
+    await expect(controller.serveFile(req, res)).rejects.toThrow(
+      ForbiddenException,
+    );
     expect(mockPrisma.workOrderFile.findFirst).toHaveBeenCalledWith({
       where: {
         url: { contains: 'sample.png' },

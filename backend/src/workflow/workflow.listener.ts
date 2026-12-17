@@ -49,11 +49,7 @@ export class WorkflowListener {
 
   @OnEvent('asset.created')
   async handleAssetCreated(payload: any) {
-    await this.workflowService.evaluateRules(
-      'Asset',
-      'CREATED',
-      payload,
-    );
+    await this.workflowService.evaluateRules('Asset', 'CREATED', payload);
   }
 
   @OnEvent('asset.status.updated')
@@ -72,10 +68,6 @@ export class WorkflowListener {
 
   @OnEvent('part.low_stock')
   async handleLowStock(payload: any) {
-    await this.workflowService.evaluateRules(
-      'Part',
-      'LOW_STOCK',
-      payload,
-    );
+    await this.workflowService.evaluateRules('Part', 'LOW_STOCK', payload);
   }
 }

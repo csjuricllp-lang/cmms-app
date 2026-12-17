@@ -38,7 +38,7 @@ async function main() {
         create: {
             id: 'tech_role_01',
             name: 'Technician',
-            permissions: ['READ_ASSET', 'UPDATE_WORK_ORDER'],
+            permissions: ['READ_ASSET', 'UPDATE_WORK_ORDER', 'work-orders.complete'],
             organizationId: orgId,
         } as any
     });

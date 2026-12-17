@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { cn } from '../lib/utils';
-import { Lock, ExternalLink, Check, Copy, AlertCircle, Save, Trash2, ShieldAlert } from 'lucide-react';
+import { Lock, ExternalLink, Check, Copy, AlertCircle, Save, Trash2, ShieldAlert, ShieldCheck, QrCode } from 'lucide-react';
 import { useSsoConfig } from '../hooks/useSsoConfig';
 import { toast } from 'react-hot-toast';
+import { api } from '../lib/api';
+import { useUserRole } from '../hooks/useUserRole';
 
 export const AuthSettingsWorkspace: React.FC = () => {
     const { config, saveConfig, deleteConfig } = useSsoConfig();
@@ -18,6 +20,30 @@ export const AuthSettingsWorkspace: React.FC = () => {
     const [firstNameAttr, setFirstNameAttr] = useState('firstName');
     const [lastNameAttr, setLastNameAttr] = useState('lastName');
     const [isEnabled, setIsEnabled] = useState(false);
+
+    // 2FA states
+    const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
+    const [is2FASetupMode, setIs2FASetupMode] = useState(false);
+    const [qrCodeUrl, setQrCodeUrl] = useState('');
+    const [setupToken, setSetupToken] = useState('');
+    const [isChecking2FA, setIsChecking2FA] = useState(true);
+
+    const { role } = useUserRole();
+    const isOwnerOrAdmin = role === 'OWNER' || role === 'ADMIN' || role === 'ADMINISTRATOR';
+
+    useEffect(() => {
+        const fetchMe = async () => {
+            try {
+                const res = await api.get('/auth/me');
+                setTwoFactorEnabled(res.data.twoFactorEnabled);
+            } catch (err) {
+                console.error(err);
+            } finally {
+                setIsChecking2FA(false);
+            }
+        };
+        fetchMe();
+    }, []);
 
     useEffect(() => {
         if (config.data) {
@@ -95,8 +121,181 @@ export const AuthSettingsWorkspace: React.FC = () => {
         }
     };
 
+    const handleStart2FASetup = async () => {
+        try {
+            const res = await api.post('/auth/2fa/generate');
+            setQrCodeUrl(res.data.qrCodeDataUrl);
+            setIs2FASetupMode(true);
+        } catch (err) {
+            toast.error('Failed to start 2FA setup');
+        }
+    };
+
+    const handleVerify2FA = async () => {
+        if (!setupToken || setupToken.length < 6) return toast.error('Enter a valid 6-digit code');
+        try {
+            await api.post('/auth/2fa/setup', { token: setupToken });
+            setTwoFactorEnabled(true);
+            setIs2FASetupMode(false);
+            setSetupToken('');
+            toast.success('Two-Factor Authentication successfully enabled');
+        } catch (err) {
+            toast.error('Invalid authentication code');
+        }
+    };
+
+    const handleDisable2FA = async () => {
+        if (!setupToken || setupToken.length < 6) return toast.error('Enter a valid 6-digit code to disable');
+        try {
+            await api.post('/auth/2fa/disable', { token: setupToken });
+            setTwoFactorEnabled(false);
+            setSetupToken('');
+            toast.success('Two-Factor Authentication has been disabled');
+        } catch (err) {
+            toast.error('Invalid authentication code');
+        }
+    };
+
     return (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-5xl">
+            
+            {/* Personal Security Section (2FA) */}
+            <div className="bg-card border border-gray-100 rounded-[32px] overflow-hidden shadow-[0_8px_40px_rgba(0,0,0,0.03)] p-6 md:p-12 mb-8">
+                <div className="flex flex-col md:flex-row gap-8 md:gap-12">
+                    <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/10 shrink-0 mx-auto md:mx-0">
+                        <ShieldCheck className="w-8 h-8 text-primary/80" />
+                    </div>
+
+                    <div className="flex-1 space-y-10 text-center md:text-left">
+                        <div className="space-y-2">
+                            <h2 className="text-[22px] font-black text-slate-800 tracking-tight">Personal Security</h2>
+                            <p className="text-[14px] text-slate-400 font-medium leading-relaxed max-w-2xl">
+                                Enhance your account security by enabling Two-Factor Authentication (2FA).
+                            </p>
+                        </div>
+
+                        {!isChecking2FA && !is2FASetupMode && (
+                            <div className="flex items-center justify-between p-4 bg-primary/5 border border-primary/10 rounded-2xl">
+                                <div className="space-y-0.5 text-left">
+                                    <span className="text-[14px] font-bold text-slate-800">Two-Factor Authentication</span>
+                                    <p className="text-[12px] text-slate-400 font-medium">
+                                        {twoFactorEnabled 
+                                            ? "2FA is currently enabled on your account." 
+                                            : "Add an extra layer of security to your account."}
+                                    </p>
+                                </div>
+                                {!twoFactorEnabled ? (
+                                    <button
+                                        onClick={handleStart2FASetup}
+                                        className="px-6 py-2.5 bg-primary text-white text-[13px] font-bold rounded-xl hover:bg-primary/90 transition-all flex items-center gap-2"
+                                    >
+                                        <QrCode className="w-4 h-4" />
+                                        Setup 2FA
+                                    </button>
+                                ) : (
+                                    <button
+                                        onClick={() => setIs2FASetupMode(true)}
+                                        className="px-6 py-2.5 bg-rose-50 text-rose-600 text-[13px] font-bold rounded-xl hover:bg-rose-100 transition-all flex items-center gap-2"
+                                    >
+                                        <ShieldAlert className="w-4 h-4" />
+                                        Disable 2FA
+                                    </button>
+                                )}
+                            </div>
+                        )}
+
+                        {is2FASetupMode && !twoFactorEnabled && (
+                            <div className="bg-card border border-slate-100 rounded-2xl p-6 space-y-6 text-left shadow-sm">
+                                <h3 className="text-[15px] font-bold text-slate-800">Scan QR Code</h3>
+                                <p className="text-[13px] text-slate-400 font-medium leading-relaxed">
+                                    Use an authenticator app like Google Authenticator, Authy, or 1Password to scan this QR code, then enter the 6-digit code below.
+                                </p>
+                                <div className="flex flex-col md:flex-row items-center gap-8">
+                                    {qrCodeUrl ? (
+                                        <div className="p-2 bg-white border border-slate-100 rounded-xl shadow-sm">
+                                            <img src={qrCodeUrl} alt="2FA QR Code" className="w-40 h-40" />
+                                        </div>
+                                    ) : (
+                                        <div className="w-40 h-40 bg-slate-100 animate-pulse rounded-xl" />
+                                    )}
+                                    <div className="space-y-4 w-full max-w-[240px]">
+                                        <div className="space-y-2">
+                                            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Authentication Code</label>
+                                            <input
+                                                type="text"
+                                                maxLength={6}
+                                                value={setupToken}
+                                                onChange={(e) => setSetupToken(e.target.value.replace(/\D/g, ''))}
+                                                placeholder="000000"
+                                                className="w-full px-4 py-3 bg-muted/50 border border-border rounded-xl text-[16px] font-bold text-foreground/90 outline-none focus:bg-card focus:border-primary/80 focus:ring-2 focus:ring-primary/10 transition-all text-center tracking-[0.2em]"
+                                            />
+                                        </div>
+                                        <div className="flex gap-3">
+                                            <button
+                                                onClick={() => {
+                                                    setIs2FASetupMode(false);
+                                                    setSetupToken('');
+                                                }}
+                                                className="flex-1 py-2.5 border border-border text-muted-foreground text-[13px] font-bold rounded-xl hover:bg-muted/50 transition-all"
+                                            >
+                                                Cancel
+                                            </button>
+                                            <button
+                                                onClick={handleVerify2FA}
+                                                className="flex-1 py-2.5 bg-primary text-white text-[13px] font-bold rounded-xl hover:bg-primary/90 transition-all"
+                                            >
+                                                Verify
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {is2FASetupMode && twoFactorEnabled && (
+                            <div className="bg-card border border-rose-100 rounded-2xl p-6 space-y-6 text-left shadow-sm">
+                                <h3 className="text-[15px] font-bold text-slate-800">Disable Two-Factor Authentication</h3>
+                                <p className="text-[13px] text-slate-400 font-medium leading-relaxed">
+                                    To disable Two-Factor Authentication, please enter the current 6-digit code from your authenticator app.
+                                </p>
+                                <div className="space-y-4 w-full max-w-[240px]">
+                                    <div className="space-y-2">
+                                        <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Authentication Code</label>
+                                        <input
+                                            type="text"
+                                            maxLength={6}
+                                            value={setupToken}
+                                            onChange={(e) => setSetupToken(e.target.value.replace(/\D/g, ''))}
+                                            placeholder="000000"
+                                            className="w-full px-4 py-3 bg-muted/50 border border-border rounded-xl text-[16px] font-bold text-foreground/90 outline-none focus:bg-card focus:border-primary/80 focus:ring-2 focus:ring-primary/10 transition-all text-center tracking-[0.2em]"
+                                        />
+                                    </div>
+                                    <div className="flex gap-3">
+                                        <button
+                                            onClick={() => {
+                                                setIs2FASetupMode(false);
+                                                setSetupToken('');
+                                            }}
+                                            className="flex-1 py-2.5 border border-border text-muted-foreground text-[13px] font-bold rounded-xl hover:bg-muted/50 transition-all"
+                                        >
+                                            Cancel
+                                        </button>
+                                        <button
+                                            onClick={handleDisable2FA}
+                                            className="flex-1 py-2.5 bg-rose-500 text-white text-[13px] font-bold rounded-xl hover:bg-rose-600 transition-all"
+                                        >
+                                            Disable
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </div>
+
+            {/* SAML SSO Section - Organization Admins Only */}
+            {isOwnerOrAdmin && (
             <div className="bg-card border border-gray-100 rounded-[32px] overflow-hidden shadow-[0_8px_40px_rgba(0,0,0,0.03)] p-6 md:p-12">
                 <div className="flex flex-col md:flex-row gap-8 md:gap-12">
                     <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/10 shrink-0 mx-auto md:mx-0">
@@ -330,6 +529,7 @@ export const AuthSettingsWorkspace: React.FC = () => {
                     </div>
                 </div>
             </div>
+            )}
         </div>
     );
 };

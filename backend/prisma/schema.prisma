@@ -3,69 +3,136 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model Organization {
-  id                    String                 @id @default(uuid())
-  name                  String
-  status                OrganizationStatus     @default(ACTIVE)
-  plan                  String                 @default("FREE")
-  featureFlags          Json?
-  businessHours         Json?
-  subscriptionEndsAt    DateTime?
-  teamSize              String?
-  deletedAt             DateTime?
-  createdAt             DateTime               @default(now())
-  updatedAt             DateTime               @updatedAt
-  apiKeys               ApiKey[]
-  approvalChains        ApprovalChain[]
-  assets                Asset[]
-  assetFields           AssetField[]
-  assetParts            AssetPart[]
-  assetSchedules        AssetSchedule[]
-  assetTemplates        AssetTemplate[]
-  auditLogs             AuditLog[]
-  categories            Category[]
-  changeLog             ChangeLog[]
-  checklists            Checklist[]
-  customStatuses        CustomStatus[]
-  customers             Customer[]
-  failureCodes          FailureCode[]
-  featureFlagsRelation  FeatureFlag[]
-  inventoryLines        InventoryLine[]
-  inventoryTransactions InventoryTransaction[]
-  invitations           Invitation[]
-  locations             Location[]
-  maintenanceRequests   MaintenanceRequest[]
-  meters                Meter[]
-  notifications         Notification[]
-  notificationTemplates NotificationTemplate[]
-  pmSchedules           PMSchedule[]
-  pmTemplates           PMScheduleTemplate[]
-  parts                 Part[]
-  partTemplates         PartTemplate[]
-  purchaseOrders        PurchaseOrder[]
-  pushSubscriptions     PushSubscription[]
-  roles                 Role[]
-  savedViews            SavedView[]
-  scheduledReports      ScheduledReport[]
-  settings              Setting[]
-  shifts                Shift[]
-  ssoConfig             SsoConfig?
-  syncConflicts         SyncConflict[]
-  syncQueue             SyncQueue[]
-  syncState             SyncState[]
-  tags                  Tag[]
-  teams                 Team[]
-  members               UserOrganization[]
-  vendors               Vendor[]
-  webhooks              WebhookSubscription[]
-  workOrders            WorkOrder[]
-  workflowRules         WorkflowRule[]
-  permits               Permit[]
-  documents             Document[]
+  id                         String                       @id @default(uuid())
+  name                       String
+  status                     OrganizationStatus           @default(ACTIVE)
+  plan                       String                       @default("ENTERPRISE")
+  featureFlags               Json?
+  businessHours              Json?
+  subscriptionEndsAt         DateTime?
+  teamSize                   String?
+  isEmailEnabled             Boolean                      @default(true)
+  emailLimit                 Int                          @default(1000)
+  emailUsedThisMonth         Int                          @default(0)
+  isWhatsAppEnabled          Boolean                      @default(false)
+  whatsappLimit              Int                          @default(50)
+  whatsappUsedThisMonth      Int                          @default(0)
+  deletedAt                  DateTime?
+  createdAt                  DateTime                     @default(now())
+  updatedAt                  DateTime                     @updatedAt
+  defaultCurrency            String                       @default("USD")
+  modules                    String[]                     @default([])
+  apiKeys                    ApiKey[]
+  approvalChains             ApprovalChain[]
+  assets                     Asset[]
+  assetFields                AssetField[]
+  AssetFile                  AssetFile[]
+  assetParts                 AssetPart[]
+  assetSchedules             AssetSchedule[]
+  AssetStatusHistory         AssetStatusHistory[]
+  assetTemplates             AssetTemplate[]
+  auditLogs                  AuditLog[]
+  categories                 Category[]
+  Certification              Certification[]
+  changeLog                  ChangeLog[]
+  checklists                 Checklist[]
+  ChecklistItem              ChecklistItem[]
+  CostCenter                 CostCenter[]
+  customStatuses             CustomStatus[]
+  customers                  Customer[]
+  departments                Department[]
+  documents                  Document[]
+  DowntimeEvent              DowntimeEvent[]
+  ExchangeRate               ExchangeRate[]
+  failureCodes               FailureCode[]
+  featureFlagsRelation       FeatureFlag[]
+  inventoryLines             InventoryLine[]
+  inventoryTransactions      InventoryTransaction[]
+  invitations                Invitation[]
+  invoices                   Invoice[]
+  locations                  Location[]
+  LocationFile               LocationFile[]
+  maintenanceRequests        MaintenanceRequest[]
+  meters                     Meter[]
+  MeterReading               MeterReading[]
+  notifications              Notification[]
+  notificationTemplates      NotificationTemplate[]
+  pmSchedules                PMSchedule[]
+  PMScheduleFile             PMScheduleFile[]
+  PMScheduleInactivePeriod   PMScheduleInactivePeriod[]
+  pmTemplates                PMScheduleTemplate[]
+  parts                      Part[]
+  PartFile                   PartFile[]
+  partTemplates              PartTemplate[]
+  payments                   Payment[]
+  permits                    Permit[]
+  PermitComment              PermitComment[]
+  PermitFile                 PermitFile[]
+  PermitSignature            PermitSignature[]
+  purchaseOrders             PurchaseOrder[]
+  PurchaseOrderFile          PurchaseOrderFile[]
+  PurchaseOrderItem          PurchaseOrderItem[]
+  PurchaseOrderReceipt       PurchaseOrderReceipt[]
+  pushSubscriptions          PushSubscription[]
+  roles                      Role[]
+  savedViews                 SavedView[]
+  scheduledReports           ScheduledReport[]
+  settings                   Setting[]
+  shifts                     Shift[]
+  ssoConfig                  SsoConfig?
+  supportTickets             SupportTicket[]
+  syncConflicts              SyncConflict[]
+  syncQueue                  SyncQueue[]
+  syncState                  SyncState[]
+  tags                       Tag[]
+  teams                      Team[]
+  members                    UserOrganization[]
+  vendors                    Vendor[]
+  VendorFile                 VendorFile[]
+  webhooks                   WebhookSubscription[]
+  workOrders                 WorkOrder[]
+  RequestStageHistory        RequestStageHistory[]
+  WorkOrderChecklistResponse WorkOrderChecklistResponse[]
+  WorkOrderComment           WorkOrderComment[]
+  WorkOrderExpense           WorkOrderExpense[]
+  WorkOrderFile              WorkOrderFile[]
+  WorkOrderPart              WorkOrderPart[]
+  WorkOrderStatusHistory     WorkOrderStatusHistory[]
+  workOrderTemplates         WorkOrderTemplate[]
+  WorkOrderTimeLog           WorkOrderTimeLog[]
+  workflowRules              WorkflowRule[]
+}
+
+model WorkOrderTemplate {
+  id                String       @id @default(uuid())
+  name              String
+  description       String?
+  category          String?
+  priority          String       @default("Medium")
+  estimatedHours    Decimal?
+  tasks             Json?
+  parts             Json?
+  checklistId       String?
+  signatureRequired Boolean      @default(false)
+  requiresLOTO      Boolean      @default(false)
+  assetId           String?
+  locationId        String?
+  assignedToId      String?
+  assignedTeamId    String?
+  organizationId    String
+  createdById       String?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  deletedAt         DateTime?
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
 }
 
 model AuditLog {
@@ -82,38 +149,53 @@ model AuditLog {
   createdAt      DateTime     @default(now())
   organization   Organization @relation(fields: [organizationId], references: [id])
   user           User?        @relation(fields: [userId], references: [id])
+
+  @@index([organizationId])
+  @@index([organizationId, createdAt])
+  @@index([organizationId, model, entityId])
+  @@index([organizationId, action])
 }
 
 model User {
-  id                 String             @id @default(uuid())
-  email              String             @unique
-  password           String?
-  firstName          String?
-  lastName           String?
-  name               String
-  phone              String?
-  jobTitle           String?
-  department         String?
-  avatarUrl          String?
-  ssoProvider        String?
-  ssoId              String?            @unique
-  isActive           Boolean            @default(true)
-  invitationToken    String?            @unique
-  resetPasswordToken String?            @unique
+  id                   String             @id @default(uuid())
+  email                String             @unique
+  password             String?
+  firstName            String?
+  lastName             String?
+  name                 String
+  phone                String?
+  jobTitle             String?
+  department           String?
+  avatarUrl            String?
+  ssoProvider          String?
+  ssoId                String?            @unique
+  systemRole           SystemRole         @default(NONE)
+  isActive             Boolean            @default(true)
+  invitationToken      String?            @unique
+  resetPasswordToken   String?            @unique
   resetPasswordExpires DateTime?
-  lastLoginAt        DateTime?
-  lastLoginIp        String?
-  lastActiveAt       DateTime?          @default(now())
-  deletedAt          DateTime?
-  createdAt          DateTime           @default(now())
-  updatedAt          DateTime           @updatedAt
-  deactivatedAt      DateTime?
-  deactivatedById    String?
-  deactivationReason String?
-  auditLogs          AuditLog[]
-  invitationsIssued  Invitation[]
-  refreshTokens      RefreshToken[]
-  organizations      UserOrganization[]
+  lastLoginAt          DateTime?
+  lastLoginIp          String?
+  lastActiveAt         DateTime?          @default(now())
+  deletedAt            DateTime?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  deactivatedAt        DateTime?
+  deactivatedById      String?
+  deactivationReason   String?
+  isTester             Boolean            @default(false)
+  twoFactorEnabled     Boolean            @default(false)
+  twoFactorSecret      String?
+  failedLoginAttempts  Int                @default(0)
+  lockedUntil          DateTime?
+  tokenVersion         Int                @default(0)
+  auditLogs            AuditLog[]
+  invitationsIssued    Invitation[]
+  refreshTokens        RefreshToken[]
+  supportTickets       SupportTicket[]
+  SystemAuditLog       SystemAuditLog[]
+  ticketMessages       TicketMessage[]
+  organizations        UserOrganization[]
 }
 
 model Role {
@@ -122,6 +204,7 @@ model Role {
   description       String?
   externalId        String?
   isSystem          Boolean            @default(false)
+  isCustomized      Boolean            @default(false)
   organizationId    String
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
@@ -132,64 +215,79 @@ model Role {
   permissions       Permission[]       @relation("RolePermissions")
 
   @@unique([name, organizationId])
+  @@unique([id, organizationId])
 }
 
 model Permission {
-  id          String   @id @default(uuid())
-  key         String   @unique
-  name        String
-  description String?
-  priority    Int      @default(100)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  roles       Role[]   @relation("RolePermissions")
+  id               String             @id @default(uuid())
+  key              String             @unique
+  name             String
+  description      String?
+  module           String             @default("GENERAL")
+  priority         Int                @default(100)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  roles            Role[]             @relation("RolePermissions")
+  UserOrganization UserOrganization[] @relation("UserCustomPermissions")
 }
 
 model UserOrganization {
-  id                      String                       @id @default(uuid())
-  userId                  String
-  organizationId          String
-  roleId                  String?
-  hourlyRate              Decimal?
-  skills                  String[]
-  customPermissions       String[]                     @default([])
-  categories              String[]                     @default([])
-  subscriptionEndsAt      DateTime?
-  notificationSettings    Json?
-  assignedLocationIds     String[]
-  shiftId                 String?
-  companyRate             Decimal?
-  approvals               ApprovalRecord[]
-  custodianOf             Asset[]                      @relation("AssetCustodian")
-  inventoryTransactions   InventoryTransaction[]       @relation("InventoryTransactionUser")
-  requests                MaintenanceRequest[]         @relation("UserRequests")
-  assignedMeters          Meter[]                      @relation("AssignedMeters")
-  pmSchedules             PMSchedule[]                 @relation("AssignedPMSchedules")
-  uploadedPMScheduleFiles PMScheduleFile[]
-  managedParts            Part[]                       @relation("PartManager")
-  organization            Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  role                    Role?                        @relation("RoleMembership", fields: [roleId], references: [id])
-  shift                   Shift?                       @relation(fields: [shiftId], references: [id])
-  user                    User                         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  teams                   UsersOnTeams[]
-  workOrders              WorkOrder[]                  @relation("AssignedWorkOrders")
-  closedWorkOrders        WorkOrder[]                  @relation("WorkOrderClosedBy")
-  signedWorkOrders        WorkOrder[]                  @relation("WorkOrderSignature")
-  checklistResponses      WorkOrderChecklistResponse[] @relation("WorkOrderChecklistResponder")
-  workOrderComments       WorkOrderComment[]           @relation("WorkOrderComments")
-  expenses                WorkOrderExpense[]           @relation("WorkOrderExpenses")
-  lotoLocked              WorkOrderLOTO[]              @relation("WorkOrderLOTOLock")
-  lotoUnlocked            WorkOrderLOTO[]              @relation("WorkOrderLOTOUnlock")
-  partsAssigned           WorkOrderPart[]              @relation("WorkOrderPartAssignedBy")
-  technicianOf            WorkOrderTechnician[]        @relation("AssignedWorkOrderTechnicians")
-  timeLogs                WorkOrderTimeLog[]           @relation("WorkOrderTimeLogs")
-  locationRefs            Location[]                   @relation("LocationWorkers")
-  permitsRequested        Permit[]                     @relation("PermitRequester")
-  permitSignatures        PermitSignature[]            @relation("PermitSignatureUser")
-  permitComments          PermitComment[]              @relation("PermitCommentUser")
-  uploadedDocuments       Document[]                   @relation("DocumentUploader")
+  id                           String                       @id @default(uuid())
+  userId                       String
+  organizationId               String
+  roleId                       String
+  hourlyRate                   Decimal?
+  skills                       String[]
+  categories                   String[]                     @default([])
+  subscriptionEndsAt           DateTime?
+  notificationSettings         Json?
+  shiftId                      String?
+  companyRate                  Decimal?
+  isExternal                   Boolean                      @default(false)
+  isAdmin                      Boolean                      @default(false)
+  verifierClasses              Criticality[]                @default([])
+  departmentId                 String?
+  memberDepartment             Department?                  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  approvals                    ApprovalRecord[]
+  custodianOf                  Asset[]                      @relation("AssetCustodian")
+  uploadedDocuments            Document[]                   @relation("DocumentUploader")
+  inventoryTransactions        InventoryTransaction[]       @relation("InventoryTransactionUser")
+  requests                     MaintenanceRequest[]         @relation("UserRequests")
+  assignedMeters               Meter[]                      @relation("AssignedMeters")
+  Notification                 Notification[]
+  pmSchedules                  PMSchedule[]                 @relation("AssignedPMSchedules")
+  uploadedPMScheduleFiles      PMScheduleFile[]
+  managedParts                 Part[]                       @relation("PartManager")
+  permitsRequested             Permit[]                     @relation("PermitRequester")
+  permitComments               PermitComment[]              @relation("PermitCommentUser")
+  permitSignatures             PermitSignature[]            @relation("PermitSignatureUser")
+  PurchaseOrderReceipt         PurchaseOrderReceipt[]
+  UserCertification            UserCertification[]
+  organization                 Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  role                         Role                         @relation("RoleMembership", fields: [roleId, organizationId], references: [id, organizationId])
+  shift                        Shift?                       @relation(fields: [shiftId], references: [id])
+  user                         User                         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  teams                        UsersOnTeams[]
+  workOrders                   WorkOrder[]                  @relation("AssignedWorkOrders")
+  closedWorkOrders             WorkOrder[]                  @relation("WorkOrderClosedBy")
+  signedWorkOrders             WorkOrder[]                  @relation("WorkOrderSignature")
+  checklistResponses           WorkOrderChecklistResponse[] @relation("WorkOrderChecklistResponder")
+  workOrderComments            WorkOrderComment[]           @relation("WorkOrderComments")
+  expenses                     WorkOrderExpense[]           @relation("WorkOrderExpenses")
+  lotoLocked                   WorkOrderLOTO[]              @relation("WorkOrderLOTOLock")
+  lotoUnlocked                 WorkOrderLOTO[]              @relation("WorkOrderLOTOUnlock")
+  partsAssigned                WorkOrderPart[]              @relation("WorkOrderPartAssignedBy")
+  technicianOf                 WorkOrderTechnician[]        @relation("AssignedWorkOrderTechnicians")
+  timeLogs                     WorkOrderTimeLog[]           @relation("WorkOrderTimeLogs")
+  Asset_AssetAdditionalWorkers Asset[]                      @relation("AssetAdditionalWorkers")
+  locationRefs                 Location[]                   @relation("LocationWorkers")
+  PMSchedule_AdditionalWorkers PMSchedule[]                 @relation("PMScheduleAdditionalWorkers")
+  customPermissions            Permission[]                 @relation("UserCustomPermissions")
+  deletedAt                    DateTime?
 
   @@unique([userId, organizationId])
+  @@unique([id, organizationId])
+  @@index([organizationId, deletedAt])
 }
 
 model Team {
@@ -202,11 +300,15 @@ model Team {
   updatedAt      DateTime       @updatedAt
   isActive       Boolean        @default(true)
   assets         Asset[]
+  pmSchedules    PMSchedule[]
   parts          Part[]
   organization   Organization   @relation(fields: [organizationId], references: [id])
   users          UsersOnTeams[]
   workOrders     WorkOrder[]
+  Invitation     Invitation[]   @relation("InvitationTeams")
   locations      Location[]     @relation("LocationTeams")
+
+  @@unique([id, organizationId])
 }
 
 model Shift {
@@ -218,6 +320,7 @@ model Shift {
   organizationId String
   createdAt      DateTime           @default(now())
   updatedAt      DateTime           @updatedAt
+  color          String             @default("#3B82F6")
   organization   Organization       @relation(fields: [organizationId], references: [id])
   users          UserOrganization[]
 }
@@ -232,12 +335,15 @@ model UsersOnTeams {
 }
 
 model RefreshToken {
-  id        String   @id @default(uuid())
-  token     String   @unique
-  userId    String
-  expiresAt DateTime
-  createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id           String   @id @default(uuid())
+  token        String   @unique
+  userId       String
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+  device       String?
+  ipAddress    String?
+  lastActiveAt DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Location {
@@ -256,8 +362,9 @@ model Location {
   updatedAt      DateTime             @updatedAt
   imageUrl       String?
   timezone       String?              @default("Asia/Kolkata")
-  priority       String?
-  status         String               @default("Active")
+  priority       Priority?
+  status         AssetStatus          @default(OPERATIONAL)
+  documentUrl    String?
   assets         Asset[]
   inventoryLines InventoryLine[]
   organization   Organization         @relation(fields: [organizationId], references: [id])
@@ -266,98 +373,119 @@ model Location {
   files          LocationFile[]
   requests       MaintenanceRequest[]
   meters         Meter[]
+  pmSchedules    PMSchedule[]
   parts          Part[]
+  permits        Permit[]
   workOrders     WorkOrder[]
+  Invitation     Invitation[]         @relation("InvitationLocations")
   customers      Customer[]           @relation("LocationCustomers")
   teams          Team[]               @relation("LocationTeams")
   vendors        Vendor[]             @relation("LocationVendors")
   workers        UserOrganization[]   @relation("LocationWorkers")
-  permits        Permit[]
-  pmSchedules    PMSchedule[]
+  departments    Department[]
+
+  @@unique([id, organizationId])
+  @@index([organizationId])
+  @@index([organizationId, deletedAt])
+  @@index([organizationId, parentId])
+  @@index([organizationId, createdAt])
 }
 
 model LocationFile {
-  id           String   @id @default(uuid())
-  locationId   String
-  filename     String
-  url          String
-  mimeType     String?
-  size         Int?
-  uploadedById String
-  createdAt    DateTime @default(now())
-  location     Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  id             String       @id @default(uuid())
+  locationId     String
+  filename       String
+  url            String
+  mimeType       String?
+  size           Int?
+  uploadedById   String
+  createdAt      DateTime     @default(now())
+  organizationId String
+  location       Location     @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  Organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([locationId])
+  @@index([organizationId])
 }
 
 model Asset {
-  id                   String               @id @default(uuid())
-  name                 String
-  description          String?
-  status               AssetStatus          @default(OPERATIONAL)
-  version              Int                  @default(1)
-  updatedByDeviceId    String?
-  criticality          Criticality          @default(MEDIUM)
-  brand                String?
-  model                String?
-  serialNumber         String?
-  qrCode               String?              @unique
-  barCode              String?              @unique
-  category             String?
-  categoryId           String?
-  purchasePrice        Decimal?
-  purchaseDate         DateTime?
-  warrantyExpiry       DateTime?
-  downtimeStartedAt    DateTime?
-  totalDowntimeMinutes Int                  @default(0)
-  parentAssetId        String?
-  assignedToId         String?
-  replacementCost      Decimal?
-  expectedLifeYears    Int?
-  annualBudget         Decimal?             @default(0)
-  specifications       Json?
-  tags                 String[]
-  notes                String?
-  locationId           String
-  vendorId             String?
-  customerId           String?
-  organizationId       String
-  isMobile             Boolean              @default(false)
-  requiresLOTO         Boolean              @default(false)
-  lockoutProcedure     String?
-  residualValue        Decimal?
-  depreciationMethod   String?              @default("STRAIGHT_LINE")
-  usefulLifeYears      Int?                 @default(10)
-  placedInServiceDate  DateTime?
-  teamId               String?
-  additionalWorkerIds  String[]
-  deletedAt            DateTime?
-  createdAt            DateTime             @default(now())
-  updatedAt            DateTime             @updatedAt
-  imageUrl             String?
-  custodian            UserOrganization?    @relation("AssetCustodian", fields: [assignedToId], references: [id])
-  categoryRef          Category?            @relation(fields: [categoryId], references: [id])
-  customer             Customer?            @relation(fields: [customerId], references: [id])
-  location             Location             @relation(fields: [locationId], references: [id])
-  organization         Organization         @relation(fields: [organizationId], references: [id])
-  parent               Asset?               @relation("AssetHierarchy", fields: [parentAssetId], references: [id])
-  children             Asset[]              @relation("AssetHierarchy")
-  team                 Team?                @relation(fields: [teamId], references: [id])
-  vendor               Vendor?              @relation(fields: [vendorId], references: [id])
-  attachments          AssetFile[]
-  spareParts           AssetPart[]
-  statusHistory        AssetStatusHistory[]
-  requests             MaintenanceRequest[]
-  meters               Meter[]
-  pmSchedules          PMSchedule[]
-  workOrders           WorkOrder[]
-  permits              Permit[]
+  id                                      String               @id @default(uuid())
+  name                                    String
+  description                             String?
+  status                                  AssetStatus          @default(OPERATIONAL)
+  version                                 Int                  @default(1)
+  updatedByDeviceId                       String?
+  criticality                             Criticality          @default(MEDIUM)
+  brand                                   String?
+  model                                   String?
+  serialNumber                            String?
+  qrCode                                  String?
+  barCode                                 String?
+  category                                String?
+  categoryId                              String?
+  purchasePrice                           Decimal?
+  purchaseDate                            DateTime?
+  warrantyExpiry                          DateTime?
+  downtimeStartedAt                       DateTime?
+  totalDowntimeMinutes                    Int                  @default(0)
+  parentAssetId                           String?
+  assignedToId                            String?
+  replacementCost                         Decimal?
+  expectedLifeYears                       Int?
+  annualBudget                            Decimal?             @default(0)
+  specifications                          Json?
+  tags                                    String[]
+  notes                                   String?
+  locationId                              String?
+  vendorId                                String?
+  customerId                              String?
+  organizationId                          String
+  isMobile                                Boolean              @default(false)
+  requiresLOTO                            Boolean              @default(false)
+  lockoutProcedure                        String?
+  residualValue                           Decimal?
+  depreciationMethod                      String?              @default("STRAIGHT_LINE")
+  usefulLifeYears                         Int?                 @default(10)
+  placedInServiceDate                     DateTime?
+  teamId                                  String?
+  deletedAt                               DateTime?
+  createdAt                               DateTime             @default(now())
+  updatedAt                               DateTime             @updatedAt
+  imageUrl                                String?
+  costCenterId                            String?
+  custodian                               UserOrganization?    @relation("AssetCustodian", fields: [assignedToId], references: [id])
+  categoryRef                             Category?            @relation(fields: [categoryId, organizationId], references: [id, organizationId])
+  CostCenter                              CostCenter?          @relation(fields: [costCenterId, organizationId], references: [id, organizationId])
+  customer                                Customer?            @relation(fields: [customerId], references: [id])
+  location                                Location?            @relation(fields: [locationId], references: [id])
+  organization                            Organization         @relation(fields: [organizationId], references: [id])
+  parent                                  Asset?               @relation("AssetHierarchy", fields: [parentAssetId], references: [id])
+  children                                Asset[]              @relation("AssetHierarchy")
+  team                                    Team?                @relation(fields: [teamId], references: [id])
+  vendor                                  Vendor?              @relation(fields: [vendorId, organizationId], references: [id, organizationId])
+  attachments                             AssetFile[]
+  spareParts                              AssetPart[]
+  statusHistory                           AssetStatusHistory[]
+  CalibrationRecord                       CalibrationRecord[]
+  DowntimeEvent                           DowntimeEvent[]
+  requests                                MaintenanceRequest[]
+  meters                                  Meter[]
+  pmSchedules                             PMSchedule[]
+  permits                                 Permit[]
+  workOrders                              WorkOrder[]
+  UserOrganization_AssetAdditionalWorkers UserOrganization[]   @relation("AssetAdditionalWorkers")
 
+  @@unique([barCode, organizationId])
+  @@unique([qrCode, organizationId])
+  @@unique([id, organizationId])
   @@index([organizationId])
   @@index([organizationId, categoryId])
   @@index([organizationId, locationId])
   @@index([organizationId, deletedAt])
   @@index([organizationId, createdAt])
+  @@index([organizationId, parentAssetId])
+  @@index([organizationId, status])
+  @@index([organizationId, assignedToId])
 }
 
 model AssetPart {
@@ -392,35 +520,41 @@ model AssetTemplate {
 
 /// Tracks every status change on an asset — powers MTTR and reliability reports
 model AssetStatusHistory {
-  id          String       @id @default(uuid())
-  assetId     String
-  fromStatus  AssetStatus?
-  toStatus    AssetStatus
-  changedById String
-  reason      String?
-  createdAt   DateTime     @default(now())
-  asset       Asset        @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  id             String       @id @default(uuid())
+  assetId        String
+  fromStatus     AssetStatus?
+  toStatus       AssetStatus
+  changedById    String
+  reason         String?
+  createdAt      DateTime     @default(now())
+  organizationId String
+  asset          Asset        @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  Organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([assetId])
+  @@index([organizationId])
 }
 
 /// Links uploaded files to a specific asset
 model AssetFile {
-  id           String   @id @default(uuid())
-  assetId      String
-  filename     String
-  url          String
-  mimeType     String?
-  size         Int?
-  uploadedById String
-  version      Int      @default(1)
-  parentId     String?
-  annotations  Json?
-  scanMetadata Json?
-  createdAt    DateTime @default(now())
-  asset        Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  id             String       @id @default(uuid())
+  assetId        String
+  filename       String
+  url            String
+  mimeType       String?
+  size           Int?
+  uploadedById   String
+  version        Int          @default(1)
+  parentId       String?
+  annotations    Json?
+  scanMetadata   Json?
+  createdAt      DateTime     @default(now())
+  organizationId String
+  asset          Asset        @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  Organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([assetId])
+  @@index([organizationId])
 }
 
 /// Generic central documents
@@ -450,6 +584,7 @@ model WorkOrder {
   updatedByDeviceId    String?
   description          String?
   status               WorkOrderStatus              @default(OPEN)
+  progress             String?                      @default("Yet to Attend")
   priority             Priority                     @default(MEDIUM)
   maintenanceType      MaintenanceType              @default(REACTIVE)
   category             String?
@@ -516,26 +651,31 @@ model WorkOrder {
   closedAt             DateTime?
   closedById           String?
   closeoutNotes        String?
+  costCenterId         String?
+  shareExpiresAt       DateTime?
   approvals            ApprovalRecord[]
+  DowntimeEvent        DowntimeEvent[]
   request              MaintenanceRequest?
+  permits              Permit[]
   purchaseOrders       PurchaseOrder[]
-  asset                Asset?                       @relation(fields: [assetId], references: [id])
-  assignedTeam         Team?                        @relation(fields: [assignedTeamId], references: [id])
-  assignedTo           UserOrganization?            @relation("AssignedWorkOrders", fields: [assignedToId], references: [id])
-  categoryRef          Category?                    @relation(fields: [categoryId], references: [id])
-  checklist            Checklist?                   @relation(fields: [checklistId], references: [id])
-  closedBy             UserOrganization?            @relation("WorkOrderClosedBy", fields: [closedById], references: [id])
-  customStatus         CustomStatus?                @relation(fields: [customStatusId], references: [id])
-  failureCode          FailureCode?                 @relation(fields: [failureCodeId], references: [id])
-  location             Location?                    @relation(fields: [locationId], references: [id])
+  asset                Asset?                       @relation(fields: [assetId, organizationId], references: [id, organizationId])
+  assignedTeam         Team?                        @relation(fields: [assignedTeamId, organizationId], references: [id, organizationId])
+  assignedTo           UserOrganization?            @relation("AssignedWorkOrders", fields: [assignedToId, organizationId], references: [id, organizationId])
+  categoryRef          Category?                    @relation(fields: [categoryId, organizationId], references: [id, organizationId])
+  checklist            Checklist?                   @relation(fields: [checklistId, organizationId], references: [id, organizationId])
+  closedBy             UserOrganization?            @relation("WorkOrderClosedBy", fields: [closedById, organizationId], references: [id, organizationId])
+  CostCenter           CostCenter?                  @relation(fields: [costCenterId, organizationId], references: [id, organizationId])
+  customStatus         CustomStatus?                @relation(fields: [customStatusId, organizationId], references: [id, organizationId])
+  failureCode          FailureCode?                 @relation(fields: [failureCodeId, organizationId], references: [id, organizationId])
+  location             Location?                    @relation(fields: [locationId, organizationId], references: [id, organizationId])
   organization         Organization                 @relation(fields: [organizationId], references: [id])
   parentWorkOrder      WorkOrder?                   @relation("WorkOrderHierarchy", fields: [parentWorkOrderId], references: [id])
   childWorkOrders      WorkOrder[]                  @relation("WorkOrderHierarchy")
-  pmSchedule           PMSchedule?                  @relation(fields: [pmScheduleId], references: [id])
+  pmSchedule           PMSchedule?                  @relation(fields: [pmScheduleId, organizationId], references: [id, organizationId])
   predecessor          WorkOrder?                   @relation("WorkOrderDependency", fields: [predecessorId], references: [id])
   successors           WorkOrder[]                  @relation("WorkOrderDependency")
-  signedBy             UserOrganization?            @relation("WorkOrderSignature", fields: [signedById], references: [id])
-  vendor               Vendor?                      @relation(fields: [vendorId], references: [id])
+  signedBy             UserOrganization?            @relation("WorkOrderSignature", fields: [signedById, organizationId], references: [id, organizationId])
+  vendor               Vendor?                      @relation(fields: [vendorId, organizationId], references: [id, organizationId])
   checklistResponses   WorkOrderChecklistResponse[]
   comments             WorkOrderComment[]
   expenses             WorkOrderExpense[]
@@ -548,7 +688,6 @@ model WorkOrder {
   statusHistory        WorkOrderStatusHistory[]
   technicians          WorkOrderTechnician[]
   timeLogs             WorkOrderTimeLog[]
-  permits              Permit[]
 
   @@index([organizationId])
   @@index([organizationId, status])
@@ -603,7 +742,7 @@ model WorkOrderLOTO {
   updatedAt      DateTime          @updatedAt
   lockedBy       UserOrganization? @relation("WorkOrderLOTOLock", fields: [lockedById], references: [id])
   unlockedBy     UserOrganization? @relation("WorkOrderLOTOUnlock", fields: [unlockedById], references: [id])
-  workOrder      WorkOrder         @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  workOrder      WorkOrder         @relation(fields: [workOrderId], references: [id])
 }
 
 model Permit {
@@ -623,16 +762,14 @@ model Permit {
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
   deletedAt      DateTime?
-
-  asset          Asset?            @relation(fields: [assetId], references: [id])
-  location       Location?         @relation(fields: [locationId], references: [id])
-  workOrder      WorkOrder?        @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
-  requestedBy    UserOrganization  @relation("PermitRequester", fields: [requestedById], references: [id])
+  asset          Asset?            @relation(fields: [assetId, organizationId], references: [id, organizationId])
+  location       Location?         @relation(fields: [locationId, organizationId], references: [id, organizationId])
   organization   Organization      @relation(fields: [organizationId], references: [id])
-
+  requestedBy    UserOrganization  @relation("PermitRequester", fields: [requestedById], references: [id])
+  workOrder      WorkOrder?        @relation(fields: [workOrderId], references: [id], onDelete: Restrict)
   comments       PermitComment[]
-  signatures     PermitSignature[]
   files          PermitFile[]
+  signatures     PermitSignature[]
 
   @@unique([number, organizationId])
   @@index([organizationId])
@@ -647,8 +784,13 @@ model PermitComment {
   text           String
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
-  user           UserOrganization @relation("PermitCommentUser", fields: [userId], references: [id])
+  organizationId String
+  Organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   permit         Permit           @relation(fields: [permitId], references: [id], onDelete: Cascade)
+  user           UserOrganization @relation("PermitCommentUser", fields: [userId], references: [id])
+
+  @@index([organizationId])
+  @@index([permitId])
 }
 
 model PermitSignature {
@@ -659,20 +801,39 @@ model PermitSignature {
   signatureType  String           @default("APPROVAL")
   notes          String?
   createdAt      DateTime         @default(now())
-  user           UserOrganization @relation("PermitSignatureUser", fields: [userId], references: [id])
+  organizationId String
+  Organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   permit         Permit           @relation(fields: [permitId], references: [id], onDelete: Cascade)
+  user           UserOrganization @relation("PermitSignatureUser", fields: [userId], references: [id])
+
+  @@index([organizationId])
+  @@index([permitId])
 }
 
 model PermitFile {
-  id             String   @id @default(uuid())
+  id             String       @id @default(uuid())
   permitId       String
   filename       String
   url            String
   mimeType       String?
   size           Int?
   uploadedById   String
-  createdAt      DateTime @default(now())
-  permit         Permit   @relation(fields: [permitId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+  organizationId String
+  Organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  permit         Permit       @relation(fields: [permitId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([permitId])
+}
+
+model GlobalFeatureFlag {
+  key         String   @id
+  name        String
+  description String
+  status      String   @default("OFF")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 model FeatureFlag {
@@ -687,65 +848,92 @@ model FeatureFlag {
   @@unique([organizationId, key])
 }
 
+model GlobalIpBlacklist {
+  ipAddress String   @id
+  reason    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 /// Tracks internal team chat and updates on a work order
 model WorkOrderComment {
-  id          String           @id @default(uuid())
-  workOrderId String
-  userId      String
-  text        String
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
-  user        UserOrganization @relation("WorkOrderComments", fields: [userId], references: [id])
-  workOrder   WorkOrder        @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  id             String           @id @default(uuid())
+  workOrderId    String
+  userId         String
+  text           String
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  organizationId String
+  Organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           UserOrganization @relation("WorkOrderComments", fields: [userId], references: [id])
+  workOrder      WorkOrder        @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([workOrderId])
 }
 
 /// Tracks exact time spent by multiple technicians with their specific hourly rates
 model WorkOrderTimeLog {
-  id          String           @id @default(uuid())
-  workOrderId String
-  userId      String
-  category    String?
-  hoursLogged Decimal
-  hourlyRate  Decimal
-  totalCost   Decimal
-  startTime   DateTime?
-  endTime     DateTime?
-  description String?
-  createdAt   DateTime         @default(now())
-  user        UserOrganization @relation("WorkOrderTimeLogs", fields: [userId], references: [id])
-  workOrder   WorkOrder        @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  id             String           @id @default(uuid())
+  workOrderId    String
+  userId         String
+  category       String?
+  hoursLogged    Decimal
+  hourlyRate     Decimal
+  totalCost      Decimal
+  startTime      DateTime?
+  endTime        DateTime?
+  description    String?
+  createdAt      DateTime         @default(now())
+  organizationId String
+  Organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           UserOrganization @relation("WorkOrderTimeLogs", fields: [userId], references: [id])
+  workOrder      WorkOrder        @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([workOrderId])
 }
 
 /// Miscellaneous expenses (travel, equipment rental, etc.) for the work order
 model WorkOrderExpense {
-  id          String            @id @default(uuid())
-  workOrderId String
-  description String
-  category    String
-  cost        Decimal
-  userId      String?
-  date        DateTime          @default(now())
-  createdAt   DateTime          @default(now())
-  user        UserOrganization? @relation("WorkOrderExpenses", fields: [userId], references: [id])
-  workOrder   WorkOrder         @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  id             String            @id @default(uuid())
+  workOrderId    String
+  description    String
+  category       String
+  cost           Decimal
+  userId         String?
+  date           DateTime          @default(now())
+  createdAt      DateTime          @default(now())
+  organizationId String
+  Organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           UserOrganization? @relation("WorkOrderExpenses", fields: [userId], references: [id])
+  workOrder      WorkOrder         @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([workOrderId])
 }
 
 /// Attachments (before/after photos, manuals) for the work order
 model WorkOrderFile {
-  id           String    @id @default(uuid())
-  workOrderId  String
-  filename     String
-  url          String
-  mimeType     String?
-  size         Int?
-  uploadedById String
-  version      Int       @default(1)
-  parentId     String?
-  annotations  Json?
-  isVoiceNote  Boolean   @default(false)
-  duration     Int?
-  createdAt    DateTime  @default(now())
-  workOrder    WorkOrder @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  id             String       @id @default(uuid())
+  workOrderId    String
+  filename       String
+  url            String
+  mimeType       String?
+  size           Int?
+  uploadedById   String
+  version        Int          @default(1)
+  parentId       String?
+  annotations    Json?
+  isVoiceNote    Boolean      @default(false)
+  duration       Int?
+  createdAt      DateTime     @default(now())
+  organizationId String
+  Organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  workOrder      WorkOrder    @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([workOrderId])
 }
 
 /// Inventory consumed by this Work Order
@@ -759,24 +947,32 @@ model WorkOrderPart {
   totalCost       Decimal
   assignedById    String?
   createdAt       DateTime          @default(now())
+  organizationId  String
   assignedBy      UserOrganization? @relation("WorkOrderPartAssignedBy", fields: [assignedById], references: [id])
   inventoryLine   InventoryLine?    @relation(fields: [inventoryLineId], references: [id])
-  part            Part              @relation(fields: [partId], references: [id], onDelete: Cascade)
+  Organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  part            Part              @relation(fields: [partId], references: [id])
   workOrder       WorkOrder         @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([workOrderId])
 }
 
 /// Full audit trail of work order states (e.g., OPEN -> IN_PROGRESS) for SLA and response time reports
 model WorkOrderStatusHistory {
-  id          String           @id @default(uuid())
-  workOrderId String
-  fromStatus  WorkOrderStatus?
-  toStatus    WorkOrderStatus
-  changedById String
-  reason      String?
-  createdAt   DateTime         @default(now())
-  workOrder   WorkOrder        @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  id             String           @id @default(uuid())
+  workOrderId    String
+  fromStatus     WorkOrderStatus?
+  toStatus       WorkOrderStatus
+  changedById    String
+  reason         String?
+  createdAt      DateTime         @default(now())
+  organizationId String
+  Organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  workOrder      WorkOrder        @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
 
   @@index([workOrderId])
+  @@index([organizationId])
 }
 
 model Setting {
@@ -806,25 +1002,33 @@ model Meter {
   frequency      Int?              @default(1)
   imageUrl       String?
   locationId     String?
-  organizationId String?
+  organizationId String
   deletedAt      DateTime?
+  documentUrl    String?
   asset          Asset             @relation(fields: [assetId], references: [id])
   assignedTo     UserOrganization? @relation("AssignedMeters", fields: [assignedToId], references: [id])
   category       Category?         @relation(fields: [categoryId], references: [id])
-  location       Location?         @relation(fields: [locationId], references: [id])
-  organization   Organization?     @relation(fields: [organizationId], references: [id])
+  location       Location?         @relation(fields: [locationId, organizationId], references: [id, organizationId])
+  organization   Organization      @relation(fields: [organizationId], references: [id])
   readings       MeterReading[]
   pmSchedules    PMSchedule[]
+
+  @@index([organizationId])
 }
 
 model MeterReading {
-  id           String   @id @default(uuid())
-  value        Decimal
-  meterId      String
-  recordedById String?
-  notes        String?
-  createdAt    DateTime @default(now())
-  meter        Meter    @relation(fields: [meterId], references: [id])
+  id             String       @id @default(uuid())
+  value          Decimal
+  meterId        String
+  recordedById   String?
+  notes          String?
+  createdAt      DateTime     @default(now())
+  organizationId String
+  meter          Meter        @relation(fields: [meterId], references: [id])
+  Organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([meterId])
+  @@index([organizationId])
 }
 
 model Vendor {
@@ -856,24 +1060,32 @@ model Vendor {
   insurances         Json?
   certifications     Json?
   assets             Asset[]
-  parts              Part[]
+  partVendors        PartVendor[]
   purchaseOrders     PurchaseOrder[]
   organization       Organization    @relation(fields: [organizationId], references: [id])
   files              VendorFile[]
   workOrders         WorkOrder[]
   locations          Location[]      @relation("LocationVendors")
+
+  @@unique([id, organizationId])
+  @@index([organizationId])
 }
 
 model VendorFile {
-  id           String   @id @default(uuid())
-  vendorId     String
-  filename     String
-  url          String
-  mimeType     String?
-  size         Int?
-  uploadedById String
-  createdAt    DateTime @default(now())
-  vendor       Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  id             String       @id @default(uuid())
+  vendorId       String
+  filename       String
+  url            String
+  mimeType       String?
+  size           Int?
+  uploadedById   String
+  createdAt      DateTime     @default(now())
+  organizationId String
+  Organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  vendor         Vendor       @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([vendorId])
 }
 
 model Customer {
@@ -885,13 +1097,13 @@ model Customer {
   website        String?
   type           String?
   description    String?
-  hourlyRate     Float?
+  hourlyRate     Decimal?
   isVip          Boolean      @default(false)
   billingName    String?
   billingAddress String?
   addressLine2   String?
   addressLine3   String?
-  currency       String?      @default("USD")
+  currency       String?
   customFields   Json?
   organizationId String
   deletedAt      DateTime?
@@ -901,51 +1113,57 @@ model Customer {
   organization   Organization @relation(fields: [organizationId], references: [id])
   parts          Part[]
   locations      Location[]   @relation("LocationCustomers")
+
+  @@index([organizationId])
 }
 
 model Part {
-  id                String                  @id @default(uuid())
-  name              String
-  description       String?
-  partNumber        String?
-  barcode           String?                 @unique
-  category          String?
-  tags              String?
-  manufacturer      String?
-  quantity          Int                     @default(0)
-  minQuantity       Int                     @default(0)
-  maxQuantity       Int?
-  allocatedQuantity Int                     @default(0)
-  cost              Decimal?
-  criticality       Criticality             @default(MEDIUM)
-  status            PartStatus              @default(ACTIVE)
-  autoReorderEnabled Boolean                @default(false)
-  assignedToId      String?
-  locationId        String?
-  binLocation       String?
-  vendorId          String?
-  teamId            String?
-  customerId        String?
-  organizationId    String
-  deletedAt         DateTime?
-  createdAt         DateTime                @default(now())
-  updatedAt         DateTime                @updatedAt
-  categoryId        String?
-  assetParts        AssetPart[]
-  inventoryLines    InventoryLine[]
-  transactions      InventoryTransaction[]
-  pmPlannedParts    PMSchedulePlannedPart[]
-  assignedTo        UserOrganization?       @relation("PartManager", fields: [assignedToId], references: [id])
-  categoryRef       Category?               @relation(fields: [categoryId], references: [id])
-  customer          Customer?               @relation(fields: [customerId], references: [id])
-  location          Location?               @relation(fields: [locationId], references: [id])
-  organization      Organization            @relation(fields: [organizationId], references: [id])
-  team              Team?                   @relation(fields: [teamId], references: [id])
-  vendor            Vendor?                 @relation(fields: [vendorId], references: [id])
-  attachments       PartFile[]
-  poItems           PurchaseOrderItem[]
-  workOrderParts    WorkOrderPart[]
-  plannedParts      WorkOrderPlannedPart[]
+  id                 String                  @id @default(uuid())
+  name               String
+  description        String?
+  partNumber         String?
+  barcode            String?
+  category           String?
+  tags               String[]                @default([])
+  manufacturer       String?
+  quantity           Int                     @default(0)
+  minQuantity        Int                     @default(0)
+  maxQuantity        Int?
+  allocatedQuantity  Int                     @default(0)
+  cost               Decimal?
+  criticality        Criticality             @default(MEDIUM)
+  status             PartStatus              @default(ACTIVE)
+  autoReorderEnabled Boolean                 @default(false)
+  assignedToId       String?
+  locationId         String?
+  binLocation        String?
+  teamId             String?
+  customerId         String?
+  costCenterId       String?
+  organizationId     String
+  deletedAt          DateTime?
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
+  categoryId         String?
+  customFields       Json?
+  assetParts         AssetPart[]
+  inventoryLines     InventoryLine[]
+  transactions       InventoryTransaction[]
+  pmPlannedParts     PMSchedulePlannedPart[]
+  assignedTo         UserOrganization?       @relation("PartManager", fields: [assignedToId], references: [id])
+  categoryRef        Category?               @relation(fields: [categoryId, organizationId], references: [id, organizationId])
+  CostCenter         CostCenter?             @relation(fields: [costCenterId, organizationId], references: [id, organizationId])
+  customer           Customer?               @relation(fields: [customerId], references: [id])
+  location           Location?               @relation(fields: [locationId, organizationId], references: [id, organizationId])
+  organization       Organization            @relation(fields: [organizationId], references: [id])
+  team               Team?                   @relation(fields: [teamId], references: [id])
+  attachments        PartFile[]
+  partVendors        PartVendor[]
+  poItems            PurchaseOrderItem[]
+  workOrderParts     WorkOrderPart[]
+  plannedParts       WorkOrderPlannedPart[]
+
+  @@unique([barcode, organizationId])
 }
 
 model InventoryLine {
@@ -962,22 +1180,30 @@ model InventoryLine {
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
   assetParts     AssetPart[]
-  location       Location?       @relation(fields: [locationId], references: [id])
+  location       Location?       @relation(fields: [locationId, organizationId], references: [id, organizationId])
   organization   Organization    @relation(fields: [organizationId], references: [id])
   part           Part            @relation(fields: [partId], references: [id], onDelete: Cascade)
   workOrderParts WorkOrderPart[]
+
+  @@unique([id, organizationId])
+  @@index([organizationId])
 }
 
 model PartFile {
-  id           String   @id @default(uuid())
-  partId       String
-  filename     String
-  url          String
-  mimeType     String?
-  size         Int?
-  uploadedById String
-  createdAt    DateTime @default(now())
-  part         Part     @relation(fields: [partId], references: [id], onDelete: Cascade)
+  id             String       @id @default(uuid())
+  partId         String
+  filename       String
+  url            String
+  mimeType       String?
+  size           Int?
+  uploadedById   String
+  createdAt      DateTime     @default(now())
+  organizationId String
+  Organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  part           Part         @relation(fields: [partId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([partId])
 }
 
 model PartTemplate {
@@ -999,12 +1225,15 @@ model InventoryTransaction {
   quantity       Int
   type           InventoryTransactionType
   referenceId    String?
+  referenceType  String?
   userId         String
   organizationId String
   createdAt      DateTime                 @default(now())
   organization   Organization             @relation(fields: [organizationId], references: [id])
-  part           Part                     @relation(fields: [partId], references: [id], onDelete: Cascade)
+  part           Part                     @relation(fields: [partId], references: [id])
   user           UserOrganization         @relation("InventoryTransactionUser", fields: [userId], references: [id])
+
+  @@index([partId])
 }
 
 model PurchaseOrder {
@@ -1021,6 +1250,7 @@ model PurchaseOrder {
   createdAt                    DateTime            @default(now())
   updatedAt                    DateTime            @updatedAt
   workOrderId                  String?
+  costCenterId                 String?
   additionalDetails            String?
   billingAddressType           String?             @default("COMPANY_PROFILE")
   billingCompanyName           String?
@@ -1033,7 +1263,8 @@ model PurchaseOrder {
   writeShippingDetailsManually Boolean             @default(false)
   company                      String?
   invoiceNumber                String?
-  currency                     String              @default("INR")
+  requisitioner                String?
+  currency                     String?
   fob                          String?
   includeTaxOnPdf              Boolean             @default(false)
   notes                        String?
@@ -1053,6 +1284,7 @@ model PurchaseOrder {
   terms                        String?
   title                        String?
   type                         String?
+  CostCenter                   CostCenter?         @relation(fields: [costCenterId, organizationId], references: [id, organizationId])
   organization                 Organization        @relation(fields: [organizationId], references: [id])
   vendor                       Vendor              @relation(fields: [vendorId], references: [id])
   workOrder                    WorkOrder?          @relation(fields: [workOrderId], references: [id])
@@ -1060,6 +1292,7 @@ model PurchaseOrder {
   items                        PurchaseOrderItem[]
 
   @@unique([number, organizationId])
+  @@index([organizationId])
 }
 
 model PurchaseOrderFile {
@@ -1071,18 +1304,29 @@ model PurchaseOrderFile {
   size            Int?
   uploadedById    String
   createdAt       DateTime      @default(now())
+  organizationId  String
+  Organization    Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([purchaseOrderId])
 }
 
 model PurchaseOrderItem {
-  id                String        @id @default(uuid())
-  purchaseOrderId   String
-  partId            String
-  quantity          Int
-  fulfilledQuantity Int           @default(0)
-  unitCost          Decimal
-  part              Part          @relation(fields: [partId], references: [id])
-  purchaseOrder     PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
+  id                   String                 @id @default(uuid())
+  purchaseOrderId      String
+  partId               String
+  quantity             Int
+  fulfilledQuantity    Int                    @default(0)
+  unitCost             Decimal
+  organizationId       String
+  Organization         Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  part                 Part                   @relation(fields: [partId], references: [id])
+  purchaseOrder        PurchaseOrder          @relation(fields: [purchaseOrderId], references: [id])
+  PurchaseOrderReceipt PurchaseOrderReceipt[]
+
+  @@index([organizationId])
+  @@index([purchaseOrderId])
 }
 
 model Checklist {
@@ -1099,6 +1343,8 @@ model Checklist {
   pmSchedules    PMSchedule[]
   pmTemplates    PMScheduleTemplate[]
   workOrders     WorkOrder[]
+
+  @@unique([id, organizationId])
 }
 
 model ChecklistItem {
@@ -1117,8 +1363,15 @@ model ChecklistItem {
   requireNotes        Boolean                      @default(false)
   requirePhoto        Boolean                      @default(false)
   requireUrl          Boolean                      @default(false)
+  assetId             String?
+  assignedToId        String?
+  organizationId      String
   checklist           Checklist                    @relation(fields: [checklistId], references: [id], onDelete: Cascade)
+  Organization        Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   responses           WorkOrderChecklistResponse[]
+
+  @@index([checklistId])
+  @@index([organizationId])
 }
 
 model WorkOrderChecklistResponse {
@@ -1133,18 +1386,21 @@ model WorkOrderChecklistResponse {
   notes           String?
   photoUrl        String?
   url             String?
+  organizationId  String
   checklistItem   ChecklistItem    @relation(fields: [checklistItemId], references: [id], onDelete: Cascade)
+  Organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   user            UserOrganization @relation("WorkOrderChecklistResponder", fields: [userId], references: [id])
   workOrder       WorkOrder        @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
 
   @@unique([workOrderId, checklistItemId])
+  @@index([organizationId])
+  @@index([workOrderId])
 }
 
 model PMSchedule {
   id                String                     @id @default(uuid())
   name              String
   locationId        String?
-  location          Location?                  @relation(fields: [locationId], references: [id])
   description       String?
   woTitle           String?
   woDescription     String?
@@ -1163,6 +1419,7 @@ model PMSchedule {
   isFloating        Boolean                    @default(false)
   lastGenerated     DateTime?
   nextDueDate       DateTime?
+  endDate           DateTime?
   meterId           String?
   meterInterval     Decimal?
   lastMeterReading  Decimal?
@@ -1177,45 +1434,65 @@ model PMSchedule {
   updatedAt         DateTime                   @updatedAt
   durationHours     Decimal?
   requiresSignature Boolean                    @default(false)
+  requiresLOTO      Boolean                    @default(false)
+  requiredToolIds   String[]                   @default([])
   dueDateTime       String?
   createWOType      String?                    @default("AHEAD")
   meterWODueValue   Int?
   meterWODueUnit    String?
   meterTriggerType  String                     @default("INTERVAL")
+  hybridTimeUnit    String?
+  anchorDay         Int?
+  teamId            String?
   asset             Asset                      @relation(fields: [assetId], references: [id])
   assignedTo        UserOrganization?          @relation("AssignedPMSchedules", fields: [assignedToId], references: [id])
   category          Category?                  @relation(fields: [categoryId], references: [id])
-  checklist         Checklist?                 @relation(fields: [checklistId], references: [id])
+  checklist         Checklist?                 @relation(fields: [checklistId, organizationId], references: [id, organizationId])
+  location          Location?                  @relation(fields: [locationId, organizationId], references: [id, organizationId])
   meter             Meter?                     @relation(fields: [meterId], references: [id])
   organization      Organization               @relation(fields: [organizationId], references: [id])
+  team              Team?                      @relation(fields: [teamId], references: [id])
   files             PMScheduleFile[]
   inactivePeriods   PMScheduleInactivePeriod[]
   plannedParts      PMSchedulePlannedPart[]
   plannedTasks      PMScheduleTask[]
   workOrders        WorkOrder[]
+  additionalWorkers UserOrganization[]         @relation("PMScheduleAdditionalWorkers")
+
+  @@unique([id, organizationId])
 }
 
 model PMScheduleInactivePeriod {
-  id           String     @id @default(uuid())
-  pmScheduleId String
-  startDate    DateTime
-  endDate      DateTime
-  reason       String?
-  createdAt    DateTime   @default(now())
-  pmSchedule   PMSchedule @relation(fields: [pmScheduleId], references: [id], onDelete: Cascade)
+  id             String       @id @default(uuid())
+  pmScheduleId   String
+  startDate      DateTime
+  endDate        DateTime
+  reason         String?
+  createdAt      DateTime     @default(now())
+  organizationId String
+  Organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  pmSchedule     PMSchedule   @relation(fields: [pmScheduleId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([pmScheduleId])
 }
 
 model PMScheduleFile {
-  id           String           @id @default(uuid())
-  pmScheduleId String
-  filename     String
-  url          String
-  mimeType     String
-  size         Int
-  uploadedById String
-  createdAt    DateTime         @default(now())
-  pmSchedule   PMSchedule       @relation(fields: [pmScheduleId], references: [id], onDelete: Cascade)
-  uploadedBy   UserOrganization @relation(fields: [uploadedById], references: [id])
+  id             String           @id @default(uuid())
+  pmScheduleId   String
+  filename       String
+  url            String
+  mimeType       String
+  size           Int
+  uploadedById   String
+  createdAt      DateTime         @default(now())
+  organizationId String
+  Organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  pmSchedule     PMSchedule       @relation(fields: [pmScheduleId], references: [id], onDelete: Cascade)
+  uploadedBy     UserOrganization @relation(fields: [uploadedById], references: [id])
+
+  @@index([organizationId])
+  @@index([pmScheduleId])
 }
 
 model PMSchedulePlannedPart {
@@ -1255,18 +1532,55 @@ model PMScheduleTemplate {
   organizationId String
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
-  checklist      Checklist?    @relation(fields: [checklistId], references: [id])
+  checklist      Checklist?    @relation(fields: [checklistId, organizationId], references: [id, organizationId])
   organization   Organization  @relation(fields: [organizationId], references: [id])
+}
+
+model Department {
+  id             String               @id @default(uuid())
+  name           String
+  code           String
+  description    String?
+  nextSerial     Int                  @default(1)
+  isMaintenance  Boolean              @default(false)
+  isActive       Boolean              @default(true)
+  locationId     String?
+  organizationId String
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  location       Location?            @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  requests       MaintenanceRequest[]
+  members        UserOrganization[]
+
+  @@unique([organizationId, code])
+  @@unique([organizationId, name])
+  @@unique([organizationId, locationId])
+  @@index([organizationId, isActive])
 }
 
 model MaintenanceRequest {
   id             String            @id @default(uuid())
+  requestNumber  String?
+  serial         Int?
   title          String
   description    String?
   imageUrl       String?
-  status         RequestStatus     @default(PENDING)
+  status             RequestStatus     @default(TO_ACKNOWLEDGE)
+  condition          RequestCondition?
+  conditionRemark    String?
+  conditionCorrectedAt DateTime?
+  cancellationReason String?
+  acknowledgedAt     DateTime?
+  allocatedAt        DateTime?
+  underObservationAt DateTime?
+  partiallyClosedAt  DateTime?
+  resolvedAt         DateTime?
+  closedAt           DateTime?
+  cancelledAt        DateTime?
   locationId     String?
   assetId        String?
+  departmentId   String?
   workOrderId    String?           @unique
   requesterId    String?
   guestName      String?
@@ -1277,15 +1591,44 @@ model MaintenanceRequest {
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
   priority       Priority          @default(NONE)
+  documentUrl    String?
+  relatedRequestId     String?
+  relatedRequestNumber String?
   asset          Asset?            @relation(fields: [assetId], references: [id])
-  location       Location?         @relation(fields: [locationId], references: [id])
+  department     Department?       @relation(fields: [departmentId], references: [id])
+  location       Location?         @relation(fields: [locationId, organizationId], references: [id, organizationId])
   organization   Organization      @relation(fields: [organizationId], references: [id])
   requester      UserOrganization? @relation("UserRequests", fields: [requesterId], references: [id])
   workOrder      WorkOrder?        @relation(fields: [workOrderId], references: [id])
+  relatedRequest MaintenanceRequest?   @relation("RelatedRequests", fields: [relatedRequestId], references: [id], onDelete: SetNull)
+  repeatingRequests MaintenanceRequest[]  @relation("RelatedRequests")
+  stageHistory   RequestStageHistory[]
 
+  @@unique([organizationId, requestNumber])
   @@index([organizationId])
   @@index([organizationId, status])
   @@index([organizationId, createdAt])
+  @@index([organizationId, serial])
+  @@index([organizationId, departmentId])
+  @@index([organizationId, relatedRequestId])
+  @@index([organizationId, relatedRequestNumber])
+}
+
+model RequestStageHistory {
+  id             String             @id @default(uuid())
+  requestId      String
+  organizationId String
+  fromStage      RequestStatus?
+  toStage        RequestStatus
+  changedById    String?
+  changedByName  String?
+  reason         String?
+  changedAt      DateTime           @default(now())
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  request        MaintenanceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId, changedAt])
+  @@index([organizationId, changedAt])
 }
 
 model Invitation {
@@ -1295,34 +1638,45 @@ model Invitation {
   organizationId String
   token          String       @unique
   expiresAt      DateTime
-  invitedById    String
-  teamIds        String[]
+  invitedById    String?
   hourlyRate     Decimal?
   skills         String[]
-  locationIds    String[]
   createdAt      DateTime     @default(now())
   companyRate    Decimal?
+  isExternal     Boolean      @default(false)
+  isAdmin        Boolean      @default(false)
   jobTitle       String?
   name           String?
   phone          String?
-  invitedBy      User         @relation(fields: [invitedById], references: [id], onDelete: Cascade)
+  status         InvitationStatus @default(PENDING)
+  acceptedAt     DateTime?
+  revokedAt      DateTime?
+  lastSentAt     DateTime         @default(now())
+  deliveryStatus String           @default("SENT")
+  invitedBy      User?        @relation(fields: [invitedById], references: [id])
   organization   Organization @relation(fields: [organizationId], references: [id])
-  role           Role         @relation(fields: [roleId], references: [id])
+  role           Role         @relation(fields: [roleId, organizationId], references: [id, organizationId])
+  Location       Location[]   @relation("InvitationLocations")
+  teams          Team[]       @relation("InvitationTeams")
 
   @@index([email])
+  @@index([organizationId, status])
 }
 
 model Notification {
-  id             String       @id @default(uuid())
-  type           String
-  title          String
-  content        String
-  userId         String?
-  isRead         Boolean      @default(false)
-  metaData       Json?
-  organizationId String
-  createdAt      DateTime     @default(now())
-  organization   Organization @relation(fields: [organizationId], references: [id])
+  id               String            @id @default(uuid())
+  type             String
+  title            String
+  content          String
+  userId           String?
+  isRead           Boolean           @default(false)
+  metaData         Json?
+  organizationId   String
+  createdAt        DateTime          @default(now())
+  organization     Organization      @relation(fields: [organizationId], references: [id])
+  UserOrganization UserOrganization? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model PushSubscription {
@@ -1368,6 +1722,7 @@ model Category {
   workOrders     WorkOrder[]
 
   @@unique([name, organizationId, type])
+  @@unique([id, organizationId])
 }
 
 model WorkflowRule {
@@ -1455,14 +1810,14 @@ model SyncQueue {
   operation       String
   payload         Json
   clientVersion   Int
-  clientUpdatedAt DateTime
+  clientUpdatedAt DateTime     @updatedAt
   deviceId        String
   userId          String
   requestId       String       @unique
   status          SyncStatus   @default(PENDING)
   error           String?
   organizationId  String
-  createdAt      DateTime     @default(now())
+  createdAt       DateTime     @default(now())
   processedAt     DateTime?
   organization    Organization @relation(fields: [organizationId], references: [id])
 
@@ -1512,6 +1867,7 @@ model CustomStatus {
   workOrders     WorkOrder[]
 
   @@unique([label, organizationId])
+  @@unique([id, organizationId])
 }
 
 model ApprovalChain {
@@ -1526,20 +1882,24 @@ model ApprovalChain {
   updatedAt      DateTime       @updatedAt
   organization   Organization   @relation(fields: [organizationId], references: [id])
   steps          ApprovalStep[]
+
+  @@unique([id, organizationId])
 }
 
 model FailureCode {
-  id             String       @id @default(uuid())
+  id             String          @id @default(uuid())
   code           String
   name           String
   description    String?
   organizationId String
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-  organization   Organization @relation(fields: [organizationId], references: [id])
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  DowntimeEvent  DowntimeEvent[]
+  organization   Organization    @relation(fields: [organizationId], references: [id])
   workOrders     WorkOrder[]
 
   @@unique([code, organizationId])
+  @@unique([id, organizationId])
 }
 
 model ApprovalStep {
@@ -1547,8 +1907,11 @@ model ApprovalStep {
   approvalChainId String
   roleId          String
   order           Int           @default(0)
-  chain           ApprovalChain @relation(fields: [approvalChainId], references: [id], onDelete: Cascade)
-  role            Role          @relation(fields: [roleId], references: [id])
+  organizationId  String
+  chain           ApprovalChain @relation(fields: [approvalChainId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  role            Role          @relation(fields: [roleId, organizationId], references: [id, organizationId])
+
+  @@index([organizationId])
 }
 
 model ApprovalRecord {
@@ -1652,6 +2015,291 @@ model SsoConfig {
   organization     Organization @relation(fields: [organizationId], references: [id])
 }
 
+model SystemAuditLog {
+  id             String   @id @default(uuid())
+  actionType     String
+  model          String?
+  targetEntity   String
+  targetId       String?
+  actorId        String?
+  organizationId String
+  oldData        Json?
+  newData        Json?
+  snapshot       Json?
+  ipAddress      String?
+  userAgent      String?
+  createdAt      DateTime @default(now())
+  user           User?    @relation(fields: [actorId], references: [id])
+}
+
+model ImpersonationSession {
+  id                   String    @id @default(uuid())
+  systemAdminUserId    String
+  userId               String?
+  targetOrganizationId String
+  reason               String?
+  ipAddress            String?
+  createdAt            DateTime  @default(now())
+  expiresAt            DateTime?
+  endedAt              DateTime?
+  isActive             Boolean   @default(true)
+}
+
+model SubscriptionPlan {
+  id       String  @id @default(uuid())
+  name     String
+  price    Decimal
+  features Json?
+}
+
+model OrganizationSubscription {
+  id                       String    @id @default(uuid())
+  organizationId           String    @unique
+  planId                   String
+  status                   String    @default("ACTIVE")
+  forceSetByAdmin          Boolean   @default(false)
+  startDate                DateTime  @default(now())
+  endDate                  DateTime?
+  allowanceExceptionReason String?
+  cancellationReason       String?
+  maxAssets                Int?
+  maxStorageMB             Int?
+  maxUsers                 Int?
+  maxWorkOrders            Int?
+  renewalDate              DateTime?
+  trialEndsAt              DateTime?
+  trialExtensionReason     String?
+  gracePeriodEndsAt        DateTime?
+}
+
+model SystemBroadcast {
+  id        String    @id @default(uuid())
+  message   String
+  type      String
+  isActive  Boolean   @default(true)
+  startsAt  DateTime?
+  endsAt    DateTime?
+  createdBy String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now()) @updatedAt
+}
+
+model CalibrationRecord {
+  id             String    @id @default(uuid())
+  assetId        String
+  performedAt    DateTime  @default(now())
+  nextDueDate    DateTime?
+  passed         Boolean   @default(true)
+  certificateUrl String?
+  notes          String?
+  organizationId String
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  Asset          Asset     @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([assetId])
+  @@index([organizationId])
+}
+
+model Certification {
+  id                String              @id @default(uuid())
+  name              String
+  description       String?
+  organizationId    String
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  Organization      Organization        @relation(fields: [organizationId], references: [id])
+  UserCertification UserCertification[]
+
+  @@unique([name, organizationId])
+}
+
+model CostCenter {
+  id             String          @id @default(uuid())
+  name           String
+  code           String?
+  description    String?
+  budget         Decimal?
+  organizationId String
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  Asset          Asset[]
+  Organization   Organization    @relation(fields: [organizationId], references: [id])
+  Part           Part[]
+  PurchaseOrder  PurchaseOrder[]
+  WorkOrder      WorkOrder[]
+
+  @@unique([name, organizationId])
+  @@unique([id, organizationId])
+}
+
+model DowntimeEvent {
+  id              String           @id @default(uuid())
+  assetId         String
+  startedAt       DateTime         @default(now())
+  endedAt         DateTime?
+  durationMinutes Int?
+  category        DowntimeCategory @default(UNPLANNED)
+  reason          String?
+  failureCodeId   String?
+  workOrderId     String?
+  organizationId  String
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  Asset           Asset            @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  FailureCode     FailureCode?     @relation(fields: [failureCodeId], references: [id])
+  Organization    Organization     @relation(fields: [organizationId], references: [id])
+  WorkOrder       WorkOrder?       @relation(fields: [workOrderId], references: [id])
+
+  @@index([assetId])
+  @@index([organizationId])
+  @@index([organizationId, startedAt])
+}
+
+model ExchangeRate {
+  id             String       @id @default(uuid())
+  baseCurrency   String
+  targetCurrency String
+  rate           Decimal
+  effectiveDate  DateTime     @default(now())
+  organizationId String
+  Organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([baseCurrency, targetCurrency])
+  @@index([organizationId])
+}
+
+model Invoice {
+  id                String        @id @default(uuid())
+  organizationId    String
+  amount            Decimal
+  creditsApplied    Decimal       @default(0)
+  status            InvoiceStatus @default(UNPAID)
+  issueDate         DateTime      @default(now())
+  dueDate           DateTime?
+  paymentProviderId String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  Organization      Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  payments          Payment[]
+
+  @@index([organizationId])
+  @@index([status])
+}
+
+model PartVendor {
+  id               String   @id @default(uuid())
+  partId           String
+  vendorId         String
+  vendorPartNumber String?
+  cost             Decimal?
+  leadTimeDays     Int?
+  isPreferred      Boolean  @default(false)
+  organizationId   String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  Part             Part     @relation(fields: [partId], references: [id], onDelete: Cascade)
+  Vendor           Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@unique([partId, vendorId])
+  @@index([organizationId])
+}
+
+model Payment {
+  id             String        @id @default(uuid())
+  invoiceId      String
+  organizationId String
+  amount         Decimal
+  status         PaymentStatus @default(SUCCESS)
+  date           DateTime      @default(now())
+  providerTxId   String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  Invoice        Invoice       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  Organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+  @@index([organizationId])
+  @@index([status])
+}
+
+model PurchaseOrderReceipt {
+  id                String            @id @default(uuid())
+  poItemId          String
+  quantityReceived  Decimal
+  receivedAt        DateTime          @default(now())
+  receivedById      String?
+  notes             String?
+  organizationId    String
+  Organization      Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  PurchaseOrderItem PurchaseOrderItem @relation(fields: [poItemId], references: [id], onDelete: Cascade)
+  UserOrganization  UserOrganization? @relation(fields: [receivedById], references: [id])
+
+  @@index([organizationId])
+  @@index([poItemId])
+}
+
+model UserCertification {
+  id               String           @id @default(uuid())
+  userOrgId        String
+  certificationId  String
+  issuedAt         DateTime         @default(now())
+  expiresAt        DateTime?
+  certificateUrl   String?
+  organizationId   String
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  Certification    Certification    @relation(fields: [certificationId], references: [id], onDelete: Cascade)
+  UserOrganization UserOrganization @relation(fields: [userOrgId], references: [id], onDelete: Cascade)
+
+  @@index([certificationId])
+  @@index([organizationId])
+  @@index([userOrgId])
+}
+
+model PlatformConfiguration {
+  id                         String   @id @default("global")
+  maintenanceMode            Boolean  @default(false)
+  maintenanceMessage         String?
+  maxUploadSizeMb            Int      @default(50)
+  sessionTimeoutHours        Int      @default(24)
+  updatedAt                  DateTime @updatedAt
+  allowPublicRegistration    Boolean  @default(true)
+  enforceSubscriptionBilling Boolean  @default(true)
+}
+
+model SupportTicket {
+  id             String          @id @default(uuid())
+  subject        String
+  status         String          @default("OPEN")
+  priority       String          @default("MEDIUM")
+  organizationId String
+  creatorId      String
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  creator        User            @relation(fields: [creatorId], references: [id])
+  organization   Organization    @relation(fields: [organizationId], references: [id])
+  messages       TicketMessage[]
+
+  @@index([organizationId])
+  @@index([creatorId])
+  @@index([status])
+}
+
+model TicketMessage {
+  id            String        @id @default(uuid())
+  content       String
+  isFromSupport Boolean       @default(false)
+  ticketId      String
+  senderId      String
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  sender        User          @relation(fields: [senderId], references: [id])
+  ticket        SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId])
+}
+
 enum LocationType {
   SITE
   BUILDING
@@ -1699,6 +2347,8 @@ enum ChecklistItemType {
   MULTIPLE_CHOICE
   METER
   SIGNATURE
+  WARNING
+  MULTISELECT
 }
 
 enum FrequencyType {
@@ -1760,10 +2410,22 @@ enum PurchaseOrderStatus {
 }
 
 enum RequestStatus {
-  PENDING
-  APPROVED
-  REJECTED
+  TO_ACKNOWLEDGE
+  TO_ALLOCATE
+  ALLOCATED
+  UNDER_OBSERVATION
+  PARTIALLY_CLOSED
+  RESOLVED
+  CLOSED
   CANCELLED
+}
+
+enum RequestCondition {
+  BREAKDOWN
+  UNSAFE
+  DEGRADED
+  INTERMITTENT
+  RUNNING_OK
 }
 
 enum PMScheduleStatus {
@@ -1841,6 +2503,8 @@ enum OrganizationStatus {
   ACTIVE
   SUSPENDED
   PENDING_DELETION
+  PENDING_APPROVAL
+  ARCHIVED
 }
 
 enum SystemRole {
@@ -1848,50 +2512,30 @@ enum SystemRole {
   SUPPORT
   SALES
   NONE
+  TESTER
 }
 
-model SystemAuditLog {
-  id             String   @id @default(uuid())
-  actionType     String
-  model          String?
-  targetEntity   String
-  targetId       String?
-  actorId        String?
-  organizationId String?
-  oldData        Json?
-  newData        Json?
-  snapshot       Json?
-  ipAddress      String?
-  userAgent      String?
-  createdAt      DateTime @default(now())
+enum DowntimeCategory {
+  PLANNED
+  UNPLANNED
 }
 
-model ImpersonationSession {
-  id                   String   @id @default(uuid())
-  systemAdminUserId    String
-  userId               String?
-  targetOrganizationId String
-  reason               String?
-  ipAddress            String?
-  createdAt            DateTime @default(now())
-  expiresAt            DateTime?
-  endedAt              DateTime?
-  isActive             Boolean  @default(true)
+enum InvoiceStatus {
+  PAID
+  UNPAID
+  FAILED
 }
 
-model SubscriptionPlan {
-  id       String @id @default(uuid())
-  name     String
-  price    Decimal
-  features Json?
+enum PaymentStatus {
+  SUCCESS
+  FAILED
+  REFUNDED
 }
 
-model OrganizationSubscription {
-  id               String   @id @default(uuid())
-  organizationId   String   @unique
-  planId           String
-  status           String   @default("ACTIVE")
-  forceSetByAdmin  Boolean  @default(false)
-  startDate        DateTime @default(now())
-  endDate          DateTime?
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  REVOKED
 }
+

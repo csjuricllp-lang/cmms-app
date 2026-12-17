@@ -19,7 +19,7 @@ export const Widget = ({ title, children, subtitle, showControls = true, classNa
     const downloadCSV = () => {
         if (!data || !Array.isArray(data)) return;
         const headers = Object.keys(data[0]).join(',');
-        const rows = data.map(obj => Object.values(obj).join(',')).join('\n');
+        const rows = (data || []).map(obj => Object.values(obj).join(',')).join('\n');
         const csvContent = "data:text/csv;charset=utf-8," + headers + "\n" + rows;
         const encodedUri = encodeURI(csvContent);
         const link = document.createElement("a");
@@ -37,15 +37,15 @@ export const Widget = ({ title, children, subtitle, showControls = true, classNa
             animate={{ opacity: 1, y: 0 }}
             className={cn("bg-card rounded-xl border border-border shadow-sm overflow-hidden flex flex-col relative", className)}
         >
-            <div className="px-6 py-4 border-b border-primary/20 bg-primary flex items-center justify-between">
-                <div className="flex items-center gap-3">
+            <div className="px-5 py-3 border-b border-primary/20 bg-primary flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
                     {Icon && (
-                        <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center border border-white/20">
-                            <Icon className="w-4 h-4 text-white/90" />
+                        <div className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center border border-white/20">
+                            <Icon className="w-3.5 h-3.5 text-white/90" />
                         </div>
                     )}
                     <div>
-                        <h3 className="text-[15px] font-bold text-white/90">{title}</h3>
+                        <h3 className="text-sm font-bold text-white/95">{title}</h3>
                         {subtitle && <p className="text-[11px] text-white/70 font-medium">{subtitle}</p>}
                     </div>
                 </div>
@@ -90,7 +90,7 @@ export const Widget = ({ title, children, subtitle, showControls = true, classNa
                     </div>
                 )}
             </div>
-            <div className="p-6 flex-1 min-h-0">
+            <div className="p-4 flex-1 min-h-0">
                 <div className="h-full w-full">
                     {children}
                 </div>
@@ -121,11 +121,11 @@ export const StatBox = ({
     };
 
     return (
-        <div className="bg-card p-6 rounded-2xl border border-slate-100 shadow-sm flex items-start justify-between group hover:shadow-md transition-all">
-            <div className="space-y-1">
-                <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest italic">{title}</p>
+        <div className="bg-card p-4 rounded-xl border border-slate-100 shadow-2xs flex items-start justify-between group hover:shadow-md transition-all">
+            <div className="space-y-1 min-w-0">
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">{title}</p>
                 <div className="flex items-baseline gap-2">
-                    <p className="text-[28px] font-black text-slate-800 tracking-tighter">{value}</p>
+                    <p className="text-[24px] font-black text-slate-800 tracking-tight">{value}</p>
                     {trend && (
                         <span className={cn(
                             "text-[12px] font-bold px-1.5 py-0.5 rounded-lg",

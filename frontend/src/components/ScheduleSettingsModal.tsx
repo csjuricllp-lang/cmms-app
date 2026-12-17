@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
-import { X, Clock, Eye, Info } from 'lucide-react';
+import { X, Clock, Eye, Info, AlertTriangle, Plus, MoreVertical, Edit2, Trash2 } from 'lucide-react';
+import { useShifts, type Shift } from '../hooks/useShifts';
+import { NewShiftModal } from './scheduler/NewShiftModal';
+import toast from 'react-hot-toast';
 
 interface ScheduleSettingsModalProps {
     isOpen: boolean;
@@ -22,19 +25,12 @@ export const ScheduleSettingsModal: React.FC<ScheduleSettingsModalProps> = ({
     onSave
 }) => {
     const [settings, setSettings] = useState(currentSettings);
+    const { shifts, isLoading, deleteShift } = useShifts();
+    const [isAddingShift, setIsAddingShift] = useState(false);
+    const [shiftToEdit, setShiftToEdit] = useState<Shift | null>(null);
+    const [openMenuShiftId, setOpenMenuShiftId] = useState<string | null>(null);
 
     if (!isOpen) return null;
-
-    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
-    const toggleDay = (day: string) => {
-        setSettings(prev => ({
-            ...prev,
-            workDays: prev.workDays.includes(day) 
-                ? prev.workDays.filter(d => d !== day) 
-                : [...prev.workDays, day]
-        }));
-    };
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
@@ -114,53 +110,106 @@ export const ScheduleSettingsModal: React.FC<ScheduleSettingsModalProps> = ({
                                 <p className="text-[12px] font-bold text-slate-400 italic">Enter the number of hours a technician is expected to work per day (min 1, max 24).</p>
                             </div>
 
-                            <div className="space-y-2 pt-2">
-                                <label className="text-[14px] font-black text-foreground/90">Daily Start/End Times</label>
-                                <div className="flex items-center gap-4">
-                                    <div className="relative flex-1">
-                                        <Clock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                                        <select 
-                                            className="w-full pl-11 pr-4 py-3 bg-card border border-border rounded-xl text-[14px] font-bold text-slate-600 appearance-none"
-                                            value={settings.startTime}
-                                            onChange={(e) => setSettings({...settings, startTime: Number(e.target.value)})}
-                                        >
-                                            {Array.from({ length: 24 }, (_, i) => <option key={i} value={i}>{String(i).padStart(2, '0')}:00</option>)}
-                                        </select>
-                                    </div>
-                                    <div className="relative flex-1">
-                                        <Clock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                                        <select 
-                                            className="w-full pl-11 pr-4 py-3 bg-card border border-border rounded-xl text-[14px] font-bold text-slate-600 appearance-none"
-                                            value={settings.endTime}
-                                            onChange={(e) => setSettings({...settings, endTime: Number(e.target.value)})}
-                                        >
-                                            {Array.from({ length: 24 }, (_, i) => <option key={i} value={i}>{String(i).padStart(2, '0')}:00</option>)}
-                                        </select>
-                                    </div>
-                                </div>
-                                <p className="text-[12px] font-bold text-slate-400 italic">Select the start time and end time of each working day</p>
-                            </div>
 
-                            <div className="space-y-4 pt-2">
-                                <label className="text-[14px] font-black text-foreground/90">Work Days</label>
-                                <div className="flex flex-wrap gap-3">
-                                    {days.map(day => (
-                                        <label key={day} className="flex items-center gap-2 px-4 py-3 bg-muted/50 rounded-xl cursor-pointer hover:bg-muted transition-colors">
-                                            <input 
-                                                type="checkbox"
-                                                className="w-5 h-5 rounded-md border-gray-300 text-primary focus:ring-primary/20"
-                                                checked={settings.workDays.includes(day)}
-                                                onChange={() => toggleDay(day)}
-                                            />
-                                            <span className="text-[14px] font-bold text-slate-600">{day}</span>
-                                        </label>
-                                    ))}
+                            {/* Shifts Section */}
+                            <div className="space-y-4 pt-6 border-t border-gray-100">
+                                <div className="flex items-center gap-2">
+                                    <h3 className="text-[18px] font-black text-slate-800">Shifts</h3>
+                                    <AlertTriangle className="w-4 h-4 text-amber-500" />
                                 </div>
-                                <p className="text-[12px] font-bold text-slate-400 italic">Choose the default working days used for technician scheduling.</p>
+                                
+                                {shifts?.length > 0 && (
+                                    <div className="space-y-3">
+                                        {shifts.map((shift) => (
+                                            <div key={shift.id} className="p-4 bg-slate-50 border border-slate-100 rounded-xl flex items-center justify-between relative">
+                                                <div className="flex items-center gap-3">
+                                                    <div 
+                                                        className="w-4 h-4 rounded-full" 
+                                                        style={{ backgroundColor: shift.color || '#3B82F6' }}
+                                                    />
+                                                    <div>
+                                                        <div className="text-[14px] font-bold text-slate-800">{shift.name}</div>
+                                                        <div className="text-[12px] font-medium text-slate-500">
+                                                            {shift.startTime} - {shift.endTime} • {shift.usersCount} Members
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                {/* 3-dots Action Menu */}
+                                                <div className="relative">
+                                                    <button 
+                                                        type="button"
+                                                        onClick={() => setOpenMenuShiftId(openMenuShiftId === shift.id ? null : shift.id)}
+                                                        className="p-2 hover:bg-slate-200/70 text-slate-500 hover:text-slate-800 rounded-lg transition-colors cursor-pointer"
+                                                        title="Shift actions"
+                                                    >
+                                                        <MoreVertical className="w-4 h-4" />
+                                                    </button>
+                                                    {openMenuShiftId === shift.id && (
+                                                        <>
+                                                            <div 
+                                                                className="fixed inset-0 z-20" 
+                                                                onClick={() => setOpenMenuShiftId(null)} 
+                                                            />
+                                                            <div className="absolute right-0 top-full mt-1 w-36 bg-card border border-slate-200 rounded-xl shadow-lg py-1 z-30 animate-in fade-in zoom-in-95 duration-150">
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        setShiftToEdit(shift);
+                                                                        setOpenMenuShiftId(null);
+                                                                    }}
+                                                                    className="w-full px-3 py-2 text-left text-[13px] font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 transition-colors cursor-pointer"
+                                                                >
+                                                                    <Edit2 className="w-3.5 h-3.5 text-blue-500" />
+                                                                    Edit Shift
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        setOpenMenuShiftId(null);
+                                                                        if (window.confirm(`Are you sure you want to delete "${shift.name}"? This shift will be unassigned from members.`)) {
+                                                                            deleteShift.mutate(shift.id, {
+                                                                                onSuccess: () => toast.success('Shift deleted successfully'),
+                                                                                onError: (err: any) => toast.error(err.response?.data?.message || 'Failed to delete shift')
+                                                                            });
+                                                                        }
+                                                                    }}
+                                                                    className="w-full px-3 py-2 text-left text-[13px] font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2 transition-colors cursor-pointer"
+                                                                >
+                                                                    <Trash2 className="w-3.5 h-3.5 text-rose-500" />
+                                                                    Delete Shift
+                                                                </button>
+                                                            </div>
+                                                        </>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+
+                                <button 
+                                    onClick={() => {
+                                        setShiftToEdit(null);
+                                        setIsAddingShift(true);
+                                    }}
+                                    className="w-full py-4 border-2 border-dashed border-primary/30 rounded-xl text-primary font-bold text-[14px] hover:bg-primary/5 hover:border-primary/50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                                >
+                                    <Plus className="w-4 h-4" /> Add Shift
+                                </button>
                             </div>
                         </div>
                     </section>
                 </div>
+
+                <NewShiftModal 
+                    isOpen={isAddingShift || !!shiftToEdit} 
+                    onClose={() => {
+                        setIsAddingShift(false);
+                        setShiftToEdit(null);
+                    }}
+                    shiftToEdit={shiftToEdit}
+                />
 
                 {/* Footer */}
                 <div className="p-8 border-t border-gray-100 bg-slate-50/30 flex justify-end gap-4">

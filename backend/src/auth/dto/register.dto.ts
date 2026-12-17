@@ -87,4 +87,3 @@ export class OpenRegisterDto {
   })
   password: string;
 }
-

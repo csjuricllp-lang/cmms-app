@@ -3,7 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 
 export type SearchResultItem = {
   id: string;
-  type: 'work-order' | 'asset' | 'part' | 'location' | 'person';
+  type: 'request' | 'work-order' | 'asset' | 'part' | 'location' | 'person';
   title: string;
   subtitle?: string;
   meta?: string;
@@ -20,7 +20,14 @@ export class SearchService {
     limit = 5,
   ): Promise<Record<string, SearchResultItem[]>> {
     if (!query || query.trim().length < 1) {
-      return { workOrders: [], assets: [], parts: [], locations: [], people: [] };
+      return {
+        requests: [],
+        workOrders: [],
+        assets: [],
+        parts: [],
+        locations: [],
+        people: [],
+      };
     }
 
     const q = query.trim();
@@ -28,7 +35,34 @@ export class SearchService {
     const contains: any = { contains: q, mode: 'insensitive' };
     const base = { organizationId, deletedAt: null };
 
-    const [workOrders, assets, parts, locations, people] = await Promise.all([
+    const [requests, workOrders, assets, parts, locations, people] = await Promise.all([
+      // Requests
+      this.prisma.maintenanceRequest.findMany({
+        where: {
+          ...base,
+          OR: [
+            { requestNumber: contains },
+            { relatedRequestNumber: contains },
+            { title: contains },
+            { description: contains },
+            { asset: { name: contains } },
+            { location: { name: contains } },
+            { requester: { user: { name: contains } } },
+            { guestName: contains },
+          ],
+        },
+        select: {
+          id: true,
+          requestNumber: true,
+          title: true,
+          status: true,
+          priority: true,
+          asset: { select: { name: true } },
+        },
+        take: limit,
+        orderBy: { updatedAt: 'desc' },
+      }),
+
       // Work Orders
       this.prisma.workOrder.findMany({
         where: {
@@ -54,7 +88,9 @@ export class SearchService {
                 },
               },
             },
-            ...(matchNumber && !isNaN(Number(matchNumber)) ? [{ workOrderNo: Number(matchNumber) }] : []),
+            ...(matchNumber && !isNaN(Number(matchNumber))
+              ? [{ workOrderNo: Number(matchNumber) }]
+              : []),
           ],
         },
         select: {
@@ -73,7 +109,11 @@ export class SearchService {
       this.prisma.asset.findMany({
         where: {
           ...base,
-          OR: [{ name: contains }, { serialNumber: contains }, { model: contains }],
+          OR: [
+            { name: contains },
+            { serialNumber: contains },
+            { model: contains },
+          ],
         },
         select: {
           id: true,
@@ -141,6 +181,15 @@ export class SearchService {
     ]);
 
     return {
+      requests: requests.map((r: any) => ({
+        id: r.id,
+        type: 'request',
+        title: `${r.requestNumber ? `${r.requestNumber} - ` : ''}${r.title}`,
+        subtitle: r.asset?.name || 'No asset',
+        meta: `${r.status} · ${r.priority}`,
+        path: `/requests?highlight=${r.id}`,
+      })),
+
       workOrders: workOrders.map((wo: any) => ({
         id: wo.id,
         type: 'work-order',

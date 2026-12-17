@@ -5,9 +5,9 @@ import { PrismaModule } from '../prisma/prisma.module';
 import { AuthModule } from '../auth/auth.module';
 
 @Module({
-    imports: [PrismaModule, AuthModule],
-    controllers: [SsoController],
-    providers: [SsoService],
-    exports: [SsoService],
+  imports: [PrismaModule, AuthModule],
+  controllers: [SsoController],
+  providers: [SsoService],
+  exports: [SsoService],
 })
 export class SsoModule {}

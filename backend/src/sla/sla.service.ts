@@ -23,20 +23,44 @@ export class SLAService {
 
     switch (priority) {
       case 'CRITICAL':
-        responseHours = await this.settingsService.getNumber('sla_critical_response_hours', 1);
-        resolutionHours = await this.settingsService.getNumber('sla_critical_resolution_hours', 4);
+        responseHours = await this.settingsService.getNumber(
+          'sla_critical_response_hours',
+          1,
+        );
+        resolutionHours = await this.settingsService.getNumber(
+          'sla_critical_resolution_hours',
+          4,
+        );
         break;
       case 'HIGH':
-        responseHours = await this.settingsService.getNumber('sla_high_response_hours', 4);
-        resolutionHours = await this.settingsService.getNumber('sla_high_resolution_hours', 24);
+        responseHours = await this.settingsService.getNumber(
+          'sla_high_response_hours',
+          4,
+        );
+        resolutionHours = await this.settingsService.getNumber(
+          'sla_high_resolution_hours',
+          24,
+        );
         break;
       case 'MEDIUM':
-        responseHours = await this.settingsService.getNumber('sla_medium_response_hours', 24);
-        resolutionHours = await this.settingsService.getNumber('sla_medium_resolution_hours', 72);
+        responseHours = await this.settingsService.getNumber(
+          'sla_medium_response_hours',
+          24,
+        );
+        resolutionHours = await this.settingsService.getNumber(
+          'sla_medium_resolution_hours',
+          48,
+        );
         break;
       case 'LOW':
-        responseHours = await this.settingsService.getNumber('sla_low_response_hours', 72);
-        resolutionHours = await this.settingsService.getNumber('sla_low_resolution_hours', 168); // 7 days
+        responseHours = await this.settingsService.getNumber(
+          'sla_low_response_hours',
+          72,
+        );
+        resolutionHours = await this.settingsService.getNumber(
+          'sla_low_resolution_hours',
+          168,
+        ); // 7 days
         break;
     }
 
@@ -58,9 +82,11 @@ export class SLAService {
    * Calculate Mean Waiting Time (MWT) from a list of work orders.
    * Returns the MWT in hours.
    */
-  calculateMWT(workOrders: { createdAt: Date; startDate: Date | null }[]): number {
+  calculateMWT(
+    workOrders: { createdAt: Date; startDate: Date | null }[],
+  ): number {
     if (!workOrders || workOrders.length === 0) return 0;
-    
+
     let totalWaitTimeMs = 0;
     let count = 0;
 
@@ -76,4 +102,32 @@ export class SLAService {
     if (count === 0) return 0;
     return Number((totalWaitTimeMs / count / (1000 * 60 * 60)).toFixed(2));
   }
+
+  /**
+   * Calculate Mean Time to Repair (MTTR) from a list of completed work orders.
+   * Returns the MTTR in hours.
+   */
+  calculateMTTR(
+    workOrders: { createdAt: Date; completedAt?: Date | null; startDate?: Date | null }[],
+  ): number {
+    if (!workOrders || workOrders.length === 0) return 0;
+
+    let totalRepairTimeMs = 0;
+    let count = 0;
+
+    for (const wo of workOrders) {
+      if (wo.completedAt && wo.createdAt) {
+        const completed = new Date(wo.completedAt).getTime();
+        const start = wo.startDate ? new Date(wo.startDate).getTime() : new Date(wo.createdAt).getTime();
+        if (!isNaN(completed) && !isNaN(start)) {
+          totalRepairTimeMs += Math.max(0, completed - start);
+          count++;
+        }
+      }
+    }
+
+    if (count === 0) return 0;
+    return Number((totalRepairTimeMs / count / (1000 * 60 * 60)).toFixed(2));
+  }
 }
+

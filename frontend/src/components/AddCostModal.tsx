@@ -117,7 +117,7 @@ export const AddCostModal: React.FC<AddCostModalProps> = ({ isOpen, onClose, wor
                         <div className="space-y-2">
                             <label className="text-[14px] font-bold text-foreground/90">Cost <span className="text-rose-500">*</span></label>
                             <div className="relative">
-                                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[14px] font-bold text-slate-400">$</span>
+                                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[14px] font-bold text-slate-400">₹</span>
                                 <input 
                                     type="number"
                                     value={cost}

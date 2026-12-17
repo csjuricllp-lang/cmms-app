@@ -1,4 +1,11 @@
-import { IsString, IsEnum, IsOptional, IsDateString, IsObject, IsUUID } from 'class-validator';
+import {
+  IsString,
+  IsEnum,
+  IsOptional,
+  IsDateString,
+  IsObject,
+  IsUUID,
+} from 'class-validator';
 import { PermitType } from '@prisma/client';
 
 export class CreatePermitDto {

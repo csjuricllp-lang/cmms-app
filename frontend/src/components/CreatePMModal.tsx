@@ -1,24 +1,32 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { Reorder } from 'framer-motion';
+import { Reorder, AnimatePresence } from 'framer-motion';
 import { 
     X, Edit3, Plus, Trash2, 
     ChevronDown, Clock, Package, Activity,
     Calendar as CalendarIcon, Gauge, Settings,
     Type, Info, Search, Copy, ChevronRight, Check,
-    GripVertical
+    GripVertical, Box, User as UserIcon, Wrench, FileText,
+    Image as ImageIcon, Link as LinkIcon, ClipboardList,
+    AlertTriangle, ShieldCheck, Users, Layers, Sparkles,
+    CheckCircle2, UserCheck, HelpCircle, Lock, MapPin
 } from 'lucide-react';
+import { api } from '../lib/api';
 import { 
     useAssets, 
     useCategories, 
     useLocations, 
     useParts, 
-    useMeters,
-    useUsers,
-    useTeams,
-    usePreventiveMaintenance
+    useMeters, 
+    useUsers, 
+    useTeams, 
+    useChecklists, 
+    usePreventiveMaintenance 
 } from '../hooks/useData';
-import { cn } from '../lib/utils';
+import type { Checklist } from '../types';
+import { cn, toLocalDateKey } from '../lib/utils';
+import { useSpecialTools } from '../hooks/useSpecialTools';
+import { SpecialToolsDropdown } from './SpecialToolsDropdown';
 import toast from 'react-hot-toast';
 
 interface CreatePMModalProps {
@@ -41,204 +49,66 @@ interface AssetRow {
 }
 
 export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, schedule }) => {
+    // Basic PM Info
     const [pmName, setPmName] = useState('Untitled PM');
-    const [description] = useState('');
+    const [pmNo, setPmNo] = useState('');
+    const [assetNo, setAssetNo] = useState('');
+    const [assetDesc, setAssetDesc] = useState('');
     const [woTitle, setWoTitle] = useState('');
     const [woDescription, setWoDescription] = useState('');
     const [categoryId, setCategoryId] = useState('');
+    const [segment, setSegment] = useState('Production & Machinery');
+    const [assetOwnedBy, setAssetOwnedBy] = useState('Moulding Dept');
     const [priority, setPriority] = useState<'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' | 'NONE'>('MEDIUM');
     const [isEditingName, setIsEditingName] = useState(false);
-    
-    // Schedule Dropdown Trigger
-    const [showScheduleMenu, setShowScheduleMenu] = useState(false);
-    const [showCalendarModal, setShowCalendarModal] = useState(false);
-    const scheduleButtonRef = useRef<HTMLButtonElement>(null);
-    const [scheduleMenuCoords, setScheduleMenuCoords] = useState<{ top: number; left: number; width: number } | null>(null);
 
-    useEffect(() => {
-        if (showScheduleMenu && scheduleButtonRef.current) {
-            const rect = scheduleButtonRef.current.getBoundingClientRect();
-            setScheduleMenuCoords({
-                top: rect.top,
-                left: rect.left,
-                width: rect.width
-            });
-        } else {
-            setScheduleMenuCoords(null);
-        }
-    }, [showScheduleMenu]);
-
-    // Advanced WO Details state
-    const [createNow, setCreateNow] = useState(false);
-    const [durationHours, setDurationHours] = useState(1);
-    const [requiresSignature, setRequiresSignature] = useState(false);
-    const [plannedParts, setPlannedParts] = useState<{ partId: string; quantity: number }[]>([]);
-    const [plannedTasks, setPlannedTasks] = useState<any[]>([]);
-    const [checklists, setChecklists] = useState<{
-        id: string;
-        title: string;
-        isCollapsed: boolean;
-        tasks: {
-            id: string;
-            task: string;
-            type: string;
-            isRequired: boolean;
-            requirements: any;
-        }[];
-    }[]>(() => [
-        {
-            id: crypto.randomUUID(),
-            title: 'Misc',
-            isCollapsed: false,
-            tasks: [
-                {
-                    id: crypto.randomUUID(),
-                    task: 'New Task',
-                    type: 'Status',
-                    isRequired: false,
-                    requirements: { notes: false, photo: false, url: false, signature: false, reading: false, barcode: false }
-                }
-            ]
-        }
-    ]);
-
-    const addChecklist = () => {
-        setChecklists(prev => [...prev, {
-            id: crypto.randomUUID(),
-            title: 'Misc',
-            isCollapsed: false,
-            tasks: [
-                {
-                    id: crypto.randomUUID(),
-                    task: 'New Task',
-                    type: 'Status',
-                    isRequired: false,
-                    requirements: { notes: false, photo: false, url: false, signature: false, reading: false, barcode: false }
-                }
-            ]
-        }]);
-    };
-
-    const removeChecklist = (id: string) => {
-        setChecklists(prev => prev.filter(c => c.id !== id));
-    };
-
-    const toggleChecklistCollapse = (id: string) => {
-        setChecklists(prev => prev.map(c => c.id === id ? { ...c, isCollapsed: !c.isCollapsed } : c));
-    };
-
-    const updateChecklistTitle = (id: string, title: string) => {
-        setChecklists(prev => prev.map(c => c.id === id ? { ...c, title } : c));
-    };
-
-    const addTaskToChecklist = (checklistId: string) => {
-        setChecklists(prev => prev.map(c => c.id === checklistId ? {
-            ...c,
-            tasks: [...c.tasks, {
-                id: crypto.randomUUID(),
-                task: '',
-                type: 'Inspection',
-                isRequired: false,
-                requirements: { notes: false, photo: false, url: false, signature: false, reading: false, barcode: false }
-            }]
-        } : c));
-    };
-
-    const removeTaskFromChecklist = (checklistId: string, taskId: string) => {
-        setChecklists(prev => prev.map(c => c.id === checklistId ? {
-            ...c,
-            tasks: c.tasks.filter(t => t.id !== taskId)
-        } : c));
-    };
-
-    const updateTaskInChecklist = (checklistId: string, taskId: string, updates: any) => {
-        setChecklists(prev => prev.map(c => c.id === checklistId ? {
-            ...c,
-            tasks: c.tasks.map(t => t.id === taskId ? { ...t, ...updates } : t)
-        } : c));
-    };
-
-    const addPlannedTask = () => {
-        setPlannedTasks(prev => [...prev, { 
-            id: crypto.randomUUID(), 
-            task: '', 
-            type: 'Inspection', 
-            isRequired: false, 
-            isExpanded: true,
-            requirements: { notes: false, photo: false, url: false, signature: false, reading: false, barcode: false }
-        }]);
-    };
-
-    const updatePlannedTask = (id: string, updates: any) => {
-        if (updates.task) {
-            const isDuplicate = plannedTasks.some(t => t.id !== id && t.task.toLowerCase() === updates.task.toLowerCase());
-            if (isDuplicate) {
-                toast.error('Task with this protocol already exists');
-            }
-        }
-        setPlannedTasks(prev => prev.map(t => t.id === id ? { ...t, ...updates } : t));
-    };
-    const [checklistId] = useState('');
-    const [dueDateTime, setDueDateTime] = useState('09:00 AM');
-    const [inactivePeriods, setInactivePeriods] = useState<{ startDate: string; endDate: string; reason?: string }[]>([]);
-    const [createWOType, setCreateWOType] = useState<'AHEAD' | 'ON_DAY'>('AHEAD');
-    const [advanceNoticeDays, setAdvanceNoticeDays] = useState(1);
-    const [meterWODueValue, setMeterWODueValue] = useState(1);
-    const [meterWODueUnit, setMeterWODueUnit] = useState<'HOURS' | 'DAYS' | 'WEEKS'>('DAYS');
-    const [meterTriggerType, setMeterTriggerType] = useState<'INTERVAL' | 'THRESHOLD' | 'RELATIVE'>('INTERVAL');
-    const [isScheduleActive, setIsScheduleActive] = useState(false);
-    const [activeDropdownTaskId, setActiveDropdownTaskId] = useState<string | null>(null);
-
-    const TASK_TYPES_LIST = [
-        'Status',
-        'Text',
-        'Number',
-        'Meter',
-        'Inspection',
-        'Multiple Choice',
-        'Signature',
-        'Checkbox',
-        'Warning',
-        'Multiselect'
-    ];
-
-    // Frequency state
+    // Maintenance Trigger Strategy
+    // TIME = Calendar based, METER = Usage based, HYBRID = Whichever comes first
+    const [triggerStrategy, setTriggerStrategy] = useState<'TIME' | 'METER' | 'HYBRID'>('TIME');
     const [freqType, setFreqType] = useState<'DAYS' | 'WEEKS' | 'MONTHS' | 'YEARS' | 'METER' | 'HYBRID'>('MONTHS');
     const [freqValue, setFreqValue] = useState(1);
-    const { data: assets } = useAssets();
-    const { data: locations } = useLocations();
-    const { createPM, updatePM, uploadAttachment, deletePM } = usePreventiveMaintenance();
-    const { data: categories } = useCategories('WORK_ORDER');
-    const { data: parts } = useParts();
-    // const { data: checklists } = useChecklists();
-    const { data: meters } = useMeters();
-    const { data: users } = useUsers();
-    const { data: teams } = useTeams();
+    const [frequencyPreset, setFrequencyPreset] = useState<'DAILY' | 'WEEKLY' | 'MONTHLY' | 'QUARTERLY' | 'HALF_YEARLY' | 'YEARLY' | 'CUSTOM'>('MONTHLY');
+    const [startDate, setStartDate] = useState(toLocalDateKey()); // PROPOSED PM DATE
+    const [endDate, setEndDate] = useState(''); // Optional End Date (leave blank to repeat forever)
+    const [lastPerformedDate, setLastPerformedDate] = useState(''); // LAST PERFORMED
+    const [lastPersonnel, setLastPersonnel] = useState(''); // LAST PERSONNEL
+    const [usageFrequency, setUsageFrequency] = useState(''); // USAGE FREQUENCY
+    const [dueDateTime, setDueDateTime] = useState('08:00 AM');
+    const [createWOType, setCreateWOType] = useState<'AHEAD' | 'ON_DAY'>('AHEAD');
+    const [advanceNoticeDays, setAdvanceNoticeDays] = useState(1);
+    // Floating: next date counts from the day the job is finished, not the planned date.
+    const [isFloating, setIsFloating] = useState(false);
 
-    // File Upload State
-    const [queuedFiles, setQueuedFiles] = useState<File[]>([]);
-    const photoInputRef = useRef<HTMLInputElement>(null);
-    const fileInputRef = useRef<HTMLInputElement>(null);
-    const [isAssetPickerOpen, setIsAssetPickerOpen] = useState(false);
-    const [assetPickerSearch, setAssetPickerSearch] = useState('');
-    const [pickerSelectedIds, setPickerSelectedIds] = useState<string[]>([]);
+    // Meter Trigger Details
+    const [meterId, setMeterId] = useState('');
+    const [meterInterval, setMeterInterval] = useState(26280);
+    const [meterTriggerType, setMeterTriggerType] = useState<'INTERVAL' | 'THRESHOLD' | 'RELATIVE'>('INTERVAL');
+    const [meterWODueValue, setMeterWODueValue] = useState(1);
+    const [meterWODueUnit, setMeterWODueUnit] = useState<'HOURS' | 'DAYS' | 'WEEKS'>('DAYS');
 
-    // Premium Features State
-    const [showAdvanced, setShowAdvanced] = useState(false);
-    const [isFloating] = useState(false);
-    const [isSeasonal] = useState(false);
-    const [startMonth] = useState(1);
-    const [endMonth] = useState(12);
-    const [meterId] = useState('');
-    const [meterInterval, setMeterInterval] = useState(100);
+    // Plant Engineering Metadata (Matching Plant Sheets)
+    const [who, setWho] = useState<'MAINT' | 'OPERATOR' | 'EXTERNAL'>('MAINT');
+    const [complexity, setComplexity] = useState<'Low' | 'Medium' | 'High'>('Medium');
+    const [criticality, setCriticality] = useState<'A' | 'B' | 'C'>('B');
+    const [durationHours, setDurationHours] = useState<number>(1);
+    const [plannedConsumables, setPlannedConsumables] = useState<string>('Oil');
+    
+    // Eligible Team & Personnel
+    const [selectedTeamId, setSelectedTeamId] = useState<string>('');
+    const [primaryAssigneeId, setPrimaryAssigneeId] = useState<string>('');
+    const [selectedWorkerIds, setSelectedWorkerIds] = useState<string[]>([]);
+    const [workerSearch, setWorkerSearch] = useState('');
+    const [isWorkerDropdownOpen, setIsWorkerDropdownOpen] = useState(false);
 
+    // Primary Asset & Multiple Rows
+    const [selectedAssetId, setSelectedAssetId] = useState<string>('');
     const [assetRows, setAssetRows] = useState<AssetRow[]>([
         { 
             id: crypto.randomUUID(), 
             assetId: '', 
             locationId: '', 
             meterId: '',
-            startDate: new Date().toISOString().split('T')[0],
+            startDate: toLocalDateKey(),
             endDate: '',
             timezone: '(UTC+05:30) Asia/Calcutta',
             assignedToId: '',
@@ -246,1499 +116,1990 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
             teamId: ''
         }
     ]);
+    const [isAssetPickerOpen, setIsAssetPickerOpen] = useState(false);
+    const [assetPickerSearch, setAssetPickerSearch] = useState('');
+    const [pickerSelectedIds, setPickerSelectedIds] = useState<string[]>([]);
 
-    const addRow = () => {
-        setAssetRows([...assetRows, { 
-            id: crypto.randomUUID(), 
-            assetId: '', 
-            locationId: '', 
-            meterId: '',
-            startDate: new Date().toISOString().split('T')[0],
-            endDate: '',
-            timezone: '(UTC+05:30) Asia/Calcutta',
-            assignedToId: '',
-            additionalWorkers: '',
-            teamId: ''
-        }]);
-    };
+    // Advanced WO Details
+    const [createNow, setCreateNow] = useState(false);
+    const [requiresSignature, setRequiresSignature] = useState(false);
+    const [requiresLOTO, setRequiresLOTO] = useState(false);
+    const { tools: specialTools } = useSpecialTools();
+    const [selectedToolIds, setSelectedToolIds] = useState<string[]>([]);
+    const [plannedParts, setPlannedParts] = useState<{ partId: string; quantity: number }[]>([]);
+    const [tasks, setTasks] = useState<any[]>([]);
+    const [selectedChecklistId, setSelectedChecklistId] = useState<string | null>(null);
+    const [checklistSearch, setChecklistSearch] = useState('');
+    const [isChecklistDropdownOpen, setIsChecklistDropdownOpen] = useState(false);
+    const [inactivePeriods, setInactivePeriods] = useState<{ startDate: string; endDate: string; reason?: string }[]>([]);
+    const [queuedFiles, setQueuedFiles] = useState<File[]>([]);
+    const photoInputRef = useRef<HTMLInputElement>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
-    const handleConfirmAssets = () => {
-        const selectedAssets = assets?.filter(a => pickerSelectedIds.includes(a.id)) || [];
-        const newRows = selectedAssets.map(asset => ({
-            id: crypto.randomUUID(),
-            assetId: asset.id,
-            locationId: asset.locationId || '',
-            meterId: '',
-            startDate: new Date().toISOString().split('T')[0],
-            endDate: '',
-            timezone: '(UTC+05:30) Asia/Calcutta',
-            assignedToId: '',
-            additionalWorkers: '',
-            teamId: ''
-        }));
-        setAssetRows([...assetRows, ...newRows]);
-        setIsAssetPickerOpen(false);
-        setPickerSelectedIds([]);
-    };
+    // Task instruction dialog state
+    const [editingInstructionTaskId, setEditingInstructionTaskId] = useState<string | null>(null);
+    const [instructionDraft, setInstructionDraft] = useState<{
+        description: string;
+        photos: string[];
+        urlTitle: string;
+        url: string;
+    }>({ description: '', photos: [], urlTitle: '', url: '' });
+    const instructionPhotoInputRef = useRef<HTMLInputElement>(null);
 
-    const removeRow = (id: string) => {
-        if (assetRows.length > 1) {
-            setAssetRows(assetRows.filter(row => row.id !== id));
+    // Hooks
+    const { data: assets } = useAssets();
+    const { data: locations } = useLocations();
+    const { createPM, updatePM, uploadAttachment, deletePM, schedules } = usePreventiveMaintenance();
+    const { data: categories } = useCategories('WORK_ORDER');
+    const { data: parts } = useParts();
+    const { data: checklistsRes = [] } = useChecklists();
+    const { data: meters } = useMeters();
+    const { data: users } = useUsers();
+    const { data: teams } = useTeams();
+
+    const assetList = Array.isArray(assets) ? assets : (assets as any)?.items || [];
+    const userList = Array.isArray(users) ? users : (users as any)?.items || [];
+    const checklistList: Checklist[] = Array.isArray(checklistsRes) ? checklistsRes : (checklistsRes as any)?.items || [];
+    const meterList = Array.isArray(meters) ? meters : (meters as any)?.items || [];
+
+    const [rescheduleReason, setRescheduleReason] = useState('');
+
+    const originalStartDateStr = useMemo(() => {
+        if (!schedule?.nextDueDate) return null;
+        try {
+            return toLocalDateKey(schedule.nextDueDate);
+        } catch {
+            return null;
         }
-    };
+    }, [schedule?.nextDueDate]);
 
-    const updateRow = (id: string, field: keyof AssetRow, value: string) => {
-        setAssetRows(assetRows.map(row => row.id === id ? { ...row, [field]: value } : row));
-    };
+    const isDateRescheduled = Boolean(
+        schedule?.id &&
+        originalStartDateStr &&
+        startDate &&
+        originalStartDateStr !== startDate
+    );
 
-    React.useEffect(() => {
+    // Selected Asset Details Lookup
+    const currentAsset = useMemo(() => {
+        return assetList.find((a: any) => a.id === selectedAssetId);
+    }, [assetList, selectedAssetId]);
+
+    // Primary Machine / Asset Searchable Hierarchical Dropdown State
+    const [isPrimaryAssetOpen, setIsPrimaryAssetOpen] = useState(false);
+    const [primaryAssetSearch, setPrimaryAssetSearch] = useState('');
+    const primaryAssetRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+        if (!isPrimaryAssetOpen) return;
+        const handleClickOutside = (e: MouseEvent) => {
+            if (primaryAssetRef.current && !primaryAssetRef.current.contains(e.target as Node)) {
+                setIsPrimaryAssetOpen(false);
+            }
+        };
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setIsPrimaryAssetOpen(false);
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        document.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [isPrimaryAssetOpen]);
+
+    const primaryAssetTree = useMemo(() => {
+        const byId = new Map<string, any>();
+        const childrenByParent = new Map<string | null, any[]>();
+        assetList.forEach((a: any) => byId.set(a.id, a));
+        assetList.forEach((a: any) => {
+            const pId = a.parentAssetId && byId.has(a.parentAssetId) ? a.parentAssetId : null;
+            if (!childrenByParent.has(pId)) childrenByParent.set(pId, []);
+            childrenByParent.get(pId)!.push(a);
+        });
+        childrenByParent.forEach((arr) => arr.sort((a: any, b: any) => (a.name || '').localeCompare(b.name || '')));
+
+        const flat: Array<{ asset: any; depth: number; parentPath: string; fullPath: string; locationName: string }> = [];
+        const visited = new Set<string>();
+
+        const walk = (asset: any, depth: number, ancestors: string[]) => {
+            if (visited.has(asset.id)) return;
+            visited.add(asset.id);
+            const parentPath = ancestors.join(' › ');
+            const fullPath = parentPath ? `${parentPath} › ${asset.name}` : asset.name;
+            const locationName = asset.location?.name || '';
+            flat.push({ asset, depth, parentPath, fullPath, locationName });
+            (childrenByParent.get(asset.id) || []).forEach((child: any) => walk(child, depth + 1, [...ancestors, asset.name]));
+        };
+
+        (childrenByParent.get(null) || []).forEach((root: any) => walk(root, 0, []));
+        assetList.forEach((a: any) => {
+            if (!visited.has(a.id)) walk(a, 0, []);
+        });
+        return flat;
+    }, [assetList]);
+
+    const filteredPrimaryAssetTree = useMemo(() => {
+        const q = primaryAssetSearch.trim().toLowerCase();
+        if (!q) return primaryAssetTree;
+        return primaryAssetTree.filter(
+            (item) =>
+                item.asset.name?.toLowerCase().includes(q) ||
+                item.asset.barCode?.toLowerCase().includes(q) ||
+                item.asset.model?.toLowerCase().includes(q) ||
+                item.fullPath.toLowerCase().includes(q) ||
+                item.locationName.toLowerCase().includes(q)
+        );
+    }, [primaryAssetTree, primaryAssetSearch]);
+
+    // Available meters for current asset
+    const availableMeters = useMemo(() => {
+        if (!selectedAssetId) return meterList;
+        return meterList.filter((m: any) => m.assetId === selectedAssetId);
+    }, [meterList, selectedAssetId]);
+
+    // Duration formatting helper (0.3h -> 18m, 0.8h -> 48m, 2h -> 2h)
+    const formattedDuration = useMemo(() => {
+        if (!durationHours || durationHours <= 0) return '15 mins';
+        const num = Number(durationHours);
+        if (num < 1) return `${Math.round(num * 60)} mins`;
+        const whole = Math.floor(num);
+        const mins = Math.round((num - whole) * 60);
+        return mins > 0 ? `${whole}h ${mins}m` : `${whole}h`;
+    }, [durationHours]);
+
+    // Dynamic Plant PM Code Preview: {Seq}_{Type}_{Freq}_{Duration/Interval}
+    const dynamicPmCode = useMemo(() => {
+        // Calculate the actual serial sequence index
+        let seq = 1;
+        const existingMatch = (schedule?.name || pmNo || '').match(/^(\d+)_/);
+        if (existingMatch) {
+            seq = parseInt(existingMatch[1], 10);
+        } else if (schedule?.id && Array.isArray(schedules)) {
+            const idx = schedules.findIndex((s: any) => s.id === schedule.id);
+            if (idx >= 0) seq = idx + 1;
+        } else if (Array.isArray(schedules) && schedules.length > 0) {
+            const maxSeq = schedules.reduce((max: number, s: any) => {
+                const m = (s.name || '').match(/^(\d+)_/);
+                return m ? Math.max(max, parseInt(m[1], 10)) : max;
+            }, schedules.length);
+            seq = maxSeq + 1;
+        }
+
+        const isMeter = triggerStrategy === 'METER';
+        const isHybrid = triggerStrategy === 'HYBRID';
+        const typeCode = isMeter ? 'PMU' : isHybrid ? 'PMH' : 'PMT';
+        let freqCode = 'M';
+        if (triggerStrategy === 'TIME') {
+            if (freqType === 'DAYS') freqCode = 'D';
+            else if (freqType === 'WEEKS') freqCode = 'W';
+            else if (freqType === 'MONTHS') {
+                if (freqValue === 3) freqCode = 'Q';
+                else if (freqValue === 6) freqCode = 'H';
+                else freqCode = 'M';
+            }
+            else if (freqType === 'YEARS') freqCode = 'Y';
+        } else {
+            freqCode = 'M';
+        }
+        const durationOrHours = isMeter ? (meterInterval || 26280) : (durationHours || 1);
+        return `${seq}_${typeCode}_${freqCode}_${durationOrHours}`;
+    }, [triggerStrategy, freqType, freqValue, meterInterval, durationHours, schedule, schedules]);
+
+    useEffect(() => {
+        if (!currentAsset) return;
+        const hasAssetLoto = Boolean(
+            (currentAsset as any).requiresLOTO ||
+            (Array.isArray((currentAsset as any).specifications?.lotoChecklist) &&
+                (currentAsset as any).specifications.lotoChecklist.length > 0)
+        );
+        if (hasAssetLoto) {
+            setRequiresLOTO(true);
+        }
+    }, [currentAsset]);
+
+    // Populate data when editing an existing PM
+    useEffect(() => {
         if (schedule && isOpen) {
             setPmName(schedule.name || 'Untitled PM');
             setWoTitle(schedule.woTitle || '');
             setWoDescription(schedule.woDescription || schedule.description || '');
             setCategoryId(schedule.categoryId || '');
             setPriority(schedule.priority || 'MEDIUM');
-            setDurationHours(schedule.durationHours || 1);
+            setDurationHours(schedule.durationHours ? Number(schedule.durationHours) : 1);
             setRequiresSignature(schedule.requiresSignature || false);
-            setFreqType(schedule.frequencyType || 'MONTHS');
+            setRequiresLOTO(
+                Boolean(
+                    schedule.requiresLOTO ||
+                    schedule.asset?.requiresLOTO ||
+                    (Array.isArray(schedule.asset?.specifications?.lotoChecklist) &&
+                        schedule.asset.specifications.lotoChecklist.length > 0)
+                )
+            );
+            setSelectedToolIds(
+                Array.isArray(schedule.requiredToolIds) ? schedule.requiredToolIds : []
+            );
+
+            // Frequency & Trigger Strategy
+            const sFreq = schedule.frequencyType;
+            if (sFreq === 'METER') {
+                setTriggerStrategy('METER');
+                setFreqType('METER');
+            } else if (sFreq === 'HYBRID') {
+                setTriggerStrategy('HYBRID');
+                setFreqType((schedule.hybridTimeUnit as any) || 'MONTHS');
+            } else {
+                setTriggerStrategy('TIME');
+                setFreqType(sFreq || 'MONTHS');
+            }
+
             setFreqValue(schedule.frequencyValue || 1);
-            if (schedule.frequencyType) setIsScheduleActive(true);
+            if (schedule.nextDueDate) {
+                setStartDate(toLocalDateKey(schedule.nextDueDate));
+            }
+            setEndDate(schedule.endDate ? toLocalDateKey(schedule.endDate) : '');
             setAdvanceNoticeDays(schedule.advanceNoticeDays || 1);
-            setDueDateTime(schedule.dueDateTime || '09:00 AM');
+            setIsFloating(Boolean(schedule.isFloating));
+            setDueDateTime(schedule.dueDateTime || '08:00 AM');
             setCreateWOType(schedule.createWOType || 'AHEAD');
+
+            if (schedule.meterId) setMeterId(schedule.meterId);
+            if (schedule.meterInterval) setMeterInterval(Number(schedule.meterInterval));
+            if (schedule.meterTriggerType) setMeterTriggerType(schedule.meterTriggerType);
             if (schedule.meterWODueValue) setMeterWODueValue(schedule.meterWODueValue);
             if (schedule.meterWODueUnit) setMeterWODueUnit(schedule.meterWODueUnit);
-            if (schedule.meterTriggerType) setMeterTriggerType(schedule.meterTriggerType);
-            if (schedule.meterInterval) setMeterInterval(schedule.meterInterval);
-            if (schedule.plannedParts) {
-                setPlannedParts(schedule.plannedParts.map((p: any) => ({ partId: p.partId, quantity: p.quantity })));
+
+            if (schedule.teamId) setSelectedTeamId(schedule.teamId);
+            if (schedule.assignedToId) setPrimaryAssigneeId(schedule.assignedToId);
+
+            // Qualified Technicians
+            if (schedule.additionalWorkers && Array.isArray(schedule.additionalWorkers)) {
+                setSelectedWorkerIds(schedule.additionalWorkers.map((w: any) => (w.userOrgId || w.id)));
             }
-            if (schedule.plannedTasks && schedule.plannedTasks.length > 0) {
-                setChecklists([
-                    {
-                        id: crypto.randomUUID(),
-                        title: 'Misc',
-                        isCollapsed: false,
-                        tasks: schedule.plannedTasks.map((t: any) => ({
-                            id: t.id || crypto.randomUUID(),
-                            task: t.task,
-                            type: t.type || 'Status',
-                            isRequired: t.isRequired || false,
-                            requirements: t.requirements || { notes: false, photo: false, url: false, signature: false, reading: false, barcode: false }
-                        }))
-                    }
-                ]);
-                setPlannedTasks([]);
-            } else {
-                setChecklists([
-                    {
-                        id: crypto.randomUUID(),
-                        title: 'Misc',
-                        isCollapsed: false,
-                        tasks: [
-                            { id: crypto.randomUUID(), task: 'New Task', type: 'Status', isRequired: false, requirements: { notes: false, photo: false, url: false, signature: false, reading: false, barcode: false } }
-                        ]
-                    }
-                ]);
-                setPlannedTasks([]);
+
+            // Extract Plant metadata from description if present
+            const fullDesc = (schedule.description || '') + ' ' + (schedule.woDescription || '');
+            
+            const pmNoMatch = fullDesc.match(/PM NO:\s*([^|\n]+)/i);
+            if (pmNoMatch) {
+                setPmNo(pmNoMatch[1].trim());
+            } else if (schedule.name) {
+                setPmNo(schedule.name);
             }
-            if (schedule.inactivePeriods) {
-                setInactivePeriods(schedule.inactivePeriods);
+
+            const assetNoMatch = fullDesc.match(/ASSET NO:\s*([^|\n]+)/i);
+            if (assetNoMatch) {
+                setAssetNo(assetNoMatch[1].trim());
+            } else if (schedule.asset?.barCode || schedule.asset?.model) {
+                setAssetNo(schedule.asset.barCode || schedule.asset.model);
             }
+
+            const assetDescMatch = fullDesc.match(/ASSET DESCRIPTION:\s*([^|\n]+)/i);
+            if (assetDescMatch) {
+                setAssetDesc(assetDescMatch[1].trim());
+            } else if (schedule.asset?.name || schedule.woTitle) {
+                setAssetDesc(schedule.asset?.name || schedule.woTitle);
+            }
+
+            const whoMatch = fullDesc.match(/WHO:\s*([A-Za-z]+)/i);
+            if (whoMatch) {
+                const w = whoMatch[1].toUpperCase();
+                if (w === 'MAINT') setWho('MAINT');
+                else if (w === 'OWNER' || w === 'OPERATOR') setWho('OPERATOR');
+                else if (w === 'EXTERNAL' || w === 'EXTERIOR') setWho('EXTERNAL');
+            }
+            const compMatch = fullDesc.match(/Complexity:\s*([A-Za-z]+)/i);
+            if (compMatch) {
+                const c = compMatch[1].toLowerCase();
+                if (c === 'high') setComplexity('High');
+                else if (c === 'low') setComplexity('Low');
+                else setComplexity('Medium');
+            }
+            const critMatch = fullDesc.match(/Criticality:\s*([A-Za-z])/i);
+            if (critMatch) {
+                const cr = critMatch[1].toUpperCase();
+                if (cr === 'A' || cr === 'B' || cr === 'C') setCriticality(cr as any);
+            }
+            const consMatch = fullDesc.match(/Consumables?:\s*([^|\n]+)/i);
+            if (consMatch) {
+                setPlannedConsumables(consMatch[1].trim());
+            }
+
+            const segMatch = fullDesc.match(/Segment:\s*([^|\n]+)/i);
+            if (segMatch) {
+                setSegment(segMatch[1].trim());
+            } else if (schedule.category?.name) {
+                setSegment(schedule.category.name);
+            } else if (schedule.asset?.categoryRef?.name || schedule.asset?.category) {
+                setSegment(schedule.asset.categoryRef?.name || schedule.asset.category);
+            }
+
+            const ownerMatch = fullDesc.match(/Asset Owned By:\s*([^|\n]+)/i);
+            if (ownerMatch) {
+                setAssetOwnedBy(ownerMatch[1].trim());
+            } else if (schedule.asset?.custodian?.user?.name || schedule.asset?.location?.name) {
+                setAssetOwnedBy(schedule.asset.custodian?.user?.name || schedule.asset.location?.name);
+            }
+
+            const lastPerfMatch = fullDesc.match(/Last Performed:\s*([^|\n]+)/i);
+            if (lastPerfMatch) {
+                setLastPerformedDate(lastPerfMatch[1].trim());
+            } else if (schedule.lastGenerated) {
+                setLastPerformedDate(toLocalDateKey(schedule.lastGenerated));
+            }
+
+            const lastPersMatch = fullDesc.match(/Last Personnel:\s*([^|\n]+)/i);
+            if (lastPersMatch) {
+                setLastPersonnel(lastPersMatch[1].trim());
+            }
+
+            const usageMatch = fullDesc.match(/Usage Frequency:\s*([^|\n]+)/i);
+            if (usageMatch) {
+                setUsageFrequency(usageMatch[1].trim());
+            } else if (schedule.meterInterval) {
+                setUsageFrequency(`${schedule.meterInterval} units`);
+            }
+
+            // Asset
             if (schedule.assetId) {
+                setSelectedAssetId(schedule.assetId);
                 setAssetRows([{
                     id: crypto.randomUUID(),
                     assetId: schedule.assetId,
-                    locationId: schedule.locationId || '',
+                    locationId: schedule.locationId || schedule.asset?.locationId || '',
                     meterId: schedule.meterId || '',
-                    startDate: schedule.nextDueDate ? new Date(schedule.nextDueDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
-                    assignedToId: schedule.assignedToId || ''
+                    startDate: schedule.nextDueDate ? toLocalDateKey(schedule.nextDueDate) : toLocalDateKey(),
+                    assignedToId: schedule.assignedToId || '',
+                    teamId: schedule.teamId || ''
                 }]);
+            }
+
+            // Parts
+            if (schedule.plannedParts) {
+                setPlannedParts(schedule.plannedParts.map((p: any) => ({ partId: p.partId, quantity: Number(p.quantity) })));
+            }
+
+            // Checklist & Tasks
+            if (schedule.checklistId) setSelectedChecklistId(schedule.checklistId);
+            if (schedule.checklist?.items && schedule.checklist.items.length > 0) {
+                setTasks(schedule.checklist.items.map((item: any) => ({
+                    id: item.id || Math.random().toString(36).substr(2, 9),
+                    text: item.task || '',
+                    type: item.dataType || 'Status',
+                    isRequired: !!item.isRequired,
+                    isExpanded: false,
+                    assetId: item.assetId || null,
+                    assignedToId: item.assignedToId || null,
+                    instruction: item.instruction || '',
+                    instructionPhotos: item.instructionPhotos || [],
+                    instructionUrlTitle: item.instructionUrlTitle || '',
+                    instructionUrl: item.instructionUrl || '',
+                    requirements: { notes: !!item.requireNotes, photo: !!item.requirePhoto, url: !!item.requireUrl }
+                })));
+            } else if (schedule.plannedTasks && schedule.plannedTasks.length > 0) {
+                setTasks(schedule.plannedTasks.map((t: any) => ({
+                    id: t.id || Math.random().toString(36).substr(2, 9),
+                    text: t.task || '',
+                    type: t.type || 'Status',
+                    isRequired: !!t.isRequired,
+                    isExpanded: false,
+                    assetId: t.assetId || null,
+                    assignedToId: t.assignedToId || null,
+                    requirements: t.requirements || { notes: false, photo: false, url: false }
+                })));
             }
         }
     }, [schedule, isOpen]);
 
-    const handleCreate = async () => {
-        try {
-            if (!isScheduleActive) {
-                toast.error('You must add a Schedule before creating a PM');
-                return;
-            }
-            
-            const validRows = assetRows.filter(row => row.assetId || row.locationId);
-            if (validRows.length === 0) {
-                toast.error('You must select at least one Asset or Location');
-                return;
-            }
-
-            for (const row of validRows) {
-                
-                const payload = {
-                    name: pmName,
-                    description: woDescription,
-                    woTitle: woTitle || undefined,
-                    woDescription: woDescription || undefined,
-                    categoryId: categoryId || undefined,
-                    priority: priority,
-                    assetId: row.assetId || undefined,
-                    locationId: row.locationId || undefined,
-                    assignedToId: row.assignedToId || undefined,
-                    checklistId: checklistId || undefined,
-                    frequencyType: freqType,
-                    // Calendar fields: used by Calendar & Hybrid
-                    frequencyValue: (freqType === 'METER') ? undefined : Number(freqValue),
-                    advanceNoticeDays: Number(advanceNoticeDays),
-                    nextDueDate: (freqType === 'METER') ? undefined : new Date(row.startDate).toISOString(),
-                    status: 'ACTIVE' as any,
-                    durationHours: Number(durationHours),
-                    requiresSignature,
-                    createNow,
-                    dueDateTime,
-                    createWOType,
-                    // Meter fields: used by Meter & Hybrid
-                    meterWODueValue: (freqType === 'METER' || freqType === 'HYBRID') ? Number(meterWODueValue) : undefined,
-                    meterWODueUnit: (freqType === 'METER' || freqType === 'HYBRID') ? meterWODueUnit : undefined,
-                    meterTriggerType: (freqType === 'METER' || freqType === 'HYBRID') ? meterTriggerType : undefined,
-                    meterInterval: (freqType === 'METER' || freqType === 'HYBRID') ? Number(meterInterval) : undefined,
-                    meterId: (freqType === 'METER' || freqType === 'HYBRID') ? (assetRows[0]?.meterId || undefined) : undefined,
-                    inactivePeriods,
-                    assets: assetRows.map(row => ({
-                        assetId: row.assetId || undefined,
-                        locationId: row.locationId || undefined,
-                        meterId: row.meterId,
-                        startDate: row.startDate,
-                        assignedToId: row.assignedToId || undefined
-                    })),
-                    plannedParts,
-                    plannedTasks: [
-                        ...plannedTasks,
-                        ...checklists.flatMap(c => c.tasks.map(t => ({
-                            task: t.task || 'New Task',
-                            type: t.type,
-                            isRequired: t.isRequired,
-                            requirements: t.requirements
-                        })))
-                    ],
-                    isFloating,
-                    isSeasonal,
-                    startMonth: isSeasonal ? startMonth : undefined,
-                    endMonth: isSeasonal ? endMonth : undefined,
-                };
-
-                let response;
-                if (schedule?.id) {
-                    response = await updatePM.mutateAsync({ id: schedule.id, ...payload } as any);
-                } else {
-                    response = await createPM.mutateAsync(payload);
-                }
-
-                if (response?.id && queuedFiles.length > 0) {
-                    await Promise.all(
-                        queuedFiles.map(file => uploadAttachment.mutateAsync({ id: response.id, file }))
-                    );
-                }
-            }
-            toast.success(schedule ? 'Preventive Maintenance updated successfully' : 'Preventive Maintenance defined successfully');
-            onClose();
-        } catch (error: any) {
-            console.error("Failed to create PM:", error);
-            toast.error(error.response?.data?.message || 'Failed to create PM schedule');
+    // Handle Frequency Preset Click
+    const handleSelectPreset = (preset: 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'QUARTERLY' | 'HALF_YEARLY' | 'YEARLY') => {
+        setFrequencyPreset(preset);
+        if (preset === 'DAILY') {
+            setFreqType('DAYS');
+            setFreqValue(1);
+        } else if (preset === 'WEEKLY') {
+            setFreqType('WEEKS');
+            setFreqValue(1);
+        } else if (preset === 'MONTHLY') {
+            setFreqType('MONTHS');
+            setFreqValue(1);
+        } else if (preset === 'QUARTERLY') {
+            setFreqType('MONTHS');
+            setFreqValue(3);
+        } else if (preset === 'HALF_YEARLY') {
+            setFreqType('MONTHS');
+            setFreqValue(6);
+        } else if (preset === 'YEARLY') {
+            setFreqType('YEARS');
+            setFreqValue(1);
         }
     };
 
-    const renderModalContent = () => {
-        return (
-            <div className="space-y-6">
-                {/* PM Title */}
-                <div className="space-y-2">
-                    <label className="text-[14px] font-bold text-foreground/90">PM Title <span className="text-rose-500">*</span></label>
-                    <input 
-                        type="text" 
-                        value={pmName}
-                        onChange={(e) => setPmName(e.target.value)}
-                        className="w-full bg-card border border-border rounded-xl px-4 py-3 text-[14px] outline-none focus:border-primary transition-all font-medium"
-                    />
-                </div>
+    // When primary asset is chosen, automatically set location and pre-select meter
+    const handleSelectPrimaryAsset = (assetId: string) => {
+        setSelectedAssetId(assetId);
+        const asset = assetList.find((a: any) => a.id === assetId);
+        if (asset) {
+            setAssetNo(asset.barCode || asset.model || 'ACC-0001');
+            setAssetDesc(asset.name || 'Machine Equipment');
+            if (!woTitle || woTitle.trim() === '' || woTitle === 'Preventive Maintenance') {
+                setWoTitle(`${asset.name} Maintenance`);
+            }
+            if (!pmName || pmName === 'Untitled PM') {
+                setPmName(`${asset.name} PM Schedule`);
+            }
+            if (asset.categoryRef?.name || asset.category) {
+                setSegment(asset.categoryRef?.name || asset.category);
+            }
+            if (asset.custodian?.user?.name || asset.location?.name) {
+                setAssetOwnedBy(asset.custodian?.user?.name || asset.location?.name || 'Moulding Dept');
+            }
+            // Auto pre-select meter if available
+            const assetMeters = meterList.filter((m: any) => m.assetId === assetId);
+            if (assetMeters.length > 0 && !meterId) {
+                setMeterId(assetMeters[0].id);
+            }
+            setAssetRows([{
+                id: crypto.randomUUID(),
+                assetId: asset.id,
+                locationId: asset.locationId || '',
+                meterId: assetMeters[0]?.id || '',
+                startDate: startDate,
+                assignedToId: primaryAssigneeId,
+                teamId: selectedTeamId
+            }]);
+        }
+    };
 
-                {/* Work Order Title */}
-                <div className="space-y-2">
-                    <label className="text-[14px] font-bold text-foreground/90">Work Order Title <span className="text-rose-500">*</span></label>
-                    <input 
-                        type="text" 
-                        value={woTitle}
-                        onChange={(e) => setWoTitle(e.target.value)}
-                        className="w-full bg-card border border-border rounded-xl px-4 py-3 text-[14px] outline-none focus:border-primary transition-all font-medium"
-                    />
-                </div>
-
-                {/* Description */}
-                <div className="space-y-2">
-                    <label className="text-[14px] font-bold text-foreground/90">Description</label>
-                    <textarea 
-                        value={woDescription}
-                        onChange={(e) => setWoDescription(e.target.value)}
-                        className="w-full bg-card border border-border rounded-xl px-4 py-3 text-[14px] outline-none focus:border-primary transition-all font-medium min-h-[120px] resize-none"
-                    />
-                </div>
-
-                {/* Create Now & Callout */}
-                <div className="space-y-3">
-                    <div className="flex items-center gap-3">
-                        <input 
-                            type="checkbox" 
-                            checked={createNow}
-                            onChange={(e) => setCreateNow(e.target.checked)}
-                            className="w-5 h-5 border-2 border-border rounded-md accent-primary cursor-pointer"
-                            id="createNow"
-                        />
-                        <label htmlFor="createNow" className="text-[14px] font-bold text-foreground/90 cursor-pointer flex items-center gap-2">
-                            Create first Work Order Now?
-                            <div className="p-1 bg-muted/50 rounded-full text-slate-400"><Info className="w-3.5 h-3.5" /></div>
-                        </label>
-                    </div>
-                    
-                    {createNow && (
-                        <div className="flex items-start gap-2.5 p-3.5 bg-blue-50/50 border border-blue-100/60 rounded-xl text-blue-800 text-[13px] font-medium leading-relaxed">
-                            <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                            <span>Create first work order cannot be edited after work order has been created</span>
-                        </div>
-                    )}
-                </div>
-
-                {/* Priority & Category */}
-                <div className="grid grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                        <label className="text-[14px] font-bold text-foreground/90">Priority</label>
-                        <div className="relative">
-                            <select 
-                                value={priority}
-                                onChange={(e) => setPriority(e.target.value as any)}
-                                className="w-full bg-card border border-border rounded-xl px-4 py-3 text-[14px] outline-none appearance-none font-medium pr-10"
-                            >
-                                <option value="NONE">None</option>
-                                <option value="LOW">Low</option>
-                                <option value="MEDIUM">Medium</option>
-                                <option value="HIGH">High</option>
-                            </select>
-                            <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-                        </div>
-                    </div>
-                    <div className="space-y-2">
-                        <label className="text-[14px] font-bold text-foreground/90">Category</label>
-                        <div className="relative">
-                            <select 
-                                value={categoryId}
-                                onChange={(e) => setCategoryId(e.target.value)}
-                                className="w-full bg-card border border-border rounded-xl px-4 py-3 text-[14px] outline-none appearance-none font-medium pr-10"
-                            >
-                                <option value="">Select Category...</option>
-                                {categories?.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                            </select>
-                            <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-                        </div>
-                    </div>
-                </div>
-
-                {/* Duration */}
-                <div className="space-y-2">
-                    <label className="text-[14px] font-bold text-foreground/90">Duration (as hours)</label>
-                    <input 
-                        type="number" 
-                        value={durationHours}
-                        onChange={(e) => setDurationHours(Number(e.target.value))}
-                        className="w-full bg-card border border-border rounded-xl px-4 py-3 text-[14px] outline-none focus:border-primary transition-all font-medium"
-                    />
-                </div>
-
-                {/* Signature */}
-                <div className="space-y-4">
-                    <label className="text-[14px] font-bold text-foreground/90">Signature</label>
-                    <div className="flex items-center gap-3">
-                        <button 
-                            type="button"
-                            onClick={() => setRequiresSignature(!requiresSignature)}
-                            className={cn(
-                                "w-11 h-6 rounded-full transition-colors relative",
-                                requiresSignature ? "bg-primary" : "bg-slate-200"
-                            )}
-                        >
-                            <div className={cn(
-                                "absolute top-1 w-4 h-4 rounded-full bg-card transition-all shadow-sm",
-                                requiresSignature ? "left-6" : "left-1"
-                            )} />
-                        </button>
-                        <span className="text-[14px] font-medium text-slate-600">Requires Signature</span>
-                    </div>
-                </div>
-
-                {/* Attachments */}
-                <div className="space-y-6 pt-4">
-                    <h4 className="text-[18px] font-bold text-foreground">Attachments</h4>
-                    
-                    <div className="space-y-4">
-                        <input 
-                            type="file" 
-                            ref={photoInputRef} 
-                            className="hidden" 
-                            accept="image/*"
-                            onChange={(e) => {
-                                if (e.target.files) setQueuedFiles([...queuedFiles, ...Array.from(e.target.files)]);
-                            }}
-                        />
-                        <input 
-                            type="file" 
-                            ref={fileInputRef} 
-                            className="hidden" 
-                            multiple 
-                            onChange={(e) => {
-                                if (e.target.files) setQueuedFiles([...queuedFiles, ...Array.from(e.target.files)]);
-                            }}
-                        />
-                        <div className="space-y-2">
-                            <label className="text-[13px] font-bold text-slate-600">Photos</label>
-                            <div className="border border-dashed border-border rounded-xl p-4 flex items-center justify-between group hover:border-primary/30 transition-all">
-                                <div className="flex items-center gap-3">
-                                    <button type="button" onClick={() => photoInputRef.current?.click()} className="px-5 py-2 border border-border rounded-lg text-[13px] font-bold text-foreground/90 hover:bg-muted/50 shadow-sm transition-all bg-card">Upload</button>
-                                    <span className="text-[13px] text-slate-400">or Drop Images</span>
-                                </div>
-                            </div>
-                            <p className="text-[11px] text-slate-400 font-medium">Max: 200MB · Videos up to 150MB</p>
-                        </div>
-
-                        <div className="space-y-2">
-                            <label className="text-[13px] font-bold text-slate-600">Files</label>
-                            <div className="border border-dashed border-border rounded-xl p-4 flex items-center justify-between group hover:border-primary/30 transition-all">
-                                <div className="flex items-center gap-3">
-                                    <button type="button" onClick={() => fileInputRef.current?.click()} className="px-5 py-2 border border-border rounded-lg text-[13px] font-bold text-foreground/90 hover:bg-muted/50 shadow-sm transition-all bg-card">Upload</button>
-                                    <span className="text-[13px] text-slate-400">or Drop Files</span>
-                                </div>
-                            </div>
-                            <p className="text-[11px] text-slate-400 font-medium">Max: 200MB · Videos up to 150MB</p>
-                        </div>
-
-                        <button type="button" className="text-[13px] font-bold text-primary hover:underline">Add from Saved Files</button>
-                    </div>
-                </div>
-
-                {/* Parts */}
-                <div className="space-y-6 pt-4 border-t border-slate-50">
-                    <div className="flex items-center justify-between">
-                        <h4 className="text-[18px] font-bold text-foreground">Parts</h4>
-                        <button 
-                            type="button"
-                            onClick={() => setPlannedParts([...plannedParts, { partId: '', quantity: 1 }])}
-                            className="px-4 py-2 bg-card border border-border rounded-lg text-[13px] font-bold text-foreground/90 hover:bg-muted/50 shadow-sm transition-all"
-                        >
-                            Add Parts
-                        </button>
-                    </div>
-
-                    <div className="space-y-3">
-                        {plannedParts.map((p, idx) => (
-                            <div key={idx} className="flex items-center gap-4 p-4 bg-muted/50 rounded-xl border border-slate-100">
-                                <Package className="w-5 h-5 text-slate-400" />
-                                <select 
-                                    value={p.partId}
-                                    onChange={(e) => {
-                                        const next = [...plannedParts];
-                                        next[idx].partId = e.target.value;
-                                        setPlannedParts(next);
-                                    }}
-                                    className="flex-1 bg-transparent text-[14px] font-bold text-foreground/90 outline-none"
-                                >
-                                    <option value="">Select Replacement Part...</option>
-                                    {parts?.map(part => <option key={part.id} value={part.id}>{part.name}</option>)}
-                                </select>
-                                
-                                <div className="flex items-center gap-2 bg-card border border-border rounded-lg px-2 py-1">
-                                    <span className="text-[12px] font-bold text-slate-400">Qty:</span>
-                                    <input 
-                                        type="number" 
-                                        min="1"
-                                        value={p.quantity} 
-                                        onChange={(e) => {
-                                            const next = [...plannedParts];
-                                            next[idx].quantity = Math.max(1, parseInt(e.target.value) || 1);
-                                            setPlannedParts(next);
-                                        }}
-                                        className="w-12 text-[13px] font-bold text-foreground/90 outline-none text-center"
-                                    />
-                                </div>
-
-                                <button type="button" onClick={() => setPlannedParts(plannedParts.filter((_, i) => i !== idx))} className="text-slate-300 hover:text-rose-500 transition-colors">
-                                    <Trash2 className="w-5 h-5" />
-                                </button>
-                            </div>
-                        ))}
-                        {plannedParts.length === 0 && (
-                            <div className="py-12 border border-slate-100 rounded-2xl flex items-center justify-center">
-                                <p className="text-[13px] text-slate-400 font-medium italic">No line items have been added yet</p>
-                            </div>
-                        )}
-                    </div>
-                </div>
-
-                {/* Checklist Section */}
-                <div className="space-y-6 pt-4 border-t border-slate-50">
-                    {checklists.map((c) => (
-                        <div key={c.id} className="bg-card border border-border rounded-[20px] p-6 space-y-4 shadow-sm">
-                            {/* Checklist Header */}
-                            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                                <input 
-                                    type="text" 
-                                    value={c.title} 
-                                    onChange={(e) => updateChecklistTitle(c.id, e.target.value)}
-                                    className="text-[16px] font-bold text-slate-800 bg-transparent border-none outline-none focus:ring-0 focus:border-b focus:border-slate-300 w-64 px-1"
-                                    placeholder="Enter Checklist Title..."
-                                />
-                                <div className="flex items-center gap-4">
-                                    <button 
-                                        type="button"
-                                        onClick={() => removeChecklist(c.id)}
-                                        className="text-[14px] font-semibold text-rose-500 hover:text-rose-600 transition-colors"
-                                    >
-                                        Remove Checklist
-                                    </button>
-                                    <button 
-                                        type="button"
-                                        onClick={() => toggleChecklistCollapse(c.id)}
-                                        className="p-1 hover:bg-muted/50 rounded-lg transition-colors text-muted-foreground"
-                                    >
-                                        <ChevronDown className={cn("w-5 h-5 transition-transform duration-300", !c.isCollapsed && "rotate-180")} />
-                                    </button>
-                                </div>
-                            </div>
-
-                            {/* Checklist Tasks */}
-                            {!c.isCollapsed && (
-                                <div className="space-y-4 pt-2">
-                                    <Reorder.Group axis="y" values={c.tasks} onReorder={(newTasks) => {
-                                        setChecklists(prev => prev.map(ch => ch.id === c.id ? { ...ch, tasks: newTasks } : ch));
-                                    }} className="space-y-4">
-                                        {c.tasks.map((task) => (
-                                            <Reorder.Item key={task.id} value={task} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 p-3 sm:p-3.5 bg-card border border-border rounded-xl shadow-sm">
-                                            <div className="flex items-center gap-2 flex-1">
-                                                {/* Grip Dots */}
-                                                <div className="text-slate-400 cursor-grab active:cursor-grabbing flex items-center justify-center p-1 shrink-0">
-                                                    <GripVertical className="w-4 h-4 text-slate-400" />
-                                                </div>
-                                                
-                                                {/* Task Text */}
-                                                <input 
-                                                    type="text"
-                                                    value={task.task}
-                                                    onChange={(e) => updateTaskInChecklist(c.id, task.id, { task: e.target.value })}
-                                                    placeholder="Describe the specialized task..."
-                                                    className="flex-1 bg-card border border-border rounded-lg px-4 py-2.5 text-[14px] font-medium text-slate-800 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all placeholder:text-slate-300 min-w-0"
-                                                />
-                                            </div>
-                                            
-                                            <div className="flex items-center gap-2 shrink-0">
-                                                {/* Type Selector */}
-                                                <div className="relative flex-1 sm:flex-initial sm:min-w-[140px]">
-                                                    <button 
-                                                        type="button"
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            setActiveDropdownTaskId(activeDropdownTaskId === task.id ? null : task.id);
-                                                        }}
-                                                        className="w-full flex items-center justify-between bg-card border border-border rounded-lg px-4 py-2.5 text-[14px] font-bold text-foreground/90 outline-none hover:border-primary transition-all cursor-pointer h-[42px]"
-                                                    >
-                                                        <span>{task.type}</span>
-                                                        <ChevronDown className="w-4 h-4 text-slate-400" />
-                                                    </button>
-
-                                                    {activeDropdownTaskId === task.id && (
-                                                        <>
-                                                            <div className="fixed inset-0 z-[100]" onClick={() => setActiveDropdownTaskId(null)} />
-                                                            <div className="absolute right-0 bottom-full mb-2 w-64 bg-card border border-border rounded-2xl shadow-2xl py-2 z-[110] overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-150 max-h-[280px] overflow-y-auto custom-scrollbar">
-                                                                {TASK_TYPES_LIST.map((type) => (
-                                                                    <button
-                                                                        key={type}
-                                                                        type="button"
-                                                                        onClick={() => {
-                                                                            updateTaskInChecklist(c.id, task.id, { type });
-                                                                            setActiveDropdownTaskId(null);
-                                                                        }}
-                                                                        className={cn(
-                                                                            "w-full flex items-center justify-between px-5 py-3 hover:bg-muted/50 text-[14px] font-bold transition-colors text-left",
-                                                                            task.type === type ? "text-primary bg-blue-50/20" : "text-foreground/90"
-                                                                        )}
-                                                                    >
-                                                                        <span>{type}</span>
-                                                                        {task.type === type && (
-                                                                            <Check className="w-4 h-4 text-primary stroke-[3px]" />
-                                                                        )}
-                                                                    </button>
-                                                                ))}
-                                                            </div>
-                                                        </>
-                                                    )}
-                                                </div>
-                                                
-                                                {/* Delete button */}
-                                                <button 
-                                                    type="button"
-                                                    onClick={() => removeTaskFromChecklist(c.id, task.id)}
-                                                    className="p-2.5 text-rose-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all h-[42px] flex items-center justify-center border border-border"
-                                                >
-                                                    <Trash2 className="w-4 h-4" />
-                                                </button>
-                                            </div>
-                                            </Reorder.Item>
-                                        ))}
-                                    </Reorder.Group>
-                                    {/* Add Tasks inside Checklist Button */}
-                                    <button 
-                                        type="button"
-                                        onClick={() => addTaskToChecklist(c.id)}
-                                        className="w-full flex items-center justify-center gap-2 py-2.5 bg-primary/5 border border-primary/20 hover:bg-primary/10 rounded-xl text-[13px] font-bold text-primary transition-all mt-4"
-                                    >
-                                        <Plus className="w-4 h-4" /> Add Tasks
-                                    </button>
-                                </div>
-                            )}
-                        </div>
-                    ))}
-
-                    <div className="flex items-center gap-3 pt-4">
-                        <button 
-                            type="button"
-                            onClick={addPlannedTask}
-                            className="flex items-center gap-2 px-6 py-2.5 bg-card border-2 border-primary/20 rounded-xl text-[13px] font-bold text-primary hover:bg-primary/5 transition-all"
-                        >
-                            <Plus className="w-4 h-4" /> Add Tasks
-                        </button>
-                        <button 
-                            type="button"
-                            onClick={addChecklist}
-                            className="flex items-center gap-2 px-6 py-2.5 bg-card border-2 border-primary/20 rounded-xl text-[13px] font-bold text-primary hover:bg-primary/5 transition-all"
-                        >
-                            <Plus className="w-4 h-4" /> Add Checklist
-                        </button>
-                    </div>
-                </div>
-            </div>
+    // Toggle Qualified Worker Chip
+    const toggleWorker = (userId: string) => {
+        setSelectedWorkerIds(prev => 
+            prev.includes(userId) ? prev.filter(id => id !== userId) : [...prev, userId]
         );
+    };
+
+    const handleSelectAllWorkers = () => {
+        const allIds = userList.map((u: any) => (u.userOrgId || u.id));
+        setSelectedWorkerIds(allIds);
+    };
+
+    const handleClearWorkers = () => {
+        setSelectedWorkerIds([]);
+    };
+
+    // Tasks Management
+    const addTask = () => {
+        const id = Math.random().toString(36).substr(2, 9);
+        setTasks(prev => [...prev, { 
+            id, 
+            text: '', 
+            type: 'Status', 
+            isRequired: false, 
+            isExpanded: true,
+            assetId: selectedAssetId || null,
+            assignedToId: primaryAssigneeId || null,
+            requirements: { notes: false, photo: false, url: false }
+        }]);
+    };
+
+    const removeTask = (id: string) => {
+        setTasks(prev => prev.filter(t => t.id !== id));
+    };
+
+    const updateTask = (id: string, updates: any) => {
+        setTasks(prev => prev.map(t => t.id === id ? { ...t, ...updates } : t));
+    };
+
+    // Deploy / Save Handler
+    const handleCreate = async () => {
+        try {
+            // Target asset: selected directly, from assetRows, or matched from asset inventory (no silent fallback)
+            let targetAssetId = selectedAssetId || assetRows.find(r => r.assetId)?.assetId;
+            if (!targetAssetId) {
+                const matched = assetList.find((a: any) => 
+                    (assetNo && (a.barCode?.toLowerCase() === assetNo.trim().toLowerCase() || a.model?.toLowerCase() === assetNo.trim().toLowerCase())) ||
+                    (assetDesc && a.name?.toLowerCase().includes(assetDesc.trim().toLowerCase()))
+                );
+                targetAssetId = matched?.id;
+            }
+
+            if (!targetAssetId) {
+                toast.error('Please select an existing Asset from the inventory dropdown or Browse All Assets.');
+                return;
+            }
+
+            const targetLocationId = currentAsset?.locationId || assetList.find((a: any) => a.id === targetAssetId)?.locationId || assetRows[0]?.locationId || undefined;
+
+            // Compute effective frequencyType for backend
+            let effectiveFreqType: 'DAYS' | 'WEEKS' | 'MONTHS' | 'YEARS' | 'METER' | 'HYBRID' = freqType;
+            if (triggerStrategy === 'METER') effectiveFreqType = 'METER';
+            else if (triggerStrategy === 'HYBRID') effectiveFreqType = 'HYBRID';
+
+            const effectiveAssetNo = assetNo.trim() || currentAsset?.barCode || currentAsset?.model || 'ACC-0001';
+            const effectiveAssetDesc = assetDesc.trim() || currentAsset?.name || 'Asset 01 – Injection Moulding Machine';
+
+            const selectedToolNames = specialTools
+                .filter(t => selectedToolIds.includes(t.id))
+                .map(t => (t.code ? `${t.name} (#${t.code})` : t.name));
+
+            // Enrich description with plant engineering metadata matching Master PM Register columns
+            const plantMetaTags = [
+                `PM NO: ${pmNo.trim() || dynamicPmCode}`,
+                `ASSET NO: ${effectiveAssetNo}`,
+                `ASSET DESCRIPTION: ${effectiveAssetDesc}`,
+                `WHO: ${who}`,
+                `Asset Owned By: ${assetOwnedBy.trim() || 'Moulding Dept'}`,
+                `Segment: ${segment.trim() || 'Production & Machinery'}`,
+                `Complexity: ${complexity}`,
+                `Criticality: ${criticality} = ${criticality === 'A' ? 'high' : criticality === 'B' ? 'medium' : 'low'} impact`,
+                `Consumables: ${plannedConsumables.trim() || '-'}`,
+                selectedToolNames.length > 0 ? `Required Tools: ${selectedToolNames.join(', ')}` : '',
+                lastPerformedDate ? `Last Performed: ${lastPerformedDate}` : '',
+                lastPersonnel ? `Last Personnel: ${lastPersonnel.trim()}` : '',
+                usageFrequency ? `Usage Frequency: ${usageFrequency.trim()}` : ''
+            ].filter(Boolean).join(' | ');
+            const cleanWoDesc = woDescription ? `${woDescription.trim()}\n\n${plantMetaTags}` : plantMetaTags;
+
+            // Safe Date Parser Helper
+            const safeIsoDate = (val?: string | null) => {
+                if (!val || typeof val !== 'string') return undefined;
+                const trimmed = val.trim();
+                if (!trimmed) return undefined;
+                const d = new Date(trimmed);
+                return isNaN(d.getTime()) ? undefined : d.toISOString();
+            };
+
+            if (isDateRescheduled && !rescheduleReason.trim()) {
+                toast.error('Please provide a reason for rescheduling the Proposed PM Date.');
+                return;
+            }
+
+            if (endDate && startDate && new Date(endDate) < new Date(startDate)) {
+                toast.error('End Date cannot be earlier than the Proposed PM Date.');
+                return;
+            }
+
+            const safeNextDueDate = effectiveFreqType === 'METER' ? undefined : (safeIsoDate(startDate) || new Date().toISOString());
+            const safeEndDate = effectiveFreqType === 'METER' ? null : (safeIsoDate(endDate) || null);
+            const safeLastGenerated = safeIsoDate(lastPerformedDate);
+
+            const payload: any = {
+                name: pmNo.trim() || pmName || dynamicPmCode,
+                description: cleanWoDesc,
+                woTitle: woTitle || `${effectiveAssetDesc} Maintenance`,
+                woDescription: cleanWoDesc,
+                categoryId: categoryId || undefined,
+                priority: criticality === 'A' ? 'HIGH' : criticality === 'C' ? 'LOW' : 'MEDIUM',
+                assetId: targetAssetId,
+                locationId: targetLocationId,
+                assignedToId: primaryAssigneeId || undefined,
+                teamId: selectedTeamId || undefined,
+                additionalWorkers: selectedWorkerIds,
+                checklistId: selectedChecklistId || undefined,
+                frequencyType: effectiveFreqType,
+                frequencyValue: effectiveFreqType === 'METER' ? undefined : Number(freqValue),
+                ...(effectiveFreqType === 'HYBRID'
+                    ? { hybridTimeUnit: (freqType === 'HYBRID' || freqType === 'METER') ? 'MONTHS' : freqType }
+                    : {}),
+                advanceNoticeDays: Number(advanceNoticeDays),
+                isFloating: triggerStrategy === 'METER' ? false : isFloating,
+                nextDueDate: safeNextDueDate,
+                endDate: safeEndDate,
+                ...(isDateRescheduled ? { dueDateChangeReason: rescheduleReason.trim() } : {}),
+                status: 'ACTIVE',
+                durationHours: Number(durationHours),
+                requiresSignature,
+                requiresLOTO,
+                requiredToolIds: selectedToolIds,
+                createNow,
+                dueDateTime,
+                createWOType,
+                lastGenerated: safeLastGenerated,
+                meterWODueValue: (triggerStrategy === 'METER' || triggerStrategy === 'HYBRID') ? Number(meterWODueValue) : undefined,
+                meterWODueUnit: (triggerStrategy === 'METER' || triggerStrategy === 'HYBRID') ? meterWODueUnit : undefined,
+                meterTriggerType: (triggerStrategy === 'METER' || triggerStrategy === 'HYBRID') ? meterTriggerType : undefined,
+                meterInterval: (triggerStrategy === 'METER' || triggerStrategy === 'HYBRID') ? Number(meterInterval) : undefined,
+                meterId: (triggerStrategy === 'METER' || triggerStrategy === 'HYBRID') ? (meterId || undefined) : undefined,
+                inactivePeriods,
+                assets: [
+                    {
+                        assetId: targetAssetId,
+                        locationId: targetLocationId,
+                        meterId: meterId || undefined,
+                        startDate: startDate,
+                        assignedToId: primaryAssigneeId || undefined
+                    }
+                ],
+                plannedParts: plannedParts.filter(p => p.partId),
+                tasks: tasks.map(t => ({
+                    text: (t.text || '').trim() || 'Inspection Check',
+                    type: t.type || 'Status',
+                    isRequired: !!t.isRequired,
+                    assetId: t.assetId || targetAssetId,
+                    assignedToId: t.assignedToId || primaryAssigneeId || undefined,
+                    instruction: t.instruction || undefined,
+                    requirements: t.requirements
+                }))
+            };
+
+            let response;
+            const targetScheduleId = schedule?.id ? String(schedule.id).split('__')[0] : null;
+            if (targetScheduleId) {
+                response = await updatePM.mutateAsync({ id: targetScheduleId, ...payload });
+            } else {
+                response = await createPM.mutateAsync(payload);
+            }
+
+            const createdPmIds = Array.isArray(response) ? response.map(r => r.id) : (response?.id ? [response.id] : []);
+            if (createdPmIds.length > 0 && queuedFiles.length > 0) {
+                for (const createdPmId of createdPmIds) {
+                    await Promise.all(queuedFiles.map(file => uploadAttachment.mutateAsync({ id: createdPmId, file })));
+                }
+            }
+
+            toast.success(schedule ? 'PM Strategy updated successfully' : 'PM Strategy deployed successfully');
+            onClose();
+        } catch (error: any) {
+            console.error('Failed to create/update PM:', error);
+            toast.error(error.response?.data?.message || 'Failed to save PM Strategy');
+        }
     };
 
     if (!isOpen) return null;
 
-
-
     return (
-        <div className="fixed inset-0 z-[1000] bg-card flex flex-col animate-in fade-in zoom-in-95 duration-300">
-            {/* Header */}
-            <div className="flex items-center justify-between px-4 md:px-10 py-5 border-b border-slate-100 bg-card">
-                <div className="flex items-center gap-4">
-                    <button onClick={onClose} className="p-2 hover:bg-muted/50 rounded-lg transition-all text-slate-400">
-                        <X className="w-5 h-5" />
-                    </button>
-                    <div className="flex items-center gap-3">
-                        {isEditingName ? (
-                            <input 
-                                autoFocus
-                                value={pmName}
-                                onChange={(e) => setPmName(e.target.value)}
-                                onBlur={() => setIsEditingName(false)}
-                                className="text-[20px] font-semibold text-foreground border-b-2 border-primary outline-none px-1"
-                            />
-                        ) : (
-                            <h2 className="text-[20px] font-semibold text-foreground">{pmName}</h2>
-                        )}
-                        <button onClick={() => setIsEditingName(true)} className="p-1 hover:bg-muted/50 rounded text-slate-400">
-                            <Edit3 className="w-4 h-4" />
+        <div className="fixed inset-0 z-[1000] bg-black/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 animate-in fade-in duration-200">
+            <div className="bg-card w-full max-w-[1300px] h-[95vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-border">
+                
+                {/* ── MODAL TOP BAR ── */}
+                <div className="px-5 py-3 border-b border-border bg-card flex items-center justify-between shrink-0">
+                    <div className="flex items-center gap-4 min-w-0">
+                        <button onClick={onClose} className="p-2 hover:bg-muted/80 rounded-xl text-muted-foreground hover:text-foreground transition-colors">
+                            <X className="w-5 h-5" />
+                        </button>
+                        <div className="flex items-center gap-3 min-w-0">
+                            <h2 className="text-[18px] font-black text-foreground truncate">
+                                {assetDesc.trim() || (schedule ? 'Edit PM Routine' : 'Create PM Routine')}
+                            </h2>
+
+                            {/* Dynamic Plant PM NO Badge */}
+                            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 bg-primary/10 border border-primary/20 rounded-xl">
+                                <span className="text-[10px] font-black uppercase tracking-widest text-primary shrink-0">PM NO:</span>
+                                <span className="text-[12px] font-mono font-black text-primary truncate max-w-[150px]">
+                                    {pmNo.trim() || dynamicPmCode}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="flex items-center gap-3 shrink-0">
+                        <button onClick={onClose} className="px-4 py-2 text-[13px] font-bold text-muted-foreground hover:text-foreground hover:bg-muted rounded-xl transition-all">
+                            Cancel
+                        </button>
+                        <button
+                            onClick={handleCreate}
+                            disabled={schedule ? updatePM.isPending : createPM.isPending}
+                            className="px-6 py-2.5 bg-primary text-white rounded-xl text-[13px] font-black uppercase tracking-wider shadow-lg shadow-primary/25 hover:opacity-95 active:scale-[0.98] transition-all flex items-center gap-2 disabled:opacity-50"
+                        >
+                            {(schedule ? updatePM.isPending : createPM.isPending) && (
+                                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                            )}
+                            <span>{schedule ? 'Save Strategy' : 'Deploy PM Strategy'}</span>
                         </button>
                     </div>
                 </div>
 
-                <div className="flex items-center gap-4">
-                    <button onClick={onClose} className="px-6 py-2.5 text-[14px] font-semibold text-slate-600 border border-border rounded-xl hover:bg-muted/50 transition-all">
-                        Cancel
-                    </button>
-                </div>
-            </div>
+                {/* ── MODAL SCROLLABLE BODY ── */}
+                <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4 custom-scrollbar">
 
-            {/* Content Area */}
-            <div className="flex-1 overflow-y-auto px-4 md:px-12 py-6 md:py-16 bg-card">
-                <div className="max-w-[1400px] mx-auto space-y-20">
-                    
-                    {/* Top Row: Details & Schedules */}
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-16 gap-y-6">
-                        
-                        {/* Work Order Details Header */}
-                        <div className="space-y-2 order-1 lg:order-1">
-                            <h3 className="text-[18px] font-bold text-slate-800">
-                                Work Order details <span className="text-rose-500">*</span>
+                    {/* ══════════════════════════════════════════════════════════
+                        SECTION 1: EQUIPMENT & ROUTINE IDENTIFICATION
+                        (Matches Master PM Register: PM NO, ASSET NO, ASSET DESCRIPTION, ASSET OWNED BY, SEGMENT)
+                    ══════════════════════════════════════════════════════════ */}
+                    <div className="bg-card border border-primary/20 rounded-2xl p-4 space-y-3.5 shadow-xs">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/60 pb-2.5">
+                            <h3 className="text-[15px] font-black text-foreground flex items-center gap-2">
+                                <Layers className="w-4 h-4 text-primary" />
+                                Equipment &amp; Routine Identification
                             </h3>
-                            <p className="text-[14px] text-muted-foreground font-medium leading-relaxed max-w-xl">
-                                Specify the details of the work order that will be generated by this preventive maintenance trigger.
-                            </p>
+
+                            <button
+                                type="button"
+                                onClick={() => setIsAssetPickerOpen(true)}
+                                className="px-3 py-1.5 border border-border hover:bg-muted rounded-xl text-[12px] font-bold text-foreground transition-all flex items-center gap-1.5 shrink-0 cursor-pointer"
+                            >
+                                <Search className="w-3.5 h-3.5 text-primary" />
+                                Browse All Assets
+                            </button>
                         </div>
 
-                        {/* Schedules Header */}
-                        <div className="space-y-2 order-3 lg:order-2 mt-6 lg:mt-0">
-                            <h3 className="text-[18px] font-bold text-slate-800">Schedules</h3>
-                            <p className="text-[14px] text-muted-foreground font-medium leading-relaxed max-w-xl">
-                                Specify maintenance triggers and blackout periods.
-                            </p>
-                        </div>
-
-                        {/* Work Order Details Card */}
-                        <div className="border border-primary rounded-2xl p-4 md:p-6 bg-primary flex flex-col items-center justify-center min-h-[100px] order-2 lg:order-3">
-                                {showAdvanced ? (
-                                    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 animate-in fade-in duration-200">
-                                        <div className="bg-card w-full max-w-2xl rounded-3xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden animate-in zoom-in-95 duration-200">
-                                            {/* Header */}
-                                            <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between">
-                                                <h3 className="text-[20px] font-bold text-foreground">Add Work Order Details</h3>
-                                                <button onClick={() => setShowAdvanced(false)} className="p-2 hover:bg-muted/50 rounded-xl transition-colors text-slate-400 hover:text-slate-600">
-                                                    <X className="w-5 h-5" />
-                                                </button>
-                                            </div>
-
-                                            {/* Content */}
-                                            <div className="flex-1 overflow-y-auto p-8 pb-24 space-y-8 custom-scrollbar">
-                                                {renderModalContent()}
-                                            </div>
-
-                                            {/* Footer */}
-                                            <div className="px-8 py-6 border-t border-slate-100 bg-card flex items-center justify-end gap-3">
-                                                <button onClick={() => setShowAdvanced(false)} className="px-6 py-2.5 bg-card border border-border rounded-xl text-[14px] font-bold text-slate-600 hover:bg-muted/50 transition-all">Cancel</button>
-                                                <button onClick={() => setShowAdvanced(false)} className="px-8 py-2.5 bg-primary text-white rounded-xl text-[14px] font-bold hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all">Add Work Order Details</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <button 
-                                        onClick={() => setShowAdvanced(true)}
-                                        className="px-12 py-3 bg-card border border-border rounded-xl text-[14px] font-semibold text-foreground/90 shadow-sm hover:shadow-md hover:bg-muted/50 transition-all w-full md:w-auto flex items-center gap-2 justify-center"
-                                    >
-                                        <Plus className="w-4 h-4" /> Add Work Order Details
-                                    </button>
-                                )}
-                        </div>
-
-                        {/* Schedules Card */}
-                        <div className="relative flex flex-col order-4 lg:order-4">
-                            <div className="border border-primary rounded-2xl p-4 md:p-6 bg-primary flex flex-col items-center justify-center min-h-[100px] flex-grow">
-                                    {isScheduleActive ? (
-                                        <div className="w-full flex items-center justify-between p-6 bg-card rounded-2xl border border-slate-200/80 shadow-xs">
-                                            <div className="flex items-center gap-4">
-                                                <div className="w-10 h-10 rounded-xl bg-primary/5 flex items-center justify-center text-primary">
-                                                    {freqType === 'METER' ? <Gauge className="w-5 h-5" /> : freqType === 'HYBRID' ? <Settings className="w-5 h-5" /> : <CalendarIcon className="w-5 h-5" />}
-                                                </div>
-                                                <div className="text-left">
-                                                    <h4 className="text-[15px] font-bold text-foreground">
-                                                        {freqType === 'METER' ? 'Meter Trigger' : freqType === 'HYBRID' ? 'Hybrid (Calendar + Meter)' : 'Calendar Schedule'}
-                                                    </h4>
-                                                    <p className="text-[13px] text-muted-foreground font-semibold mt-0.5">
-                                                        {freqType === 'METER' 
-                                                            ? `Triggers every ${meterInterval} units` 
-                                                            : freqType === 'HYBRID'
-                                                            ? `Every ${freqValue} ${freqType.toLowerCase()} or ${meterInterval} units`
-                                                            : `Every ${freqValue} ${freqType.toLowerCase()} at ${dueDateTime}`}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                            <div className="flex items-center gap-3">
-                                                <button 
-                                                    type="button" 
-                                                    onClick={() => setShowCalendarModal(true)} 
-                                                    className="px-4 py-2 bg-card border border-border rounded-xl text-[13px] font-bold text-foreground/90 hover:bg-muted/50 transition-all shadow-xs"
-                                                >
-                                                    Edit
-                                                </button>
-                                                <button 
-                                                    type="button" 
-                                                    onClick={() => { setIsScheduleActive(false); }} 
-                                                    className="p-2 hover:bg-rose-50 text-rose-500 rounded-xl transition-all"
-                                                >
-                                                    <Trash2 className="w-4 h-4" />
-                                                </button>
-                                            </div>
+                        {/* ROW 1: Select Machine / Asset (Required) */}
+                        <div className="space-y-1.5" ref={primaryAssetRef}>
+                            <div className="flex items-center justify-between">
+                                <label className="text-[12px] font-black text-foreground uppercase tracking-wider flex items-center gap-1.5">
+                                    SELECT MACHINE / ASSET *
+                                </label>
+                                <span className="text-[11px] text-primary font-medium">Auto-fills Asset No, Description, LOTO &amp; Linked Tools</span>
+                            </div>
+                            <div className="relative">
+                                <button
+                                    type="button"
+                                    onClick={() => setIsPrimaryAssetOpen((prev) => !prev)}
+                                    className={cn(
+                                        "w-full px-3 py-2 bg-muted/30 hover:bg-muted/50 border rounded-xl text-left flex items-center justify-between gap-2 transition-all shadow-xs cursor-pointer",
+                                        selectedAssetId ? "border-primary/50" : "border-primary/40"
+                                    )}
+                                >
+                                    {currentAsset ? (
+                                        <div className="flex items-center gap-2 min-w-0 flex-1">
+                                            <Box className="w-4 h-4 text-primary shrink-0" />
+                                            {currentAsset.barCode && (
+                                                <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[11px] font-black shrink-0">
+                                                    {currentAsset.barCode}
+                                                </span>
+                                            )}
+                                            <span className="text-[13px] font-bold text-foreground truncate">
+                                                {currentAsset.name}
+                                            </span>
+                                            <span className="text-[11px] text-muted-foreground font-medium truncate hidden sm:inline">
+                                                — {currentAsset.location?.name || 'No Location'}
+                                            </span>
                                         </div>
                                     ) : (
-                                        <div className="flex items-center justify-center w-full max-w-2xl relative">
-                                            <button 
-                                                ref={scheduleButtonRef}
-                                                onClick={() => setShowScheduleMenu(!showScheduleMenu)}
-                                                className="flex-grow py-4 bg-card border border-border rounded-xl text-[15px] font-bold text-foreground/90 shadow-sm hover:bg-muted/50 transition-all flex items-center justify-center gap-3 group"
-                                            >
-                                                <Plus className="w-5 h-5 text-primary group-hover:rotate-90 transition-transform duration-300" />
-                                                Add Schedule
-                                            </button>
+                                        <div className="flex items-center gap-2 text-muted-foreground">
+                                            <Box className="w-4 h-4 shrink-0" />
+                                            <span className="text-[13px] font-semibold">Choose machine from plant inventory...</span>
+                                        </div>
+                                    )}
+                                    <ChevronDown className={cn("w-4 h-4 text-muted-foreground shrink-0 transition-transform", isPrimaryAssetOpen && "rotate-180")} />
+                                </button>
 
-                                            {showScheduleMenu && scheduleMenuCoords && createPortal(
-                                                <>
-                                                    <div className="fixed inset-0 z-[9999]" onClick={() => setShowScheduleMenu(false)} />
-                                                    <div 
-                                                        className="fixed w-[400px] bg-card rounded-[24px] shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-slate-100 p-3 z-[10000] animate-in fade-in zoom-in-95 duration-200"
-                                                        style={{
-                                                            bottom: `${window.innerHeight - scheduleMenuCoords.top + 8}px`,
-                                                            left: `${scheduleMenuCoords.left + scheduleMenuCoords.width / 2}px`,
-                                                            transform: 'translateX(-50%)',
-                                                        }}
+                                {isPrimaryAssetOpen && (
+                                    <div className="absolute left-0 right-0 mt-1.5 z-50 bg-card border border-border rounded-xl shadow-xl overflow-hidden flex flex-col max-h-72">
+                                        {/* Sticky Search Input */}
+                                        <div className="p-2 border-b border-border bg-muted/30 shrink-0">
+                                            <div className="relative">
+                                                <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                                                <input
+                                                    type="text"
+                                                    value={primaryAssetSearch}
+                                                    onChange={(e) => setPrimaryAssetSearch(e.target.value)}
+                                                    placeholder="Search by machine name, code (e.g. AST-0001), or location..."
+                                                    autoFocus
+                                                    className="w-full pl-8 pr-7 py-1.5 bg-background border border-border rounded-lg text-xs font-medium outline-none focus:border-primary"
+                                                />
+                                                {primaryAssetSearch && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setPrimaryAssetSearch('')}
+                                                        className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
                                                     >
-                                                        <button 
-                                                            onClick={() => { setFreqType('MONTHS'); setShowCalendarModal(true); setShowScheduleMenu(false); setIsScheduleActive(true); }}
-                                                            className="w-full flex items-start gap-5 p-5 rounded-[20px] hover:bg-muted/50 transition-all text-left group"
+                                                        <X className="w-3.5 h-3.5" />
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* Hierarchical Machine List */}
+                                        <div className="overflow-y-auto custom-scrollbar py-1">
+                                            {filteredPrimaryAssetTree.length === 0 ? (
+                                                <div className="px-4 py-6 text-center text-xs text-muted-foreground">
+                                                    No machines match "{primaryAssetSearch}"
+                                                </div>
+                                            ) : (
+                                                filteredPrimaryAssetTree.map(({ asset, depth, parentPath, locationName }) => {
+                                                    const isSelected = selectedAssetId === asset.id;
+                                                    const isSearching = Boolean(primaryAssetSearch.trim());
+                                                    const statusLower = (asset.status || '').toLowerCase();
+                                                    const isDown = statusLower === 'down' || statusLower === 'out_of_service';
+                                                    return (
+                                                        <button
+                                                            key={asset.id}
+                                                            type="button"
+                                                            onClick={() => {
+                                                                handleSelectPrimaryAsset(asset.id);
+                                                                setIsPrimaryAssetOpen(false);
+                                                                setPrimaryAssetSearch('');
+                                                            }}
+                                                            style={{ paddingLeft: isSearching ? '12px' : `${12 + depth * 16}px` }}
+                                                            className={cn(
+                                                                "w-full pr-3 py-2 text-left flex items-center justify-between gap-2 hover:bg-muted/70 transition-colors cursor-pointer border-b border-border/30 last:border-b-0",
+                                                                isSelected && "bg-primary/10"
+                                                            )}
                                                         >
-                                                            <CalendarIcon className="w-6 h-6 text-primary/80" />
-                                                            <div className="flex-1">
-                                                                 <p className="text-[15px] font-bold text-foreground mb-1">Calendar</p>
-                                                                 <p className="text-[13px] text-muted-foreground">Fixed intervals vs trigger dates</p>
+                                                            <div className="min-w-0 flex-1">
+                                                                <div className="flex items-center gap-1.5">
+                                                                    {!isSearching && depth > 0 && (
+                                                                        <span className="text-[11px] text-muted-foreground/60 font-mono shrink-0">└</span>
+                                                                    )}
+                                                                    <span className={cn(
+                                                                        "text-[9.5px] font-extrabold px-1.5 py-0.5 rounded shrink-0",
+                                                                        depth === 0
+                                                                            ? "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                                                                            : depth === 1
+                                                                                ? "bg-violet-100 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300"
+                                                                                : "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                                                                    )}>
+                                                                        T{depth + 1}
+                                                                    </span>
+                                                                    {asset.barCode && (
+                                                                        <span className="px-1.5 py-0.5 rounded bg-muted text-foreground/80 text-[10.5px] font-bold shrink-0">
+                                                                            {asset.barCode}
+                                                                        </span>
+                                                                    )}
+                                                                    <span className={cn("text-[13px] truncate", isSelected ? "font-black text-primary" : "font-bold text-foreground")}>
+                                                                        {asset.name}
+                                                                    </span>
+                                                                </div>
+                                                                <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5 pl-6 truncate">
+                                                                    <span className="inline-flex items-center gap-1 truncate">
+                                                                        <MapPin className="w-3 h-3 shrink-0" />
+                                                                        {locationName || 'No Location'}
+                                                                    </span>
+                                                                    {parentPath && (
+                                                                        <span className="truncate text-muted-foreground/80">
+                                                                            · Part of: {parentPath}
+                                                                        </span>
+                                                                    )}
+                                                                    {isDown && (
+                                                                        <span className="px-1.5 py-0.2 rounded bg-rose-500/10 text-rose-600 font-bold text-[9.5px] shrink-0">
+                                                                            Down
+                                                                        </span>
+                                                                    )}
+                                                                </div>
                                                             </div>
+                                                            {isSelected && <Check className="w-4 h-4 text-primary shrink-0" />}
                                                         </button>
-                                                        <button 
-                                                            onClick={() => { setFreqType('METER'); setShowCalendarModal(true); setShowScheduleMenu(false); setIsScheduleActive(true); }}
-                                                            className="w-full flex items-start gap-5 p-5 rounded-[20px] hover:bg-muted/50 transition-all text-left"
-                                                        >
-                                                            <Gauge className="w-6 h-6 text-amber-500" />
-                                                            <div className="flex-1">
-                                                                 <p className="text-[15px] font-bold text-foreground mb-1">Meter Readings</p>
-                                                                 <p className="text-[13px] text-muted-foreground">Based on technical usage limits</p>
-                                                            </div>
-                                                        </button>
-                                                        <button 
-                                                            onClick={() => { setFreqType('HYBRID'); setShowCalendarModal(true); setShowScheduleMenu(false); setIsScheduleActive(true); }}
-                                                            className="w-full flex items-start gap-5 p-5 rounded-[20px] hover:bg-muted/50 transition-all text-left"
-                                                        >
-                                                            <Settings className="w-6 h-6 text-rose-500" />
-                                                            <div className="flex-1">
-                                                                 <p className="text-[15px] font-bold text-foreground mb-1">Hybrid (Both)</p>
-                                                                 <p className="text-[13px] text-muted-foreground">Whichever comes first</p>
-                                                            </div>
-                                                        </button>
-                                                    </div>
-                                                </>,
-                                                document.body
+                                                    );
+                                                })
                                             )}
                                         </div>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* ROW 2: Auto-generated PM NO, Auto-filled ASSET NO, ASSET DESCRIPTION */}
+                        <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                            {/* PM NO */}
+                            <div className="sm:col-span-3 space-y-1">
+                                <div className="flex items-center justify-between">
+                                    <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                                        PM No
+                                    </label>
+                                    <button
+                                        type="button"
+                                        onClick={() => setPmNo(dynamicPmCode)}
+                                        className="text-[10.5px] font-bold text-primary hover:underline cursor-pointer"
+                                        title="Generate automatic PM code"
+                                    >
+                                        Auto Generate
+                                    </button>
+                                </div>
+                                <div className="relative">
+                                    <input
+                                        type="text"
+                                        value={pmNo}
+                                        onChange={(e) => setPmNo(e.target.value)}
+                                        placeholder={dynamicPmCode}
+                                        className="w-full px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-mono font-black text-primary outline-none focus:border-primary shadow-2xs"
+                                    />
+                                    {pmNo && pmNo !== dynamicPmCode && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setPmNo(dynamicPmCode)}
+                                            className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-primary/70 bg-primary/10 px-1.5 py-0.5 rounded hover:bg-primary/20"
+                                        >
+                                            Reset
+                                        </button>
                                     )}
                                 </div>
                             </div>
+
+                            {/* ASSET NO */}
+                            <div className="sm:col-span-3 space-y-1">
+                                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+                                    Asset No
+                                </label>
+                                <input
+                                    type="text"
+                                    value={assetNo}
+                                    readOnly={Boolean(selectedAssetId)}
+                                    onChange={(e) => setAssetNo(e.target.value)}
+                                    placeholder="e.g. AST-0001"
+                                    className={cn(
+                                        "w-full px-3 py-2 border border-border rounded-xl text-[13px] font-mono font-bold text-foreground outline-none shadow-2xs",
+                                        selectedAssetId ? "bg-muted/60 text-muted-foreground cursor-not-allowed" : "bg-muted/30 focus:border-primary"
+                                    )}
+                                />
+                            </div>
+
+                            {/* ASSET DESCRIPTION */}
+                            <div className="sm:col-span-6 space-y-1">
+                                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+                                    Asset Description / Routine Name
+                                </label>
+                                <input
+                                    type="text"
+                                    value={assetDesc}
+                                    onChange={(e) => {
+                                        setAssetDesc(e.target.value);
+                                        setWoTitle(e.target.value);
+                                        setPmName(e.target.value);
+                                    }}
+                                    placeholder="e.g. Injection Moulding Machine – Monthly Inspection"
+                                    className="w-full px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-bold text-foreground outline-none focus:border-primary shadow-2xs"
+                                />
+                            </div>
+                        </div>
+
+                        {/* ROW 3: ASSET OWNED BY and SEGMENT */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div className="space-y-1">
+                                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+                                    Asset Owned By (Department)
+                                </label>
+                                <div className="flex gap-2">
+                                    <input
+                                        type="text"
+                                        value={assetOwnedBy}
+                                        onChange={(e) => setAssetOwnedBy(e.target.value)}
+                                        placeholder="e.g. Moulding Dept, Production Dept"
+                                        className="flex-1 px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-bold text-foreground outline-none focus:border-primary"
+                                    />
+                                    <select
+                                        value=""
+                                        onChange={(e) => { if (e.target.value) setAssetOwnedBy(e.target.value); }}
+                                        className="px-2.5 py-2 bg-muted/30 border border-border rounded-xl text-[12px] font-semibold text-muted-foreground outline-none shrink-0 cursor-pointer"
+                                    >
+                                        <option value="">Presets...</option>
+                                        <option value="Moulding Dept">Moulding Dept</option>
+                                        <option value="Production Dept">Production Dept</option>
+                                        <option value="Maintenance Dept">Maintenance Dept</option>
+                                        <option value="Tool Room">Tool Room</option>
+                                        <option value="Quality Assurance">Quality Assurance</option>
+                                        <option value="Assembly Line 1">Assembly Line 1</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div className="space-y-1">
+                                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+                                    Segment / Classification
+                                </label>
+                                <div className="flex gap-2">
+                                    <input
+                                        type="text"
+                                        value={segment}
+                                        onChange={(e) => setSegment(e.target.value)}
+                                        placeholder="e.g. Production & Machinery"
+                                        className="flex-1 px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-bold text-foreground outline-none focus:border-primary"
+                                    />
+                                    <select
+                                        value=""
+                                        onChange={(e) => {
+                                            if (e.target.value) {
+                                                setSegment(e.target.value);
+                                                const matchedCat = (categories || []).find((c: any) => c.name === e.target.value);
+                                                if (matchedCat) setCategoryId(matchedCat.id);
+                                            }
+                                        }}
+                                        className="px-2 py-2 bg-muted/30 border border-border rounded-xl text-[12px] font-semibold text-muted-foreground outline-none shrink-0"
+                                    >
+                                        <option value="">Presets...</option>
+                                        <option value="Production & Machinery">Production & Machinery</option>
+                                        <option value="S2: Conventional Production Machines">S2: Conventional</option>
+                                        <option value="Utility & Infrastructure">Utility & Infrastructure</option>
+                                        <option value="Moulding & Tooling">Moulding & Tooling</option>
+                                        <option value="Packaging & Dispatch">Packaging & Dispatch</option>
+                                        {(categories || []).map((cat: any) => (
+                                            <option key={cat.id} value={cat.name}>{cat.name}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Location and Status details when asset is selected */}
+                        {currentAsset && (
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3 bg-muted/20 border border-border rounded-xl text-[12px]">
+                                <div>
+                                    <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block">Plant Location</span>
+                                    <span className="font-bold text-foreground">{currentAsset.location?.name || 'Main Plant'}</span>
+                                </div>
+                                <div>
+                                    <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block">Model / Serial</span>
+                                    <span className="font-mono font-bold text-foreground">{currentAsset.model || currentAsset.serialNumber || 'N/A'}</span>
+                                </div>
+                                <div>
+                                    <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block">Equipment Status</span>
+                                    <span className="font-bold text-emerald-600">● Operational</span>
+                                </div>
+                            </div>
+                        )}
                     </div>
 
-                    {/* Assets & Locations Section */}
-                    <div className="space-y-6">
-                        <div className="flex items-center justify-between">
-                            <div className="space-y-1">
-                                <h3 className="text-[16px] font-bold text-slate-800">Assets & Locations</h3>
-                                <p className="text-[13px] text-muted-foreground font-medium">Select Asset and Locations, assign them to the schedule, and define assignees and start dates.</p>
+                    {/* ══════════════════════════════════════════════════════════
+                        SECTION 2: FREQUENCY & SCHEDULE DATES
+                        (Matches Master PM Register: FREQUENCY, LAST PERFORMED, PROPOSED PM DATE, LAST PERSONNEL, USAGE FREQUENCY)
+                    ══════════════════════════════════════════════════════════ */}
+                    <div className="bg-muted/30 border border-border rounded-2xl p-4 space-y-3.5">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-2.5">
+                            <div>
+                                <h3 className="text-[15px] font-black text-foreground flex items-center gap-2">
+                                    <Sparkles className="w-4 h-4 text-primary" />
+                                    Trigger Strategy
+                                </h3>
+                                <p className="text-[11.5px] text-muted-foreground">Calendar intervals, equipment meter readings, or whichever arrives first.</p>
                             </div>
-                            <div className="flex items-center gap-2">
-                                <button onClick={addRow} className="flex items-center gap-2 px-4 py-1.5 bg-card border border-border rounded-md text-[13px] font-bold text-foreground/90 hover:bg-muted/50 transition-all shadow-sm">
-                                    <Plus className="w-3.5 h-3.5" /> Add Row
-                                </button>
-                                <button 
-                                    onClick={() => setIsAssetPickerOpen(true)}
-                                    className="flex items-center gap-2 px-4 py-1.5 bg-card border border-border rounded-md text-[13px] font-bold text-foreground/90 hover:bg-muted/50 transition-all shadow-sm"
+
+                            {/* 3-Way Strategy Segmented Switch */}
+                            <div className="inline-flex p-1 bg-card border border-border rounded-xl shadow-2xs shrink-0">
+                                <button
+                                    type="button"
+                                    onClick={() => { setTriggerStrategy('TIME'); setFreqType('MONTHS'); }}
+                                    className={cn(
+                                        "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11.5px] font-black uppercase tracking-wider transition-all cursor-pointer",
+                                        triggerStrategy === 'TIME' 
+                                            ? "bg-primary text-white shadow-sm" 
+                                            : "text-muted-foreground hover:text-foreground"
+                                    )}
                                 >
-                                    Bulk Select Assets
+                                    <CalendarIcon className="w-3.5 h-3.5" />
+                                    Time-Based
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => { setTriggerStrategy('METER'); setFreqType('METER'); }}
+                                    className={cn(
+                                        "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11.5px] font-black uppercase tracking-wider transition-all cursor-pointer",
+                                        triggerStrategy === 'METER' 
+                                            ? "bg-amber-500 text-white shadow-sm" 
+                                            : "text-muted-foreground hover:text-foreground"
+                                    )}
+                                >
+                                    <Gauge className="w-3.5 h-3.5" />
+                                    Usage-Based (Meter)
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => { setTriggerStrategy('HYBRID'); if (freqType === 'METER' || freqType === 'HYBRID') setFreqType('MONTHS'); }}
+                                    className={cn(
+                                        "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11.5px] font-black uppercase tracking-wider transition-all cursor-pointer",
+                                        triggerStrategy === 'HYBRID' 
+                                            ? "bg-purple-600 text-white shadow-sm" 
+                                            : "text-muted-foreground hover:text-foreground"
+                                    )}
+                                >
+                                    <Settings className="w-3.5 h-3.5" />
+                                    Hybrid (Both)
                                 </button>
                             </div>
                         </div>
 
-                        {/* Choose Assets Modal */}
-                        {isAssetPickerOpen && (
-                            <div className="fixed inset-0 z-[1001] bg-black/50 flex items-center justify-center p-4 animate-in fade-in duration-200">
-                                <div className="bg-card w-full max-w-4xl rounded-xl shadow-2xl flex flex-col max-h-[85vh] overflow-hidden animate-in zoom-in-95 duration-200">
-                                    {/* Header */}
-                                    <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-                                        <h3 className="text-[18px] font-bold text-foreground">Choose Assets</h3>
-                                        <button onClick={() => setIsAssetPickerOpen(false)} className="p-2 hover:bg-muted/50 rounded-lg transition-colors text-slate-400">
-                                            <X className="w-5 h-5" />
+                        {/* ── TIME-BASED CONTROLS ── */}
+                        {(triggerStrategy === 'TIME' || triggerStrategy === 'HYBRID') && (
+                            <div className="space-y-3.5 bg-card p-4 rounded-xl border border-border">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-[12px] font-black uppercase tracking-wider text-primary flex items-center gap-1.5">
+                                        <CalendarIcon className="w-3.5 h-3.5" />
+                                        Calendar Recurrence Parameters
+                                    </span>
+                                    {triggerStrategy === 'HYBRID' && (
+                                        <span className="text-[10.5px] font-black uppercase tracking-widest px-2 py-0.5 bg-purple-50 text-purple-700 rounded-full border border-purple-200">
+                                            Condition A
+                                        </span>
+                                    )}
+                                </div>
+
+                                {/* Quick Frequency Preset Chips */}
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                    {[
+                                        { id: 'DAILY', label: 'Daily (D)', badge: 'D', hex: '#507fe6' },
+                                        { id: 'WEEKLY', label: 'Weekly (W)', badge: 'W', hex: '#539b5c' },
+                                        { id: 'MONTHLY', label: 'Monthly (M)', badge: 'M', hex: '#dd903a' },
+                                        { id: 'QUARTERLY', label: 'Quarterly (Q)', badge: 'Q', hex: '#8460ee' },
+                                        { id: 'HALF_YEARLY', label: 'Half-Yearly (H)', badge: 'H', hex: '#54a1a2' },
+                                        { id: 'YEARLY', label: 'Yearly (Y)', badge: 'Y', hex: '#ce5352' },
+                                    ].map(item => (
+                                        <button
+                                            key={item.id}
+                                            type="button"
+                                            onClick={() => handleSelectPreset(item.id as any)}
+                                            className={cn(
+                                                "px-3 py-1.5 rounded-lg text-[11.5px] font-bold tracking-wide transition-all border flex items-center gap-1.5 cursor-pointer",
+                                                frequencyPreset === item.id 
+                                                    ? "bg-primary text-white border-primary shadow-xs" 
+                                                    : "bg-card hover:bg-muted text-foreground border-border shadow-2xs"
+                                            )}
+                                        >
+                                            <span 
+                                                className="w-3.5 h-3.5 rounded-[4px] flex items-center justify-center text-[9px] font-black text-white shrink-0"
+                                                style={{ backgroundColor: item.hex }}
+                                            >
+                                                {item.badge}
+                                            </span>
+                                            <span>{item.label}</span>
                                         </button>
-                                    </div>
+                                    ))}
+                                </div>
 
-                                    {/* Toolbar */}
-                                    <div className="p-6 border-b border-slate-50">
-                                        <div className="relative max-w-sm">
-                                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                                            <input 
-                                                type="text"
-                                                placeholder="Search"
-                                                value={assetPickerSearch}
-                                                onChange={(e) => setAssetPickerSearch(e.target.value)}
-                                                className="w-full pl-10 pr-4 py-2 border border-primary/80 rounded-md text-[14px] outline-none shadow-[0_0_0_2px_rgba(59,130,246,0.1)] transition-all"
+                                {/* Custom Interval / Anchor date / Execution Dates (Balanced 4-col rows) */}
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+                                    <div className="space-y-1">
+                                        <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">Repeat Every</label>
+                                        <div className="flex items-center gap-1.5">
+                                            <input
+                                                type="number"
+                                                min="1"
+                                                value={freqValue}
+                                                onChange={(e) => {
+                                                    setFreqValue(Math.max(1, parseInt(e.target.value) || 1));
+                                                    setFrequencyPreset('CUSTOM');
+                                                }}
+                                                className="w-16 px-2.5 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-bold text-foreground text-center outline-none focus:border-primary"
                                             />
+                                            <select
+                                                value={freqType === 'HYBRID' ? 'MONTHS' : freqType}
+                                                onChange={(e) => {
+                                                    setFreqType(e.target.value as any);
+                                                    setFrequencyPreset('CUSTOM');
+                                                }}
+                                                className="flex-1 px-2.5 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-bold text-foreground outline-none"
+                                            >
+                                                <option value="DAYS">Day(s)</option>
+                                                <option value="WEEKS">Week(s)</option>
+                                                <option value="MONTHS">Month(s)</option>
+                                                <option value="YEARS">Year(s)</option>
+                                            </select>
                                         </div>
                                     </div>
 
-                                    {/* Table Content */}
-                                    <div className="flex-1 overflow-x-auto overflow-y-auto custom-scrollbar">
-                                        <table className="w-full text-left min-w-[800px]">
-                                            <thead className="sticky top-0 bg-primary border-b border-primary/20 z-10">
-                                                <tr>
-                                                    <th className="w-12 px-6 py-4">
-                                                        <div 
-                                                            onClick={() => {
-                                                                const visible = (assets || []).filter(a => a.name.toLowerCase().includes(assetPickerSearch.toLowerCase()));
-                                                                if (pickerSelectedIds.length === visible.length) setPickerSelectedIds([]);
-                                                                else setPickerSelectedIds(visible.map(v => v.id));
-                                                            }}
-                                                            className={cn(
-                                                                "w-4 h-4 rounded border flex items-center justify-center transition-all cursor-pointer",
-                                                                pickerSelectedIds.length > 0 && pickerSelectedIds.length === (assets || []).filter(a => a.name.toLowerCase().includes(assetPickerSearch.toLowerCase())).length
-                                                                ? "bg-white border-white text-primary" : "border-white/40"
-                                                            )}
-                                                        >
-                                                            {pickerSelectedIds.length > 0 && <Check className="w-3 h-3" />}
-                                                        </div>
-                                                    </th>
-                                                    <th className="px-6 py-4 text-[13px] font-bold text-white/90 border-l border-primary/20">Name</th>
-                                                    <th className="px-6 py-4 text-[13px] font-bold text-white/90 border-l border-primary/20">Barcode</th>
-                                                    <th className="px-6 py-4 text-[13px] font-bold text-white/90 border-l border-primary/20">Description</th>
-                                                    <th className="px-6 py-4 text-[13px] font-bold text-white/90 border-l border-primary/20">Status</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-slate-50">
-                                                {(assets || [])
-                                                    .filter(a => a.name.toLowerCase().includes(assetPickerSearch.toLowerCase()))
-                                                    .map(asset => (
-                                                        <tr key={asset.id} className="hover:bg-blue-50/30 group">
-                                                            <td className="px-6 py-4">
-                                                                <div className="flex items-center gap-4">
-                                                                    <ChevronRight className="w-3.5 h-3.5 text-slate-300" />
-                                                                    <div 
-                                                                        onClick={() => setPickerSelectedIds(prev => prev.includes(asset.id) ? prev.filter(id => id !== asset.id) : [...prev, asset.id])}
-                                                                        className={cn(
-                                                                            "w-4 h-4 rounded border flex items-center justify-center transition-all cursor-pointer",
-                                                                            pickerSelectedIds.includes(asset.id) ? "bg-primary border-primary" : "border-slate-300"
-                                                                        )}
-                                                                    >
-                                                                        {pickerSelectedIds.includes(asset.id) && <Check className="w-3 h-3 text-white" />}
-                                                                    </div>
-                                                                </div>
-                                                            </td>
-                                                            <td className="px-6 py-4 text-[13px] font-bold text-foreground/90">{asset.name}</td>
-                                                            <td className="px-6 py-4">
-                                                                <div className="flex items-center justify-between">
-                                                                    <span className="text-[13px] text-muted-foreground font-mono">{asset.barCode || '-'}</span>
-                                                                    <Copy className="w-3.5 h-3.5 text-slate-300 opacity-0 group-hover:opacity-100 cursor-pointer hover:text-primary transition-all" />
-                                                                </div>
-                                                            </td>
-                                                            <td className="px-6 py-4 text-[13px] text-muted-foreground font-medium max-w-xs truncate" title={asset.description}>{asset.description || '-'}</td>
-                                                            <td className="px-6 py-4">
-                                                                <span className={cn(
-                                                                    "text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded",
-                                                                    asset.status === 'OPERATIONAL' ? "text-emerald-600 bg-emerald-50" : "text-slate-400 bg-muted/50"
-                                                                )}>
-                                                                    {asset.status || '-'}
-                                                                </span>
-                                                            </td>
-                                                        </tr>
-                                                    ))}
-                                            </tbody>
-                                        </table>
+                                    <div className="space-y-1">
+                                        <label className="text-[11px] font-bold text-primary uppercase tracking-wider flex items-center gap-1">
+                                            <CalendarIcon className="w-3 h-3" />
+                                            Proposed PM Date
+                                        </label>
+                                        <input
+                                            type="date"
+                                            value={startDate}
+                                            onChange={(e) => setStartDate(e.target.value)}
+                                            className="w-full px-3 py-2 bg-muted/30 border border-primary/40 rounded-xl text-[13px] font-bold text-foreground outline-none focus:border-primary shadow-2xs"
+                                        />
+                                        {isDateRescheduled && (
+                                            <div className="mt-1 space-y-1">
+                                                <label className="text-[10px] font-black text-rose-600 uppercase tracking-wider block">
+                                                    Reason for Reschedule *
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    required
+                                                    value={rescheduleReason}
+                                                    onChange={(e) => setRescheduleReason(e.target.value)}
+                                                    placeholder="Why does this PM need to be rescheduled?"
+                                                    className="w-full px-2.5 py-1.5 bg-rose-50/50 dark:bg-rose-950/20 border border-rose-300 dark:border-rose-800 rounded-lg text-xs font-medium text-foreground outline-none focus:border-rose-500"
+                                                />
+                                            </div>
+                                        )}
                                     </div>
 
-                                    {/* Footer */}
-                                    <div className="px-8 py-6 border-t border-slate-100 flex items-center justify-between bg-card">
-                                        <span className="text-[14px] font-black text-foreground">{pickerSelectedIds.length} Assets selected</span>
-                                        <div className="flex items-center gap-3">
-                                            <button 
-                                                onClick={() => setIsAssetPickerOpen(false)}
-                                                className="px-6 py-2 border border-border rounded-xl text-[14px] font-bold text-slate-600 hover:bg-muted/50 transition-all"
-                                            >
-                                                Cancel
-                                            </button>
-                                            <button 
-                                                onClick={handleConfirmAssets}
-                                                disabled={pickerSelectedIds.length === 0}
-                                                className={cn(
-                                                    "px-8 py-2 rounded-xl text-[14px] font-black transition-all shadow-sm",
-                                                    pickerSelectedIds.length === 0 
-                                                    ? "bg-muted text-slate-400 cursor-not-allowed" 
-                                                    : "bg-primary text-white hover:opacity-90 active:scale-[0.98]"
-                                                )}
-                                            >
-                                                Confirm Assets
-                                            </button>
+                                    <div className="space-y-1">
+                                        <div className="flex items-center justify-between">
+                                            <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1" title="Leave blank to repeat forever. Stops generating after this date.">
+                                                <CalendarIcon className="w-3 h-3" />
+                                                End Date (Optional)
+                                            </label>
+                                            {endDate && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setEndDate('')}
+                                                    className="text-[10px] font-bold text-rose-500 hover:underline cursor-pointer"
+                                                >
+                                                    Clear
+                                                </button>
+                                            )}
                                         </div>
+                                        <input
+                                            type="date"
+                                            value={endDate}
+                                            min={startDate || undefined}
+                                            onChange={(e) => setEndDate(e.target.value)}
+                                            title="Leave blank to repeat forever"
+                                            className="w-full px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-bold text-foreground outline-none focus:border-primary shadow-2xs"
+                                        />
+                                    </div>
+
+                                    <div className="space-y-1">
+                                        <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
+                                            <Clock className="w-3 h-3" />
+                                            Last Performed
+                                        </label>
+                                        <input
+                                            type="date"
+                                            value={lastPerformedDate}
+                                            onChange={(e) => setLastPerformedDate(e.target.value)}
+                                            className="w-full px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-bold text-foreground outline-none focus:border-primary"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                    <div className="space-y-1">
+                                        <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
+                                            <UserIcon className="w-3 h-3" />
+                                            Last Personnel
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={lastPersonnel}
+                                            onChange={(e) => setLastPersonnel(e.target.value)}
+                                            placeholder="e.g. David, Rahul Menon"
+                                            className="w-full px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-bold text-foreground outline-none focus:border-primary"
+                                        />
+                                    </div>
+
+                                    <div className="space-y-1">
+                                        <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
+                                            <Gauge className="w-3 h-3" />
+                                            Usage Frequency
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={usageFrequency}
+                                            onChange={(e) => setUsageFrequency(e.target.value)}
+                                            placeholder="e.g. 26280 units, 250 hrs"
+                                            className="w-full px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-bold text-foreground outline-none focus:border-primary"
+                                        />
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <label className="text-[11px] font-black text-muted-foreground uppercase tracking-widest">Dispatch Time</label>
+                                        {(() => {
+                                            const match = String(dueDateTime || '08:00 AM').match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+                                            let h24 = match ? parseInt(match[1], 10) : 8;
+                                            const minVal = match ? match[2] : '00';
+                                            let period: 'AM' | 'PM' = 'AM';
+                                            if (match?.[3]) {
+                                                period = match[3].toUpperCase() === 'PM' ? 'PM' : 'AM';
+                                                if (h24 === 0) h24 = 12;
+                                                if (h24 > 12) h24 = h24 % 12;
+                                            } else {
+                                                period = h24 >= 12 ? 'PM' : 'AM';
+                                                h24 = h24 % 12 || 12;
+                                            }
+                                            const hourStr = String(h24).padStart(2, '0');
+                                            const update12h = (nextH: string, nextM: string, nextP: 'AM' | 'PM') => {
+                                                setDueDateTime(`${nextH}:${nextM} ${nextP}`);
+                                            };
+                                            return (
+                                                <div className="flex items-center gap-1.5">
+                                                    <select
+                                                        value={hourStr}
+                                                        onChange={(e) => update12h(e.target.value, minVal, period)}
+                                                        aria-label="Dispatch Hour"
+                                                        className="px-2.5 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-bold text-foreground outline-none focus:border-primary cursor-pointer"
+                                                    >
+                                                        {Array.from({ length: 12 }, (_, idx) => String(idx + 1).padStart(2, '0')).map(h => (
+                                                            <option key={h} value={h}>{h}</option>
+                                                        ))}
+                                                    </select>
+                                                    <span className="font-black text-muted-foreground">:</span>
+                                                    <select
+                                                        value={minVal}
+                                                        onChange={(e) => update12h(hourStr, e.target.value, period)}
+                                                        aria-label="Dispatch Minute"
+                                                        className="px-2.5 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-bold text-foreground outline-none focus:border-primary cursor-pointer"
+                                                    >
+                                                        {Array.from({ length: 60 }, (_, idx) => String(idx).padStart(2, '0')).map(m => (
+                                                            <option key={m} value={m}>{m}</option>
+                                                        ))}
+                                                    </select>
+                                                    <div className="flex rounded-xl border border-border overflow-hidden bg-muted/30">
+                                                        {(['AM', 'PM'] as const).map(p => (
+                                                            <button
+                                                                key={p}
+                                                                type="button"
+                                                                onClick={() => update12h(hourStr, minVal, p)}
+                                                                className={cn(
+                                                                    'px-2.5 py-2 text-[12px] font-black transition-colors cursor-pointer',
+                                                                    period === p
+                                                                        ? 'bg-primary text-white'
+                                                                        : 'text-muted-foreground hover:text-foreground'
+                                                                )}
+                                                            >
+                                                                {p}
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            );
+                                        })()}
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <label className="text-[11px] font-black text-muted-foreground uppercase tracking-widest">WO Advance Notice</label>
+                                        <div className="flex items-center gap-2">
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                value={advanceNoticeDays}
+                                                onChange={(e) => setAdvanceNoticeDays(parseInt(e.target.value) || 0)}
+                                                className="w-16 px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-bold text-foreground text-center outline-none"
+                                            />
+                                            <span className="text-[12px] text-muted-foreground font-semibold">day(s) ahead</span>
+                                        </div>
+                                        <label className="flex items-start gap-2 pt-1 cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                checked={isFloating}
+                                                onChange={(e) => setIsFloating(e.target.checked)}
+                                                className="mt-0.5 h-4 w-4 accent-primary cursor-pointer"
+                                            />
+                                            <span className="text-[12px] text-foreground font-semibold leading-snug">
+                                                Count from completion
+                                                <span className="block text-[11px] text-muted-foreground font-medium">Next date starts from the day the job is finished</span>
+                                            </span>
+                                        </label>
                                     </div>
                                 </div>
                             </div>
                         )}
 
-                        {/* Desktop Table View */}
-                        <div className="hidden md:block w-full overflow-x-auto border border-border rounded-2xl shadow-sm custom-scrollbar bg-card">
-                            <table className="w-full border-collapse table-fixed min-w-[1400px]">
-                                <thead>
-                                    <tr className="bg-primary">
-                                        <th className="w-12 border-r border-b border-primary/20"></th>
-                                        <th className="px-4 py-3 text-left text-[11px] font-black text-white/90 uppercase tracking-widest border-r border-b border-primary/20">Asset</th>
-                                        <th className="px-4 py-3 text-left text-[11px] font-black text-white/90 uppercase tracking-widest border-r border-b border-primary/20">Location</th>
-                                        {(freqType === 'METER' || freqType === 'HYBRID') && (
-                                            <th className="px-4 py-3 text-left text-[11px] font-black text-white/90 uppercase tracking-widest border-r border-b border-primary/20">Target Meter</th>
-                                        )}
-                                        <th className="px-4 py-3 text-left text-[11px] font-black text-white/90 uppercase tracking-widest border-r border-b border-primary/20">Start Date</th>
-                                        <th className="px-4 py-3 text-left text-[11px] font-black text-white/90 uppercase tracking-widest border-r border-b border-primary/20">End Date</th>
-                                        <th className="px-4 py-3 text-left text-[11px] font-black text-white/90 uppercase tracking-widest border-r border-b border-primary/20">Timezone</th>
-                                        <th className="px-4 py-3 text-left text-[11px] font-black text-white/90 uppercase tracking-widest border-r border-b border-primary/20">Assigned To</th>
-                                        <th className="px-4 py-3 text-left text-[11px] font-black text-white/90 uppercase tracking-widest border-r border-b border-primary/20">Additional Workers</th>
-                                        <th className="px-4 py-3 text-left text-[11px] font-black text-white/90 uppercase tracking-widest border-r border-b border-primary/20">Teams</th>
-                                        <th className="px-6 py-3 text-left text-[11px] font-black text-white/90 uppercase tracking-widest border-b border-primary/20">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="bg-card">
-                                    {assetRows.map((row, index) => (
-                                        <tr key={row.id} className="hover:bg-transparent">
-                                            <td className="border-r border-b border-border text-center text-[12px] font-semibold text-blue-400">
-                                                {index + 1}
-                                            </td>
-                                            <td className="border-r border-b border-border p-0">
-                                                <div className="relative h-full flex items-center px-4">
-                                                    <select 
-                                                        value={row.assetId} 
-                                                        onChange={(e) => updateRow(row.id, 'assetId', e.target.value)}
-                                                        className="w-full bg-transparent text-[13px] font-medium text-foreground/90 outline-none appearance-none pr-6 h-10"
-                                                    >
-                                                        <option value="">Select Equipment...</option>
-                                                        {assets?.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
-                                                    </select>
-                                                    <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
-                                                </div>
-                                            </td>
-                                            <td className="border-r border-b border-border p-0">
-                                                <div className="relative h-full flex items-center px-4">
-                                                    <select
-                                                        value={
-                                                            row.locationId ||
-                                                            (row.assetId ? (assets?.find(a => a.id === row.assetId)?.locationId || '') : '')
-                                                        }
-                                                        onChange={(e) => updateRow(row.id, 'locationId', e.target.value)}
-                                                        className="w-full bg-transparent text-[13px] font-medium text-foreground/90 outline-none appearance-none pr-6 h-10"
-                                                    >
-                                                        <option value="">Select Location...</option>
-                                                        {locations?.map(l => (
-                                                            <option key={l.id} value={l.id}>{l.name}</option>
-                                                        ))}
-                                                    </select>
-                                                    <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
-                                                </div>
-                                            </td>
-                                            {(freqType === 'METER' || freqType === 'HYBRID') && (
-                                                <td className="border-r border-b border-border p-0">
-                                                    <div className="relative h-full flex items-center px-4">
-                                                        <select 
-                                                            value={row.meterId} 
-                                                            onChange={(e) => updateRow(row.id, 'meterId', e.target.value)}
-                                                            className="w-full bg-transparent text-[13px] font-medium text-foreground/90 outline-none appearance-none pr-6 h-10"
-                                                        >
-                                                            <option value="">No Meter...</option>
-                                                            {meters?.filter(m => m.assetId === row.assetId).map(m => (
-                                                                <option key={m.id} value={m.id}>{m.name}</option>
-                                                            ))}
-                                                        </select>
-                                                        <Gauge className="absolute right-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
-                                                    </div>
-                                                </td>
-                                            )}
-                                            <td className="border-r border-b border-border p-0">
-                                                <div className="relative h-full flex items-center px-4">
-                                                    <input 
-                                                        type="date" 
-                                                        value={row.startDate} 
-                                                        onChange={(e) => updateRow(row.id, 'startDate', e.target.value)} 
-                                                        className="w-full bg-transparent text-[13px] font-medium text-foreground/90 outline-none h-10" 
-                                                    />
-                                                </div>
-                                            </td>
-                                            <td className="border-r border-b border-border p-0">
-                                                <div className="relative h-full flex items-center px-4">
-                                                    <input 
-                                                        type="date" 
-                                                        value={row.endDate} 
-                                                        onChange={(e) => updateRow(row.id, 'endDate', e.target.value)} 
-                                                        className="w-full bg-transparent text-[13px] font-medium text-foreground/90 outline-none h-10" 
-                                                    />
-                                                </div>
-                                            </td>
-                                            <td className="border-r border-b border-border p-0">
-                                                <div className="relative h-full flex items-center px-4">
-                                                    <select 
-                                                        value={row.timezone} 
-                                                        onChange={(e) => updateRow(row.id, 'timezone', e.target.value)}
-                                                        className="w-full bg-transparent text-[13px] font-medium text-foreground/90 outline-none appearance-none pr-6 h-10"
-                                                    >
-                                                        <option value="(UTC+05:30) Asia/Calcutta">(UTC+05:30) Asia/Calcutta</option>
-                                                    </select>
-                                                    <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
-                                                </div>
-                                            </td>
-                                            <td className="border-r border-b border-border p-0">
-                                                <div className="relative h-full flex items-center px-4">
-                                                    <select 
-                                                        value={row.assignedToId} 
-                                                        onChange={(e) => updateRow(row.id, 'assignedToId', e.target.value)}
-                                                        className="w-full bg-transparent text-[13px] font-medium text-foreground/90 outline-none appearance-none pr-6 h-10"
-                                                    >
-                                                        <option value="">Select User...</option>
-                                                        {users?.map(u => <option key={(u as any).userOrgId || u.id} value={(u as any).userOrgId || u.id}>{u.name}</option>)}
-                                                    </select>
-                                                    <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
-                                                </div>
-                                            </td>
-                                            <td className="border-r border-b border-border p-0">
-                                                <div className="relative h-full flex items-center px-4">
-                                                    <select 
-                                                        value={row.additionalWorkers} 
-                                                        onChange={(e) => updateRow(row.id, 'additionalWorkers', e.target.value)}
-                                                        className="w-full bg-transparent text-[13px] font-medium text-foreground/90 outline-none appearance-none pr-6 h-10"
-                                                    >
-                                                        <option value="">Select Workers...</option>
-                                                        {users?.map(u => <option key={(u as any).userOrgId || u.id} value={(u as any).userOrgId || u.id}>{u.name}</option>)}
-                                                    </select>
-                                                    <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
-                                                </div>
-                                            </td>
-                                            <td className="border-r border-b border-border p-0">
-                                                <div className="relative h-full flex items-center px-4">
-                                                    <select 
-                                                        value={row.teamId} 
-                                                        onChange={(e) => updateRow(row.id, 'teamId', e.target.value)}
-                                                        className="w-full bg-transparent text-[13px] font-medium text-foreground/90 outline-none appearance-none pr-6 h-10"
-                                                    >
-                                                        <option value="">Select Team...</option>
-                                                        {teams?.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-                                                    </select>
-                                                    <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
-                                                </div>
-                                            </td>
-                                            <td className="border-b border-border p-0">
-                                                <div className="flex items-center justify-center h-10">
-                                                    <button onClick={() => removeRow(row.id)} className="text-slate-400 hover:text-rose-500 transition-colors">
-                                                        <Trash2 className="w-4 h-4" />
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
+                        {/* ── USAGE-BASED (METER) CONTROLS ── */}
+                        {(triggerStrategy === 'METER' || triggerStrategy === 'HYBRID') && (
+                            <div className="space-y-5 bg-card p-5 rounded-2xl border border-border">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-[13px] font-black uppercase tracking-wider text-amber-600 flex items-center gap-2">
+                                        <Gauge className="w-4 h-4" />
+                                        Usage / Meter Trigger Parameters (ISO 55000)
+                                    </span>
+                                    {triggerStrategy === 'HYBRID' && (
+                                        <span className="text-[11px] font-black uppercase tracking-widest px-2.5 py-1 bg-amber-50 text-amber-700 rounded-full border border-amber-200">
+                                            Condition B (Whichever First)
+                                        </span>
+                                    )}
+                                </div>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                    <div className="space-y-1.5">
+                                        <label className="text-[11px] font-black text-muted-foreground uppercase tracking-widest">
+                                            Target Meter on Asset
+                                        </label>
+                                        <select
+                                            value={meterId}
+                                            onChange={(e) => setMeterId(e.target.value)}
+                                            className="w-full px-3 py-2.5 bg-muted/30 border border-border rounded-xl text-[13px] font-bold text-foreground outline-none focus:border-amber-500"
+                                        >
+                                            <option value="">Select linked meter...</option>
+                                            {availableMeters.map((m: any) => (
+                                                <option key={m.id} value={m.id}>
+                                                    {m.name} ({m.unit || 'units'} · Current: {m.currentValue ?? 0})
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <label className="text-[11px] font-black text-muted-foreground uppercase tracking-widest">
+                                            Trigger Rule
+                                        </label>
+                                        <select
+                                            value={meterTriggerType}
+                                            onChange={(e) => setMeterTriggerType(e.target.value as any)}
+                                            className="w-full px-3 py-2.5 bg-muted/30 border border-border rounded-xl text-[13px] font-bold text-foreground outline-none focus:border-amber-500"
+                                        >
+                                            <option value="INTERVAL">Every Interval (e.g. Every 26,280 Hours)</option>
+                                            <option value="THRESHOLD">Reaches Value (e.g. At 100,000 Cycles)</option>
+                                            <option value="RELATIVE">Increases By (Relative change)</option>
+                                        </select>
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <label className="text-[11px] font-black text-muted-foreground uppercase tracking-widest">
+                                            Hours / Usage Units (e.g. 26280)
+                                        </label>
+                                        <div className="flex items-center gap-2">
+                                            <input
+                                                type="number"
+                                                min="1"
+                                                value={meterInterval}
+                                                onChange={(e) => setMeterInterval(parseFloat(e.target.value) || 1)}
+                                                className="w-full px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-mono font-black text-foreground outline-none focus:border-amber-500"
+                                            />
+                                            <span className="text-[12px] font-bold text-muted-foreground shrink-0">units</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center gap-3 p-3 bg-amber-50/60 border border-amber-100 rounded-xl text-[12px] text-amber-800 font-medium">
+                                    <Info className="w-4 h-4 text-amber-600 shrink-0" />
+                                    <span>
+                                        When technicians or telemetry log meter readings, the CMMS calculates remaining operating interval and spawns the Work Order with a due date of {meterWODueValue} {meterWODueUnit.toLowerCase()} after threshold.
+                                    </span>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+
+
+
+
+                    {/* ══════════════════════════════════════════════════════════
+                        SECTION 3: PLANT OPERATIONS & CLASSIFICATION (Images 3 & 4)
+                    ══════════════════════════════════════════════════════════ */}
+                    <div className="bg-card border border-border rounded-2xl p-4 space-y-3.5">
+                        <div className="border-b border-border/60 pb-2.5">
+                            <h3 className="text-[15px] font-black text-foreground flex items-center gap-2">
+                                <Wrench className="w-4 h-4 text-primary" />
+                                Operational Classification &amp; Sizing
+                            </h3>
                         </div>
 
-                        {/* Mobile Card-Based List View */}
-                        <div className="md:hidden space-y-4">
-                            {assetRows.map((row, index) => (
-                                <div key={row.id} className="p-4 bg-muted/50 border border-border rounded-2xl space-y-3 relative shadow-xs">
-                                    <div className="flex items-center justify-between border-b border-slate-200/60 pb-2">
-                                        <span className="text-[13px] font-black text-white/90 uppercase tracking-widest">
-                                            Equipment Entry #{index + 1}
-                                        </span>
-                                        <button 
-                                            onClick={() => removeRow(row.id)}
-                                            className="p-1 text-slate-400 hover:text-rose-500 transition-colors"
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            {/* WHO Execution Responsibility */}
+                            <div className="space-y-1">
+                                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+                                    Responsibility (Who)
+                                </label>
+                                <select
+                                    value={who}
+                                    onChange={(e) => setWho(e.target.value as any)}
+                                    className="w-full px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-bold text-foreground outline-none focus:border-primary"
+                                >
+                                    <option value="MAINT">MAINT — Maintenance Team</option>
+                                    <option value="OPERATOR">OPERATOR — Operator / Owner</option>
+                                    <option value="EXTERNAL">EXTERNAL — Vendor / Specialist</option>
+                                </select>
+                            </div>
+
+                            {/* Estimated Duration in Hours */}
+                            <div className="space-y-1">
+                                <div className="flex items-center justify-between">
+                                    <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                                        Est. Time (Hrs)
+                                    </label>
+                                    <span className="text-primary text-[11px] font-bold">{formattedDuration}</span>
+                                </div>
+                                <input
+                                    type="number"
+                                    step="0.1"
+                                    min="0.1"
+                                    value={durationHours}
+                                    onChange={(e) => setDurationHours(parseFloat(e.target.value) || 0.1)}
+                                    placeholder="e.g. 1 for 1h, 0.3 for 18m"
+                                    className="w-full px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-bold text-foreground outline-none focus:border-primary"
+                                />
+                            </div>
+
+                            {/* Complexity */}
+                            <div className="space-y-1">
+                                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+                                    Complexity
+                                </label>
+                                <select
+                                    value={complexity}
+                                    onChange={(e) => setComplexity(e.target.value as any)}
+                                    className="w-full px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-bold text-foreground outline-none focus:border-primary"
+                                >
+                                    <option value="Low">Low — Basic inspection / lubrication</option>
+                                    <option value="Medium">Medium — Filter &amp; belt replacement</option>
+                                    <option value="High">High — Overhaul / internal calibration</option>
+                                </select>
+                            </div>
+
+                            {/* Criticality */}
+                            <div className="space-y-1">
+                                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+                                    Criticality
+                                </label>
+                                <select
+                                    value={criticality}
+                                    onChange={(e) => setCriticality(e.target.value as any)}
+                                    className="w-full px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-bold text-foreground outline-none focus:border-primary"
+                                >
+                                    <option value="A">A = High Impact (Production Critical)</option>
+                                    <option value="B">B = Medium Impact (Operational)</option>
+                                    <option value="C">C = Low Impact (Non-Critical)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        {/* Planned Consumables + Required Special Tools side-by-side */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div className="space-y-1">
+                                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+                                    Planned Consumables
+                                </label>
+                                <input
+                                    type="text"
+                                    value={plannedConsumables}
+                                    onChange={(e) => setPlannedConsumables(e.target.value)}
+                                    placeholder="e.g. Oil, Grease, Filter 200um, Screws, Battery"
+                                    className="w-full px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-bold text-foreground outline-none focus:border-primary"
+                                />
+                            </div>
+
+                            <div>
+                                <SpecialToolsDropdown
+                                    tools={specialTools}
+                                    selectedToolIds={selectedToolIds}
+                                    onChange={setSelectedToolIds}
+                                    linkedToolIds={(currentAsset as any)?.specifications?.linkedToolIds || []}
+                                    label="Required Special Tools"
+                                    placeholder="Search & tick special tools needed for this PM..."
+                                />
+                            </div>
+                        </div>
+
+                        {/* LOTO Safety Compliance Toggle */}
+                        <div>
+                            <div
+                                onClick={() => setRequiresLOTO(prev => !prev)}
+                                className={cn(
+                                    "flex items-center justify-between gap-4 p-3 rounded-xl border transition-all cursor-pointer select-none",
+                                    requiresLOTO
+                                        ? "bg-rose-50/70 border-rose-200"
+                                        : "bg-muted/20 border-border hover:border-slate-300"
+                                )}
+                            >
+                                <div className="flex items-center gap-3">
+                                    <div
+                                        className={cn(
+                                            "w-10 h-10 rounded-xl flex items-center justify-center transition-colors",
+                                            requiresLOTO ? "bg-rose-600 text-white" : "bg-muted text-muted-foreground"
+                                        )}
+                                    >
+                                        <Lock className="w-5 h-5" />
+                                    </div>
+                                    <div>
+                                        <h4 className={cn("text-[13px] font-black uppercase tracking-wide", requiresLOTO ? "text-rose-800" : "text-foreground")}>
+                                            LOTO Safety Required
+                                        </h4>
+                                        <p className="text-[11px] text-muted-foreground font-medium">
+                                            Technicians must tick every machine LOTO checklist step before starting or changing PM status.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div
+                                    className={cn(
+                                        "relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200",
+                                        requiresLOTO ? "bg-rose-600" : "bg-slate-300"
+                                    )}
+                                >
+                                    <span
+                                        className={cn(
+                                            "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200",
+                                            requiresLOTO ? "translate-x-5" : "translate-x-0"
+                                        )}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    {/* ══════════════════════════════════════════════════════════
+                        SECTION 4: QUALIFIED TECHNICIANS & LEAD ASSIGNEE
+                    ══════════════════════════════════════════════════════════ */}
+                    <div className="bg-card border border-border rounded-2xl p-4 space-y-3.5">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/60 pb-2.5">
+                            <div>
+                                <h3 className="text-[15px] font-black text-foreground flex items-center gap-2">
+                                    <Users className="w-4 h-4 text-primary" />
+                                    Qualified Technicians &amp; Personnel
+                                </h3>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={handleSelectAllWorkers}
+                                    className="px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-all cursor-pointer"
+                                >
+                                    Select All Technicians
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleClearWorkers}
+                                    className="px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-muted-foreground hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-all cursor-pointer"
+                                >
+                                    Clear
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Primary Assignee */}
+                        <div className="space-y-1 max-w-md">
+                            <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+                                Primary Lead Assignee
+                            </label>
+                            <select
+                                value={primaryAssigneeId}
+                                onChange={(e) => setPrimaryAssigneeId(e.target.value)}
+                                className="w-full px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-bold text-foreground outline-none focus:border-primary"
+                            >
+                                <option value="">Select Lead Tech...</option>
+                                {userList.map((u: any) => (
+                                    <option key={u.userOrgId || u.id} value={u.userOrgId || u.id}>
+                                        {u.name} {u.role ? `(${u.role})` : ''}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        {/* Multi-Select Qualified Technicians Chips */}
+                        <div className="space-y-2 pt-1">
+                            <div className="flex items-center justify-between">
+                                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                                    Eligible Personnel (Certified Technicians)
+                                </span>
+                                <span className="text-[11px] font-bold text-primary">{selectedWorkerIds.length} Qualified</span>
+                            </div>
+
+                            {/* Interactive Technicians Grid */}
+                            <div className="flex flex-wrap gap-2">
+                                {userList.map((u: any, idx: number) => {
+                                    const uId = u.userOrgId || u.id;
+                                    const isSelected = selectedWorkerIds.includes(uId);
+                                    const initials = String(u.name || 'T')
+                                        .trim()
+                                        .split(/\s+/)
+                                        .slice(0, 2)
+                                        .map((p: string) => p[0]?.toUpperCase() || '')
+                                        .join('');
+                                    const avatarColors = [
+                                        'bg-indigo-100 text-indigo-700 border-indigo-200',
+                                        'bg-sky-100 text-sky-700 border-sky-200',
+                                        'bg-violet-100 text-violet-700 border-violet-200',
+                                        'bg-amber-100 text-amber-800 border-amber-200',
+                                        'bg-teal-100 text-teal-700 border-teal-200',
+                                        'bg-rose-100 text-rose-700 border-rose-200',
+                                    ];
+                                    const colorCls = avatarColors[idx % avatarColors.length];
+                                    return (
+                                        <button
+                                            key={uId}
+                                            type="button"
+                                            onClick={() => toggleWorker(uId)}
+                                            className={cn(
+                                                "pl-1.5 pr-3 py-1 rounded-full text-[12px] font-bold transition-all border flex items-center gap-2 cursor-pointer",
+                                                isSelected 
+                                                    ? "bg-emerald-50 text-emerald-800 border-emerald-300 shadow-xs dark:bg-emerald-950/40 dark:text-emerald-200 dark:border-emerald-800" 
+                                                    : "bg-card hover:bg-muted/60 text-foreground border-border shadow-2xs hover:border-primary/40"
+                                            )}
                                         >
-                                            <Trash2 className="w-4 h-4" />
+                                            <span className={cn(
+                                                "w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black border shrink-0 transition-colors",
+                                                isSelected
+                                                    ? "bg-emerald-500 text-white border-emerald-500"
+                                                    : colorCls
+                                            )}>
+                                                {isSelected ? <Check className="w-3.5 h-3.5" /> : initials}
+                                            </span>
+                                            <span>{u.name}</span>
                                         </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </div>
+
+
+                    {/* ══════════════════════════════════════════════════════════
+                        SECTION 5: PLANNED SPARES & CONSUMABLES
+                    ══════════════════════════════════════════════════════════ */}
+                    <div className="bg-card border border-border rounded-3xl p-6 space-y-6">
+                        <div className="flex items-center justify-between border-b border-border/60 pb-4">
+                            <div>
+                                <h3 className="text-[16px] font-black text-foreground flex items-center gap-2">
+                                    <Package className="w-4 h-4 text-primary" />
+                                    PLANNED SPARES (Parts)
+                                    <span className="text-[10px] text-primary font-bold bg-primary/10 px-1.5 py-0.2 rounded">Table Col</span>
+                                </h3>
+                                <p className="text-[12px] text-muted-foreground font-medium">Pre-allocated spare parts required for this preventive maintenance execution.</p>
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={() => setPlannedParts([...plannedParts, { partId: '', quantity: 1 }])}
+                                className="px-4 py-2 bg-primary/10 hover:bg-primary/20 text-primary rounded-xl text-[12px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5"
+                            >
+                                <Plus className="w-3.5 h-3.5" />
+                                Add Spare Part
+                            </button>
+                        </div>
+
+                        <div className="space-y-3">
+                            {plannedParts.map((p, idx) => (
+                                <div key={idx} className="flex items-center gap-4 p-3 bg-muted/30 rounded-2xl border border-border">
+                                    <Package className="w-4 h-4 text-primary shrink-0" />
+                                    <select
+                                        value={p.partId}
+                                        onChange={(e) => {
+                                            const next = [...plannedParts];
+                                            next[idx].partId = e.target.value;
+                                            setPlannedParts(next);
+                                        }}
+                                        className="flex-1 bg-transparent text-[13px] font-bold text-foreground outline-none"
+                                    >
+                                        <option value="">Select Spare Part...</option>
+                                        {(parts || []).map((part: any) => (
+                                            <option key={part.id} value={part.id}>
+                                                {part.name} ({part.partNumber || 'No Part #'} · Stock: {part.quantityOnHand ?? 0})
+                                            </option>
+                                        ))}
+                                    </select>
+
+                                    <div className="flex items-center gap-2 bg-card border border-border rounded-xl px-2.5 py-1">
+                                        <span className="text-[11px] font-black text-muted-foreground uppercase">Qty:</span>
+                                        <input
+                                            type="number"
+                                            min="1"
+                                            value={p.quantity}
+                                            onChange={(e) => {
+                                                const next = [...plannedParts];
+                                                next[idx].quantity = Math.max(1, parseInt(e.target.value) || 1);
+                                                setPlannedParts(next);
+                                            }}
+                                            className="w-12 text-[13px] font-black text-foreground outline-none text-center bg-transparent"
+                                        />
                                     </div>
 
-                                    <div className="grid grid-cols-1 gap-3">
-                                        {/* Asset Selection */}
-                                        <div className="space-y-1">
-                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Asset</label>
-                                            <div className="relative bg-card border border-border rounded-xl px-3 h-11 flex items-center">
-                                                <select 
-                                                    value={row.assetId} 
-                                                    onChange={(e) => updateRow(row.id, 'assetId', e.target.value)}
-                                                    className="w-full bg-transparent text-[13px] font-medium text-foreground/90 outline-none appearance-none pr-6"
-                                                >
-                                                    <option value="">Select Equipment...</option>
-                                                    {assets?.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
-                                                </select>
-                                                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-                                            </div>
-                                        </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setPlannedParts(plannedParts.filter((_, i) => i !== idx))}
+                                        className="p-1.5 text-muted-foreground hover:text-rose-500 rounded-lg transition-colors"
+                                    >
+                                        <Trash2 className="w-4 h-4" />
+                                    </button>
+                                </div>
+                            ))}
 
-                                        {/* Location Selection */}
-                                        <div className="space-y-1">
-                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Location</label>
-                                            <div className="relative bg-card border border-border rounded-xl px-3 h-11 flex items-center">
-                                                <select
-                                                    value={row.locationId || (row.assetId ? (assets?.find(a => a.id === row.assetId)?.locationId || '') : '')}
-                                                    onChange={(e) => updateRow(row.id, 'locationId', e.target.value)}
-                                                    className="w-full bg-transparent text-[13px] font-medium text-foreground/90 outline-none appearance-none pr-6"
-                                                >
-                                                    <option value="">Select Location...</option>
-                                                    {locations?.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
-                                                </select>
-                                                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-                                            </div>
-                                        </div>
+                            {plannedParts.length === 0 && (
+                                <div className="py-6 border-2 border-dashed border-border rounded-2xl flex items-center justify-center text-muted-foreground text-[12px] font-semibold italic">
+                                    No replacement spare parts linked. Click "Add Spare Part" to allocate parts.
+                                </div>
+                            )}
+                        </div>
+                    </div>
 
-                                        {/* Target Meter (Conditional) */}
-                                        {(freqType === 'METER' || freqType === 'HYBRID') && (
-                                            <div className="space-y-1">
-                                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Target Meter</label>
-                                                <div className="relative bg-card border border-border rounded-xl px-3 h-11 flex items-center">
-                                                    <select 
-                                                        value={row.meterId} 
-                                                        onChange={(e) => updateRow(row.id, 'meterId', e.target.value)}
-                                                        className="w-full bg-transparent text-[13px] font-medium text-foreground/90 outline-none appearance-none pr-6"
-                                                    >
-                                                        <option value="">No Meter...</option>
-                                                        {meters?.filter(m => m.assetId === row.assetId).map(m => (
-                                                            <option key={m.id} value={m.id}>{m.name}</option>
+
+                    {/* ══════════════════════════════════════════════════════════
+                        SECTION 6: PROCEDURES & CHECKLISTS
+                    ══════════════════════════════════════════════════════════ */}
+                    <div className="bg-card border border-border rounded-3xl p-6 space-y-6">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-4">
+                            <div>
+                                <h3 className="text-[16px] font-black text-foreground flex items-center gap-2">
+                                    <ClipboardList className="w-4 h-4 text-primary" />
+                                    Standard Operating Checklist & Protocols
+                                </h3>
+                                <p className="text-[12px] text-muted-foreground font-medium">Attach an existing checklist procedure or configure custom inspection checks.</p>
+                            </div>
+
+                            <div className="flex items-center gap-3">
+                                {/* Checklist dropdown */}
+                                <div className="relative">
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsChecklistDropdownOpen(!isChecklistDropdownOpen)}
+                                        className="px-4 py-2 bg-card border border-border hover:bg-muted rounded-xl text-[12px] font-bold text-foreground transition-all flex items-center gap-2"
+                                    >
+                                        <ClipboardList className="w-3.5 h-3.5 text-primary" />
+                                        <span>Link Checklist</span>
+                                        <ChevronDown className="w-3 h-3 text-slate-400" />
+                                    </button>
+
+                                    {isChecklistDropdownOpen && (
+                                        <>
+                                            <div className="fixed inset-0 z-[100]" onClick={() => setIsChecklistDropdownOpen(false)} />
+                                            <div className="absolute right-0 top-full mt-2 w-80 bg-card border border-border rounded-2xl shadow-2xl py-2 z-[110]">
+                                                <div className="px-3 pb-2 border-b border-border">
+                                                    <input
+                                                        type="text"
+                                                        placeholder="Search checklist..."
+                                                        value={checklistSearch}
+                                                        onChange={(e) => setChecklistSearch(e.target.value)}
+                                                        className="w-full px-3 py-1.5 text-[12px] bg-muted/50 border border-border rounded-lg outline-none text-foreground"
+                                                        autoFocus
+                                                    />
+                                                </div>
+                                                <div className="max-h-60 overflow-y-auto custom-scrollbar">
+                                                    {checklistList
+                                                        .filter(cl => (cl.title || '').toLowerCase().includes(checklistSearch.toLowerCase()))
+                                                        .map(cl => (
+                                                            <button
+                                                                key={cl.id}
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    setSelectedChecklistId(cl.id);
+                                                                    setChecklistSearch('');
+                                                                    setIsChecklistDropdownOpen(false);
+                                                                }}
+                                                                className="w-full text-left px-4 py-2.5 hover:bg-muted text-[13px] font-bold text-foreground flex items-center justify-between"
+                                                            >
+                                                                <span>{cl.title}</span>
+                                                                {selectedChecklistId === cl.id && <Check className="w-4 h-4 text-primary" />}
+                                                            </button>
                                                         ))}
-                                                    </select>
-                                                    <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                                                 </div>
                                             </div>
-                                        )}
+                                        </>
+                                    )}
+                                </div>
 
-                                        {/* Start Date */}
-                                        <div className="space-y-1">
-                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Start Date</label>
-                                            <input 
-                                                type="date" 
-                                                value={row.startDate} 
-                                                onChange={(e) => updateRow(row.id, 'startDate', e.target.value)} 
-                                                className="w-full h-11 bg-card border border-border rounded-xl px-3 text-[13px] font-medium text-foreground/90 outline-none" 
-                                            />
-                                        </div>
+                                <button
+                                    type="button"
+                                    onClick={addTask}
+                                    className="px-4 py-2 bg-primary text-white rounded-xl text-[12px] font-black uppercase tracking-wider hover:opacity-95 transition-all flex items-center gap-1.5 shadow-sm"
+                                >
+                                    <Plus className="w-3.5 h-3.5" /> Add Task
+                                </button>
+                            </div>
+                        </div>
 
-                                        {/* End Date */}
-                                        <div className="space-y-1">
-                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">End Date</label>
-                                            <input 
-                                                type="date" 
-                                                value={row.endDate || ''} 
-                                                onChange={(e) => updateRow(row.id, 'endDate', e.target.value)} 
-                                                className="w-full h-11 bg-card border border-border rounded-xl px-3 text-[13px] font-medium text-foreground/90 outline-none" 
-                                            />
-                                        </div>
-
-                                        {/* Timezone */}
-                                        <div className="space-y-1">
-                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Timezone</label>
-                                            <div className="relative bg-card border border-border rounded-xl px-3 h-11 flex items-center">
-                                                <select 
-                                                    value={row.timezone || '(UTC+05:30) Asia/Calcutta'} 
-                                                    onChange={(e) => updateRow(row.id, 'timezone', e.target.value)}
-                                                    className="w-full bg-transparent text-[13px] font-medium text-foreground/90 outline-none appearance-none pr-6"
-                                                >
-                                                    <option value="(UTC+05:30) Asia/Calcutta">(UTC+05:30) Asia/Calcutta</option>
-                                                </select>
-                                                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-                                            </div>
-                                        </div>
-
-                                        {/* Assigned To */}
-                                        <div className="space-y-1">
-                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Assigned To</label>
-                                            <div className="relative bg-card border border-border rounded-xl px-3 h-11 flex items-center">
-                                                <select 
-                                                    value={row.assignedToId} 
-                                                    onChange={(e) => updateRow(row.id, 'assignedToId', e.target.value)}
-                                                    className="w-full bg-transparent text-[13px] font-medium text-foreground/90 outline-none appearance-none pr-6"
-                                                >
-                                                    <option value="">Select User...</option>
-                                                    {users?.map(u => <option key={(u as any).userOrgId || u.id} value={(u as any).userOrgId || u.id}>{u.name}</option>)}
-                                                </select>
-                                                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-                                            </div>
-                                        </div>
-
-                                        {/* Additional Workers */}
-                                        <div className="space-y-1">
-                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Additional Workers</label>
-                                            <div className="relative bg-card border border-border rounded-xl px-3 h-11 flex items-center">
-                                                <select 
-                                                    value={row.additionalWorkers || ''} 
-                                                    onChange={(e) => updateRow(row.id, 'additionalWorkers', e.target.value)}
-                                                    className="w-full bg-transparent text-[13px] font-medium text-foreground/90 outline-none appearance-none pr-6"
-                                                >
-                                                    <option value="">Select Workers...</option>
-                                                    {users?.map(u => <option key={(u as any).userOrgId || u.id} value={(u as any).userOrgId || u.id}>{u.name}</option>)}
-                                                </select>
-                                                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-                                            </div>
-                                        </div>
-
-                                        {/* Teams */}
-                                        <div className="space-y-1">
-                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Teams</label>
-                                            <div className="relative bg-card border border-border rounded-xl px-3 h-11 flex items-center">
-                                                <select 
-                                                    value={row.teamId || ''} 
-                                                    onChange={(e) => updateRow(row.id, 'teamId', e.target.value)}
-                                                    className="w-full bg-transparent text-[13px] font-medium text-foreground/90 outline-none appearance-none pr-6"
-                                                >
-                                                    <option value="">Select Team...</option>
-                                                    {teams?.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-                                                </select>
-                                                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-                                            </div>
+                        {/* Selected Checklist Banner */}
+                        {selectedChecklistId && (() => {
+                            const cl = checklistList.find(c => c.id === selectedChecklistId);
+                            if (!cl) return null;
+                            return (
+                                <div className="flex items-center justify-between px-5 py-4 bg-emerald-50 border border-emerald-200 rounded-2xl">
+                                    <div className="flex items-center gap-3">
+                                        <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                                        <div>
+                                            <span className="text-[13px] font-black uppercase text-emerald-900 block">Procedure Linked: {cl.title}</span>
+                                            <span className="text-[11px] font-medium text-emerald-700">Checklist items will be automatically locked and applied to every spawned Work Order.</span>
                                         </div>
                                     </div>
+                                    <button type="button" onClick={() => setSelectedChecklistId(null)} className="p-1 text-emerald-500 hover:text-rose-500">
+                                        <X className="w-4 h-4" />
+                                    </button>
+                                </div>
+                            );
+                        })()}
+
+                        {/* Inline Tasks List */}
+                        <div className="space-y-3">
+                            {tasks.map((task, index) => (
+                                <div key={task.id} className="flex items-center gap-3 p-3 bg-muted/20 border border-border rounded-xl">
+                                    <span className="w-6 h-6 rounded-lg bg-primary/10 text-primary font-black text-[11px] flex items-center justify-center shrink-0">
+                                        {index + 1}
+                                    </span>
+                                    <input
+                                        type="text"
+                                        value={task.text}
+                                        onChange={(e) => updateTask(task.id, { text: e.target.value })}
+                                        placeholder="Describe inspection check or procedural step..."
+                                        className="flex-1 bg-transparent text-[13px] font-bold text-foreground outline-none"
+                                    />
+                                    <select
+                                        value={task.type}
+                                        onChange={(e) => updateTask(task.id, { type: e.target.value })}
+                                        className="px-2.5 py-1 bg-card border border-border rounded-lg text-[11px] font-black text-muted-foreground uppercase outline-none"
+                                    >
+                                        <option value="Status">Pass / Fail</option>
+                                        <option value="Text">Text Input</option>
+                                        <option value="Number">Number</option>
+                                        <option value="Meter">Meter Reading</option>
+                                        <option value="Signature">Sign-off</option>
+                                    </select>
+                                    <button type="button" onClick={() => removeTask(task.id)} className="p-1 text-muted-foreground hover:text-rose-500">
+                                        <Trash2 className="w-4 h-4" />
+                                    </button>
                                 </div>
                             ))}
                         </div>
                     </div>
                 </div>
-            </div>
 
-            {/* Sticky Footer */}
-            <div className="mt-auto px-4 md:px-10 py-6 md:py-8 border-t border-slate-100 bg-card flex items-center justify-between">
-                <button onClick={onClose} className="text-[14px] font-black uppercase tracking-widest text-slate-400 hover:text-foreground transition-colors">Cancel</button>
-                <div className="flex items-center gap-4">
-                    {schedule && (
-                        <button 
-                            onClick={() => {
-                                if (window.confirm('Are you sure you want to delete this Preventive Maintenance schedule? This action cannot be undone.')) {
-                                    deletePM.mutate(schedule.id, {
-                                        onSuccess: () => {
-                                            onClose();
-                                            window.location.href = '/preventive-maintenance';
-                                        }
-                                    });
-                                }
-                            }}
-                            className="flex items-center gap-2 px-6 py-4 bg-rose-50 border border-rose-200 text-rose-600 rounded-2xl text-[14px] font-black uppercase tracking-widest hover:bg-rose-100 transition-all active:scale-[0.98]"
-                        >
-                            <Trash2 className="w-4 h-4" />
-                            Delete PM
-                        </button>
-                    )}
-                    <button 
-                        onClick={handleCreate}
-                        disabled={schedule ? updatePM.isPending : createPM.isPending}
-                        className="px-12 py-4 bg-primary text-white rounded-2xl text-[14px] font-black uppercase tracking-widest shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 flex items-center gap-3"
-                    >
-                        {(schedule ? updatePM.isPending : createPM.isPending) && <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
-                        {(schedule ? updatePM.isPending : createPM.isPending) ? 'Deploying...' : schedule ? 'Save Strategy' : 'Deploy PM Strategy'}
+                {/* ── STICKY FOOTER ── */}
+                <div className="px-6 py-4 border-t border-border bg-card flex items-center justify-between shrink-0">
+                    <button onClick={onClose} className="text-[13px] font-bold text-muted-foreground hover:text-foreground">
+                        Cancel
                     </button>
-                </div>
-            </div>
 
-            {/* Centered Add Calendar Schedule Modal */}
-            {showCalendarModal && (
-                <div className="fixed inset-0 z-[2000] bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4 animate-in fade-in duration-200">
-                    <div className="bg-card w-full max-w-2xl rounded-3xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden animate-in zoom-in-95 duration-200">
-                        {/* Header */}
-                        <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between">
-                            <h3 className="text-[20px] font-bold text-foreground">
-                                {freqType === 'METER' ? 'Add Meter Schedule' : freqType === 'HYBRID' ? 'Add Hybrid Schedule' : 'Add Calendar Schedule'}
-                            </h3>
-                            <button onClick={() => { setShowCalendarModal(false); }} className="p-2 hover:bg-muted/50 rounded-xl transition-colors text-slate-400 hover:text-slate-600">
-                                <X className="w-5 h-5" />
+                    <div className="flex items-center gap-3">
+                        {schedule && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    if (window.confirm('Are you sure you want to delete this Preventive Maintenance schedule?')) {
+                                        const targetDelId = String(schedule.id || '').split('__')[0];
+                                        deletePM.mutate(targetDelId, {
+                                            onSuccess: () => { onClose(); }
+                                        });
+                                    }
+                                }}
+                                className="px-4 py-2 bg-rose-50 border border-rose-200 text-rose-600 rounded-xl text-[12px] font-black uppercase tracking-wider hover:bg-rose-100 transition-all flex items-center gap-1.5"
+                            >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                Delete PM
                             </button>
-                        </div>
+                        )}
 
-                        {/* Content */}
-                        <div className="flex-1 overflow-y-auto p-8 pb-24 space-y-8 custom-scrollbar text-left">
-                            {/* Schedule Type */}
-                            <div className="space-y-2">
-                                <label className="text-[14px] font-bold text-foreground/90">Schedule Type</label>
-                                <div className="relative">
-                                    <select 
-                                        disabled
-                                        className="w-full bg-muted/50 border border-border rounded-xl px-4 py-3 text-[14px] appearance-none font-medium pr-10 text-muted-foreground cursor-not-allowed"
-                                    >
-                                        <option>Regular Interval</option>
-                                    </select>
-                                    <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-1 gap-12">
-                                {/* ── CALENDAR TRIGGER (shown for Calendar & Hybrid) ── */}
-                                {(freqType !== 'METER') && (
-                                    <div className="space-y-10">
-                                        {freqType === 'HYBRID' && (
-                                            <div className="flex items-center gap-3">
-                                                <CalendarIcon className="w-4 h-4 text-primary/80" />
-                                                <span className="text-[13px] font-black uppercase tracking-widest text-primary/80">Calendar Trigger</span>
-                                                <div className="flex-1 h-px bg-primary/15" />
-                                            </div>
-                                        )}
-                                        {/* WOs Due Section */}
-                                        <div className="grid grid-cols-[140px,1fr] gap-6 items-start">
-                                            <div className="pt-2">
-                                                <span className="text-[14px] font-bold text-slate-800">WOs Due</span>
-                                            </div>
-                                            <div className="space-y-4">
-                                                <div className="flex items-center gap-3">
-                                                    <span className="text-[14px] text-muted-foreground w-12">Every</span>
-                                                    <input type="number" value={freqValue} onChange={(e) => setFreqValue(parseInt(e.target.value))} className="w-24 h-11 border border-border rounded-lg px-3 font-bold text-slate-800 focus:border-primary outline-none" />
-                                                    <select
-                                                        value={freqType === 'HYBRID' ? 'MONTHS' : freqType}
-                                                        onChange={(e) => {
-                                                            if (freqType !== 'HYBRID') setFreqType(e.target.value as any);
-                                                            else setFreqType('HYBRID');
-                                                        }}
-                                                        className="h-11 border border-border rounded-lg px-3 bg-card font-bold text-foreground/90 min-w-[140px]"
-                                                    >
-                                                        <option value="DAYS">Day(s)</option>
-                                                        <option value="WEEKS">Week(s)</option>
-                                                        <option value="MONTHS">Month(s)</option>
-                                                        <option value="YEARS">Year(s)</option>
-                                                    </select>
-                                                </div>
-                                                <div className="flex items-center gap-3">
-                                                    <span className="text-[14px] text-muted-foreground w-12">At</span>
-                                                    <div className="relative">
-                                                        <input type="text" value={dueDateTime} onChange={(e) => setDueDateTime(e.target.value)} className="w-[180px] h-11 border border-border rounded-lg px-4 font-bold text-slate-800 focus:border-primary outline-none" />
-                                                        <Clock className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {/* Create WOs Section */}
-                                        <div className="grid grid-cols-[140px,1fr] gap-6 items-start border-t border-slate-100 pt-10">
-                                            <div className="pt-2 flex items-center gap-2">
-                                                <span className="text-[14px] font-bold text-slate-800 flex items-center gap-1.5">
-                                                    Create WOs
-                                                    <div className="w-4 h-4 rounded-full border border-slate-300 flex items-center justify-center text-[10px] text-slate-400 font-bold">i</div>
-                                                </span>
-                                            </div>
-                                            <div className="space-y-6">
-                                                <div className="flex flex-col gap-5">
-                                                    <label className="flex items-center gap-4 cursor-pointer group">
-                                                        <div className="relative flex items-center justify-center">
-                                                            <input type="radio" name="createType" checked={createWOType === 'AHEAD'} onChange={() => setCreateWOType('AHEAD')} className="sr-only" />
-                                                            <div className={cn("w-5 h-5 rounded-full border-2 transition-all", createWOType === 'AHEAD' ? "border-primary" : "border-slate-300")} />
-                                                            {createWOType === 'AHEAD' && <div className="absolute w-2.5 h-2.5 rounded-full bg-primary" />}
-                                                        </div>
-                                                        <div className="flex items-center gap-3">
-                                                            <input type="number" value={advanceNoticeDays} onChange={(e) => setAdvanceNoticeDays(parseInt(e.target.value))} className="w-20 h-11 border border-border rounded-lg px-3 font-bold text-slate-800" />
-                                                            <select className="h-11 border border-border rounded-lg px-3 bg-card font-bold text-foreground/90">
-                                                                <option>Day(s)</option>
-                                                            </select>
-                                                            <span className="text-[14px] text-muted-foreground">before the due date</span>
-                                                        </div>
-                                                    </label>
-                                                    <label className="flex items-center gap-4 cursor-pointer group">
-                                                        <div className="relative flex items-center justify-center">
-                                                            <input type="radio" name="createType" checked={createWOType === 'ON_DAY'} onChange={() => setCreateWOType('ON_DAY')} className="sr-only" />
-                                                            <div className={cn("w-5 h-5 rounded-full border-2 transition-all", createWOType === 'ON_DAY' ? "border-primary" : "border-slate-300")} />
-                                                            {createWOType === 'ON_DAY' && <div className="absolute w-2.5 h-2.5 rounded-full bg-primary" />}
-                                                        </div>
-                                                        <div className="flex items-center gap-3">
-                                                            <span className="text-[14px] text-muted-foreground">On the due date</span>
-                                                        </div>
-                                                    </label>
-                                                </div>
-                                                <div className="flex items-center gap-3 pt-2">
-                                                    <span className="text-[14px] text-muted-foreground w-12 text-right invisible md:visible">At</span>
-                                                    <div className="relative">
-                                                        <input type="text" value={dueDateTime} onChange={(e) => setDueDateTime(e.target.value)} className="w-[220px] h-11 border border-border rounded-lg px-4 font-bold text-slate-800" />
-                                                        <Clock className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-
-                                {/* ── METER TRIGGER (shown for Meter & Hybrid) ── */}
-                                {(freqType === 'METER' || freqType === 'HYBRID') && (
-                                    <div className="space-y-10">
-                                        {freqType === 'HYBRID' && (
-                                            <div className="flex items-center gap-3 mt-4">
-                                                <div className="flex-1 h-px bg-rose-100" />
-                                                <div className="flex items-center gap-2 px-4 py-1.5 bg-rose-50 border border-rose-100 rounded-full">
-                                                    <Settings className="w-3.5 h-3.5 text-rose-500" />
-                                                    <span className="text-[11px] font-black uppercase tracking-widest text-rose-500">Meter Trigger — Whichever Comes First</span>
-                                                </div>
-                                                <div className="flex-1 h-px bg-rose-100" />
-                                            </div>
-                                        )}
-
-                                        {/* Header Notice */}
-                                        <div className="bg-muted/50 border border-slate-100 rounded-2xl p-6 text-[14px] text-muted-foreground font-medium leading-relaxed">
-                                            When editing the PM's records, you can set a specific meter and unit baseline for each record applied to this schedule.
-                                        </div>
-
-                                        {/* Create WOs — Meter */}
-                                        <div className="grid grid-cols-[140px,1fr] gap-6 items-start">
-                                            <div className="pt-2">
-                                                <span className="text-[14px] font-bold text-slate-800">Create WOs</span>
-                                            </div>
-                                            <div className="flex items-center gap-4 flex-wrap">
-                                                <span className="text-[14px] text-muted-foreground">When a reading</span>
-                                                <select
-                                                    value={meterTriggerType}
-                                                    onChange={(e) => setMeterTriggerType(e.target.value as any)}
-                                                    className="h-11 border border-border rounded-lg px-4 bg-card font-bold text-foreground/90 min-w-[180px]"
-                                                >
-                                                    <option value="INTERVAL">Reaches every</option>
-                                                    <option value="THRESHOLD">Reaches value</option>
-                                                    <option value="RELATIVE">Increases by</option>
-                                                </select>
-                                                <input
-                                                    type="number"
-                                                    value={meterInterval}
-                                                    onChange={(e) => setMeterInterval(parseFloat(e.target.value))}
-                                                    className="w-24 h-11 border border-border rounded-lg px-3 font-bold text-slate-800 text-center"
-                                                />
-                                                <span className="text-[14px] text-muted-foreground">units</span>
-                                            </div>
-                                        </div>
-
-                                        {/* WOs Due — Meter */}
-                                        <div className="grid grid-cols-[140px,1fr] gap-6 items-start border-t border-slate-100 pt-10">
-                                            <div className="pt-2">
-                                                <span className="text-[14px] font-bold text-slate-800">WOs Due</span>
-                                            </div>
-                                            <div className="flex items-center gap-3 flex-wrap">
-                                                <input
-                                                    type="number"
-                                                    value={meterWODueValue}
-                                                    onChange={(e) => setMeterWODueValue(parseInt(e.target.value))}
-                                                    className="w-24 h-11 border border-border rounded-lg px-3 font-bold text-slate-800 text-center"
-                                                />
-                                                <select
-                                                    value={meterWODueUnit}
-                                                    onChange={(e) => setMeterWODueUnit(e.target.value as 'HOURS' | 'DAYS' | 'WEEKS')}
-                                                    className="h-11 border border-border rounded-lg px-4 bg-card font-bold text-foreground/90 min-w-[140px]"
-                                                >
-                                                    <option value="HOURS">Hour(s)</option>
-                                                    <option value="DAYS">Day(s)</option>
-                                                    <option value="WEEKS">Week(s)</option>
-                                                </select>
-                                                <span className="text-[14px] text-muted-foreground">after creation</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-
-                            {/* Inactive Periods */}
-                            <div className="pt-6 border-t border-slate-100">
-                                <div className="flex items-center gap-3 mb-6">
-                                    <span className="text-[14px] font-bold text-slate-800 flex items-center gap-1.5">
-                                        Inactive Periods
-                                        <div className="w-4 h-4 rounded-full border border-slate-300 flex items-center justify-center text-[10px] text-slate-400 font-bold">i</div>
-                                    </span>
-                                    <button type="button" onClick={() => setInactivePeriods([...inactivePeriods, { startDate: '', endDate: '' }])} className="text-[14px] font-bold text-primary hover:underline ml-2">+ Add Period</button>
-                                </div>
-                                <div className="space-y-3">
-                                    {inactivePeriods.map((p, idx) => (
-                                        <div key={idx} className="flex items-center gap-3 bg-card p-3 border border-slate-100 rounded-xl shadow-xs animate-in slide-in-from-left-2 duration-200">
-                                            <CalendarIcon className="w-4 h-4 text-slate-300" />
-                                            <input type="date" value={p.startDate} onChange={(e) => { const n = [...inactivePeriods]; n[idx].startDate = e.target.value; setInactivePeriods(n); }} className="flex-1 text-[13px] outline-none font-bold text-foreground/90" />
-                                            <span className="text-slate-300">→</span>
-                                            <input type="date" value={p.endDate} onChange={(e) => { const n = [...inactivePeriods]; n[idx].endDate = e.target.value; setInactivePeriods(n); }} className="flex-1 text-[13px] outline-none font-bold text-foreground/90" />
-                                            <button type="button" onClick={() => setInactivePeriods(inactivePeriods.filter((_, i) => i !== idx))} className="p-1 text-slate-300 hover:text-rose-500"><Trash2 className="w-4 h-4" /></button>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Footer */}
-                        <div className="px-8 py-6 border-t border-slate-100 bg-card flex items-center justify-end gap-3">
-                            <button type="button" onClick={() => { setShowCalendarModal(false); }} className="px-6 py-2.5 bg-card border border-border rounded-xl text-[14px] font-bold text-slate-600 hover:bg-muted/50 transition-all">Cancel</button>
-                            <button type="button" onClick={() => { setIsScheduleActive(true); setShowCalendarModal(false); }} className="px-8 py-2.5 bg-primary text-white rounded-xl text-[14px] font-bold hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all">Done</button>
-                        </div>
+                        <button
+                            type="button"
+                            onClick={handleCreate}
+                            disabled={schedule ? updatePM.isPending : createPM.isPending}
+                            className="px-8 py-3 bg-primary text-white rounded-xl text-[13px] font-black uppercase tracking-wider shadow-lg shadow-primary/25 hover:opacity-95 active:scale-[0.98] transition-all flex items-center gap-2 disabled:opacity-50"
+                        >
+                            {(schedule ? updatePM.isPending : createPM.isPending) && (
+                                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                            )}
+                            <span>{schedule ? 'Save Strategy Changes' : 'Deploy PM Strategy'}</span>
+                        </button>
                     </div>
                 </div>
-            )}
+
+                {/* ── BROWSE ALL ASSETS MODAL ── */}
+                {isAssetPickerOpen && (
+                    <div className="fixed inset-0 z-[1100] bg-black/60 flex items-center justify-center p-4">
+                        <div className="bg-card w-full max-w-3xl rounded-3xl shadow-2xl flex flex-col max-h-[80vh] overflow-hidden border border-border">
+                            <div className="px-6 py-4 border-b border-border flex items-center justify-between">
+                                <h3 className="text-[16px] font-black text-foreground">Select Equipment</h3>
+                                <button onClick={() => setIsAssetPickerOpen(false)} className="p-1 text-muted-foreground hover:text-foreground">
+                                    <X className="w-5 h-5" />
+                                </button>
+                            </div>
+                            <div className="p-4 border-b border-border">
+                                <input
+                                    type="text"
+                                    placeholder="Search asset name or barcode..."
+                                    value={assetPickerSearch}
+                                    onChange={(e) => setAssetPickerSearch(e.target.value)}
+                                    className="w-full px-4 py-2 bg-muted/40 border border-border rounded-xl text-[13px] outline-none text-foreground font-bold"
+                                    autoFocus
+                                />
+                            </div>
+                            <div className="flex-1 overflow-y-auto p-4 space-y-2 custom-scrollbar">
+                                {assetList
+                                    .filter((a: any) => 
+                                        (a.name || '').toLowerCase().includes(assetPickerSearch.toLowerCase()) ||
+                                        (a.barCode || '').toLowerCase().includes(assetPickerSearch.toLowerCase())
+                                    )
+                                    .map((a: any) => (
+                                        <button
+                                            key={a.id}
+                                            type="button"
+                                            onClick={() => {
+                                                handleSelectPrimaryAsset(a.id);
+                                                setIsAssetPickerOpen(false);
+                                            }}
+                                            className="w-full p-3 bg-muted/20 hover:bg-muted/50 rounded-2xl border border-border flex items-center justify-between text-left transition-all"
+                                        >
+                                            <div>
+                                                <span className="text-[13px] font-black text-foreground block">{a.name}</span>
+                                                <span className="text-[11px] font-mono text-muted-foreground">{a.barCode || 'No Barcode'} · {a.location?.name || 'No Location'}</span>
+                                            </div>
+                                            <span className="text-[11px] font-bold text-primary px-3 py-1 bg-primary/10 rounded-lg">Select</span>
+                                        </button>
+                                    ))}
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </div>
         </div>
     );
 };

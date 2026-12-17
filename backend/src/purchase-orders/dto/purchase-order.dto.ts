@@ -130,6 +130,10 @@ export class CreatePurchaseOrderDto {
   @IsOptional()
   invoiceNumber?: string;
 
+  @IsString()
+  @IsOptional()
+  requisitioner?: string;
+
   @IsBoolean()
   @IsOptional()
   includeTaxOnPdf?: boolean;
@@ -294,6 +298,10 @@ export class UpdatePurchaseOrderDto {
   @IsString()
   @IsOptional()
   invoiceNumber?: string;
+
+  @IsString()
+  @IsOptional()
+  requisitioner?: string;
 
   @IsBoolean()
   @IsOptional()

@@ -16,7 +16,8 @@ export const AssignedToFilterModal: React.FC<AssignedToFilterModalProps> = ({
     onSave,
     initialSelectedIds = []
 }) => {
-    const { data: users = [] } = useUsers();
+    const { data: usersRes } = useUsers();
+    const users = Array.isArray(usersRes) ? usersRes : (usersRes?.items || []);
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedIds, setSelectedIds] = useState<string[]>(initialSelectedIds);
 

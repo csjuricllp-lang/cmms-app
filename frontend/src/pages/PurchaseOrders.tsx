@@ -8,15 +8,23 @@ import {
     LayoutGrid,
     ArrowUpDown,
     Check,
-    X
+    X,
+    Tag,
+    CheckCircle2,
+    RotateCcw,
+    Bookmark,
+    ShieldAlert,
+    Trash2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { usePurchaseOrders } from '../hooks/useData';
+import { usePurchaseOrders, useBulkDeletePurchaseOrders } from '../hooks/useData';
 import { cn } from '../lib/utils';
 import { POInspector } from '@/components/POInspector';
 import { POModal } from '@/components/POModal';
 import { TableEmptyState } from '../components/EmptyState';
+import { ConfirmationModal } from '../components/ConfirmationModal';
 import * as XLSX from 'xlsx';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { MobilePurchaseOrders } from './MobilePurchaseOrders';
@@ -298,6 +306,7 @@ const filterFields = [
 
 export const PurchaseOrdersPage = () => {
     const queryClient = useQueryClient();
+    const navigate = useNavigate();
 
     const userStr = localStorage.getItem('user');
     const user = userStr ? JSON.parse(userStr) : null;
@@ -320,10 +329,14 @@ export const PurchaseOrdersPage = () => {
     const companyName = getTenantCompany();
 
     const [searchQuery, setSearchQuery] = useState('');
-    const [selectedPoId, setSelectedPoId] = useState<string | null>(null);
+    // ?id=<purchase order id> opens that order (used by links from provider pages)
+    const [searchParams] = useSearchParams();
+    const [selectedPoId, setSelectedPoId] = useState<string | null>(() => searchParams.get('id'));
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [showFiltersModal, setShowFiltersModal] = useState(false);
     const [selectedRows, setSelectedRows] = useState<string[]>([]);
+    const [isBulkDeleteModalOpen, setIsBulkDeleteModalOpen] = useState(false);
+    const bulkDeleteMutation = useBulkDeletePurchaseOrders();
     const [showColumnsDropdown, setShowColumnsDropdown] = useState(false);
     const [showSortDropdown, setShowSortDropdown] = useState(false);
     const [showSaveViewModal, setShowSaveViewModal] = useState(false);
@@ -392,12 +405,14 @@ export const PurchaseOrdersPage = () => {
                     searchQuery
                 }
             });
+
         },
         onSuccess: () => {
             setShowSaveViewModal(false);
             queryClient.invalidateQueries({ queryKey: ['saved-views', 'PURCHASE_ORDER'] });
         }
     });
+
 
     const sortOptions = ['Title', 'PO Number', 'Total Cost', 'Date Created', 'Due Date', 'Status', 'Category'];
 
@@ -408,11 +423,14 @@ export const PurchaseOrdersPage = () => {
         );
     };
 
-    const { data: ordersData, isLoading } = usePurchaseOrders({
+    const { data: ordersData, isLoading, error } = usePurchaseOrders({
         search: searchQuery,
         tags: activeTags.length > 0 ? activeTags.join(',') : undefined,
         status: activeStatuses.length > 0 ? activeStatuses.join(',') : undefined
     });
+
+
+    const isForbidden = (error as any)?.response?.status === 403;
 
     const orders = Array.isArray(ordersData) ? ordersData : (ordersData as any)?.items || [];
     const selectedOrder = orders?.find((o: any) => o.id === selectedPoId);
@@ -461,6 +479,7 @@ export const PurchaseOrdersPage = () => {
                             return partName.includes(lowerVal) || partNum.includes(lowerVal);
                         }
                     });
+
                     if (!matchesPart) return false;
                     break;
                 }
@@ -511,6 +530,7 @@ export const PurchaseOrdersPage = () => {
                             return tagLower.includes(lowerVal);
                         }
                     });
+
                     if (!matchesTag) return false;
                     break;
                 }
@@ -585,13 +605,25 @@ export const PurchaseOrdersPage = () => {
         return 0;
     });
 
+
     const toggleRow = (id: string) => {
         setSelectedRows(prev => prev.includes(id) ? prev.filter(r => r !== id) : [...prev, id]);
     };
 
     const toggleAll = () => {
-        if (selectedRows.length === filteredOrders.length) setSelectedRows([]);
+        if (selectedRows.length === filteredOrders.length && filteredOrders.length > 0) setSelectedRows([]);
         else setSelectedRows(filteredOrders.map((o: any) => o.id));
+    };
+
+    const handleBulkDelete = async () => {
+        if (selectedRows.length === 0) return;
+        try {
+            await bulkDeleteMutation.mutateAsync(selectedRows);
+            setSelectedRows([]);
+            setIsBulkDeleteModalOpen(false);
+        } catch (error) {
+            console.error('Failed to bulk delete purchase orders:', error);
+        }
     };
 
     const exportToExcel = () => {
@@ -652,8 +684,10 @@ export const PurchaseOrdersPage = () => {
                         break;
                 }
             });
+
             return row;
         });
+
 
         const worksheet = XLSX.utils.json_to_sheet(data);
         const workbook = XLSX.utils.book_new();
@@ -663,6 +697,26 @@ export const PurchaseOrdersPage = () => {
     };
 
     const isMobile = useMediaQuery('(max-width: 768px)');
+
+    if (isForbidden) {
+        return (
+            <div className="h-full flex flex-col items-center justify-center p-8 text-center bg-card">
+                <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 mb-4 shadow-sm">
+                    <ShieldAlert className="w-8 h-8" />
+                </div>
+                <h2 className="text-xl font-bold text-foreground">Purchase Orders Module Disabled</h2>
+                <p className="text-sm text-muted-foreground max-w-md mt-2 leading-relaxed">
+                    The Purchase Orders & Procurement module is currently disabled for <span className="font-semibold text-foreground">{companyName}</span>. Contact your platform administrator to enable this feature.
+                </p>
+                <button
+                    onClick={() => navigate('/dashboard')}
+                    className="mt-6 px-5 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-semibold hover:bg-primary/90 transition-all shadow-sm active:scale-95"
+                >
+                    Return to Dashboard
+                </button>
+            </div>
+        );
+    }
 
     if (isMobile) {
         return (
@@ -697,9 +751,10 @@ export const PurchaseOrdersPage = () => {
                 <div className="flex items-center gap-3">
                     <button
                         onClick={() => setShowSaveViewModal(true)}
-                        className="px-4 py-2 border border-border text-slate-600 rounded-md text-[13px] font-bold hover:bg-transparent transition-colors"
+                        className="flex items-center gap-1.5 px-3.5 py-2 bg-sky-50 hover:bg-sky-100 border border-sky-300/80 text-sky-800 hover:text-sky-950 rounded-lg text-[13px] font-bold transition-all shadow-xs active:scale-95"
                     >
-                        Save View
+                        <Bookmark className="w-3.5 h-3.5 text-sky-600" />
+                        <span>Save View</span>
                     </button>
                     <button
                         onClick={() => setShowCreateModal(true)}
@@ -754,19 +809,65 @@ export const PurchaseOrdersPage = () => {
 
             {/* Filter Toolbar */}
             <div className="relative z-20 px-6 py-2.5 flex items-center justify-between border-b border-slate-100 shrink-0 gap-4 bg-card">
-                <div className="flex items-center gap-3">
-                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-2">{filteredOrders.length} Result Returned</span>
+                <div className="flex items-center gap-3 flex-wrap">
+                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-2">{filteredOrders.length} {filteredOrders.length === 1 ? 'Result' : 'Results'} Returned</span>
+
+                    {filteredOrders.length > 0 && (
+                        <button
+                            type="button"
+                            data-testid="toggle-all-button"
+                            onClick={toggleAll}
+                            className="text-[12px] font-bold text-primary hover:underline cursor-pointer mr-2"
+                        >
+                            {selectedRows.length === filteredOrders.length ? "Deselect All" : "Select All"}
+                        </button>
+                    )}
+
+                    {selectedRows.length > 0 && (
+                        <div className="flex items-center gap-2 pl-3 border-l border-slate-200 mr-2">
+                            <span className="text-[12px] font-bold text-primary">
+                                {selectedRows.length} selected
+                            </span>
+                            <button
+                                type="button"
+                                onClick={() => setSelectedRows([])}
+                                className="text-[12px] text-muted-foreground hover:text-foreground underline cursor-pointer"
+                            >
+                                Clear
+                            </button>
+                            <button
+                                type="button"
+                                data-testid="bulk-delete-btn"
+                                onClick={() => setIsBulkDeleteModalOpen(true)}
+                                className="flex items-center gap-1.5 px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-[12px] font-bold transition-all shadow-xs cursor-pointer ml-1 active:scale-95"
+                                title="Delete selected purchase orders"
+                            >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                Delete Selected ({selectedRows.length})
+                            </button>
+                        </div>
+                    )}
                     
                     <button 
                         onClick={() => setShowFiltersModal(true)}
-                        className="flex items-center gap-2 px-3 py-1.5 border border-border rounded text-[13px] font-medium text-slate-600 hover:bg-transparent"
+                        className={cn(
+                            "h-9 px-4 rounded-lg flex items-center gap-2 text-[13px] font-bold border transition-all shadow-xs active:scale-95",
+                            activeCustomFilters.length > 0 
+                                ? "bg-amber-500 hover:bg-amber-600 text-white border-amber-600 shadow-amber-200/50" 
+                                : "bg-amber-50/90 hover:bg-amber-100/90 text-amber-900 border-amber-300/80 shadow-amber-100/40"
+                        )}
                     >
-                        <Filter className="w-3.5 h-3.5" />
-                        Filters
+                        <Filter className={cn("w-3.5 h-3.5", activeCustomFilters.length > 0 ? "text-white" : "text-amber-600")} />
+                        <span>Filters</span>
+                        {activeCustomFilters.length > 0 && (
+                            <span className="px-1.5 py-0.2 bg-white text-amber-900 rounded-full text-[10px] font-black leading-none shadow-xs">
+                                {activeCustomFilters.length}
+                            </span>
+                        )}
                     </button>
 
                     {activeCustomFilters.map((filter, idx) => (
-                        <div key={idx} className="flex items-center gap-1.5 px-2.5 py-1 bg-primary/10/75 text-primary border border-primary/10/60 rounded-md text-[12px] font-bold animate-fadeIn">
+                        <div key={idx} className="flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 text-amber-900 border border-amber-200 rounded-md text-[12px] font-bold shadow-2xs animate-fadeIn">
                             <span className="capitalize">{filter.type}: {filter.operator.replace('_', ' ')} "{filter.value}"</span>
                             <button 
                                 onClick={() => {
@@ -774,7 +875,7 @@ export const PurchaseOrdersPage = () => {
                                     setActiveCustomFilters(nextActive);
                                     setCustomFilters(nextActive);
                                 }}
-                                className="hover:bg-primary/15 rounded-full p-0.5 transition-colors"
+                                className="hover:bg-amber-200/60 rounded-full p-0.5 transition-colors text-amber-700"
                             >
                                 <X className="w-3.5 h-3.5" />
                             </button>
@@ -785,23 +886,20 @@ export const PurchaseOrdersPage = () => {
                         <button 
                             onClick={() => setShowTagsFilter(!showTagsFilter)}
                             className={cn(
-                                "flex items-center gap-2 px-3 py-1.5 border border-border rounded text-[13px] font-medium transition-colors hover:bg-transparent",
-                                showTagsFilter ? "bg-transparent border-primary/20 text-primary" : "text-slate-600"
+                                "h-9 px-4 rounded-lg flex items-center gap-2 text-[13px] font-bold border transition-all shadow-xs active:scale-95",
+                                showTagsFilter || activeTags.length > 0
+                                    ? "bg-teal-600 hover:bg-teal-700 text-white border-teal-700 shadow-teal-200/50" 
+                                    : "bg-teal-50/90 hover:bg-teal-100/90 text-teal-900 border-teal-300/80 shadow-teal-100/40"
                             )}
                         >
-                            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                <line x1="21" y1="4" x2="14" y2="4" />
-                                <line x1="10" y1="4" x2="3" y2="4" />
-                                <line x1="21" y1="12" x2="12" y2="12" />
-                                <line x1="8" y1="12" x2="3" y2="12" />
-                                <line x1="21" y1="20" x2="16" y2="20" />
-                                <line x1="12" y1="20" x2="3" y2="20" />
-                                <line x1="14" y1="2" x2="14" y2="6" />
-                                <line x1="8" y1="10" x2="8" y2="14" />
-                                <line x1="16" y1="18" x2="16" y2="22" />
-                            </svg>
-                            Tags
-                            <ChevronDown className={cn("w-3.5 h-3.5 text-slate-400 transition-transform", showTagsFilter && "rotate-180")} />
+                            <Tag className={cn("w-3.5 h-3.5", showTagsFilter || activeTags.length > 0 ? "text-white" : "text-teal-600")} />
+                            <span>Tags</span>
+                            {activeTags.length > 0 && (
+                                <span className="px-1.5 py-0.2 bg-white text-teal-900 rounded-full text-[10px] font-black leading-none shadow-xs">
+                                    {activeTags.length}
+                                </span>
+                            )}
+                            <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", showTagsFilter ? "rotate-180 text-white" : activeTags.length > 0 ? "text-white" : "text-teal-600")} />
                         </button>
                         <AnimatePresence>
                             {showTagsFilter && (
@@ -820,12 +918,20 @@ export const PurchaseOrdersPage = () => {
                         <button 
                             onClick={() => setShowStatusFilter(!showStatusFilter)}
                             className={cn(
-                                "flex items-center gap-2 px-3 py-1.5 border border-border rounded text-[13px] font-medium transition-colors hover:bg-transparent",
-                                showStatusFilter ? "bg-transparent border-primary/20 text-primary" : "text-slate-600"
+                                "h-9 px-4 rounded-lg flex items-center gap-2 text-[13px] font-bold border transition-all shadow-xs active:scale-95",
+                                showStatusFilter || activeStatuses.length > 0
+                                    ? "bg-pink-600 hover:bg-pink-700 text-white border-pink-700 shadow-pink-200/50" 
+                                    : "bg-pink-50/90 hover:bg-pink-100/90 text-pink-900 border-pink-200/90 shadow-pink-100/40"
                             )}
                         >
-                            Status
-                            <ChevronDown className={cn("w-3.5 h-3.5 text-slate-400 transition-transform", showStatusFilter && "rotate-180")} />
+                            <CheckCircle2 className={cn("w-3.5 h-3.5", showStatusFilter || activeStatuses.length > 0 ? "text-white" : "text-pink-600")} />
+                            <span>Status</span>
+                            {activeStatuses.length > 0 && (
+                                <span className="px-1.5 py-0.2 bg-white text-pink-900 rounded-full text-[10px] font-black leading-none shadow-xs">
+                                    {activeStatuses.length}
+                                </span>
+                            )}
+                            <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", showStatusFilter ? "rotate-180 text-white" : activeStatuses.length > 0 ? "text-white" : "text-pink-600")} />
                         </button>
                         <AnimatePresence>
                             {showStatusFilter && (
@@ -847,9 +953,11 @@ export const PurchaseOrdersPage = () => {
                             setCustomFilters([]);
                             setActiveCustomFilters([]);
                         }}
-                        className="text-[13px] font-bold text-primary/80 hover:text-primary/90 ml-2 transition-colors active:scale-95"
+                        className="group flex items-center gap-1.5 px-3 py-1.5 bg-orange-50 hover:bg-orange-100 text-orange-800 hover:text-orange-950 border border-orange-300/80 rounded-lg text-[12px] font-bold transition-all shadow-xs active:scale-95 ml-1"
+                        title="Reset all filters"
                     >
-                        Reset Filters
+                        <RotateCcw className="w-3.5 h-3.5 text-orange-600 group-hover:text-orange-800 transition-transform group-hover:-rotate-45" />
+                        <span>Reset Filters</span>
                     </button>
                 </div>
 
@@ -1020,21 +1128,31 @@ export const PurchaseOrdersPage = () => {
             {/* Main Table */}
             <div className="flex-1 overflow-auto bg-transparent/30">
                 <table className="w-full border-separate border-spacing-0">
-                    <thead className="sticky top-0 z-10 bg-card">
-                        <tr className="text-left">
-                            <th className="px-4 py-4 border-b border-border w-12">
+                    <thead className="sticky top-0 z-10 bg-primary text-white shadow-sm">
+                        <tr className="text-left border-b border-primary/20 bg-primary text-white">
+                            <th className="px-4 py-3.5 border-b border-primary/20 w-12">
                                 <div 
+                                    data-testid="select-all-po-checkbox"
                                     onClick={toggleAll}
+                                    data-hover-tooltip={selectedRows.length === filteredOrders.length && filteredOrders.length > 0 ? "Deselect all purchase orders" : "Select all purchase orders"}
                                     className={cn(
-                                        "w-4 h-4 rounded border flex items-center justify-center cursor-pointer transition-colors",
-                                        selectedRows.length === filteredOrders.length && filteredOrders.length > 0 ? "bg-primary border-primary" : "bg-card border-slate-300"
+                                        "w-4 h-4 rounded border flex items-center justify-center cursor-pointer transition-colors relative",
+                                        selectedRows.length === filteredOrders.length && filteredOrders.length > 0 
+                                            ? "bg-white text-primary border-white" 
+                                            : selectedRows.length > 0
+                                            ? "bg-white/30 border-white text-white"
+                                            : "border-white/40 bg-white/10 hover:border-white"
                                     )}
+                                    title={selectedRows.length === filteredOrders.length && filteredOrders.length > 0 ? "Deselect all" : "Select all"}
                                 >
-                                    {selectedRows.length === filteredOrders.length && filteredOrders.length > 0 && <Check className="w-3 h-3 text-white" />}
+                                    {selectedRows.length === filteredOrders.length && filteredOrders.length > 0 && <Check className="w-3 h-3 stroke-[3]" />}
+                                    {selectedRows.length > 0 && selectedRows.length < filteredOrders.length && (
+                                        <div className="w-2 h-0.5 bg-white rounded-full" />
+                                    )}
                                 </div>
                             </th>
                             {columnsList.map((col) => visibleColumns.includes(col) && (
-                                <th key={col} className="px-4 py-4 border-b border-primary/20 text-[11px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">
+                                <th key={col} className="px-4 py-3.5 border-b border-primary/20 text-[11px] font-bold text-white uppercase tracking-wider whitespace-nowrap">
                                     {col}
                                 </th>
                             ))}
@@ -1066,11 +1184,14 @@ export const PurchaseOrdersPage = () => {
                             >
                                 <td className="px-4 py-4 border-b border-slate-100" onClick={(e) => e.stopPropagation()}>
                                     <div 
+                                        data-testid={`select-po-checkbox-${order.id}`}
                                         onClick={() => toggleRow(order.id)}
+                                        data-hover-tooltip={selectedRows.includes(order.id) ? `Deselect purchase order "${order.number || order.title || order.id}"` : `Select purchase order "${order.number || order.title || order.id}"`}
                                         className={cn(
                                             "w-4 h-4 rounded border flex items-center justify-center cursor-pointer transition-colors",
                                             selectedRows.includes(order.id) ? "bg-primary border-primary" : "bg-card border-slate-300 hover:border-primary/80"
                                         )}
+                                        title={selectedRows.includes(order.id) ? "Deselect" : "Select"}
                                     >
                                         {selectedRows.includes(order.id) && <Check className="w-3 h-3 text-white" />}
                                     </div>
@@ -1080,60 +1201,214 @@ export const PurchaseOrdersPage = () => {
                                     if (!visibleColumns.includes(col)) return null;
                                     
                                     switch (col) {
-                                        case 'Title':
-                                            return <td key="Title" className="px-4 py-4 border-b border-slate-100 text-[13px] font-medium text-foreground/90 whitespace-nowrap">{order.title || `Restock: ${order.vendor?.name || 'Inventory'}`}</td>;
-                                        case 'PO Number':
-                                            return <td key="PO Number" className="px-4 py-4 border-b border-slate-100 text-[13px] font-bold text-primary">{order.number || i + 1}</td>;
-                                        case '# of Items':
-                                            return <td key="# of Items" className="px-4 py-4 border-b border-slate-100 text-[13px] text-slate-600">{order._count?.items || 0}</td>;
-                                        case 'Total Quantity':
-                                            return <td key="Total Quantity" className="px-4 py-4 border-b border-slate-100 text-[13px] text-slate-600">10</td>;
-                                        case 'Total Cost':
-                                            return <td key="Total Cost" className="px-4 py-4 border-b border-slate-100 text-[13px] font-bold text-foreground/90">₹{order.totalCost?.toLocaleString()}</td>;
-                                        case 'Created By':
+                                        case 'Title': {
+                                            const titleVal = order.title || `Restock: ${order.vendor?.name || 'Inventory'}`;
                                             return (
-                                                <td key="Created By" className="px-4 py-4 border-b border-slate-100" onClick={(e) => e.stopPropagation()}>
-                                                    <div className="flex items-center gap-2">
-                                                        <div className="w-6 h-6 rounded-full bg-muted border border-border flex items-center justify-center text-[10px] font-bold text-muted-foreground">
-                                                            {order.user?.name?.[0] || 'U'}
-                                                        </div>
-                                                        <span className="text-[13px] text-slate-600">{order.user?.name || 'Jason Daniel'}</span>
-                                                    </div>
-                                                </td>
-                                            );
-                                        case 'Vendor':
-                                            return <td key="Vendor" className="px-4 py-4 border-b border-slate-100 text-[13px] text-slate-600">{order.vendor?.name || 'McMaster-Carr'}</td>;
-                                        case 'Tags':
-                                            return (
-                                                <td key="Tags" className="px-4 py-4 border-b border-slate-100">
-                                                    <div className="flex gap-1">
-                                                        {order.tags?.map((t: string) => (
-                                                            <span key={t} className="px-2 py-0.5 bg-muted text-muted-foreground rounded text-[10px] font-bold">{t}</span>
-                                                        )) || '-'}
-                                                    </div>
-                                                </td>
-                                            );
-                                        case 'Date Created':
-                                            return <td key="Date Created" className="px-4 py-4 border-b border-slate-100 text-[13px] text-slate-400 font-medium">{new Date(order.createdAt).toLocaleDateString()}</td>;
-                                        case 'Due Date':
-                                            return <td key="Due Date" className="px-4 py-4 border-b border-slate-100 text-[13px] text-slate-400 font-medium">{order.expectedDeliveryDate ? new Date(order.expectedDeliveryDate).toLocaleDateString() : '-'}</td>;
-                                        case 'Status':
-                                            return (
-                                                <td key="Status" className="px-4 py-4 border-b border-slate-100">
-                                                    <span className={cn(
-                                                        "text-[10px] font-bold px-2.5 py-1 rounded-full border whitespace-nowrap",
-                                                        statusStyles[order.status] || 'bg-transparent text-muted-foreground border-border'
-                                                    )}>
-                                                        {order.status === 'PENDING_APPROVAL' ? 'Awaiting Approval' : order.status.replace('_', ' ')}
+                                                <td key="Title" className="px-4 py-4 border-b border-slate-100 text-[13px] font-medium text-foreground/90 whitespace-nowrap">
+                                                    <span 
+                                                        data-hover-tooltip={`Purchase Order: ${titleVal}${order.number ? ` • PO #${order.number}` : ''}${order.vendor?.name ? ` • Vendor: ${order.vendor.name}` : ''}${order.totalCost ? ` • Total: ₹${order.totalCost.toLocaleString()}` : ''}`}
+                                                        className="cursor-pointer hover:text-primary transition-colors inline-block"
+                                                    >
+                                                        {titleVal}
                                                     </span>
                                                 </td>
                                             );
-                                        case 'Category':
-                                            return <td key="Category" className="px-4 py-4 border-b border-slate-100 text-[13px] text-slate-600">-</td>;
-                                        case 'Approved By':
-                                            return <td key="Approved By" className="px-4 py-4 border-b border-slate-100 text-[13px] text-slate-600">{order.approvedBy || '-'}</td>;
-                                        case 'Company Name':
-                                            return <td key="Company Name" className="px-4 py-4 border-b border-slate-100 text-[13px] text-slate-600 font-bold uppercase tracking-tight">{order.company || companyName}</td>;
+                                        }
+                                        case 'PO Number': {
+                                            const poNum = order.number || i + 1;
+                                            return (
+                                                <td key="PO Number" className="px-4 py-4 border-b border-slate-100 text-[13px] font-bold text-primary">
+                                                    <span 
+                                                        data-hover-tooltip={`Purchase Order Number: ${poNum} (Click row to inspect PO)`}
+                                                        className="cursor-pointer hover:underline inline-block"
+                                                    >
+                                                        {poNum}
+                                                    </span>
+                                                </td>
+                                            );
+                                        }
+                                        case '# of Items': {
+                                            const itemCount = order._count?.items ?? (order.items?.length || 0);
+                                            return (
+                                                <td key="# of Items" className="px-4 py-4 border-b border-slate-100 text-[13px] text-slate-600">
+                                                    <span 
+                                                        data-hover-tooltip={`Line Items: ${itemCount} distinct inventory part${itemCount === 1 ? '' : 's'} included in order`}
+                                                        className="cursor-pointer"
+                                                    >
+                                                        {itemCount}
+                                                    </span>
+                                                </td>
+                                            );
+                                        }
+                                        case 'Total Quantity': {
+                                            const totalQty = order.totalQuantity ?? order.quantity ?? (order.items ? order.items.reduce((sum: number, it: any) => sum + Number(it.quantity || 0), 0) : 10);
+                                            return (
+                                                <td key="Total Quantity" className="px-4 py-4 border-b border-slate-100 text-[13px] text-slate-600">
+                                                    <span 
+                                                        data-hover-tooltip={`Total Ordered Quantity: ${totalQty} units across all line items`}
+                                                        className="cursor-pointer"
+                                                    >
+                                                        {totalQty}
+                                                    </span>
+                                                </td>
+                                            );
+                                        }
+                                        case 'Total Cost': {
+                                            const costFormatted = order.totalCost != null ? `₹${order.totalCost.toLocaleString()}` : '—';
+                                            return (
+                                                <td key="Total Cost" className="px-4 py-4 border-b border-slate-100 text-[13px] font-bold text-foreground/90">
+                                                    <span 
+                                                        data-hover-tooltip={`Total Order Cost: ${costFormatted} (inclusive of item prices & taxes)`}
+                                                        className="cursor-pointer"
+                                                    >
+                                                        {costFormatted}
+                                                    </span>
+                                                </td>
+                                            );
+                                        }
+                                        case 'Created By': {
+                                            const creatorName = order.user?.name || 'Jason Daniel';
+                                            return (
+                                                <td key="Created By" className="px-4 py-4 border-b border-slate-100" onClick={(e) => e.stopPropagation()}>
+                                                    <div 
+                                                        data-hover-tooltip={`Purchaser / Requester: ${creatorName}${order.user?.email ? ` • ${order.user.email}` : ''}`}
+                                                        className="flex items-center gap-2 cursor-pointer"
+                                                    >
+                                                        <div className="w-6 h-6 rounded-full bg-muted border border-border flex items-center justify-center text-[10px] font-bold text-muted-foreground">
+                                                            {creatorName[0]?.toUpperCase() || 'U'}
+                                                        </div>
+                                                        <span className="text-[13px] text-slate-600">{creatorName}</span>
+                                                    </div>
+                                                </td>
+                                            );
+                                        }
+                                        case 'Vendor': {
+                                            const vendorName = order.vendor?.name || 'McMaster-Carr';
+                                            return (
+                                                <td key="Vendor" className="px-4 py-4 border-b border-slate-100 text-[13px] text-slate-600">
+                                                    <span 
+                                                        data-hover-tooltip={`Supplier / Vendor: ${vendorName}${order.vendor?.email ? ` • Email: ${order.vendor.email}` : ''}${order.vendor?.phone ? ` • Tel: ${order.vendor.phone}` : ''}`}
+                                                        className="cursor-pointer"
+                                                    >
+                                                        {vendorName}
+                                                    </span>
+                                                </td>
+                                            );
+                                        }
+                                        case 'Tags': {
+                                            const tags = Array.isArray(order.tags) ? order.tags : [];
+                                            return (
+                                                <td key="Tags" className="px-4 py-4 border-b border-slate-100">
+                                                    {tags.length > 0 ? (
+                                                        <div 
+                                                            data-hover-tooltip={`Tags: ${tags.join(', ')}`}
+                                                            className="flex gap-1 cursor-pointer"
+                                                        >
+                                                            {tags.map((t: string) => (
+                                                                <span key={t} className="px-2 py-0.5 bg-muted text-muted-foreground rounded text-[10px] font-bold">{t}</span>
+                                                            ))}
+                                                        </div>
+                                                    ) : (
+                                                        <span 
+                                                            data-hover-tooltip="No tags attached to this purchase order"
+                                                            className="text-[13px] text-slate-400 cursor-default"
+                                                        >
+                                                            -
+                                                        </span>
+                                                    )}
+                                                </td>
+                                            );
+                                        }
+                                        case 'Date Created': {
+                                            const createdStr = order.createdAt ? new Date(order.createdAt).toLocaleDateString() : '-';
+                                            return (
+                                                <td key="Date Created" className="px-4 py-4 border-b border-slate-100 text-[13px] text-slate-400 font-medium">
+                                                    <span 
+                                                        data-hover-tooltip={order.createdAt ? `PO Issued: ${new Date(order.createdAt).toLocaleString(undefined, { dateStyle: 'full', timeStyle: 'short' })}` : "Creation date not recorded"}
+                                                        className="cursor-pointer"
+                                                    >
+                                                        {createdStr}
+                                                    </span>
+                                                </td>
+                                            );
+                                        }
+                                        case 'Due Date': {
+                                            const dueStr = order.expectedDeliveryDate ? new Date(order.expectedDeliveryDate).toLocaleDateString() : '-';
+                                            return (
+                                                <td key="Due Date" className="px-4 py-4 border-b border-slate-100 text-[13px] text-slate-400 font-medium">
+                                                    <span 
+                                                        data-hover-tooltip={order.expectedDeliveryDate ? `Expected Delivery Date: ${new Date(order.expectedDeliveryDate).toLocaleDateString(undefined, { dateStyle: 'full' })}` : "No expected delivery due date specified"}
+                                                        className="cursor-pointer"
+                                                    >
+                                                        {dueStr}
+                                                    </span>
+                                                </td>
+                                            );
+                                        }
+                                        case 'Status': {
+                                            const st = order.status || 'DRAFT';
+                                            const statusLabel = st === 'PENDING_APPROVAL' ? 'Awaiting Approval' : st.replace('_', ' ');
+                                            const statusMeaning = 
+                                                st === 'DRAFT' ? 'Draft: PO in preparation, not yet submitted for review' :
+                                                st === 'PENDING_APPROVAL' ? 'Awaiting Approval: Submitted to procurement/management for authorization' :
+                                                st === 'APPROVED' ? 'Approved: Verified and signed off for vendor issuance' :
+                                                st === 'ORDERED' ? 'Ordered: Placed with vendor, restock pending delivery' :
+                                                st === 'RECEIVED' ? 'Received: All purchased inventory items inspected and received' :
+                                                st === 'DENIED' ? 'Denied: Rejected by approval authority' :
+                                                `Status: ${statusLabel}`;
+                                            return (
+                                                <td key="Status" className="px-4 py-4 border-b border-slate-100">
+                                                    <span 
+                                                        data-hover-tooltip={`PO Status: ${statusLabel} • ${statusMeaning}`}
+                                                        className={cn(
+                                                            "text-[10px] font-bold px-2.5 py-1 rounded-full border whitespace-nowrap cursor-pointer",
+                                                            statusStyles[order.status] || 'bg-transparent text-muted-foreground border-border'
+                                                        )}
+                                                    >
+                                                        {statusLabel}
+                                                    </span>
+                                                </td>
+                                            );
+                                        }
+                                        case 'Category': {
+                                            const catName = order.category?.name || order.category;
+                                            return (
+                                                <td key="Category" className="px-4 py-4 border-b border-slate-100 text-[13px] text-slate-600">
+                                                    <span 
+                                                        data-hover-tooltip={catName ? `Category: ${catName}` : "No PO category assigned"}
+                                                        className="cursor-pointer"
+                                                    >
+                                                        {catName || '-'}
+                                                    </span>
+                                                </td>
+                                            );
+                                        }
+                                        case 'Approved By': {
+                                            const approver = order.approvedBy;
+                                            return (
+                                                <td key="Approved By" className="px-4 py-4 border-b border-slate-100 text-[13px] text-slate-600">
+                                                    <span 
+                                                        data-hover-tooltip={approver ? `Approved By: ${approver}` : "Pending authorization / not yet approved"}
+                                                        className="cursor-pointer"
+                                                    >
+                                                        {approver || '-'}
+                                                    </span>
+                                                </td>
+                                            );
+                                        }
+                                        case 'Company Name': {
+                                            const compName = order.company || companyName || 'Company';
+                                            return (
+                                                <td key="Company Name" className="px-4 py-4 border-b border-slate-100 text-[13px] text-slate-600 font-bold uppercase tracking-tight">
+                                                    <span 
+                                                        data-hover-tooltip={`Billing Entity / Company: ${compName}`}
+                                                        className="cursor-pointer"
+                                                    >
+                                                        {compName}
+                                                    </span>
+                                                </td>
+                                            );
+                                        }
                                         default:
                                             return null;
                                     }
@@ -1348,6 +1623,64 @@ export const PurchaseOrdersPage = () => {
                     </div>
                 )}
             </AnimatePresence>
+
+            {/* Floating Bulk Action Dock */}
+            <AnimatePresence>
+                {selectedRows.length > 0 && (
+                    <motion.div 
+                        data-testid="bulk-actions-dock"
+                        initial={{ y: 100, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        exit={{ y: 100, opacity: 0 }}
+                        className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-6 px-8 py-4 bg-slate-900 text-white rounded-[24px] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.5)] border border-white/10 backdrop-blur-xl"
+                    >
+                        <div className="flex items-center gap-4 pr-6 border-r border-white/10">
+                            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-[14px] font-black text-white">
+                                {selectedRows.length}
+                            </div>
+                            <span className="text-[14px] font-black uppercase tracking-widest italic opacity-80 whitespace-nowrap">
+                                Selected
+                            </span>
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                            <button 
+                                type="button"
+                                data-testid="dock-delete-button"
+                                onClick={() => setIsBulkDeleteModalOpen(true)}
+                                className="flex items-center gap-2 px-5 py-2.5 bg-rose-500 hover:bg-rose-600 rounded-xl text-[12px] font-black uppercase tracking-widest text-white shadow-lg shadow-rose-500/20 active:scale-95 transition-all cursor-pointer"
+                            >
+                                <Trash2 className="w-4 h-4" />
+                                Delete Selected
+                            </button>
+                        </div>
+
+                        <div className="w-px h-6 bg-white/10" />
+
+                        <button 
+                            type="button"
+                            onClick={() => setSelectedRows([])}
+                            className="p-2 hover:bg-white/10 rounded-xl transition-all text-white/40 hover:text-white cursor-pointer"
+                            title="Clear Selection"
+                        >
+                            <X className="w-5 h-5" />
+                        </button>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Bulk Delete Confirmation Modal */}
+            <ConfirmationModal
+                isOpen={isBulkDeleteModalOpen}
+                onClose={() => setIsBulkDeleteModalOpen(false)}
+                onConfirm={handleBulkDelete}
+                title="Delete Purchase Orders"
+                message={`Are you sure you want to permanently delete ${selectedRows.length} selected purchase order${selectedRows.length > 1 ? 's' : ''}? This action cannot be undone.`}
+                confirmText={bulkDeleteMutation.isPending ? "Deleting..." : "Delete"}
+                cancelText="Cancel"
+                variant="danger"
+                isLoading={bulkDeleteMutation.isPending}
+            />
         </div>
     );
 };

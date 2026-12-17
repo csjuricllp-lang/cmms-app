@@ -17,7 +17,14 @@ import { FailureCodesService } from './failure-codes.service';
 import { DeferredMaintenanceScheduler } from './deferred-maintenance.scheduler';
 
 @Module({
-  imports: [SLAModule, EventsModule, NotificationsModule, InventoryModule, ChecklistsModule, SettingsModule],
+  imports: [
+    SLAModule,
+    EventsModule,
+    NotificationsModule,
+    InventoryModule,
+    ChecklistsModule,
+    SettingsModule,
+  ],
   controllers: [FailureCodesController, WorkOrdersController],
   providers: [
     WorkOrdersService,

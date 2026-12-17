@@ -17,18 +17,21 @@ import { AuthGuard } from '@nestjs/passport';
 import { PermissionsGuard } from '../auth/guards/permissions.guard';
 import { RequirePermissions } from '../auth/decorators/permissions.decorator';
 import { Permission } from '../auth/permissions/permission.enum';
- 
-@UseGuards(AuthGuard('jwt'), PermissionsGuard)
+import { ModuleAccessGuard } from '../auth/guards/module-access.guard';
+import { RequireModule } from '../auth/decorators/require-module.decorator';
+
+@UseGuards(AuthGuard('jwt'), PermissionsGuard, ModuleAccessGuard)
+@RequireModule('meters')
 @Controller('meters')
 export class MetersController {
   constructor(private readonly metersService: MetersService) {}
- 
+
   @RequirePermissions(Permission.UPDATE_ASSET) // Managing an asset's meters requires asset update perms
   @Post()
   create(@Body() createMeterDto: CreateMeterDto) {
     return this.metersService.create(createMeterDto);
   }
- 
+
   @RequirePermissions(Permission.READ_ASSET)
   @Get()
   findAll(@Query('archived') archived?: string) {
@@ -60,18 +63,46 @@ export class MetersController {
   }
 
   @RequirePermissions(Permission.UPDATE_ASSET)
+  @Post('bulk-delete')
+  bulkRemove(@Body('ids') ids: string[]) {
+    return this.metersService.bulkRemove(ids);
+  }
+
+  @RequirePermissions(Permission.UPDATE_ASSET)
   @Post(':id/readings')
   addReading(
     @Request() req,
     @Param('id') id: string,
-    @Body() readingData: { value: number },
+    @Body() readingData: { value: number; notes?: string },
   ) {
     return this.metersService.addReading(
       {
         value: readingData.value,
         meterId: id,
+        notes:
+          typeof readingData.notes === 'string'
+            ? readingData.notes.slice(0, 500)
+            : undefined,
       },
       req.user?.userOrgId,
     );
+  }
+
+  @RequirePermissions(Permission.UPDATE_ASSET)
+  @Delete(':meterId/readings/:readingId')
+  deleteReading(
+    @Param('meterId') meterId: string,
+    @Param('readingId') readingId: string,
+  ) {
+    return this.metersService.deleteReading(meterId, readingId);
+  }
+
+  @RequirePermissions(Permission.UPDATE_ASSET)
+  @Post(':meterId/readings/bulk-delete')
+  bulkDeleteReadings(
+    @Param('meterId') meterId: string,
+    @Body('ids') ids: string[],
+  ) {
+    return this.metersService.bulkDeleteReadings(meterId, ids);
   }
 }

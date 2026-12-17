@@ -31,4 +31,5 @@ export type AnalyticsData = {
     parts?: any;
     requests?: any;
     metadata?: any;
+    workOrderAnalysis?: any;
 };

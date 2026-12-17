@@ -20,12 +20,19 @@ export class CustomersService {
 
   async findAll(): Promise<Customer[]> {
     const organizationId = TenancyContext.organizationId;
-    return this.prisma.customer.findMany({ where: { organizationId } });
+    return this.prisma.customer.findMany({
+      where: {
+        ...(organizationId ? { organizationId } : {}),
+        deletedAt: null,
+      },
+    });
   }
 
   async findOne(id: string): Promise<Customer> {
     const organizationId = TenancyContext.organizationId;
-    const customer = await this.prisma.customer.findFirst({ where: { id, organizationId } });
+    const customer = await this.prisma.customer.findFirst({
+      where: { id, organizationId },
+    });
     if (!customer) {
       throw new NotFoundException(`Customer with ID ${id} not found`);
     }
@@ -45,7 +52,24 @@ export class CustomersService {
 
   async remove(id: string) {
     await this.findOne(id);
-    await this.prisma.customer.delete({ where: { id } });
-    return { message: 'Customer deleted successfully' };
+    await this.prisma.customer.update({
+      where: { id },
+      data: { deletedAt: new Date() },
+    });
+    return { message: 'Customer archived successfully' };
+  }
+
+  async bulkRemove(ids: string[]) {
+    const organizationId = TenancyContext.organizationId;
+    await this.prisma.customer.updateMany({
+      where: {
+        id: { in: ids },
+        ...(organizationId ? { organizationId } : {}),
+      },
+      data: {
+        deletedAt: new Date(),
+      },
+    });
+    return { count: ids.length, message: `${ids.length} customers archived successfully` };
   }
 }

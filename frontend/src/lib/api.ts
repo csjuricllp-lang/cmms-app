@@ -5,6 +5,7 @@ const API_URL = import.meta.env.VITE_API_URL || 'https://cmms-app-rsrp.onrender.
 export const api = axios.create({
     baseURL: API_URL,
     withCredentials: true,
+    timeout: 30000,
     headers: {
         'Content-Type': 'application/json',
     },
@@ -49,6 +50,39 @@ api.interceptors.response.use(
     async (error) => {
         const originalRequest = error.config;
 
+        // --- Maintenance Mode Intercept ---
+        if (
+            error.response?.status === 503 && 
+            error.response?.data?.maintenance === true
+        ) {
+            const message = error.response.data.message || 'System is down for maintenance.';
+            sessionStorage.setItem('maintenanceMessage', message);
+            if (window.location.pathname !== '/maintenance') {
+                window.location.href = '/maintenance';
+            }
+            return Promise.reject(error);
+        }
+
+        // --- Module Entitlement Forbidden Intercept ---
+        if (error.response?.status === 403) {
+            const message = error.response.data?.message;
+            if (typeof message === 'string' && message.includes('feature requires the following module')) {
+                try {
+                    axios.get(`${API_URL}/auth/organization`, {
+                        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+                    }).then(res => {
+                        if (res.data) {
+                            const orgStr = localStorage.getItem('organization');
+                            const existing = orgStr ? JSON.parse(orgStr) : {};
+                            localStorage.setItem('organization', JSON.stringify({ ...existing, ...res.data }));
+                            window.dispatchEvent(new Event('organization-modules-updated'));
+                        }
+                    }).catch(() => {});
+                } catch (_) {}
+            }
+        }
+
+        // --- Auth Token Intercept ---
         if (
             error.response?.status === 401 &&
             !originalRequest._retry &&
@@ -73,17 +107,17 @@ api.interceptors.response.use(
 
             try {
                 const res = await axios.post(`${API_URL}/auth/refresh`, {}, { withCredentials: true });
-                const newToken = res.data.access_token;
-                if (newToken) {
-                    localStorage.setItem('token', newToken);
-                    if (res.data.user) {
-                        localStorage.setItem('user', JSON.stringify(res.data.user));
-                    }
-                    api.defaults.headers.common['Authorization'] = 'Bearer ' + newToken;
-                    originalRequest.headers['Authorization'] = 'Bearer ' + newToken;
-                    processQueue(null, newToken);
-                    return api(originalRequest);
+                const newToken = res.data?.access_token;
+                if (!newToken) throw new Error('No access token returned from refresh');
+                
+                localStorage.setItem('token', newToken);
+                if (res.data.user) {
+                    localStorage.setItem('user', JSON.stringify(res.data.user));
                 }
+                api.defaults.headers.common['Authorization'] = 'Bearer ' + newToken;
+                originalRequest.headers['Authorization'] = 'Bearer ' + newToken;
+                processQueue(null, newToken);
+                return api(originalRequest);
             } catch (refreshError) {
                 processQueue(refreshError, null);
                 localStorage.removeItem('token');

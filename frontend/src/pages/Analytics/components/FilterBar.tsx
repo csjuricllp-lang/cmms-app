@@ -26,7 +26,9 @@ interface FilterBarProps {
     selectedWorker: string;
     setSelectedWorker: (val: string) => void;
     dateCompletedFilters: any[];
+    setDateCompletedFilters?: (val: any[]) => void;
     dueDateFilters: any[];
+    setDueDateFilters?: (val: any[]) => void;
     priorityFilter: string;
     setPriorityFilter: (val: string) => void;
     selectedAssetCategories: string[];
@@ -53,121 +55,73 @@ interface FilterBarProps {
     analytics: any;
     activeTab: string;
 }
-const DatePickerDropdown = ({ activePreset, onSelect }: { activePreset: string, onSelect: (val: string) => void }) => {
-    const [activeTab, setActiveTab] = useState<'Presets' | 'Custom'>('Presets');
-    const [isMoreExpanded, setIsMoreExpanded] = useState(false);
-
-    const presetGroups = [
+const DatePickerDropdown = ({ 
+    activePreset, 
+    onSelect,
+    onReset
+}: { 
+    activePreset: string, 
+    onSelect: (val: string) => void,
+    onReset?: () => void
+}) => {
+    const dateGroups = [
         {
+            id: 'recent',
             items: ['Today', 'Yesterday']
         },
         {
-            items: ['Last 7 Days', 'Last 14 Days', 'Last 28 Days', 'Last 30 Days', 'Last 90 Days', 'Last 180 Days', 'Last 365 Days', 'Year To Date']
-        }
-    ];
-
-    const moreGroups = [
+            id: 'rolling-short',
+            items: ['Last 7 Days', 'Last 14 Days', 'Last 28 Days']
+        },
         {
+            id: 'rolling-standard',
+            items: ['Last 30 Days', 'Last 90 Days', 'Last 180 Days', 'Last 365 Days', 'Year To Date']
+        },
+        {
+            id: 'current-periods',
             items: ['This Week', 'This Month', 'This Quarter', 'This Year']
         },
         {
-            items: ['Previous Week', 'Previous Month', 'Previous Quarter', 'Previous Year']
+            id: 'previous-periods',
+            items: ['Previous Week', 'Previous Month', 'Previous Quarter', 'Previous Year', 'All Time']
         }
     ];
 
     return (
         <motion.div 
-            initial={{ opacity: 0, y: 10, scale: 0.95 }}
+            initial={{ opacity: 0, y: 4, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.95 }}
-            className="absolute top-full left-0 mt-2 w-[280px] bg-card rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-slate-100 z-[1000] overflow-hidden"
+            exit={{ opacity: 0, y: 4, scale: 0.98 }}
+            transition={{ duration: 0.12 }}
+            className="absolute top-full left-0 mt-1 w-[200px] sm:w-[220px] bg-white dark:bg-slate-900 rounded-md shadow-lg border border-slate-300 dark:border-slate-700 z-[1000] overflow-hidden"
         >
-            <div className="flex border-b border-slate-100">
-                {(['Presets', 'Custom'] as const).map((tab) => (
-                    <button
-                        key={tab}
-                        onClick={() => setActiveTab(tab)}
-                        className={cn(
-                            "flex-1 py-4 text-[13px] font-black uppercase tracking-widest italic transition-all relative",
-                            activeTab === tab ? "text-primary" : "text-slate-400 hover:text-slate-600"
-                        )}
-                    >
-                        {tab}
-                        {activeTab === tab && (
-                            <motion.div layoutId="tabLine" className="absolute bottom-0 left-6 right-6 h-1 bg-primary rounded-t-full" />
-                        )}
-                    </button>
-                ))}
-            </div>
-
-            {activeTab === 'Presets' ? (
-                <div className="max-h-[450px] overflow-y-auto custom-scrollbar">
-                    {presetGroups.map((group, gIdx) => (
-                        <div key={gIdx} className={cn("py-1", gIdx > 0 && "border-t border-slate-50")}>
-                            {group.items.map((item) => (
+            <div className="max-h-[360px] overflow-y-auto divide-y divide-slate-200 dark:divide-slate-800 custom-scrollbar">
+                {dateGroups.map((group) => (
+                    <div key={group.id} className="py-0.5">
+                        {group.items.map((item) => {
+                            const isSelected = activePreset === item || (item === 'Last 30 Days' && (!activePreset || activePreset === 'is any value'));
+                            return (
                                 <button
                                     key={item}
+                                    type="button"
                                     onClick={() => onSelect(item)}
                                     className={cn(
-                                        "w-full px-6 py-2.5 flex items-center gap-3 text-[14px] font-medium transition-all group",
-                                        activePreset === item ? "bg-slate-100/80 text-foreground" : "text-slate-600 hover:bg-transparent"
+                                        "w-full py-2 px-3 text-[13px] relative flex items-center justify-center transition-colors cursor-pointer select-none",
+                                        isSelected 
+                                            ? "bg-[#E5E5E5] dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-normal" 
+                                            : "text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 font-normal"
                                     )}
                                 >
-                                    <div className="w-5 flex justify-center">
-                                        {activePreset === item && <Check className="w-4 h-4 text-muted-foreground stroke-[3]" />}
-                                    </div>
-                                    <span className={cn(activePreset === item && "font-bold")}>{item}</span>
+                                    {isSelected && (
+                                        <Check className="w-4 h-4 text-slate-700 dark:text-slate-300 absolute left-4 shrink-0" strokeWidth={2.5} />
+                                    )}
+                                    <span className="truncate">{item}</span>
                                 </button>
-                            ))}
-                        </div>
-                    ))}
-
-                    <div className="border-t border-slate-100 bg-transparent/50">
-                        <button 
-                            onClick={() => setIsMoreExpanded(!isMoreExpanded)}
-                            className="w-full px-6 py-4 flex items-center justify-between text-[13px] font-black text-foreground/90 hover:bg-transparent transition-all uppercase tracking-widest italic"
-                        >
-                            More
-                            <ChevronDown className={cn("w-4 h-4 text-slate-400 transition-transform duration-300", isMoreExpanded && "rotate-180")} />
-                        </button>
-                        <AnimatePresence>
-                            {isMoreExpanded && (
-                                <motion.div 
-                                    initial={{ height: 0, opacity: 0 }}
-                                    animate={{ height: 'auto', opacity: 1 }}
-                                    exit={{ height: 0, opacity: 0 }}
-                                    className="overflow-hidden bg-card"
-                                >
-                                    {moreGroups.map((group, gIdx) => (
-                                        <div key={gIdx} className={cn("py-1", gIdx > 0 && "border-t border-slate-100")}>
-                                            {group.items.map((item) => (
-                                                <button
-                                                    key={item}
-                                                    onClick={() => onSelect(item)}
-                                                    className={cn(
-                                                        "w-full px-6 py-2.5 flex items-center text-[14px] font-medium transition-all",
-                                                        activePreset === item ? "bg-transparent text-primary font-bold" : "text-slate-600 hover:bg-transparent"
-                                                    )}
-                                                >
-                                                    {item}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    ))}
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
+                            );
+                        })}
                     </div>
-                </div>
-            ) : (
-                <div className="p-8 text-center space-y-4">
-                    <div className="w-12 h-12 bg-transparent rounded-full flex items-center justify-center mx-auto">
-                        <Calendar className="w-6 h-6 text-slate-300" />
-                    </div>
-                    <p className="text-[13px] font-bold text-slate-400 uppercase tracking-widest italic">Custom Date Picker</p>
-                    <p className="text-[11px] text-slate-400 font-medium">Define your own temporal parameters with precision.</p>
-                </div>
-            )}
+                ))}
+            </div>
         </motion.div>
     );
 };
@@ -176,16 +130,23 @@ const SimpleDropdown = ({ options, onSelect }: { options: any[], onSelect: (val:
         initial={{ opacity: 0, y: 10, scale: 0.95 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 10, scale: 0.95 }}
-        className="absolute top-full left-0 mt-2 w-full min-w-[160px] bg-card rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-slate-100 z-[1000] overflow-hidden py-1"
+        className="absolute top-full left-0 mt-2 w-full min-w-[180px] bg-card rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-slate-100 z-[1000] overflow-hidden py-1"
     >
-        {options.map((opt) => {
+        <button
+            onClick={() => onSelect('any value')}
+            className="w-full px-6 py-2.5 text-left text-[13px] font-semibold text-slate-400 hover:bg-slate-50 transition-colors border-b border-slate-100 flex items-center justify-between"
+        >
+            <span>is any value</span>
+            <span className="text-[10px] uppercase font-bold text-slate-400 bg-slate-200/60 px-1.5 py-0.5 rounded">Reset</span>
+        </button>
+        {(options || []).map((opt) => {
             const optValue = typeof opt === 'object' ? (opt.id || opt.name) : opt;
             const optLabel = typeof opt === 'object' ? opt.name : opt;
             return (
                 <button
                     key={optValue}
                     onClick={() => onSelect(optValue)}
-                    className="w-full px-6 py-3 text-left text-[14px] font-medium text-slate-600 hover:bg-transparent transition-colors"
+                    className="w-full px-6 py-3 text-left text-[14px] font-medium text-slate-600 hover:bg-slate-50 transition-colors"
                 >
                     {optLabel}
                 </button>
@@ -208,7 +169,7 @@ const MultiSelectDropdown = ({
     onClose: () => void
 }) => {
     const [search, setSearch] = useState('');
-    const filteredOptions = options.filter(opt => {
+    const filteredOptions = (options || []).filter(opt => {
         const label = typeof opt === 'object' ? opt.name : opt;
         return label.toLowerCase().includes(search.toLowerCase());
     });
@@ -257,7 +218,7 @@ const MultiSelectDropdown = ({
 
             <div className="max-h-[300px] min-h-[100px] overflow-y-auto custom-scrollbar flex flex-col bg-card">
                 {filteredOptions.length > 0 ? (
-                    filteredOptions.map((opt: any) => {
+                    (filteredOptions || []).map((opt: any) => {
                         const optValue = typeof opt === 'object' ? (opt.id || opt.name) : opt;
                         const optLabel = typeof opt === 'object' ? opt.name : opt;
                         const isSelected = selected.includes(optValue);
@@ -366,7 +327,7 @@ const AdvancedFilterDropdown = ({
                                 exit={{ opacity: 0, y: 5 }}
                                 className="absolute top-full left-0 mt-1 w-[300px] bg-card rounded-lg shadow-[0_10px_30px_rgba(0,0,0,0.1)] border border-slate-100 z-[2000] py-2 overflow-hidden"
                             >
-                                {operators.map((op) => (
+                                {(operators || []).map((op) => (
                                     <button
                                         key={op}
                                         onClick={() => { setOperator(op); setIsOperatorOpen(false); }}
@@ -445,7 +406,7 @@ const AdvancedFilterDropdown = ({
                         
                         <div className="max-h-[320px] overflow-y-auto py-2 bg-card">
                             {options.length > 0 ? (
-                                options.map((opt) => {
+                                (options || []).map((opt) => {
                                     const optValue = typeof opt === 'object' ? (opt.id || opt.name) : opt;
                                     const optLabel = typeof opt === 'object' ? opt.name : opt;
                                     const isSelected = selected.includes(optValue);
@@ -531,7 +492,9 @@ export const FilterBar = ({
     selectedWorker,
     setSelectedWorker,
     dateCompletedFilters,
+    setDateCompletedFilters,
     dueDateFilters,
+    setDueDateFilters,
     priorityFilter,
     setPriorityFilter,
     selectedAssetCategories,
@@ -575,6 +538,43 @@ export const FilterBar = ({
         return typeof found === 'object' ? found.name : (found || id);
     };
 
+    const datePresetToFilter = (val: string) => {
+        if (val === 'any value' || val === 'is any value' || !val) {
+            return [];
+        }
+        const daysMatch = val.match(/(\d+)\s*Days?/i);
+        if (daysMatch) {
+            return [{ id: 1, operator: 'is in the last', value: daysMatch[1], unit: 'days' }];
+        }
+        if (val === 'Today') {
+            return [{ id: 1, operator: 'is in the last', value: '1', unit: 'days' }];
+        }
+        if (val === 'Yesterday') {
+            return [{ id: 1, operator: 'is in the last', value: '2', unit: 'days' }];
+        }
+        if (val === 'This Week') {
+            return [{ id: 1, operator: 'is in the last', value: '7', unit: 'days' }];
+        }
+        if (val === 'This Month') {
+            return [{ id: 1, operator: 'is in the last', value: '30', unit: 'days' }];
+        }
+        if (val === 'This Quarter') {
+            return [{ id: 1, operator: 'is in the last', value: '90', unit: 'days' }];
+        }
+        if (val === 'This Year') {
+            return [{ id: 1, operator: 'is in the last', value: '365', unit: 'days' }];
+        }
+        return [{ id: 1, operator: 'is in the last', value: '30', unit: 'days' }];
+    };
+
+    const getDateFilterLabel = (filters: any[]) => {
+        if (!filters || filters.length === 0) return 'is any value';
+        if (filters.length === 1 && filters[0].operator === 'is in the last') {
+            return `Last ${filters[0].value} Days`;
+        }
+        return `${filters.length} Active`;
+    };
+
     const filterItems = isReliability ? [
         { label: 'Available Date', value: datePreset, type: 'date' },
         { label: 'Asset Category', value: selectedAssetCategories.length > 0 ? `${selectedAssetCategories.length} Selected` : 'is any value', type: 'multi', options: metadata.availableAssetCategories || [] },
@@ -612,58 +612,84 @@ export const FilterBar = ({
             { label: 'Location', value: selectedLocations.length > 0 ? `${selectedLocations.length} Selected` : 'is any value', type: 'multi', options: metadata.availableLocations || [] },
             { label: 'Category', value: selectedCategories.length > 0 ? `${selectedCategories.length} Selected` : 'is any value', type: 'multi', options: metadata.availableCategories || [] },
         ] : [
-            { label: 'Completion Date', value: datePreset, type: 'date' },
-        { label: 'Date Completed', value: dateCompletedFilters.length > 0 ? `${dateCompletedFilters.length} Active` : 'is any value', type: 'date' },
-        { label: 'Due Date', value: dueDateFilters.length > 0 ? `${dueDateFilters.length} Active` : 'is any value', type: 'date' },
-        { label: 'Worker Assigned', value: getLabelFromId(selectedWorker, metadata.availableWorkers), type: 'dropdown', options: metadata.availableWorkers || [] },
-        { label: 'Maintenance Type', value: typeFilter === 'any value' ? 'is any value' : typeFilter, type: 'dropdown', options: ['REACTIVE', 'PREVENTIVE'] },
-        { label: 'Priority', value: priorityFilter === 'any value' ? 'is any value' : priorityFilter, type: 'dropdown', options: ['HIGH', 'MEDIUM', 'LOW'] },
-        { label: 'Work Order Category', value: selectedCategories.length > 0 ? `${selectedCategories.length} Selected` : 'is any value', type: 'multi', options: metadata.availableCategories || [] },
-        { label: 'Location', value: selectedLocations.length > 0 ? `${selectedLocations.length} Selected` : 'is any value', type: 'multi', options: metadata.availableLocations || [] },
-        { label: 'Asset', value: selectedAssets.length > 0 ? `${selectedAssets.length} Selected` : 'is any value', type: 'multi', options: metadata.availableAssets || [] },
-        { label: 'Asset Category', value: selectedAssetCategories.length > 0 ? `${selectedAssetCategories.length} Selected` : 'is any value', type: 'multi', options: metadata.availableAssetCategories || [] },
-        { label: 'Team', value: selectedTeams.length > 0 ? `${selectedTeams.length} Selected` : 'is any value', type: 'multi', options: metadata.availableTeams || [] },
-    ];
+            { label: 'Completed Date', value: datePreset, type: 'date' },
+            { label: 'Due Date', value: getDateFilterLabel(dueDateFilters), type: 'date' },
+            { label: 'Worker Assigned', value: getLabelFromId(selectedWorker, metadata.availableWorkers), type: 'dropdown', options: metadata.availableWorkers || [] },
+            { label: 'Maintenance Type', value: typeFilter === 'any value' ? 'is any value' : typeFilter, type: 'dropdown', options: ['REACTIVE', 'PREVENTIVE'] },
+            { label: 'Priority', value: priorityFilter === 'any value' ? 'is any value' : priorityFilter, type: 'dropdown', options: ['HIGH', 'MEDIUM', 'LOW'] },
+            { label: 'Work Order Category', value: selectedCategories.length > 0 ? `${selectedCategories.length} Selected` : 'is any value', type: 'multi', options: metadata.availableCategories || [] },
+            { label: 'Location', value: selectedLocations.length > 0 ? `${selectedLocations.length} Selected` : 'is any value', type: 'multi', options: metadata.availableLocations || [] },
+            { label: 'Asset', value: selectedAssets.length > 0 ? `${selectedAssets.length} Selected` : 'is any value', type: 'multi', options: metadata.availableAssets || [] },
+            { label: 'Asset Category', value: selectedAssetCategories.length > 0 ? `${selectedAssetCategories.length} Selected` : 'is any value', type: 'multi', options: metadata.availableAssetCategories || [] },
+            { label: 'Team', value: selectedTeams.length > 0 ? `${selectedTeams.length} Selected` : 'is any value', type: 'multi', options: metadata.availableTeams || [] },
+        ];
 
     return (
-        <div className="relative bg-card border-b border-border px-8 pt-3 pb-4 flex items-center gap-x-4 shadow-sm z-[200] overflow-x-auto custom-scrollbar">
-            {filterItems.map((item) => (
-                <div key={item.label} className={cn("flex flex-col gap-1.5 relative shrink-0", openDropdown === item.label ? "z-[50]" : "z-[10]")}>
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">{item.label}</span>
-                    <button 
-                        onClick={() => setOpenDropdown(openDropdown === item.label ? null : item.label)}
-                        className={cn(
-                            "flex items-center gap-3 px-4 py-2.5 rounded-lg border text-[13px] font-medium transition-all min-w-[140px] justify-between",
-                            item.value !== 'is any value' && item.value !== 'any value'
-                                ? "bg-primary/10 border-primary/20 text-primary/90 shadow-sm"
-                                : "bg-card border-border text-muted-foreground hover:bg-transparent",
-                            openDropdown === item.label && "border-primary/80 ring-2 ring-primary/10"
-                        )}
-                    >
-                        <span className="truncate max-w-[180px]">{item.value}</span>
-                        <div className="w-4 h-4 flex items-center justify-center flex-shrink-0">
-                            <div className={cn(
-                                "w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[4px] border-t-slate-500 transition-transform duration-200",
-                                openDropdown === item.label && "rotate-180"
-                            )} />
-                        </div>
-                    </button>
+        <div className="relative bg-card border-b border-border px-4 md:px-6 py-2.5 flex items-center gap-x-2.5 gap-y-2 shadow-2xs z-[200] overflow-x-auto custom-scrollbar">
+            {openDropdown && (
+                <div 
+                    className="fixed inset-0 z-[40]" 
+                    onClick={() => setOpenDropdown(null)} 
+                />
+            )}
+            {(filterItems || []).map((item) => {
+                const isDate = item.type === 'date';
+                return (
+                    <div key={item.label} className={cn("flex flex-col gap-1 relative shrink-0", openDropdown === item.label ? "z-[50]" : "z-[10]")}>
+                        <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap">{item.label}</span>
+                        <button 
+                            type="button"
+                            onClick={() => setOpenDropdown(openDropdown === item.label ? null : item.label)}
+                            className={cn(
+                                "flex items-center rounded-md border text-xs transition-all shadow-2xs cursor-pointer h-8",
+                                isDate
+                                    ? "bg-[#E5EDF7] hover:bg-[#D9E6F5] text-[#1E3A8A] border-[#CCDCEE] dark:bg-sky-950/40 dark:text-sky-200 dark:border-sky-800/60 px-2.5 font-medium justify-center min-w-[104px]"
+                                    : (item.value !== 'is any value' && item.value !== 'any value'
+                                        ? "bg-primary/10 border-primary/20 text-primary px-2.5 font-medium justify-between min-w-[116px]"
+                                        : "bg-card border-border text-foreground/80 hover:bg-muted/40 px-2.5 font-medium justify-between min-w-[116px]"),
+                                openDropdown === item.label && "ring-2 ring-primary/20 border-primary/80"
+                            )}
+                        >
+                            <span className="truncate max-w-[140px]">{item.value}</span>
+                            {!isDate && (
+                                <div className="w-4 h-4 flex items-center justify-center flex-shrink-0 ml-2">
+                                    <div className={cn(
+                                        "w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[4px] border-t-slate-500 transition-transform duration-200",
+                                        openDropdown === item.label && "rotate-180"
+                                    )} />
+                                </div>
+                            )}
+                        </button>
 
-                    <AnimatePresence>
-                        {openDropdown === item.label && item.type === 'date' && (
-                            <DatePickerDropdown 
-                                activePreset={
-                                    (item.label === 'Completion Date' || item.label === 'Date' || item.label === 'Available Date' || item.label === 'Meter Reading Date' || item.label === 'WO Date Completed' || item.label === 'Date Created') ? datePreset : 
-                                    item.label === 'Warranty Expiration Date' ? warrantyDateFilter :
-                                    'is any value'
-                                } 
-                                onSelect={(val) => {
-                                    if (item.label === 'Completion Date' || item.label === 'Date' || item.label === 'Available Date' || item.label === 'Meter Reading Date' || item.label === 'WO Date Completed' || item.label === 'Date Created') setDatePreset(val);
-                                    if (item.label === 'Warranty Expiration Date') setWarrantyDateFilter(val);
-                                    setOpenDropdown(null);
-                                }} 
-                            />
-                        )}
+                        <AnimatePresence>
+                            {openDropdown === item.label && isDate && (
+                                <DatePickerDropdown 
+                                    activePreset={
+                                        (item.label === 'Completed Date' || item.label === 'Completion Date' || item.label === 'Date' || item.label === 'Available Date' || item.label === 'Meter Reading Date' || item.label === 'WO Date Completed' || item.label === 'Date Created') ? datePreset : 
+                                        item.label === 'Warranty Expiration Date' ? warrantyDateFilter :
+                                        item.label === 'Due Date' ? getDateFilterLabel(dueDateFilters) :
+                                        'is any value'
+                                    } 
+                                    onSelect={(val) => {
+                                        if (item.label === 'Completed Date' || item.label === 'Completion Date' || item.label === 'Date' || item.label === 'Available Date' || item.label === 'Meter Reading Date' || item.label === 'WO Date Completed' || item.label === 'Date Created') {
+                                            setDatePreset(val);
+                                            setDateCompletedFilters?.(datePresetToFilter(val));
+                                        }
+                                        if (item.label === 'Warranty Expiration Date') setWarrantyDateFilter(val);
+                                        if (item.label === 'Due Date') setDueDateFilters?.(datePresetToFilter(val));
+                                        setOpenDropdown(null);
+                                    }} 
+                                    onReset={() => {
+                                        if (item.label === 'Completed Date' || item.label === 'Completion Date' || item.label === 'Date' || item.label === 'Available Date' || item.label === 'Meter Reading Date' || item.label === 'WO Date Completed' || item.label === 'Date Created') {
+                                            setDatePreset('Last 30 Days');
+                                            setDateCompletedFilters?.(datePresetToFilter('Last 30 Days'));
+                                        }
+                                        if (item.label === 'Warranty Expiration Date') setWarrantyDateFilter('any value');
+                                        if (item.label === 'Due Date') setDueDateFilters?.([]);
+                                        setOpenDropdown(null);
+                                    }}
+                                />
+                            )}
                         {openDropdown === item.label && item.type === 'dropdown' && (
                             <SimpleDropdown 
                                 options={item.options || []} 
@@ -787,7 +813,8 @@ export const FilterBar = ({
                         )}
                     </AnimatePresence>
                 </div>
-            ))}
+            );
+        })}
 
             <div className="flex-1 min-w-[20px] shrink-0" />
 

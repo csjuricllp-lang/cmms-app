@@ -1,12 +1,20 @@
-import { IsOptional, IsString, IsEnum, IsDateString, IsBoolean } from 'class-validator';
+import {
+  IsOptional,
+  IsString,
+  IsEnum,
+  IsDateString,
+  IsBoolean,
+  MaxLength,
+} from 'class-validator';
 import { Priority } from '@prisma/client';
 
 export class ApproveRequestDto {
   @IsOptional()
   @IsString()
+  @MaxLength(100)
   assignedToId?: string;
 
-  @IsEnum(Priority) // Medium Fix: Require strict priority matching
+  @IsEnum(Priority)
   @IsOptional()
   priority?: Priority;
 
@@ -20,14 +28,17 @@ export class ApproveRequestDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(100)
   assignedTeamId?: string;
 
   @IsOptional()
   @IsString()
+  @MaxLength(100)
   checklistId?: string;
 
   @IsOptional()
   @IsString()
+  @MaxLength(20)
   estimatedHours?: string;
 
   @IsOptional()

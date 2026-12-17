@@ -14,8 +14,10 @@ export class WebhookListener {
   @OnEvent('workorder.*')
   @OnEvent('asset.*')
   @OnEvent('part.*')
-  async handleEntityEvent(event: string, payload: any) {
-    const orgId = payload.organizationId;
+  async handleEntityEvent(eventOrPayload: any, maybePayload?: any) {
+    const payload = maybePayload || eventOrPayload;
+    const event = typeof eventOrPayload === 'string' ? eventOrPayload : (payload?.eventName || 'entity.event');
+    const orgId = payload?.organizationId;
     if (!orgId) return;
 
     // Find subscriptions for this event AND organization

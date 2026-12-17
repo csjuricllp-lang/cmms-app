@@ -14,8 +14,11 @@ import { AuthGuard } from '@nestjs/passport';
 import { PermissionsGuard } from '../auth/guards/permissions.guard';
 import { RequirePermissions } from '../auth/decorators/permissions.decorator';
 import { Permission } from '../auth/permissions/permission.enum';
+import { ModuleAccessGuard } from '../auth/guards/module-access.guard';
+import { RequireModule } from '../auth/decorators/require-module.decorator';
 
-@UseGuards(AuthGuard('jwt'), PermissionsGuard)
+@UseGuards(AuthGuard('jwt'), PermissionsGuard, ModuleAccessGuard)
+@RequireModule('checklists')
 @Controller('checklists')
 export class ChecklistsController {
   constructor(private readonly checklistsService: ChecklistsService) {}
@@ -29,7 +32,10 @@ export class ChecklistsController {
   @RequirePermissions(Permission.CREATE_CHECKLIST)
   @Post('generate')
   generateSmartChecklist(@Body() body: { prompt: string; assetId?: string }) {
-    return this.checklistsService.generateSmartChecklist(body.prompt, body.assetId);
+    return this.checklistsService.generateSmartChecklist(
+      body.prompt,
+      body.assetId,
+    );
   }
 
   @RequirePermissions(Permission.READ_CHECKLIST)
@@ -57,6 +63,12 @@ export class ChecklistsController {
     @Body() updateChecklistDto: UpdateChecklistDto,
   ) {
     return this.checklistsService.update(id, updateChecklistDto);
+  }
+
+  @RequirePermissions(Permission.DELETE_CHECKLIST)
+  @Post('bulk-delete')
+  bulkDelete(@Body('ids') ids: string[]) {
+    return this.checklistsService.bulkRemove(ids);
   }
 
   @RequirePermissions(Permission.DELETE_CHECKLIST)

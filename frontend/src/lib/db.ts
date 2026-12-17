@@ -6,6 +6,7 @@ export interface WorkOrderSync {
     title: string;
     description?: string;
     status: string;
+    progress?: string | null;
     priority: string;
     category?: string;
     asset?: string;
@@ -36,6 +37,7 @@ export interface WorkOrderSync {
     lotoAudit?: any;
     estimatedHours?: number;
     requiresSignature?: boolean;
+    signatureRequired?: boolean;
     purchaseOrderId?: string | null;
 
     // Advanced Enterprise Data
@@ -62,12 +64,19 @@ export interface WorkOrderSync {
     requestId?: string | null;
 }
 
+/** One work order action taken offline, replayed later by lib/offlineQueue. */
 export interface SyncQueue {
     id?: number;
-    entity: 'work-order' | 'request' | 'part' | 'reading';
-    action: 'CREATE' | 'UPDATE' | 'DELETE';
-    payload: any;
+    action: 'CREATE' | 'UPDATE';
+    owner: string; // user and organization who made the change
+    workOrderId: string; // temporary until an offline CREATE has been sent
+    method: 'post' | 'patch';
+    path: string; // after /work-orders/:id
+    body: any;
+    label: string;
     timestamp: number;
+    attempts?: number;
+    error?: string; // set when the server refused it
 }
 
 export interface MediaSync {
@@ -79,6 +88,9 @@ export interface MediaSync {
     fileName: string;
     fileType: string;
     timestamp: number;
+    owner?: string;
+    attempts?: number;
+    error?: string;
 }
 
 export class EliteDB extends Dexie {

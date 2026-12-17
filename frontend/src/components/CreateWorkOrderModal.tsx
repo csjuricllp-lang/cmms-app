@@ -6,10 +6,13 @@ import {
     FileText, ShieldCheck, Trash2, AlertCircle,
     Package, Info, Clock, ExternalLink,
     ShieldAlert, TrendingUp, Camera, ImageIcon, Upload, Paperclip, File,
-    Type, Box, Link as LinkIcon, FileSignature, Barcode, Gauge, CircleCheck, Edit3, GripVertical
+    Type, Box, Link as LinkIcon, FileSignature, Barcode, Gauge, CircleCheck, Edit3, GripVertical, QrCode,
+    User as UserIcon
 } from 'lucide-react';
 import { cn } from '../lib/utils';
-import { useAssets, useLocations, useUsers, useTeams, useChecklists, usePurchaseOrders, useLinkPoToWorkOrder, useParts } from '../hooks/useData';
+import { useAssets, useLocations, useUsers, useTeams, useChecklists, usePurchaseOrders, useLinkPoToWorkOrder, useParts, useWorkOrderTemplates, useCreateWorkOrderTemplate, useDeleteWorkOrderTemplate, useVendors, useCustomers } from '../hooks/useData';
+import { AssigneePicker, type AssigneeOption } from './AssigneePicker';
+import { getTechnicianShiftStatus } from '../utils/shiftUtils';
 import type { Asset, Location, User, Team, Checklist, PurchaseOrder } from '../types';
 import { useWorkOrders } from '../hooks/useWorkOrders';
 import { toast } from 'react-hot-toast';
@@ -18,6 +21,9 @@ import { PartInspector } from './PartInspector';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import { format } from 'date-fns';
+import { QRScannerModal } from './QRScannerModal';
+import { useSpecialTools } from '../hooks/useSpecialTools';
+import { SpecialToolsDropdown } from './SpecialToolsDropdown';
 
 interface CreateWorkOrderModalProps {
     isOpen: boolean;
@@ -28,12 +34,23 @@ interface CreateWorkOrderModalProps {
 
 export const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({ isOpen, onClose, defaultAssetId, defaultLocationId }) => {
     const { createWorkOrder, uploadFile: uploadWorkOrderFile } = useWorkOrders({ enabled: false });
-    const { data: assets = [] } = useAssets();
-    const { data: locations = [] } = useLocations();
-    const { data: users = [] } = useUsers();
-    const { data: teams = [] } = useTeams();
-    const { data: checklists = [] } = useChecklists();
-    const { data: purchaseOrders = [] } = usePurchaseOrders();
+    const createTemplate = useCreateWorkOrderTemplate();
+    const deleteTemplate = useDeleteWorkOrderTemplate();
+    const { data: workOrderTemplatesRes = [] } = useWorkOrderTemplates();
+    const workOrderTemplates = Array.isArray(workOrderTemplatesRes) ? workOrderTemplatesRes : (workOrderTemplatesRes as any)?.items || [];
+    const [templateSearch, setTemplateSearch] = useState('');
+    const { data: assetsRes = [] } = useAssets();
+    const assets = Array.isArray(assetsRes) ? assetsRes : (assetsRes as any)?.items || [];
+    const { data: locationsRes = [] } = useLocations();
+    const locations = Array.isArray(locationsRes) ? locationsRes : (locationsRes as any)?.items || [];
+    const { data: usersRes = [] } = useUsers();
+    const users = Array.isArray(usersRes) ? usersRes : (usersRes as any)?.items || [];
+    const { data: teamsRes = [] } = useTeams();
+    const teams = Array.isArray(teamsRes) ? teamsRes : (teamsRes as any)?.items || [];
+    const { data: checklistsRes = [] } = useChecklists();
+    const checklists = Array.isArray(checklistsRes) ? checklistsRes : (checklistsRes as any)?.items || [];
+    const { data: purchaseOrdersRes = [] } = usePurchaseOrders();
+    const purchaseOrders = Array.isArray(purchaseOrdersRes) ? purchaseOrdersRes : (purchaseOrdersRes as any)?.items || [];
     const linkPoToWorkOrder = useLinkPoToWorkOrder();
 
     // Fetch Work Order Configuration settings from the backend
@@ -55,6 +72,8 @@ export const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({ isOp
 
     // Form State
     const [activeTab, setActiveTab] = useState<'Create' | 'Templates'>('Create');
+    const [isTemplateMode, setIsTemplateMode] = useState(false);
+    const [templateName, setTemplateName] = useState('');
     const [activeSection, setActiveSection] = useState('details');
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
@@ -62,6 +81,42 @@ export const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({ isOp
     const [priority, setPriority] = useState('Medium');
     const [selectedAssetId, setSelectedAssetId] = useState<string | null>(defaultAssetId || null);
     const [selectedLocationId, setSelectedLocationId] = useState<string | null>(defaultLocationId || null);
+    const [isAssetScannerOpen, setIsAssetScannerOpen] = useState(false);
+
+    const handleScanAsset = async (scannedCode: string) => {
+        const cleanCode = scannedCode.trim();
+        if (!cleanCode) return;
+
+        // 1. Check local assets list
+        const localMatch = assetList.find((a: Asset) => 
+            (a.barCode && a.barCode.toLowerCase() === cleanCode.toLowerCase()) ||
+            (a.serialNumber && a.serialNumber.toLowerCase() === cleanCode.toLowerCase()) ||
+            a.id === cleanCode
+        );
+        if (localMatch) {
+            setSelectedAssetId(localMatch.id);
+            if (localMatch.locationId) {
+                setSelectedLocationId(localMatch.locationId);
+            }
+            toast.success(`Asset attached: ${localMatch.name}`);
+            return;
+        }
+
+        // 2. Query backend scan endpoint
+        try {
+            const res = await api.get(`/assets/scan/${encodeURIComponent(cleanCode)}`);
+            if (res.data?.id) {
+                setSelectedAssetId(res.data.id);
+                if (res.data.locationId) {
+                    setSelectedLocationId(res.data.locationId);
+                }
+                toast.success(`Asset attached: ${res.data.name}`);
+                return;
+            }
+        } catch {
+            toast.error(`No asset found with barcode: ${cleanCode}`);
+        }
+    };
 
     useEffect(() => {
         if (isOpen) {
@@ -74,24 +129,39 @@ export const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({ isOp
     const [dueDate, setDueDate] = useState('');
     const [duration, setDuration] = useState<number | ''>('');
     const [primaryAssigneeId, setPrimaryAssigneeId] = useState<string | null>(null);
+    const [selectedVendorId, setSelectedVendorId] = useState<string | null>(null);
+    const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
+    const [primaryAssigneeDisplay, setPrimaryAssigneeDisplay] = useState<AssigneeOption | null>(null);
     const [teamId, setTeamId] = useState<string | null>(null);
     const [additionalAssigneeIds, setAdditionalAssigneeIds] = useState<string[]>([]);
+    const [additionalAssignees, setAdditionalAssignees] = useState<AssigneeOption[]>([]);
     const [photos, setPhotos] = useState<File[]>([]);
     const [photoPreviews, setPhotoPreviews] = useState<string[]>([]);
     const photoInputRef = useRef<HTMLInputElement>(null);
     const [documents, setDocuments] = useState<File[]>([]);
     const documentInputRef = useRef<HTMLInputElement>(null);
-    const [signatureRequired, setSignatureRequired] = useState(false);
+    const [signatureRequired, setSignatureRequired] = useState(true);
     const [requiresLOTO, setRequiresLOTO] = useState(false);
     const [isDowntimeEvent, setIsDowntimeEvent] = useState(false);
     const [haltProduction, setHaltProduction] = useState(false);
+    const { tools: specialTools } = useSpecialTools();
+    const [selectedToolIds, setSelectedToolIds] = useState<string[]>([]);
     
-    // Auto-fill Location when an Asset is selected
+    // Auto-fill Location & LOTO Safety Requirement when an Asset is selected
     useEffect(() => {
         if (selectedAssetId && assets) {
-            const asset = assets.find(a => a.id === selectedAssetId);
-            if (asset && asset.locationId) {
+            const asset = assets.find(a => a.id === selectedAssetId) as any;
+            if (asset?.locationId) {
                 setSelectedLocationId(asset.locationId);
+            }
+            if (asset) {
+                const hasAssetLoto = Boolean(
+                    asset.requiresLOTO ||
+                    (Array.isArray(asset.specifications?.lotoChecklist) && asset.specifications.lotoChecklist.length > 0)
+                );
+                if (hasAssetLoto) {
+                    setRequiresLOTO(true);
+                }
             }
         }
     }, [selectedAssetId, assets]);
@@ -99,7 +169,8 @@ export const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({ isOp
     const [tasks, setTasks] = useState<any[]>([]);
     const [parts, setParts] = useState<any[]>([]);
     const [selectedPartForInspector, setSelectedPartForInspector] = useState<any | null>(null);
-    const { data: allParts = [] } = useParts();
+    const { data: allPartsRes = [] } = useParts();
+    const allParts = Array.isArray(allPartsRes) ? allPartsRes : (allPartsRes as any)?.items || [];
 
     const addPart = (part: any) => {
         if (parts.some(p => p.id === part.id)) return;
@@ -114,14 +185,82 @@ export const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({ isOp
         setParts(prev => prev.filter(p => p.id !== partId));
     };
 
+    const [activeAssetDropdownTaskId, setActiveAssetDropdownTaskId] = useState<string | null>(null);
+    const [activeUserDropdownTaskId, setActiveUserDropdownTaskId] = useState<string | null>(null);
+    const [activeTypeDropdownTaskId, setActiveTypeDropdownTaskId] = useState<string | null>(null);
+    const [taskAssetSearch, setTaskAssetSearch] = useState('');
+    const [taskUserSearch, setTaskUserSearch] = useState('');
+
+    const [editingInstructionTaskId, setEditingInstructionTaskId] = useState<string | null>(null);
+    const [instructionDraft, setInstructionDraft] = useState<{
+        description: string;
+        photos: string[];
+        urlTitle: string;
+        url: string;
+    }>({ description: '', photos: [], urlTitle: '', url: '' });
+    const instructionPhotoInputRef = useRef<HTMLInputElement>(null);
+
+    const handleInstructionPhotoUpload = (files: FileList | null) => {
+        if (!files) return;
+        const currentCount = instructionDraft.photos?.length || 0;
+        const remainingSlots = Math.max(0, 20 - currentCount);
+        const filesToProcess = Array.from(files).slice(0, remainingSlots);
+        filesToProcess.forEach(file => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                if (e.target?.result) {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const maxDim = 1200;
+                        let { width, height } = img;
+                        if (width > maxDim || height > maxDim) {
+                            if (width > height) {
+                                height = Math.round((height * maxDim) / width);
+                                width = maxDim;
+                            } else {
+                                width = Math.round((width * maxDim) / height);
+                                height = maxDim;
+                            }
+                        }
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        if (ctx) {
+                            ctx.drawImage(img, 0, 0, width, height);
+                            const compressed = canvas.toDataURL('image/jpeg', 0.8);
+                            setInstructionDraft(prev => ({
+                                ...prev,
+                                photos: [...prev.photos, compressed].slice(0, 20)
+                            }));
+                        } else {
+                            setInstructionDraft(prev => ({
+                                ...prev,
+                                photos: [...prev.photos, e.target?.result as string].slice(0, 20)
+                            }));
+                        }
+                    };
+                    img.src = e.target.result as string;
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+    };
+
     const addTask = () => {
         const id = Math.random().toString(36).substr(2, 9);
         setTasks(prev => [...prev, { 
             id, 
             text: '', 
-            type: 'Inspection', 
+            type: 'Status', 
             isRequired: false, 
-            isExpanded: false,
+            isExpanded: true,
+            assetId: null,
+            assignedToId: null,
+            instruction: '',
+            instructionPhotos: [],
+            instructionUrlTitle: '',
+            instructionUrl: '',
             requirements: { notes: false, photo: false, url: false, reading: false, signature: false, barcode: false }
         }]);
     };
@@ -180,13 +319,17 @@ export const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({ isOp
         setDueDate('');
         setDuration('');
         setPrimaryAssigneeId(null);
+        setSelectedVendorId(null);
+        setSelectedCustomerId(null);
+        setPrimaryAssigneeDisplay(null);
         setTeamId(null);
         setAdditionalAssigneeIds([]);
+        setAdditionalAssignees([]);
         setTasks([]);
         setPhotos([]);
         setPhotoPreviews([]);
         setDocuments([]);
-        setSignatureRequired(false);
+        setSignatureRequired(true);
         setRequiresLOTO(false);
         setIsDowntimeEvent(false);
         setHaltProduction(false);
@@ -324,25 +467,44 @@ export const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({ isOp
                 startDate: startDate ? new Date(startDate).toISOString() : undefined,
                 dueDate: dueDate ? new Date(dueDate).toISOString() : undefined,
                 estimatedHours: duration !== '' ? Number(duration) : 0,
-                assignedToId: primaryAssigneeId === 'unassigned' || !primaryAssigneeId ? undefined : primaryAssigneeId,
+                assignedToId: primaryAssigneeDisplay?.type === 'INTERNAL' 
+                    ? primaryAssigneeDisplay.id 
+                    : (primaryAssigneeId === 'unassigned' || !primaryAssigneeId ? undefined : primaryAssigneeId),
+                vendorId: primaryAssigneeDisplay?.type === 'PROVIDER' 
+                    ? primaryAssigneeDisplay.id 
+                    : (selectedVendorId || undefined),
                 assignedTeamId: teamId || undefined,
-                technicianIds: additionalAssigneeIds.length > 0 ? additionalAssigneeIds : undefined,
+                technicianIds: additionalAssignees.length > 0
+                    ? additionalAssignees.filter(a => a.type === 'INTERNAL').map(a => a.id)
+                    : (additionalAssigneeIds.length > 0 ? additionalAssigneeIds : undefined),
                 checklistId: selectedChecklistId || undefined,
                 signatureRequired,
                 requiresLOTO,
                 isDowntimeEvent,
                 haltProduction,
-                tasks: tasks.filter(t => t.text.trim() !== '').map(t => ({
-                    text: t.text,
-                    type: t.type,
+                tasks: tasks.map(t => ({
+                    text: (t.text || '').trim() || 'New Task',
+                    type: t.type || 'Status',
                     status: 'Todo',
-                    isRequired: t.isRequired,
+                    isRequired: !!t.isRequired,
+                    assetId: t.assetId || undefined,
+                    assignedToId: t.assignedToId || undefined,
+                    instruction: t.instruction || undefined,
+                    instructionPhotos: t.instructionPhotos?.length ? t.instructionPhotos : undefined,
+                    instructionUrlTitle: t.instructionUrlTitle || undefined,
+                    instructionUrl: t.instructionUrl || undefined,
                     requirements: t.requirements
                 })),
                 parts: parts.length > 0 ? parts.map(p => ({
                     id: p.id,
                     quantity: p.quantity
-                })) : undefined
+                })) : undefined,
+                customFields: selectedToolIds.length > 0
+                    ? {
+                        requiredToolIds: selectedToolIds,
+                        requiredTools: specialTools.filter(t => selectedToolIds.includes(t.id)),
+                    }
+                    : undefined,
             });
 
             // Upload photos after WO is created (requires a real ID)
@@ -368,7 +530,9 @@ export const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({ isOp
             }
 
             // Link selected Purchase Order to this WO
-            if (selectedPoId && createdWo?.id) {
+            if (selectedPoId && createdWo?.isNew) {
+                toast.error('The Purchase Order could not be linked while offline. Link it once the work order is sent.');
+            } else if (selectedPoId && createdWo?.id) {
                 try {
                     await linkPoToWorkOrder.mutateAsync({ poId: selectedPoId, workOrderId: createdWo.id });
                 } catch {
@@ -376,7 +540,9 @@ export const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({ isOp
                 }
             }
 
-            toast.success('Work Order Created Successfully');
+            toast.success(createdWo?.isNew
+                ? 'Work order saved on this device. It will be created when you are back online.'
+                : 'Work Order Created Successfully');
             resetForm();
             onClose();
         } catch (error: any) {
@@ -446,14 +612,14 @@ export const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({ isOp
                             <Plus className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                         </div>
                         <div>
-                            <h2 className="text-[16px] sm:text-[22px] font-black text-[#0F172A] tracking-tight leading-tight">Create Work Order</h2>
+                            <h2 className="text-[16px] sm:text-[22px] font-black text-[#0F172A] tracking-tight leading-tight">{isTemplateMode ? 'New Template' : 'Create Job Card'}</h2>
                             <p className="hidden sm:block text-[12px] text-primary font-black uppercase tracking-widest mt-0.5">Asset Intelligence & Management</p>
                         </div>
                     </div>
                     <div className="flex items-center gap-2 sm:gap-4">
                         <div className="flex bg-muted p-1 rounded-xl">
-                            <button onClick={() => setActiveTab('Create')} className={cn("px-3 sm:px-4 py-1.5 text-[11px] sm:text-[12px] font-bold rounded-lg transition-all", activeTab === 'Create' ? "bg-card text-primary shadow-sm" : "text-muted-foreground hover:text-foreground/90")}>Create</button>
-                            <button onClick={() => setActiveTab('Templates')} className={cn("px-3 sm:px-4 py-1.5 text-[11px] sm:text-[12px] font-bold rounded-lg transition-all", activeTab === 'Templates' ? "bg-card text-primary shadow-sm" : "text-muted-foreground hover:text-foreground/90")}>Templates</button>
+                            <button onClick={() => { setActiveTab('Create'); setIsTemplateMode(false); }} className={cn("px-3 sm:px-4 py-1.5 text-[11px] sm:text-[12px] font-bold rounded-lg transition-all", activeTab === 'Create' && !isTemplateMode ? "bg-card text-primary shadow-sm" : "text-muted-foreground hover:text-foreground/90")}>Create</button>
+                            <button onClick={() => { setActiveTab('Templates'); setIsTemplateMode(false); }} className={cn("px-3 sm:px-4 py-1.5 text-[11px] sm:text-[12px] font-bold rounded-lg transition-all", activeTab === 'Templates' || isTemplateMode ? "bg-card text-primary shadow-sm" : "text-muted-foreground hover:text-foreground/90")}>Templates {isTemplateMode && <span className="text-[9px] font-black bg-primary/10 text-primary px-1.5 py-0.5 rounded-full ml-1">New</span>}</button>
                         </div>
                         <button onClick={onClose} className="p-2 hover:bg-muted rounded-full transition-colors text-slate-400">
                             <X className="w-5 h-5" />
@@ -532,7 +698,7 @@ export const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({ isOp
                                     <div className="bg-card p-4 sm:p-8 rounded-[16px] sm:rounded-[24px] border border-border shadow-sm space-y-4 sm:space-y-6">
                                         <div className="space-y-2">
                                             <label className="text-[13px] font-black text-slate-950 uppercase tracking-tight flex items-center gap-2">
-                                                Work Order Title <span className="text-red-500">*</span>
+                                                Job <span className="text-red-500">*</span>
                                                 {title && <Check className="w-4 h-4 text-emerald-500" />}
                                             </label>
                                             <input
@@ -709,7 +875,18 @@ export const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({ isOp
                                     <div className="bg-card p-4 sm:p-8 rounded-[16px] sm:rounded-[24px] border border-border shadow-sm space-y-4 sm:space-y-6">
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                                             <div className="space-y-2 relative">
-                                                <label className="text-[13px] font-black text-slate-950 uppercase tracking-tight">Asset</label>
+                                                <div className="flex items-center justify-between">
+                                                    <label className="text-[13px] font-black text-slate-950 uppercase tracking-tight">Asset</label>
+                                                    <button 
+                                                        type="button"
+                                                        onClick={() => setIsAssetScannerOpen(true)}
+                                                        className="flex items-center gap-1.5 text-[12px] font-bold text-primary hover:text-primary/80 transition-colors cursor-pointer"
+                                                        title="Scan machine barcode/QR to auto-fill"
+                                                    >
+                                                        <QrCode className="w-3.5 h-3.5" />
+                                                        <span>Scan Machine</span>
+                                                    </button>
+                                                </div>
                                                 <button onClick={() => toggleDropdown('asset')} className="w-full flex items-center justify-between px-5 py-4 bg-card border-2 border-slate-400 rounded-2xl hover:border-slate-500 transition-all">
                                                     <div className="flex items-center gap-3">
                                                         <div className="w-8 h-8 rounded-lg bg-card border border-slate-100 flex items-center justify-center shadow-sm">
@@ -834,33 +1011,105 @@ export const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({ isOp
                                     <div className="bg-card p-4 sm:p-8 rounded-[16px] sm:rounded-[24px] border border-border shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8">
                                         <div className="space-y-2 relative">
                                             <label className="text-[13px] font-black text-slate-950 uppercase tracking-tight">Lead Technician</label>
-                                            <button onClick={() => toggleDropdown('assignee')} className="w-full flex items-center justify-between px-5 py-4 bg-card border-2 border-slate-400 rounded-2xl hover:border-slate-500 transition-all">
-                                                <div className="flex items-center gap-3">
-                                                    <div className="w-8 h-8 rounded-full bg-primary/10 text-primary border border-primary/20 flex items-center justify-center">
-                                                        <Users className="w-4 h-4 transition-transform group-hover:scale-110" />
+                                            <button 
+                                                type="button"
+                                                onClick={() => toggleDropdown('assignee')} 
+                                                className="w-full flex items-center justify-between px-5 py-4 bg-card border-2 border-slate-400 rounded-2xl hover:border-slate-500 transition-all text-left"
+                                            >
+                                                <div className="flex items-center gap-3 min-w-0">
+                                                    {primaryAssigneeDisplay ? (
+                                                        <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-black text-white shrink-0 shadow-sm", primaryAssigneeDisplay.avatarColor)}>
+                                                            {primaryAssigneeDisplay.avatarLetter}
+                                                        </div>
+                                                    ) : (
+                                                        <div className="w-8 h-8 rounded-full bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
+                                                            <Users className="w-4 h-4 transition-transform group-hover:scale-110" />
+                                                        </div>
+                                                    )}
+                                                    <div className="flex items-center gap-2 truncate">
+                                                        <span className={cn("text-[14px] font-bold truncate", primaryAssigneeDisplay ? "text-foreground" : "text-slate-400")}>
+                                                            {primaryAssigneeDisplay ? primaryAssigneeDisplay.name : (userList.find((u: any) => u.id === primaryAssigneeId || u.userOrgId === primaryAssigneeId)?.name || "Assign Member")}
+                                                        </span>
+                                                        {primaryAssigneeDisplay?.type === 'PROVIDER' && (
+                                                            <span className="px-2 py-0.5 bg-blue-50 text-blue-700 rounded-full text-[11px] font-semibold shrink-0">
+                                                                Provider
+                                                            </span>
+                                                        )}
+                                                        {primaryAssigneeDisplay?.type === 'CUSTOMER' && (
+                                                            <span className="px-2 py-0.5 bg-rose-50 text-rose-700 rounded-full text-[11px] font-semibold shrink-0">
+                                                                Customer
+                                                            </span>
+                                                        )}
+                                                        {primaryAssigneeDisplay?.type === 'INTERNAL' && primaryAssigneeDisplay.roleOrCompany && (
+                                                            <span className="px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full text-[11px] font-medium shrink-0">
+                                                                {primaryAssigneeDisplay.roleOrCompany}
+                                                            </span>
+                                                        )}
                                                     </div>
-                                                    <span className={cn("text-[14px] font-bold", primaryAssigneeId ? "text-foreground" : "text-slate-400")}>
-                                                        {userList.find((u: any) => u.id === primaryAssigneeId || u.userOrgId === primaryAssigneeId)?.name || "Assign Member"}
-                                                    </span>
                                                 </div>
-                                                <ChevronDown className="w-4 h-4 text-slate-400" />
+                                                <ChevronDown className={cn("w-4 h-4 text-slate-400 flex-shrink-0 transition-transform", dropdowns.assignee && "rotate-180")} />
                                             </button>
-                                            {dropdowns.assignee && (
-                                                <div className="absolute top-full left-0 right-0 mt-2 popover-solid rounded-2xl shadow-2xl z-[50] py-2 max-h-64 overflow-y-auto custom-scrollbar">
-                                                    <button onClick={() => { setPrimaryAssigneeId('unassigned'); toggleDropdown('assignee'); }} className="w-full text-left px-5 py-3 hover:bg-muted/50 flex items-center gap-3 transition-all border-b border-slate-50">
-                                                        <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-[12px] font-bold shadow-sm">U</div>
-                                                        <span className="text-[14px] font-bold text-slate-600">Unassigned</span>
-                                                        {primaryAssigneeId === 'unassigned' && <Check className="w-4 h-4 text-primary ml-auto" />}
-                                                    </button>
-                                                    {userList.map((u: User) => (
-                                                        <button key={u.userOrgId || u.id} onClick={() => { setPrimaryAssigneeId(u.userOrgId || u.id); toggleDropdown('assignee'); }} className="w-full text-left px-5 py-3 hover:bg-muted/50 flex items-center gap-3 transition-all">
-                                                            <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center text-[12px] font-bold shadow-sm">{u.name[0]}</div>
-                                                            <span className="text-[14px] font-bold text-slate-600">{u.name}</span>
-                                                            {(primaryAssigneeId === u.id || primaryAssigneeId === u.userOrgId) && <Check className="w-4 h-4 text-primary ml-auto" />}
-                                                        </button>
-                                                    ))}
-                                                </div>
-                                            )}
+                                            <AssigneePicker
+                                                isOpen={dropdowns.assignee}
+                                                onClose={() => toggleDropdown('assignee')}
+                                                isMulti={false}
+                                                targetDate={dueDate || null}
+                                                selectedId={primaryAssigneeDisplay?.id || primaryAssigneeId}
+                                                onSelectSingle={(opt) => {
+                                                    setPrimaryAssigneeDisplay(opt);
+                                                    if (opt?.type === 'INTERNAL') {
+                                                        setPrimaryAssigneeId(opt.id);
+                                                        setSelectedVendorId(null);
+                                                        setSelectedCustomerId(null);
+                                                    } else if (opt?.type === 'PROVIDER') {
+                                                        setPrimaryAssigneeId(null);
+                                                        setSelectedVendorId(opt.id);
+                                                        setSelectedCustomerId(null);
+                                                    } else if (opt?.type === 'CUSTOMER') {
+                                                        setPrimaryAssigneeId(null);
+                                                        setSelectedVendorId(null);
+                                                        setSelectedCustomerId(opt.id);
+                                                    } else {
+                                                        setPrimaryAssigneeId('unassigned');
+                                                        setSelectedVendorId(null);
+                                                        setSelectedCustomerId(null);
+                                                    }
+                                                }}
+                                            />
+
+                                            {/* Context-Aware Shift Availability Alert (Informative & Non-Blocking) */}
+                                            {primaryAssigneeDisplay?.type === 'INTERNAL' && (() => {
+                                                const shiftInfo = getTechnicianShiftStatus(primaryAssigneeDisplay.raw, dueDate || null);
+                                                if (!shiftInfo.hasShift) return null;
+
+                                                if (!shiftInfo.isOnShift) {
+                                                    return (
+                                                        <div className="mt-2.5 p-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200 animate-in fade-in duration-200">
+                                                            <Clock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                                                            <div className="flex-1 min-w-0">
+                                                                <div className="font-bold flex items-center gap-1.5 text-amber-800 dark:text-amber-300">
+                                                                    <span>Off-Shift Assignment</span>
+                                                                    <span className="text-[10px] bg-amber-500/20 px-2 py-0.5 rounded-full font-black uppercase">Overtime / Call-Out</span>
+                                                                </div>
+                                                                <p className="text-[11px] text-amber-800/80 dark:text-amber-300/80 mt-0.5 leading-relaxed">
+                                                                    {primaryAssigneeDisplay.name}&apos;s scheduled shift is <strong>{shiftInfo.shiftTime}</strong> ({shiftInfo.shiftName}). 
+                                                                    {dueDate ? ` Scheduled time (${new Date(dueDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}) falls outside regular shift hours.` : ' Technician is currently off-duty.'} You may proceed with dispatch.
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                }
+
+                                                return (
+                                                    <div className="mt-2 p-2 px-3 bg-emerald-500/10 border border-emerald-500/25 rounded-xl flex items-center gap-2 text-xs text-emerald-800 dark:text-emerald-300 animate-in fade-in duration-200">
+                                                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                                                        <span className="font-bold">{primaryAssigneeDisplay.name}</span>
+                                                        <span className="text-[11px] text-emerald-700/80 dark:text-emerald-300/80">
+                                                            is on-duty ({shiftInfo.shiftName} • {shiftInfo.shiftTime})
+                                                        </span>
+                                                    </div>
+                                                );
+                                            })()}
                                         </div>
                                         <div className="space-y-2 relative">
                                             <label className="text-[13px] font-black text-slate-950 uppercase tracking-tight">Maintenance Team</label>
@@ -889,53 +1138,64 @@ export const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({ isOp
                                         {/* Additional Assignees */}
                                         <div className="col-span-2 space-y-2 relative">
                                             <label className="text-[13px] font-black text-slate-950 uppercase tracking-tight">Additional Assignee(s)</label>
-                                            <button onClick={() => toggleDropdown('additionalAssignee')} className="w-full flex items-center justify-between px-5 py-4 bg-card border-2 border-slate-400 rounded-2xl hover:border-slate-500 transition-all">
+                                            <button 
+                                                type="button"
+                                                onClick={() => toggleDropdown('additionalAssignee')} 
+                                                className="w-full flex items-center justify-between px-5 py-4 bg-card border-2 border-slate-400 rounded-2xl hover:border-slate-500 transition-all text-left"
+                                            >
                                                 <div className="flex items-center gap-2 flex-wrap">
-                                                    {additionalAssigneeIds.length === 0 ? (
-                                                        <span className="text-[14px] font-bold text-slate-400">Select additional technicians...</span>
+                                                    {additionalAssignees.length === 0 && additionalAssigneeIds.length === 0 ? (
+                                                        <span className="text-[14px] font-bold text-slate-400">Select additional technicians, providers, or customers...</span>
                                                     ) : (
-                                                        additionalAssigneeIds.map(id => {
-                                                            const u = userList.find((u: any) => u.id === id || u.userOrgId === id);
-                                                            return u ? (
-                                                                <span key={id} className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/10 text-primary rounded-lg text-[12px] font-black">
-                                                                    <span className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center text-[10px] font-black">{u.name[0]}</span>
-                                                                    {u.name}
-                                                                    <button onClick={(e) => { e.stopPropagation(); setAdditionalAssigneeIds(prev => prev.filter(pid => pid !== id)); }} className="ml-0.5 hover:text-red-500 transition-colors">
-                                                                        <X className="w-3 h-3" />
-                                                                    </button>
+                                                        additionalAssignees.map(opt => (
+                                                            <span key={opt.id} className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 border border-slate-200/80 text-slate-800 rounded-lg text-[12px] font-black">
+                                                                <span className={cn("w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black text-white", opt.avatarColor)}>
+                                                                    {opt.avatarLetter}
                                                                 </span>
-                                                            ) : null;
-                                                        })
+                                                                {opt.name}
+                                                                {opt.type === 'PROVIDER' && (
+                                                                    <span className="text-[10px] text-blue-600 font-bold ml-0.5">· Provider</span>
+                                                                )}
+                                                                {opt.type === 'CUSTOMER' && (
+                                                                    <span className="text-[10px] text-rose-600 font-bold ml-0.5">· Customer</span>
+                                                                )}
+                                                                <button 
+                                                                    type="button"
+                                                                    onClick={(e) => { 
+                                                                        e.stopPropagation(); 
+                                                                        setAdditionalAssignees(prev => prev.filter(p => p.id !== opt.id)); 
+                                                                        setAdditionalAssigneeIds(prev => prev.filter(id => id !== opt.id));
+                                                                    }} 
+                                                                    className="ml-1 hover:text-red-500 transition-colors"
+                                                                >
+                                                                    <X className="w-3 h-3" />
+                                                                </button>
+                                                            </span>
+                                                        ))
                                                     )}
                                                 </div>
                                                 <ChevronDown className={cn("w-4 h-4 text-slate-400 flex-shrink-0 transition-transform", dropdowns.additionalAssignee && "rotate-180")} />
                                             </button>
-                                            {dropdowns.additionalAssignee && (
-                                                <div className="absolute top-full left-0 right-0 mt-2 popover-solid rounded-2xl shadow-2xl z-[50] py-2 max-h-64 overflow-y-auto custom-scrollbar">
-                                                    {userList
-                                                        .filter((u: any) => u.id !== primaryAssigneeId && u.userOrgId !== primaryAssigneeId)
-                                                        .map((u: User) => {
-                                                            const uid = u.userOrgId || u.id;
-                                                            const isSelected = additionalAssigneeIds.includes(uid);
-                                                            return (
-                                                                <button
-                                                                    key={uid}
-                                                                    onClick={() => {
-                                                                        setAdditionalAssigneeIds(prev =>
-                                                                            isSelected ? prev.filter(id => id !== uid) : [...prev, uid]
-                                                                        );
-                                                                    }}
-                                                                    className="w-full text-left px-5 py-3 hover:bg-muted/50 flex items-center gap-3 transition-all"
-                                                                >
-                                                                    <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-bold shadow-sm", isSelected ? "bg-primary text-white" : "bg-primary/10 text-primary")}>{u.name[0]}</div>
-                                                                    <span className="text-[14px] font-bold text-slate-600 flex-1">{u.name}</span>
-                                                                    {isSelected && <Check className="w-4 h-4 text-primary" />}
-                                                                </button>
-                                                            );
-                                                        })
-                                                    }
-                                                </div>
-                                            )}
+                                            <AssigneePicker
+                                                isOpen={dropdowns.additionalAssignee}
+                                                onClose={() => toggleDropdown('additionalAssignee')}
+                                                isMulti={true}
+                                                targetDate={dueDate || null}
+                                                selectedIds={additionalAssignees.map(a => a.id)}
+                                                excludeId={primaryAssigneeDisplay?.id || primaryAssigneeId}
+                                                onToggleMulti={(opt) => {
+                                                    setAdditionalAssignees(prev => {
+                                                        const exists = prev.some(p => p.id === opt.id);
+                                                        if (exists) {
+                                                            setAdditionalAssigneeIds(ids => ids.filter(id => id !== opt.id));
+                                                            return prev.filter(p => p.id !== opt.id);
+                                                        } else {
+                                                            setAdditionalAssigneeIds(ids => [...ids, opt.id]);
+                                                            return [...prev, opt];
+                                                        }
+                                                    });
+                                                }}
+                                            />
                                         </div>
                                     </div>
                                 </section>
@@ -1020,143 +1280,400 @@ export const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({ isOp
                                             );
                                         })()}
 
-                                        <Reorder.Group axis="y" values={tasks} onReorder={setTasks} className="space-y-6">
+                                        <Reorder.Group axis="y" values={tasks} onReorder={setTasks} className="space-y-4">
                                             {tasks.map((task) => (
                                                 <Reorder.Item key={task.id} value={task} className="relative group/task">
-                                                    <div className="p-8 pb-10 bg-card border border-border rounded-[32px] space-y-8 relative overflow-hidden hover:border-primary/30 transition-all shadow-sm">
-                                                        <div className="flex items-start gap-4">
-                                                            {/* Grip Handle */}
-                                                            <div className="mt-4 text-slate-400 cursor-grab active:cursor-grabbing hover:bg-muted/50 p-2 rounded-xl transition-all">
-                                                                <GripVertical className="w-5 h-5" />
-                                                            </div>
-                                                            <div className="flex-1 space-y-4">
-                                                                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-                                                                <div className="flex-1 relative group/input">
-                                                                    <input 
-                                                                        className="w-full px-6 py-4 bg-muted/50 border-2 border-slate-300 rounded-[22px] text-[15px] font-black text-slate-800 focus:bg-card focus:border-primary outline-none transition-all placeholder:text-slate-300 placeholder:italic pr-12"
-                                                                        placeholder="Describe the specialized task..."
-                                                                        value={task.text}
-                                                                        onChange={(e) => updateTask(task.id, { text: e.target.value })}
-                                                                    />
-                                                                    <div className="absolute right-4 top-1/2 -translate-y-1/2 opacity-30 group-focus-within/input:opacity-100 transition-opacity">
-                                                                        <CircleCheck className="w-5 h-5 text-primary" />
-                                                                    </div>
-                                                                </div>
-                                                                
-                                                                <div className="relative group/type">
-                                                                    <select 
-                                                                        className="appearance-none px-8 py-4 bg-card border-2 border-slate-300 rounded-[22px] text-[15px] font-black text-foreground/90 outline-none focus:border-primary transition-all cursor-pointer pr-12"
-                                                                        value={task.type}
-                                                                        onChange={(e) => updateTask(task.id, { type: e.target.value })}
+                                                    <div className="flex items-start gap-3">
+                                                        {/* Drag Grip Handle on left */}
+                                                        <div className="mt-4 text-slate-400 hover:text-slate-600 cursor-grab active:cursor-grabbing p-1 transition-colors shrink-0">
+                                                            <GripVertical className="w-5 h-5 text-slate-400" />
+                                                        </div>
+
+                                                        {/* Card Container */}
+                                                        <div className="flex-1 bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4 hover:border-slate-300 transition-all">
+                                                            {/* Top Row: Task input + Type dropdown + Trash */}
+                                                            <div className="flex items-center gap-3">
+                                                                <input 
+                                                                    type="text"
+                                                                    placeholder="New Task"
+                                                                    value={task.text}
+                                                                    onChange={(e) => updateTask(task.id, { text: e.target.value })}
+                                                                    className="flex-1 px-4 py-2.5 bg-white border border-slate-300 rounded-lg text-[14px] font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+                                                                />
+
+                                                                {/* Status / Type Selector */}
+                                                                <div className="relative">
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={(e) => {
+                                                                            e.stopPropagation();
+                                                                            setActiveTypeDropdownTaskId(activeTypeDropdownTaskId === task.id ? null : task.id);
+                                                                        }}
+                                                                        className="flex items-center gap-2 px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-[14px] font-medium text-slate-700 hover:border-slate-400 hover:bg-slate-50/50 transition-all cursor-pointer min-w-[110px] justify-between"
                                                                     >
-                                                                        <option>Inspection</option>
-                                                                        <option>Number</option>
-                                                                        <option>Status</option>
-                                                                        <option>Text</option>
-                                                                        <option>Part</option>
-                                                                    </select>
-                                                                    <ChevronDown className="absolute right-5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none group-focus-within/type:rotate-180 transition-transform" />
+                                                                        <span>{task.type || 'Status'}</span>
+                                                                        <ChevronDown className="w-4 h-4 text-slate-400" />
+                                                                    </button>
+
+                                                                    {activeTypeDropdownTaskId === task.id && (
+                                                                        <>
+                                                                            <div className="fixed inset-0 z-[100]" onClick={() => setActiveTypeDropdownTaskId(null)} />
+                                                                            <div className="absolute right-0 top-full mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-[110] animate-in fade-in zoom-in-95 duration-150">
+                                                                                {[
+                                                                                    'Status',
+                                                                                    'Text',
+                                                                                    'Number',
+                                                                                    'Meter',
+                                                                                    'Inspection',
+                                                                                    'Multiple Choice',
+                                                                                    'Signature',
+                                                                                    'Checkbox',
+                                                                                    'Warning',
+                                                                                    'Multiselect'
+                                                                                ].map((type) => (
+                                                                                    <button
+                                                                                        key={type}
+                                                                                        type="button"
+                                                                                        onClick={() => {
+                                                                                            updateTask(task.id, { type });
+                                                                                            setActiveTypeDropdownTaskId(null);
+                                                                                        }}
+                                                                                        className={cn(
+                                                                                            "w-full flex items-center justify-between px-4 py-2.5 text-[14px] transition-colors text-left",
+                                                                                            (task.type || 'Status') === type
+                                                                                                ? "text-slate-900 font-medium"
+                                                                                                : "text-slate-800 hover:bg-slate-50"
+                                                                                        )}
+                                                                                    >
+                                                                                        <span>{type}</span>
+                                                                                        {(task.type || 'Status') === type && (
+                                                                                            <Check className="w-4 h-4 text-blue-600 stroke-[2.5]" />
+                                                                                        )}
+                                                                                    </button>
+                                                                                ))}
+                                                                            </div>
+                                                                        </>
+                                                                    )}
                                                                 </div>
 
-                                                                <button onClick={() => removeTask(task.id)} className="p-3 text-red-500 hover:bg-red-50 rounded-xl transition-all">
+                                                                {/* Trash Button */}
+                                                                <button 
+                                                                    type="button"
+                                                                    onClick={() => removeTask(task.id)}
+                                                                    className="p-2 text-rose-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors shrink-0"
+                                                                    title="Delete task"
+                                                                >
                                                                     <Trash2 className="w-5 h-5" />
                                                                 </button>
                                                             </div>
 
-                                                            {/* Action Row */}
-                                                            <div className="flex items-center justify-between">
-                                                                <div className="flex items-center gap-4">
-                                                                    <button className="flex items-center gap-2 px-5 py-2.5 bg-card text-primary rounded-[14px] text-[12px] font-[900] uppercase tracking-wider hover:bg-blue-50 transition-all border-2 border-blue-100 shadow-sm">
-                                                                        <Box className="w-4 h-4" />
-                                                                        ADD ASSET
-                                                                    </button>
-                                                                    
-                                                                    <div className="flex items-center gap-2 px-3.5 py-1.5 bg-card rounded-full border-2 border-slate-100 shadow-sm">
-                                                                        <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-[12px] font-black text-slate-600">
-                                                                            {primaryAssigneeId ? users.find(u => u.id === primaryAssigneeId)?.name?.[0] : 'J'}
+                                                            {/* Second Row: Add asset | Add user | Instructions ... Required Toggle */}
+                                                            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                                                                <div className="flex items-center gap-3">
+                                                                    {/* Add Asset Button / Tag */}
+                                                                    {task.assetId ? (
+                                                                        <div className="flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-700 rounded-md text-[13px] font-medium border border-blue-200">
+                                                                            <Box className="w-3.5 h-3.5 text-blue-600" />
+                                                                            <span className="max-w-[150px] truncate">{assetList.find((a: any) => a.id === task.assetId)?.name || 'Asset'}</span>
+                                                                            <button
+                                                                                type="button"
+                                                                                onClick={() => updateTask(task.id, { assetId: null })}
+                                                                                className="p-0.5 hover:bg-blue-200/60 rounded text-blue-500 hover:text-blue-800"
+                                                                            >
+                                                                                <X className="w-3.5 h-3.5" />
+                                                                            </button>
                                                                         </div>
-                                                                        <span className="text-[13px] font-black text-muted-foreground pr-2">{primaryAssigneeId ? users.find(u => u.id === primaryAssigneeId)?.name : 'jason daniel'}</span>
-                                                                        <button className="p-1 text-primary hover:bg-blue-50 rounded-lg transition-all">
-                                                                            <Edit3 className="w-4 h-4" />
-                                                                        </button>
-                                                                    </div>
+                                                                    ) : (
+                                                                        <div className="relative">
+                                                                            <button
+                                                                                type="button"
+                                                                                onClick={(e) => {
+                                                                                    e.stopPropagation();
+                                                                                    setActiveAssetDropdownTaskId(activeAssetDropdownTaskId === task.id ? null : task.id);
+                                                                                }}
+                                                                                className="flex items-center gap-1.5 text-blue-600 hover:text-blue-700 text-[13px] font-medium py-1 px-1 rounded transition-colors"
+                                                                            >
+                                                                                <Box className="w-4 h-4 text-blue-600" />
+                                                                                <span>Add asset</span>
+                                                                            </button>
 
-                                                                    <button className="flex items-center gap-2 px-5 py-2.5 bg-card text-primary rounded-[14px] text-[12px] font-[900] uppercase tracking-wider hover:bg-blue-50 transition-all border-2 border-blue-100 shadow-sm">
-                                                                        <Wrench className="w-4 h-4" />
-                                                                        INSTRUCTIONS
+                                                                            {activeAssetDropdownTaskId === task.id && (
+                                                                                <>
+                                                                                    <div className="fixed inset-0 z-[100]" onClick={() => setActiveAssetDropdownTaskId(null)} />
+                                                                                    <div className="absolute left-0 top-full mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-xl py-2 z-[110] animate-in fade-in zoom-in-95 duration-150">
+                                                                                        <div className="px-3 pb-2 border-b border-slate-100">
+                                                                                            <div className="relative">
+                                                                                                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                                                                                                <input
+                                                                                                    type="text"
+                                                                                                    placeholder="Search asset..."
+                                                                                                    value={taskAssetSearch}
+                                                                                                    onChange={(e) => setTaskAssetSearch(e.target.value)}
+                                                                                                    className="w-full pl-8 pr-3 py-1.5 text-[12px] bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-blue-500"
+                                                                                                    autoFocus
+                                                                                                />
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div className="max-h-52 overflow-y-auto">
+                                                                                            {assetList
+                                                                                                .filter((a: any) => a.name.toLowerCase().includes(taskAssetSearch.toLowerCase()))
+                                                                                                .map((a: any) => (
+                                                                                                    <button
+                                                                                                        key={a.id}
+                                                                                                        type="button"
+                                                                                                        onClick={() => {
+                                                                                                            updateTask(task.id, { assetId: a.id });
+                                                                                                            setActiveAssetDropdownTaskId(null);
+                                                                                                            setTaskAssetSearch('');
+                                                                                                        }}
+                                                                                                        className="w-full text-left px-3 py-2 text-[13px] hover:bg-blue-50 hover:text-blue-700 flex items-center gap-2 transition-colors"
+                                                                                                    >
+                                                                                                        <Box className="w-3.5 h-3.5 text-slate-400" />
+                                                                                                        <span className="truncate">{a.name}</span>
+                                                                                                    </button>
+                                                                                                ))}
+                                                                                            {assetList.length === 0 && (
+                                                                                                <p className="px-3 py-4 text-[12px] text-slate-400 text-center">No assets found</p>
+                                                                                            )}
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </>
+                                                                            )}
+                                                                        </div>
+                                                                    )}
+
+                                                                    <div className="h-4 w-px bg-slate-200" />
+
+                                                                    {/* Add User Button / Tag */}
+                                                                    {task.assignedToId ? (
+                                                                        <div className="flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-700 rounded-md text-[13px] font-medium border border-blue-200">
+                                                                            <UserIcon className="w-3.5 h-3.5 text-blue-600" />
+                                                                            <span className="max-w-[150px] truncate">{userList.find((u: any) => u.id === task.assignedToId)?.name || 'User'}</span>
+                                                                            <button
+                                                                                type="button"
+                                                                                onClick={() => updateTask(task.id, { assignedToId: null })}
+                                                                                className="p-0.5 hover:bg-blue-200/60 rounded text-blue-500 hover:text-blue-800"
+                                                                            >
+                                                                                <X className="w-3.5 h-3.5" />
+                                                                            </button>
+                                                                        </div>
+                                                                    ) : (
+                                                                        <div className="relative">
+                                                                            <button
+                                                                                type="button"
+                                                                                onClick={(e) => {
+                                                                                    e.stopPropagation();
+                                                                                    setActiveUserDropdownTaskId(activeUserDropdownTaskId === task.id ? null : task.id);
+                                                                                }}
+                                                                                className="flex items-center gap-1.5 text-blue-600 hover:text-blue-700 text-[13px] font-medium py-1 px-1 rounded transition-colors"
+                                                                            >
+                                                                                <UserIcon className="w-4 h-4 text-blue-600" />
+                                                                                <span>Add user</span>
+                                                                            </button>
+
+                                                                            {activeUserDropdownTaskId === task.id && (
+                                                                                <>
+                                                                                    <div className="fixed inset-0 z-[100]" onClick={() => setActiveUserDropdownTaskId(null)} />
+                                                                                    <div className="absolute left-0 top-full mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-xl py-2 z-[110] animate-in fade-in zoom-in-95 duration-150">
+                                                                                        <div className="px-3 pb-2 border-b border-slate-100">
+                                                                                            <div className="relative">
+                                                                                                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                                                                                                <input
+                                                                                                    type="text"
+                                                                                                    placeholder="Search user..."
+                                                                                                    value={taskUserSearch}
+                                                                                                    onChange={(e) => setTaskUserSearch(e.target.value)}
+                                                                                                    className="w-full pl-8 pr-3 py-1.5 text-[12px] bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-blue-500"
+                                                                                                    autoFocus
+                                                                                                />
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div className="max-h-52 overflow-y-auto">
+                                                                                            {userList
+                                                                                                .filter((u: any) => (u.name || u.email || '').toLowerCase().includes(taskUserSearch.toLowerCase()))
+                                                                                                .map((u: any) => (
+                                                                                                    <button
+                                                                                                        key={u.id}
+                                                                                                        type="button"
+                                                                                                        onClick={() => {
+                                                                                                            updateTask(task.id, { assignedToId: u.id });
+                                                                                                            setActiveUserDropdownTaskId(null);
+                                                                                                            setTaskUserSearch('');
+                                                                                                        }}
+                                                                                                        className="w-full text-left px-3 py-2 text-[13px] hover:bg-blue-50 hover:text-blue-700 flex items-center gap-2 transition-colors"
+                                                                                                    >
+                                                                                                        <div className="w-5 h-5 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-[10px] font-bold">
+                                                                                                            {(u.name || u.email || '?')[0].toUpperCase()}
+                                                                                                        </div>
+                                                                                                        <span className="truncate">{u.name || u.email}</span>
+                                                                                                    </button>
+                                                                                                ))}
+                                                                                            {userList.length === 0 && (
+                                                                                                <p className="px-3 py-4 text-[12px] text-slate-400 text-center">No users found</p>
+                                                                                            )}
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </>
+                                                                            )}
+                                                                        </div>
+                                                                    )}
+
+                                                                    <div className="h-4 w-px bg-slate-200" />
+
+                                                                    {/* Instructions Button */}
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => {
+                                                                            setEditingInstructionTaskId(task.id);
+                                                                            setInstructionDraft({
+                                                                                description: task.instruction || '',
+                                                                                photos: task.instructionPhotos || [],
+                                                                                urlTitle: task.instructionUrlTitle || '',
+                                                                                url: task.instructionUrl || ''
+                                                                            });
+                                                                        }}
+                                                                        className={cn(
+                                                                            "flex items-center gap-1.5 text-[13px] font-medium py-1 px-1.5 rounded transition-colors",
+                                                                            (task.instruction || task.instructionPhotos?.length || task.instructionUrl)
+                                                                                ? "text-blue-700 bg-blue-50 font-semibold"
+                                                                                : "text-blue-600 hover:text-blue-700"
+                                                                        )}
+                                                                    >
+                                                                        <Wrench className="w-4 h-4 text-blue-600" />
+                                                                        <span>Instructions</span>
+                                                                        {(task.instruction || task.instructionPhotos?.length || task.instructionUrl) && (
+                                                                            <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
+                                                                        )}
                                                                     </button>
                                                                 </div>
 
-                                                                <div className="flex items-center gap-3 pr-2">
-                                                                    <span className="text-[14px] font-black text-slate-400">Required</span>
+                                                                {/* Required Toggle */}
+                                                                <div className="flex items-center gap-2.5">
+                                                                    <span className="text-[13px] font-medium text-slate-500">Required</span>
                                                                     <button 
+                                                                        type="button"
                                                                         onClick={() => updateTask(task.id, { isRequired: !task.isRequired })}
                                                                         className={cn(
-                                                                            "w-12 h-6 rounded-full transition-all relative",
-                                                                            task.isRequired ? "bg-primary" : "bg-slate-200"
+                                                                            "w-11 h-6 rounded-full transition-colors relative focus:outline-none",
+                                                                            task.isRequired ? "bg-blue-600" : "bg-slate-200"
                                                                         )}
                                                                     >
                                                                         <div className={cn(
-                                                                            "absolute top-1 w-4 h-4 bg-card rounded-full transition-all shadow-sm",
-                                                                            task.isRequired ? "left-7" : "left-1"
+                                                                            "absolute top-1 w-4 h-4 bg-white rounded-full transition-transform shadow-sm",
+                                                                            task.isRequired ? "translate-x-6" : "translate-x-1"
                                                                         )} />
                                                                     </button>
                                                                 </div>
                                                             </div>
 
-                                                            {/* Expanded Requirements */}
-                                                            <div className="border-t border-slate-50 pt-6">
+                                                            {/* Additional Requirements Collapsible Section */}
+                                                            <div className="bg-[#f8fafc] border border-slate-100 rounded-xl overflow-hidden">
                                                                 <button 
+                                                                    type="button"
                                                                     onClick={() => updateTask(task.id, { isExpanded: !task.isExpanded })}
-                                                                    className="w-full flex items-center justify-between group/expand"
+                                                                    className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-slate-100/50 transition-colors"
                                                                 >
-                                                                    <span className="text-[15px] font-[900] text-foreground">Additional Requirements</span>
-                                                                    <ChevronDown className={cn("w-6 h-6 text-slate-300 group-hover/expand:text-slate-600 transition-all", !task.isExpanded && "-rotate-90")} />
+                                                                    <span className="text-[14px] font-semibold text-slate-800">Additional Requirements</span>
+                                                                    <ChevronDown className={cn("w-4 h-4 text-slate-400 transition-transform duration-200", task.isExpanded && "rotate-180")} />
                                                                 </button>
                                                                 
                                                                 {task.isExpanded && (
-                                                                    <div className="mt-8 space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
-                                                                        {[
-                                                                            { id: 'notes', label: 'Notes', desc: 'Require technician to add a note with this task.', icon: <Type className="w-5 h-5" /> },
-                                                                            { id: 'photo', label: 'Photo', desc: 'Require technician to upload images (up to 20).', icon: <ImageIcon className="w-5 h-5" /> },
-                                                                            { id: 'url', label: 'URL', desc: 'Require technician to attach a relevant link.', icon: <LinkIcon className="w-5 h-5" /> },
-                                                                            { id: 'reading', label: 'Meter Reading', desc: 'Require technician to record a meter reading.', icon: <Gauge className="w-5 h-5" /> },
-                                                                            { id: 'signature', label: 'Signature', desc: 'Require technician to sign off on this task.', icon: <FileSignature className="w-5 h-5" /> },
-                                                                            { id: 'barcode', label: 'Barcode', desc: 'Require technician to scan a barcode/QR code.', icon: <Barcode className="w-5 h-5" /> }
-                                                                        ].map((item) => (
-                                                                            <div key={item.id} className="p-5 bg-[#fdfdfd] border border-slate-100 rounded-[20px] flex items-center justify-between hover:border-border transition-all shadow-sm">
-                                                                                <div className="flex items-center gap-5">
-                                                                                    <div className="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center text-primary border border-blue-100/50">
-                                                                                        {item.icon}
-                                                                                    </div>
-                                                                                    <div>
-                                                                                        <p className="text-[15px] font-[900] text-foreground">{item.label}</p>
-                                                                                        <p className="text-[13px] font-bold text-slate-400">{item.desc}</p>
-                                                                                    </div>
+                                                                    <div className="px-4 pb-3 space-y-0 divide-y divide-slate-100">
+                                                                        {/* Notes */}
+                                                                        <div className="py-2.5 flex items-center justify-between">
+                                                                            <div className="flex items-center gap-3">
+                                                                                <div className="w-9 h-9 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 shrink-0">
+                                                                                    <FileText className="w-4 h-4" />
                                                                                 </div>
-                                                                                <button 
-                                                                                    onClick={() => updateTask(task.id, { requirements: { ...task.requirements, [item.id]: !task.requirements[item.id] } })}
-                                                                                    className={cn(
-                                                                                        "w-12 h-6 rounded-full transition-all relative",
-                                                                                        task.requirements?.[item.id] ? "bg-primary" : "bg-slate-200"
-                                                                                    )}
-                                                                                >
-                                                                                    <div className={cn(
-                                                                                        "absolute top-1 w-4 h-4 bg-card rounded-full transition-all shadow-sm",
-                                                                                        task.requirements?.[item.id] ? "left-7" : "left-1"
-                                                                                    )} />
-                                                                                </button>
+                                                                                <div>
+                                                                                    <p className="text-[13px] font-semibold text-slate-800">Notes</p>
+                                                                                    <p className="text-[12px] text-slate-400">Require technician to add a note with this task.</p>
+                                                                                </div>
                                                                             </div>
-                                                                        ))}
+                                                                            <button 
+                                                                                type="button"
+                                                                                onClick={() => updateTask(task.id, { requirements: { ...task.requirements, notes: !task.requirements?.notes } })}
+                                                                                className={cn(
+                                                                                    "w-10 h-5 rounded-full transition-colors relative shrink-0",
+                                                                                    task.requirements?.notes ? "bg-blue-600" : "bg-slate-200"
+                                                                                )}
+                                                                            >
+                                                                                <div className={cn(
+                                                                                    "absolute top-0.5 w-4 h-4 bg-white rounded-full transition-transform shadow-sm",
+                                                                                    task.requirements?.notes ? "translate-x-5" : "translate-x-0.5"
+                                                                                )} />
+                                                                            </button>
+                                                                        </div>
+
+                                                                        {/* Photo */}
+                                                                        <div className="py-2.5 flex items-center justify-between">
+                                                                            <div className="flex items-center gap-3">
+                                                                                <div className="w-9 h-9 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 shrink-0">
+                                                                                    <ImageIcon className="w-4 h-4" />
+                                                                                </div>
+                                                                                <div>
+                                                                                    <p className="text-[13px] font-semibold text-slate-800">Photo</p>
+                                                                                    <p className="text-[12px] text-slate-400">Require technician to upload images (up to 20).</p>
+                                                                                </div>
+                                                                            </div>
+                                                                            <button 
+                                                                                type="button"
+                                                                                onClick={() => updateTask(task.id, { requirements: { ...task.requirements, photo: !task.requirements?.photo } })}
+                                                                                className={cn(
+                                                                                    "w-10 h-5 rounded-full transition-colors relative shrink-0",
+                                                                                    task.requirements?.photo ? "bg-blue-600" : "bg-slate-200"
+                                                                                )}
+                                                                            >
+                                                                                <div className={cn(
+                                                                                    "absolute top-0.5 w-4 h-4 bg-white rounded-full transition-transform shadow-sm",
+                                                                                    task.requirements?.photo ? "translate-x-5" : "translate-x-0.5"
+                                                                                )} />
+                                                                            </button>
+                                                                        </div>
+
+                                                                        {/* URL */}
+                                                                        <div className="py-2.5 flex items-center justify-between">
+                                                                            <div className="flex items-center gap-3">
+                                                                                <div className="w-9 h-9 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 shrink-0">
+                                                                                    <LinkIcon className="w-4 h-4" />
+                                                                                </div>
+                                                                                <div>
+                                                                                    <p className="text-[13px] font-semibold text-slate-800">URL</p>
+                                                                                    <p className="text-[12px] text-slate-400">Require technician to attach a relevant link.</p>
+                                                                                </div>
+                                                                            </div>
+                                                                            <button 
+                                                                                type="button"
+                                                                                onClick={() => updateTask(task.id, { requirements: { ...task.requirements, url: !task.requirements?.url } })}
+                                                                                className={cn(
+                                                                                    "w-10 h-5 rounded-full transition-colors relative shrink-0",
+                                                                                    task.requirements?.url ? "bg-blue-600" : "bg-slate-200"
+                                                                                )}
+                                                                            >
+                                                                                <div className={cn(
+                                                                                    "absolute top-0.5 w-4 h-4 bg-white rounded-full transition-transform shadow-sm",
+                                                                                    task.requirements?.url ? "translate-x-5" : "translate-x-0.5"
+                                                                                )} />
+                                                                            </button>
+                                                                        </div>
                                                                     </div>
                                                                 )}
                                                             </div>
                                                         </div>
                                                     </div>
-                                                </div>
-                                            </Reorder.Item>
-                                        ))}
+                                                </Reorder.Item>
+                                            ))}
                                         </Reorder.Group>
+
+                                        {/* + Add Tasks Button below */}
+                                        <button 
+                                            type="button"
+                                            onClick={addTask}
+                                            className="w-full py-3 border-2 border-blue-400/80 hover:border-blue-500 bg-white hover:bg-blue-50/50 rounded-xl text-blue-600 hover:text-blue-700 text-[14px] font-semibold flex items-center justify-center gap-2 transition-all shadow-sm"
+                                        >
+                                            <Plus className="w-4 h-4 stroke-[2.5]" />
+                                            <span>Add Tasks</span>
+                                        </button>
                                     </div>
                                 </section>
 
@@ -1235,6 +1752,20 @@ export const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({ isOp
                                             </div>
                                         )}
                                     </div>
+                                </section>
+
+                                {/* Special Tools Required */}
+                                <section className="p-5 rounded-[24px] bg-card border border-border">
+                                    <SpecialToolsDropdown
+                                        tools={specialTools}
+                                        selectedToolIds={selectedToolIds}
+                                        onChange={setSelectedToolIds}
+                                        linkedToolIds={
+                                            ((assets?.find(a => a.id === selectedAssetId) as any)?.specifications?.linkedToolIds) || []
+                                        }
+                                        label="Required Special Tools"
+                                        placeholder="Search & tick required tools for this machine..."
+                                    />
                                 </section>
 
                                 {/* Compliance & Safety Section */}
@@ -1424,17 +1955,30 @@ export const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({ isOp
                                 {/* Signature Section */}
                                 <div className="bg-primary p-8 rounded-[24px] shadow-xl shadow-primary/20 flex items-center justify-between text-white">
                                     <div className="space-y-1">
-                                        <h3 className="text-[18px] font-black">Mandatory Completion Signature</h3>
+                                        <div className="flex items-center gap-3">
+                                            <h3 className="text-[18px] font-black">Mandatory Completion Signature</h3>
+                                            <span className={cn(
+                                                "px-3 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider",
+                                                signatureRequired 
+                                                    ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/30" 
+                                                    : "bg-white/10 text-white/60 border border-white/10"
+                                            )}>
+                                                {signatureRequired ? 'Enabled' : 'Disabled'}
+                                            </span>
+                                        </div>
                                         <p className="text-white/70 text-[13px] font-medium leading-loose">Verify security and quality standards by requiring technician validation upon completion.</p>
                                     </div>
                                     <button 
+                                        type="button"
                                         onClick={() => setSignatureRequired(!signatureRequired)}
                                         className={cn(
-                                            "px-10 py-4 rounded-2xl transition-all font-black text-[13px] uppercase tracking-[0.1em] shadow-lg",
-                                            signatureRequired ? "bg-card text-primary" : "bg-primary/100/50 border-2 border-white/20 text-white"
+                                            "px-8 py-3.5 rounded-2xl transition-all font-black text-[13px] uppercase tracking-[0.1em] shadow-lg active:scale-95 shrink-0",
+                                            signatureRequired 
+                                                ? "bg-white/15 hover:bg-white/25 border-2 border-white/20 text-white" 
+                                                : "bg-card text-primary hover:bg-card/90"
                                         )}
                                     >
-                                        {signatureRequired ? 'Enabled' : 'Disabled'}
+                                        {signatureRequired ? 'Disable' : 'Enable'}
                                     </button>
                                 </div>
 
@@ -1584,25 +2128,98 @@ export const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({ isOp
                                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                                     <input 
                                         type="text" 
-                                        placeholder="Search" 
+                                        placeholder="Search templates..." 
+                                        value={templateSearch}
+                                        onChange={e => setTemplateSearch(e.target.value)}
                                         className="w-full pl-12 pr-4 py-3 bg-muted/50 border border-border rounded-xl text-[14px] focus:outline-none focus:ring-4 focus:ring-primary focus:border-primary/80 transition-all font-medium"
                                     />
                                 </div>
-                                <button className="ml-6 px-6 py-3 bg-primary/90 text-white rounded-xl text-[14px] font-bold flex items-center gap-2 hover:bg-[#4338CA] transition-all shadow-sm">
+                                <button
+                                    onClick={() => {
+                                        setIsTemplateMode(true);
+                                        setActiveTab('Create');
+                                        resetForm();
+                                    }}
+                                    className="ml-6 px-6 py-3 bg-primary/90 text-white rounded-xl text-[14px] font-bold flex items-center gap-2 hover:bg-[#4338CA] transition-all shadow-sm"
+                                >
                                     <Plus className="w-4 h-4" />
                                     Add New Template
                                 </button>
                             </div>
                             
-                            {/* Empty State */}
-                            <div className="flex-1 flex items-center justify-center p-20 bg-card">
-                                <div className="max-w-md text-center">
-                                    <div className="w-full h-px bg-muted mb-20" />
-                                    <p className="text-[15px] text-[#1E293B] font-medium">
-                                        You don't have any templates yet. Click 'Add New Template' to get started.
-                                    </p>
-                                    <div className="w-full h-px bg-muted mt-20" />
-                                </div>
+                            {/* Templates List */}
+                            <div className="flex-1 overflow-auto bg-card p-6">
+                                {(() => {
+                                    const filtered = workOrderTemplates.filter((t: any) =>
+                                        t.name?.toLowerCase().includes(templateSearch.toLowerCase()) ||
+                                        t.description?.toLowerCase().includes(templateSearch.toLowerCase())
+                                    );
+                                    if (filtered.length === 0) {
+                                        return (
+                                            <div className="flex flex-col items-center justify-center h-full py-20 text-center">
+                                                <div className="w-full h-px bg-muted mb-10" />
+                                                <p className="text-[15px] text-[#1E293B] font-medium">
+                                                    {templateSearch ? 'No templates match your search.' : "You don't have any templates yet. Click 'Add New Template' to get started."}
+                                                </p>
+                                                <div className="w-full h-px bg-muted mt-10" />
+                                            </div>
+                                        );
+                                    }
+                                    return (
+                                        <div className="grid grid-cols-1 gap-4 max-w-4xl">
+                                            {filtered.map((tmpl: any) => (
+                                                <div key={tmpl.id} className="bg-background border border-border rounded-xl p-5 flex items-start justify-between gap-4 hover:border-primary/40 transition-colors group">
+                                                    <div className="flex-1 min-w-0">
+                                                        <div className="flex items-center gap-2 mb-1">
+                                                            <h3 className="text-[15px] font-bold text-foreground truncate">{tmpl.name}</h3>
+                                                            {tmpl.priority && <span className="text-[11px] font-black uppercase tracking-wide bg-primary/10 text-primary px-2 py-0.5 rounded-full">{tmpl.priority}</span>}
+                                                        </div>
+                                                        {tmpl.description && <p className="text-[13px] text-muted-foreground line-clamp-2 mb-2">{tmpl.description}</p>}
+                                                        <div className="flex items-center gap-3 text-[12px] text-muted-foreground font-medium">
+                                                            {tmpl.category && <span>📁 {tmpl.category}</span>}
+                                                            {Array.isArray(tmpl.tasks) && tmpl.tasks.length > 0 && <span>✅ {tmpl.tasks.length} task{tmpl.tasks.length !== 1 ? 's' : ''}</span>}
+                                                            {Array.isArray(tmpl.parts) && tmpl.parts.length > 0 && <span>🔧 {tmpl.parts.length} part{tmpl.parts.length !== 1 ? 's' : ''}</span>}
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex items-center gap-2 shrink-0">
+                                                        <button
+                                                            onClick={() => {
+                                                                setTitle(tmpl.name);
+                                                                setDescription(tmpl.description || '');
+                                                                setCategory(tmpl.category || 'Corrective');
+                                                                setPriority(tmpl.priority || 'Medium');
+                                                                setDuration(tmpl.estimatedHours || '');
+                                                                setTasks(Array.isArray(tmpl.tasks) ? tmpl.tasks.map((t: any) => ({ ...t, id: Math.random().toString(36).substr(2, 9), isExpanded: false })) : []);
+                                                                setParts(Array.isArray(tmpl.parts) ? tmpl.parts.map((p: any) => ({ id: p.partId, name: p.partName, quantity: p.quantity })) : []);
+                                                                setSignatureRequired(tmpl.signatureRequired ?? false);
+                                                                setRequiresLOTO(tmpl.requiresLOTO ?? false);
+                                                                setSelectedAssetId(tmpl.assetId || null);
+                                                                setSelectedLocationId(tmpl.locationId || null);
+                                                                setPrimaryAssigneeId(tmpl.assignedToId || null);
+                                                                setTeamId(tmpl.assignedTeamId || null);
+                                                                setActiveTab('Create');
+                                                                setIsTemplateMode(false);
+                                                            }}
+                                                            className="px-4 py-2 bg-primary text-white rounded-lg text-[13px] font-bold hover:bg-primary/90 transition-colors"
+                                                        >
+                                                            Use Template
+                                                        </button>
+                                                        <button
+                                                            onClick={() => {
+                                                                if (window.confirm(`Delete template "${tmpl.name}"?`)) {
+                                                                    deleteTemplate.mutate(tmpl.id);
+                                                                }
+                                                            }}
+                                                            className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                                                        >
+                                                            <Trash2 className="w-4 h-4" />
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    );
+                                })()}
                             </div>
                         </div>
                     )}
@@ -1619,20 +2236,58 @@ export const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({ isOp
                     <div className="flex items-center gap-2 sm:gap-4 w-full sm:w-auto">
                         {activeTab === 'Create' && (
                             <>
-                                <button onClick={onClose} className="px-4 sm:px-8 py-3 text-[13px] sm:text-[14px] font-black text-slate-950 hover:bg-muted rounded-2xl transition-all border border-border sm:border-0">Discard</button>
-                                <button
-                                    onClick={handleSubmit}
-                                    disabled={isSubmitting || !title || createWorkOrder.isPending}
-                                    className={cn(
-                                        "flex-1 sm:flex-none px-6 sm:px-12 py-3 sm:py-4 bg-primary text-white rounded-[16px] sm:rounded-[20px] text-[13px] sm:text-[14px] font-black shadow-xl shadow-primary/20 transition-all active:scale-95 group",
-                                        (isSubmitting || !title || createWorkOrder.isPending) && "opacity-50 cursor-not-allowed"
-                                    )}
-                                >
-                                    <span className="flex items-center justify-center gap-2">
-                                        {(isSubmitting || createWorkOrder.isPending) ? "Validating..." : "Publish Work Order"}
-                                        <ChevronDown className="w-4 h-4 group-hover:translate-y-0.5 transition-transform" />
-                                    </span>
-                                </button>
+                                {isTemplateMode ? (
+                                    <>
+                                        <button onClick={() => { setIsTemplateMode(false); setActiveTab('Templates'); resetForm(); }} className="px-4 sm:px-8 py-3 text-[13px] sm:text-[14px] font-black text-slate-950 hover:bg-muted rounded-2xl transition-all border border-border sm:border-0">Back to Templates</button>
+                                        <button
+                                            disabled={!title || createTemplate.isPending}
+                                            onClick={async () => {
+                                                await createTemplate.mutateAsync({
+                                                    name: title,
+                                                    description,
+                                                    category,
+                                                    priority,
+                                                    estimatedHours: duration || null,
+                                                    tasks: tasks.map(t => ({ text: t.text, type: t.type, isRequired: t.isRequired, assetId: t.assetId || undefined, assignedToId: t.assignedToId || undefined, instruction: t.instruction || undefined, requirements: t.requirements })),
+                                                    parts: parts.map(p => ({ partId: p.id, partName: p.name, quantity: p.quantity })),
+                                                    checklistId: selectedChecklistId || null,
+                                                    signatureRequired,
+                                                    requiresLOTO,
+                                                    assetId: selectedAssetId || null,
+                                                    locationId: selectedLocationId || null,
+                                                    assignedToId: primaryAssigneeId || null,
+                                                    assignedTeamId: teamId || null,
+                                                });
+                                                setIsTemplateMode(false);
+                                                setActiveTab('Templates');
+                                                resetForm();
+                                            }}
+                                            className={cn(
+                                                "flex-1 sm:flex-none px-6 sm:px-12 py-3 sm:py-4 bg-primary text-white rounded-[16px] sm:rounded-[20px] text-[13px] sm:text-[14px] font-black shadow-xl shadow-primary/20 transition-all active:scale-95",
+                                                (!title || createTemplate.isPending) && "opacity-50 cursor-not-allowed"
+                                            )}
+                                        >
+                                            {createTemplate.isPending ? 'Saving...' : 'Save Template'}
+                                        </button>
+                                    </>
+                                ) : (
+                                    <>
+                                        <button onClick={onClose} className="px-4 sm:px-8 py-3 text-[13px] sm:text-[14px] font-black text-slate-950 hover:bg-muted rounded-2xl transition-all border border-border sm:border-0">Discard</button>
+                                        <button
+                                            onClick={handleSubmit}
+                                            disabled={isSubmitting || !title || createWorkOrder.isPending}
+                                            className={cn(
+                                                "flex-1 sm:flex-none px-6 sm:px-12 py-3 sm:py-4 bg-primary text-white rounded-[16px] sm:rounded-[20px] text-[13px] sm:text-[14px] font-black shadow-xl shadow-primary/20 transition-all active:scale-95 group",
+                                                (isSubmitting || !title || createWorkOrder.isPending) && "opacity-50 cursor-not-allowed"
+                                            )}
+                                        >
+                                            <span className="flex items-center justify-center gap-2">
+                                                {(isSubmitting || createWorkOrder.isPending) ? "Validating..." : "Publish Job Card"}
+                                                <ChevronDown className="w-4 h-4 group-hover:translate-y-0.5 transition-transform" />
+                                            </span>
+                                        </button>
+                                    </>
+                                )}
                             </>
                         )}
                     </div>
@@ -1644,6 +2299,152 @@ export const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({ isOp
                         part={selectedPartForInspector}
                         onClose={() => setSelectedPartForInspector(null)}
                     />
+                )}
+            </AnimatePresence>
+            <QRScannerModal
+                isOpen={isAssetScannerOpen}
+                onClose={() => setIsAssetScannerOpen(false)}
+                onScan={handleScanAsset}
+            />
+
+            {/* UpKeep Instructions Modal (Matches Reference Image) */}
+            <AnimatePresence>
+                {editingInstructionTaskId && (
+                    <div className="fixed inset-0 z-[1200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
+                        <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-[560px] overflow-hidden flex flex-col animate-in zoom-in-95 duration-150">
+                            {/* Header */}
+                            <div className="flex items-center justify-between px-6 py-5">
+                                <h3 className="text-[20px] font-bold text-slate-900 tracking-tight">Instructions</h3>
+                                <button
+                                    type="button"
+                                    onClick={() => setEditingInstructionTaskId(null)}
+                                    className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+                                >
+                                    <X className="w-5 h-5" />
+                                </button>
+                            </div>
+
+                            {/* Body */}
+                            <div className="px-6 pb-6 space-y-5">
+                                {/* Description */}
+                                <div className="space-y-1.5">
+                                    <label className="text-[14px] font-medium text-slate-800">Description</label>
+                                    <textarea
+                                        rows={3}
+                                        value={instructionDraft.description}
+                                        onChange={(e) => setInstructionDraft(prev => ({ ...prev, description: e.target.value }))}
+                                        className="w-full border border-slate-300 rounded-lg p-3 text-[14px] text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 transition-all resize-y"
+                                    />
+                                </div>
+
+                                {/* Photos (Up To 20) */}
+                                <div className="space-y-1.5">
+                                    <div className="flex items-center justify-between">
+                                        <label className="text-[14px] font-medium text-slate-800">Photos (Up To 20)</label>
+                                        {instructionDraft.photos.length > 0 && (
+                                            <span className="text-[12px] font-medium text-slate-500">{instructionDraft.photos.length} / 20</span>
+                                        )}
+                                    </div>
+
+                                    <input
+                                        type="file"
+                                        ref={instructionPhotoInputRef}
+                                        accept="image/*"
+                                        multiple
+                                        className="hidden"
+                                        onChange={(e) => handleInstructionPhotoUpload(e.target.files)}
+                                    />
+
+                                    <div
+                                        onClick={() => instructionPhotoInputRef.current?.click()}
+                                        onDragOver={(e) => e.preventDefault()}
+                                        onDrop={(e) => {
+                                            e.preventDefault();
+                                            handleInstructionPhotoUpload(e.dataTransfer.files);
+                                        }}
+                                        className="border border-dashed border-slate-300 rounded-lg py-7 px-4 flex items-center justify-center gap-2 cursor-pointer hover:border-slate-400 hover:bg-slate-50/50 transition-all"
+                                    >
+                                        <button
+                                            type="button"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                instructionPhotoInputRef.current?.click();
+                                            }}
+                                            className="px-4 py-1.5 border border-slate-300 rounded-md text-[13px] font-medium text-slate-700 bg-white hover:bg-slate-50 shadow-xs"
+                                        >
+                                            Upload
+                                        </button>
+                                        <span className="text-[13px] text-slate-600">or drop a photo</span>
+                                    </div>
+
+                                    {/* Photo Previews */}
+                                    {instructionDraft.photos.length > 0 && (
+                                        <div className="flex flex-wrap gap-2 pt-2 max-h-36 overflow-y-auto">
+                                            {instructionDraft.photos.map((photo, pIdx) => (
+                                                <div key={pIdx} className="relative w-16 h-16 rounded-lg overflow-hidden border border-slate-200 group/img">
+                                                    <img src={photo} alt="" className="w-full h-full object-cover" />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setInstructionDraft(prev => ({ ...prev, photos: prev.photos.filter((_, i) => i !== pIdx) }))}
+                                                        className="absolute top-1 right-1 bg-black/60 hover:bg-black/80 text-white rounded-full p-0.5 opacity-0 group-hover/img:opacity-100 transition-opacity"
+                                                    >
+                                                        <X className="w-3 h-3" />
+                                                    </button>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* URL */}
+                                <div className="space-y-1.5">
+                                    <label className="text-[14px] font-medium text-slate-800">URL</label>
+                                    <div className="flex items-center gap-2">
+                                        <input
+                                            type="text"
+                                            placeholder="Title"
+                                            value={instructionDraft.urlTitle}
+                                            onChange={(e) => setInstructionDraft(prev => ({ ...prev, urlTitle: e.target.value }))}
+                                            className="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-[14px] text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 transition-all"
+                                        />
+                                        <input
+                                            type="text"
+                                            placeholder="http://"
+                                            value={instructionDraft.url}
+                                            onChange={(e) => setInstructionDraft(prev => ({ ...prev, url: e.target.value }))}
+                                            className="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-[14px] text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 transition-all"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Footer */}
+                            <div className="border-t border-slate-200 px-6 py-4 flex items-center justify-end gap-3 bg-white">
+                                <button
+                                    type="button"
+                                    onClick={() => setEditingInstructionTaskId(null)}
+                                    className="px-5 py-2 border border-slate-300 rounded-lg text-[14px] font-medium text-slate-700 bg-white hover:bg-slate-50 transition-colors shadow-xs"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        updateTask(editingInstructionTaskId, {
+                                            instruction: instructionDraft.description,
+                                            instructionPhotos: instructionDraft.photos,
+                                            instructionUrlTitle: instructionDraft.urlTitle,
+                                            instructionUrl: instructionDraft.url
+                                        });
+                                        setEditingInstructionTaskId(null);
+                                    }}
+                                    className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-[14px] font-medium transition-colors shadow-sm"
+                                >
+                                    Save
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 )}
             </AnimatePresence>
         </div>

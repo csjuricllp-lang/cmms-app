@@ -26,6 +26,7 @@ export const Permissions = {
     READ: 'parts.read',
     UPDATE: 'parts.update',
     DELETE: 'parts.delete',
+    ISSUE: 'parts.issue',
   },
   PREVENTIVE_MAINTENANCE: {
     CREATE: 'pm.create',

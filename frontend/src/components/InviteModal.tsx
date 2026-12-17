@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
-import { X, Mail, Shield, Plus, Trash2, Loader2, DollarSign, ChevronDown, Check } from 'lucide-react';
+import { X, Mail, Shield, Plus, Trash2, Loader2, IndianRupee, ChevronDown, Check } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import toast from 'react-hot-toast';
 import { cn } from '../lib/utils';
+import { canBeAdmin, canBeExternal, designationOptions, groupRoles } from '../constants/roles';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface InviteModalProps {
@@ -15,12 +16,57 @@ interface InviteRow {
     id: string;
     email: string;
     roleId: string;
+    /** 'd:<designation key>' for a designation from the role table, 'r:<role id>' for an older role. */
+    selection: string;
+    jobTitle: string;
+    isExternal: boolean;
+    isAdmin: boolean;
 }
 
-const RoleSelect = ({ value, onChange, roles }: { value: string, onChange: (id: string) => void, roles: any[] }) => {
+interface RoleOption {
+    key: string;
+    title: string;
+    roleId: string;
+    roleName: string;
+    flag?: string;
+    description?: string;
+    jobTitle: string;
+    isAdmin?: boolean;
+    isExternal?: boolean;
+}
+
+/** Designations from the role table first (R1 to R11), then the older roles. */
+const buildRoleOptions = (roles: any[]) => {
+    const designations: RoleOption[] = designationOptions(roles).map(d => ({
+        key: `d:${d.key}`,
+        title: d.label,
+        roleId: d.roleId,
+        roleName: d.role,
+        flag: d.isAdmin ? 'Admin' : d.isExternal ? 'External' : undefined,
+        description: d.summary,
+        jobTitle: d.label,
+        isAdmin: d.isAdmin,
+        isExternal: d.isExternal,
+    }));
+    const older: RoleOption[] = groupRoles(roles).otherRoles.map((r: any) => ({
+        key: `r:${r.id}`,
+        title: r.name,
+        roleId: r.id,
+        roleName: r.name,
+        description: r.description,
+        jobTitle: '',
+    }));
+    return [
+        { label: 'Designations', options: designations },
+        { label: 'Other roles', options: older },
+    ].filter(g => g.options.length > 0);
+};
+
+const RoleSelect = ({ value, onChange, roles }: { value: string, onChange: (option: RoleOption) => void, roles: any[] }) => {
     const [isOpen, setIsOpen] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
-    const selectedRole = roles.find(r => r.id === value);
+    const roleGroups = buildRoleOptions(roles);
+    const selected = roleGroups.flatMap(g => g.options).find(o => o.key === value);
     const [coords, setCoords] = useState({ top: 0, left: 0, width: 0 });
 
     useEffect(() => {
@@ -56,8 +102,8 @@ const RoleSelect = ({ value, onChange, roles }: { value: string, onChange: (id: 
     }, [isOpen]);
 
     const hasDollarBadge = (roleName: string) => {
-        const paidRoles = ['Administrator', 'Maintenance Manager', 'Limited Administrator', 'Limited Technician', 'Technician'];
-        return paidRoles.includes(roleName);
+        const paidRoles = ['Owner', 'OWNER', 'Administrator', 'Maintenance Manager', 'Maintenance Leads', 'Limited Administrator', 'Limited Technician', 'Technician'];
+        return paidRoles.some(r => r.toLowerCase() === (roleName || '').toLowerCase());
     };
 
     return (
@@ -72,12 +118,12 @@ const RoleSelect = ({ value, onChange, roles }: { value: string, onChange: (id: 
             >
                 <div className="flex items-center gap-2 overflow-hidden">
                     <Shield className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                    <span className={cn("truncate", !selectedRole && "text-slate-400")}>
-                        {selectedRole ? selectedRole.name : "Select User Role"}
+                    <span className={cn("truncate", !selected && "text-slate-400")}>
+                        {selected ? selected.title : "Select designation"}
                     </span>
-                    {selectedRole && hasDollarBadge(selectedRole.name) && (
+                    {selected && hasDollarBadge(selected.roleName) && (
                         <div className="flex-shrink-0 bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded text-[10px] font-black flex items-center">
-                            <DollarSign className="w-3 h-3" />
+                            <IndianRupee className="w-3 h-3" />
                         </div>
                     )}
                 </div>
@@ -99,34 +145,48 @@ const RoleSelect = ({ value, onChange, roles }: { value: string, onChange: (id: 
                         className="bg-card rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.3)] border border-slate-100 z-[9999] overflow-hidden py-2"
                     >
                         <div className="max-h-[300px] overflow-y-auto custom-scrollbar">
-                            {roles.map((role) => (
-                                <button
-                                    key={role.id}
-                                    type="button"
-                                    onClick={() => {
-                                        onChange(role.id);
-                                        setIsOpen(false);
-                                    }}
-                                    className={cn(
-                                        "w-full px-4 py-3 text-left hover:bg-muted/50 transition-colors border-b border-slate-50 last:border-0 group",
-                                        value === role.id && "bg-primary/10/50"
-                                    )}
-                                >
-                                    <div className="flex items-center justify-between mb-1">
-                                        <div className="flex items-center gap-2">
-                                            <span className="font-bold text-slate-800 text-[14px]">{role.name}</span>
-                                            {hasDollarBadge(role.name) && (
-                                                <div className="bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded text-[10px] font-black flex items-center">
-                                                    <DollarSign className="w-3 h-3" />
-                                                </div>
-                                            )}
-                                        </div>
-                                        {value === role.id && <Check className="w-4 h-4 text-primary" />}
+                            {roleGroups.map((group) => (
+                                <div key={group.label}>
+                                    <div className="px-4 pt-2 pb-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                                        {group.label}
                                     </div>
-                                    <p className="text-[12px] text-muted-foreground leading-relaxed font-medium">
-                                        {role.description}
-                                    </p>
-                                </button>
+                                    {group.options.map((option) => (
+                                        <button
+                                            key={option.key}
+                                            type="button"
+                                            onClick={() => {
+                                                onChange(option);
+                                                setIsOpen(false);
+                                            }}
+                                            className={cn(
+                                                "w-full px-4 py-3 text-left hover:bg-muted/50 transition-colors border-b border-slate-50 last:border-0 group",
+                                                value === option.key && "bg-primary/10"
+                                            )}
+                                        >
+                                            <div className="flex items-center justify-between mb-1">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="font-bold text-slate-800 text-[14px]">{option.title}</span>
+                                                    {hasDollarBadge(option.roleName) && (
+                                                        <div className="bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded text-[10px] font-black flex items-center">
+                                                            <IndianRupee className="w-3 h-3" />
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                {value === option.key && <Check className="w-4 h-4 text-primary" />}
+                                            </div>
+                                            {option.description && (
+                                                <p className="text-[12px] text-muted-foreground leading-relaxed font-medium">
+                                                    {option.description}
+                                                </p>
+                                            )}
+                                            {option.key.startsWith('d:') && (
+                                                <p className="text-[11px] text-slate-400 mt-1">
+                                                    Role: {option.roleName}{option.flag ? ` + ${option.flag}` : ''}
+                                                </p>
+                                            )}
+                                        </button>
+                                    ))}
+                                </div>
                             ))}
                         </div>
                     </motion.div>
@@ -139,13 +199,13 @@ const RoleSelect = ({ value, onChange, roles }: { value: string, onChange: (id: 
 export const InviteModal = ({ isOpen, onClose }: InviteModalProps) => {
     const queryClient = useQueryClient();
     const [rows, setRows] = useState<InviteRow[]>([
-        { id: Math.random().toString(), email: '', roleId: '' }
+        { id: Math.random().toString(), email: '', roleId: '', selection: '', jobTitle: '', isExternal: false, isAdmin: false }
     ]);
     const [generatedLinks, setGeneratedLinks] = useState<{email: string, link: string}[] | null>(null);
 
     useEffect(() => {
         if (!isOpen) {
-            setRows([{ id: Math.random().toString(), email: '', roleId: '' }]);
+            setRows([{ id: Math.random().toString(), email: '', roleId: '', selection: '', jobTitle: '', isExternal: false, isAdmin: false }]);
             setGeneratedLinks(null);
         }
     }, [isOpen]);
@@ -154,8 +214,7 @@ export const InviteModal = ({ isOpen, onClose }: InviteModalProps) => {
         queryKey: ['roles'],
         queryFn: async () => {
             const response = await api.get('/roles');
-            // Filter out system organization roles or sort them properly
-            return response.data;
+            return Array.isArray(response.data) ? response.data : [];
         }
     });
 
@@ -167,12 +226,16 @@ export const InviteModal = ({ isOpen, onClose }: InviteModalProps) => {
                     email: invite.email,
                     roleId: invite.roleId,
                     name: invite.email.split('@')[0],
+                    jobTitle: invite.jobTitle || undefined,
+                    isExternal: invite.isExternal,
+                    isAdmin: invite.isAdmin,
                 })
             );
             return Promise.all(promises);
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['users'] });
+            queryClient.invalidateQueries({ queryKey: ['invitations'] });
             toast.success('Invitations dispatched successfully');
             onClose();
         },
@@ -189,6 +252,9 @@ export const InviteModal = ({ isOpen, onClose }: InviteModalProps) => {
                     email: invite.email,
                     roleId: invite.roleId,
                     name: invite.email.split('@')[0],
+                    jobTitle: invite.jobTitle || undefined,
+                    isExternal: invite.isExternal,
+                    isAdmin: invite.isAdmin,
                 });
                 return {
                     email: invite.email,
@@ -199,6 +265,7 @@ export const InviteModal = ({ isOpen, onClose }: InviteModalProps) => {
         },
         onSuccess: (data) => {
             queryClient.invalidateQueries({ queryKey: ['users'] });
+            queryClient.invalidateQueries({ queryKey: ['invitations'] });
             toast.success('Links generated successfully');
             setGeneratedLinks(data);
         },
@@ -208,7 +275,7 @@ export const InviteModal = ({ isOpen, onClose }: InviteModalProps) => {
     });
 
     const addRow = () => {
-        setRows([...rows, { id: Math.random().toString(), email: '', roleId: '' }]);
+        setRows([...rows, { id: Math.random().toString(), email: '', roleId: '', selection: '', jobTitle: '', isExternal: false, isAdmin: false }]);
     };
 
     const removeRow = (id: string) => {
@@ -217,8 +284,29 @@ export const InviteModal = ({ isOpen, onClose }: InviteModalProps) => {
         }
     };
 
-    const updateRow = (id: string, field: keyof InviteRow, value: string) => {
+    const updateRow = (id: string, field: 'email', value: string) => {
         setRows(rows.map(r => r.id === id ? { ...r, [field]: value } : r));
+    };
+
+    const roleNameOf = (roleId: string) => roles.find((r: any) => r.id === roleId)?.name;
+
+    // A designation sets its role and flags as in the role table; an older role keeps only flags it can carry.
+    const updateRole = (id: string, option: RoleOption) => {
+        const isDesignation = option.key.startsWith('d:');
+        setRows(rows.map(r => r.id === id
+            ? {
+                ...r,
+                roleId: option.roleId,
+                selection: option.key,
+                jobTitle: option.jobTitle,
+                isExternal: isDesignation ? Boolean(option.isExternal) : r.isExternal && canBeExternal(option.roleName),
+                isAdmin: isDesignation ? Boolean(option.isAdmin) : r.isAdmin && canBeAdmin(option.roleName),
+            }
+            : r));
+    };
+
+    const setFlag = (id: string, flag: 'isExternal' | 'isAdmin', value: boolean) => {
+        setRows(rows.map(r => r.id === id ? { ...r, [flag]: value } : r));
     };
 
     if (!isOpen) return null;
@@ -237,7 +325,7 @@ export const InviteModal = ({ isOpen, onClose }: InviteModalProps) => {
                 initial={{ opacity: 0, scale: 0.95, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                className="relative w-full max-w-[650px] bg-card rounded-xl shadow-[0_20px_70px_rgba(0,0,0,0.2)]"
+                className="relative w-full max-w-[720px] bg-card rounded-xl shadow-[0_20px_70px_rgba(0,0,0,0.2)]"
             >
                 {/* Header */}
                 <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between">
@@ -309,13 +397,35 @@ export const InviteModal = ({ isOpen, onClose }: InviteModalProps) => {
                                             </div>
                                         </div>
                                         
-                                        <div className="w-[240px] space-y-1">
-                                            <label className="text-[12px] font-bold text-muted-foreground block">Role</label>
+                                        <div className="w-[300px] space-y-1">
+                                            <label className="text-[12px] font-bold text-muted-foreground block">Designation</label>
                                             <RoleSelect 
-                                                value={row.roleId} 
-                                                onChange={(id) => updateRow(row.id, 'roleId', id)} 
+                                                value={row.selection} 
+                                                onChange={(option) => updateRole(row.id, option)} 
                                                 roles={roles} 
                                             />
+                                            {canBeExternal(roleNameOf(row.roleId)) && (
+                                                <label className="flex items-center gap-2 pt-1 text-[12px] font-medium text-muted-foreground cursor-pointer">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={row.isExternal}
+                                                        onChange={(e) => setFlag(row.id, 'isExternal', e.target.checked)}
+                                                        className="w-4 h-4 rounded border-gray-300"
+                                                    />
+                                                    External contractor
+                                                </label>
+                                            )}
+                                            {canBeAdmin(roleNameOf(row.roleId)) && (
+                                                <label className="flex items-center gap-2 pt-1 text-[12px] font-medium text-muted-foreground cursor-pointer">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={row.isAdmin}
+                                                        onChange={(e) => setFlag(row.id, 'isAdmin', e.target.checked)}
+                                                        className="w-4 h-4 rounded border-gray-300"
+                                                    />
+                                                    Admin (settings, users, roles)
+                                                </label>
+                                            )}
                                         </div>
 
                                         <div className="pt-5">

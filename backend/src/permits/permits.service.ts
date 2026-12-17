@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
@@ -34,14 +38,18 @@ export class PermitsService {
         workOrderId: createPermitDto.workOrderId,
         assetId: createPermitDto.assetId,
         locationId: createPermitDto.locationId,
-        expiresAt: createPermitDto.expiresAt ? new Date(createPermitDto.expiresAt) : null,
+        expiresAt: createPermitDto.expiresAt
+          ? new Date(createPermitDto.expiresAt)
+          : null,
         riskAssessment: createPermitDto.riskAssessment,
         ppeChecklist: createPermitDto.ppeChecklist,
         lotoChecklist: createPermitDto.lotoChecklist,
       },
       include: {
-        requestedBy: { include: { user: { select: { id: true, name: true, email: true } } } },
-      }
+        requestedBy: {
+          include: { user: { select: { id: true, name: true, email: true } } },
+        },
+      },
     });
 
     await this.auditLogService.create(
@@ -65,7 +73,9 @@ export class PermitsService {
         deletedAt: null,
       },
       include: {
-        requestedBy: { include: { user: { select: { id: true, name: true } } } },
+        requestedBy: {
+          include: { user: { select: { id: true, name: true } } },
+        },
         workOrder: { select: { id: true, title: true } },
         asset: { select: { id: true, name: true } },
       },
@@ -78,12 +88,22 @@ export class PermitsService {
     const permit = await this.prisma.permit.findFirst({
       where: { id, organizationId, deletedAt: null },
       include: {
-        requestedBy: { include: { user: { select: { id: true, name: true } } } },
+        requestedBy: {
+          include: { user: { select: { id: true, name: true } } },
+        },
         workOrder: { select: { id: true, title: true } },
         asset: { select: { id: true, name: true } },
         location: { select: { id: true, name: true } },
-        signatures: { include: { user: { include: { user: { select: { id: true, name: true } } } } } },
-        comments: { include: { user: { include: { user: { select: { id: true, name: true } } } } } },
+        signatures: {
+          include: {
+            user: { include: { user: { select: { id: true, name: true } } } },
+          },
+        },
+        comments: {
+          include: {
+            user: { include: { user: { select: { id: true, name: true } } } },
+          },
+        },
         files: true,
       },
     });
@@ -99,7 +119,9 @@ export class PermitsService {
     const permit = await this.findOne(id);
 
     if (permit.status !== 'DRAFT' && permit.status !== 'PENDING_APPROVAL') {
-      throw new BadRequestException('Can only update DRAFT or PENDING_APPROVAL permits');
+      throw new BadRequestException(
+        'Can only update DRAFT or PENDING_APPROVAL permits',
+      );
     }
 
     const updated = await this.prisma.permit.update({
@@ -151,7 +173,8 @@ export class PermitsService {
   async sign(id: string, signDto: SignPermitDto) {
     const userId = TenancyContext.userId;
     const organizationId = TenancyContext.organizationId;
-    if (!userId || !organizationId) throw new BadRequestException('Context required');
+    if (!userId || !organizationId)
+      throw new BadRequestException('Context required');
 
     const permit = await this.findOne(id);
 
@@ -161,6 +184,7 @@ export class PermitsService {
 
     const signature = await this.prisma.permitSignature.create({
       data: {
+        organizationId: TenancyContext.organizationId || '',
         permitId: id,
         userId,
         signatureType: signDto.signatureType,
@@ -168,7 +192,10 @@ export class PermitsService {
       },
     });
 
-    if (signDto.signatureType === 'APPROVAL' && permit.status === 'PENDING_APPROVAL') {
+    if (
+      signDto.signatureType === 'APPROVAL' &&
+      permit.status === 'PENDING_APPROVAL'
+    ) {
       await this.prisma.permit.update({
         where: { id },
         data: { status: 'APPROVED' },
@@ -180,7 +207,10 @@ export class PermitsService {
         { status: 'APPROVED' },
         { status: 'PENDING_APPROVAL' },
       );
-    } else if (signDto.signatureType === 'REJECTION' && permit.status === 'PENDING_APPROVAL') {
+    } else if (
+      signDto.signatureType === 'REJECTION' &&
+      permit.status === 'PENDING_APPROVAL'
+    ) {
       await this.prisma.permit.update({
         where: { id },
         data: { status: 'REJECTED' },
@@ -199,7 +229,7 @@ export class PermitsService {
 
   async delete(id: string) {
     const permit = await this.findOne(id);
-    
+
     await this.prisma.permit.update({
       where: { id },
       data: { deletedAt: new Date() },

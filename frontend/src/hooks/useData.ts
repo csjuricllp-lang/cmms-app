@@ -1,8 +1,8 @@
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery, keepPreviousData } from '@tanstack/react-query';
 import { api } from '../lib/api';
-import { db } from '../lib/db';
+import { uploadOrQueueFile } from '../lib/offlineQueue';
 import toast from 'react-hot-toast';
-import type { Location, Asset, Team, User, Vendor, Customer, Checklist, PurchaseOrder, Part, Category, PMSchedule, Meter, MeterReading, AuditLog, Request } from '../types';
+import type { Location, Asset, Team, Department, User, Vendor, Customer, Checklist, PurchaseOrder, Part, Category, PMSchedule, Meter, MeterReading, AuditLog, Request } from '../types';
 
 const getUserRole = () => {
     const userJson = localStorage.getItem('user');
@@ -33,7 +33,7 @@ const getUserOrgId = () => {
 export const useDashboardStats = () => {
     const role = getUserRole();
     const userOrgId = getUserOrgId();
-    const isManager = ['OWNER', 'ADMINISTRATOR', 'MANAGER', 'ADMIN', 'MISSION SPECIALIST', 'MAINTENANCE MANAGER'].includes(role);
+    const isManager = ['OWNER', 'ADMINISTRATOR', 'MANAGER', 'ADMIN', 'MISSION SPECIALIST', 'MAINTENANCE MANAGER', 'MANAGEMENT'].includes(role);
 
     return useQuery({
         queryKey: ['dashboard-stats', isManager, userOrgId],
@@ -52,7 +52,15 @@ export const useDashboardStats = () => {
     });
 };
 
-export const useAuditLogs = (params?: { search?: string, limit?: number }) => {
+export const useAuditLogs = (params?: { 
+    search?: string;
+    model?: string;
+    userId?: string;
+    action?: string;
+    startDate?: string;
+    endDate?: string;
+    limit?: number;
+}) => {
     const role = getUserRole();
     const isManager = ['OWNER', 'ADMINISTRATOR', 'MANAGER', 'ADMIN', 'MISSION SPECIALIST', 'MAINTENANCE MANAGER'].includes(role);
 
@@ -92,9 +100,13 @@ export const useEntityAuditLogs = (model: string, id: string | undefined) => {
 export const useRequests = (params?: { 
     search?: string,
     status?: string,
+    priority?: string,
+    condition?: string,
+    scope?: 'OPEN' | 'CLOSED' | 'ALL',
     assetId?: string,
     assigneeId?: string,
     locationId?: string,
+    requesterId?: string,
     sortBy?: string,
     sortOrder?: string,
     limit?: number
@@ -105,6 +117,18 @@ export const useRequests = (params?: {
             const response = await api.get('/requests', { params });
             return response.data;
         }
+    });
+};
+
+export const useRequest = (id?: string) => {
+    return useQuery<Request>({
+        queryKey: ['request', id],
+        queryFn: async () => {
+            if (!id) return null;
+            const response = await api.get(`/requests/${id}`);
+            return response.data;
+        },
+        enabled: !!id
     });
 };
 
@@ -132,6 +156,82 @@ export const useRequestSettings = () => {
         ...query,
         updateSettings
     };
+};
+
+export const useRequestProgressOptions = () => {
+    return useQuery({
+        queryKey: ['request-progress-options'],
+        queryFn: async () => {
+            const response = await api.get('/requests/progress-options');
+            return Array.isArray(response.data) ? response.data : [];
+        },
+        staleTime: 60 * 1000,
+    });
+};
+
+export const useDepartments = (options?: { includeInactive?: boolean; enabled?: boolean }) => {
+    const queryClient = useQueryClient();
+    const includeInactive = options?.includeInactive ?? false;
+
+    const query = useQuery<Department[]>({
+        queryKey: ['departments', includeInactive],
+        queryFn: async () => {
+            const response = await api.get('/departments', {
+                params: includeInactive ? { includeInactive: 'true' } : undefined,
+            });
+            return Array.isArray(response.data) ? response.data : [];
+        },
+        enabled: options?.enabled ?? true,
+    });
+
+    const createDepartment = useMutation({
+        mutationFn: async (data: {
+            name: string;
+            code?: string;
+            description?: string;
+            isMaintenance?: boolean;
+        }) => {
+            const response = await api.post('/departments', data);
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['departments'] });
+        },
+    });
+
+    const updateDepartment = useMutation({
+        mutationFn: async ({
+            id,
+            ...data
+        }: {
+            id: string;
+            name?: string;
+            code?: string;
+            description?: string;
+            isMaintenance?: boolean;
+            isActive?: boolean;
+        }) => {
+            const response = await api.patch(`/departments/${id}`, data);
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['departments'] });
+            queryClient.invalidateQueries({ queryKey: ['users'] });
+            queryClient.invalidateQueries({ queryKey: ['requests'] });
+        },
+    });
+
+    const deleteDepartment = useMutation({
+        mutationFn: async (id: string) => {
+            const response = await api.delete(`/departments/${id}`);
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['departments'] });
+        },
+    });
+
+    return { ...query, createDepartment, updateDepartment, deleteDepartment };
 };
 
 export const useTags = () => {
@@ -234,31 +334,35 @@ export const useWebhooks = () => {
     };
 };
 
-export const useCategoriesByType = (type: string) => {
+export const useCategoriesByType = (type: string, options?: { enabled?: boolean }) => {
     const queryClient = useQueryClient();
     const query = useQuery<any[]>({
         queryKey: ['categories', type],
         queryFn: async () => {
             const response = await api.get('/categories', { params: { type } });
             return response.data;
-        }
+        },
+        enabled: options?.enabled !== false
     });
 
     const createCategory = useMutation({
-        mutationFn: async (name: string) => {
-            return await api.post('/categories', { name, type });
+        mutationFn: async (data: string | { name: string; parentId?: string }) => {
+            const payload = typeof data === 'string' ? { name: data, type } : { ...data, type };
+            return await api.post('/categories', payload);
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['categories', type] });
+            queryClient.invalidateQueries({ queryKey: ['categories'] });
         }
     });
 
     const updateCategory = useMutation({
-        mutationFn: async ({ id, name }: { id: string, name: string }) => {
-            return await api.patch(`/categories/${id}`, { name }); 
+        mutationFn: async ({ id, name, parentId }: { id: string; name: string; parentId?: string }) => {
+            return await api.patch(`/categories/${id}`, { name, parentId }); 
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['categories', type] });
+            queryClient.invalidateQueries({ queryKey: ['categories'] });
         }
     });
 
@@ -268,6 +372,7 @@ export const useCategoriesByType = (type: string) => {
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['categories', type] });
+            queryClient.invalidateQueries({ queryKey: ['categories'] });
         }
     });
 
@@ -466,8 +571,20 @@ export const useAssets = () => {
         queryFn: async () => {
             const response = await api.get('/assets');
             // Support both direct array and paginated response { items, meta }
-            return Array.isArray(response.data) ? response.data : response.data.items;
+            return Array.isArray(response.data) ? response.data : (response.data?.items || []);
         }
+    });
+};
+
+export const useAsset = (id: string | undefined) => {
+    return useQuery<Asset>({
+        queryKey: ['asset', id],
+        queryFn: async () => {
+            if (!id) throw new Error('Asset ID is required');
+            const response = await api.get(`/assets/${id}`);
+            return response.data;
+        },
+        enabled: !!id,
     });
 };
 
@@ -490,8 +607,10 @@ export const useInfiniteAssets = (filters?: any) => {
             return response.data;
         },
         getNextPageParam: (lastPage) => {
-            if (lastPage.meta && lastPage.meta.currentPage < lastPage.meta.totalPages) {
-                return lastPage.meta.currentPage + 1;
+            const current = lastPage?.meta?.currentPage ?? lastPage?.meta?.page;
+            const total = lastPage?.meta?.totalPages;
+            if (current && total && current < total) {
+                return current + 1;
             }
             return undefined;
         },
@@ -500,7 +619,7 @@ export const useInfiniteAssets = (filters?: any) => {
             const genericData = queryClient.getQueryData<any[]>(['assets']);
             if (genericData) {
                 return {
-                    pages: [{ items: genericData, meta: { currentPage: 1, totalPages: 1, total: genericData.length } }],
+                    pages: [{ items: genericData, meta: { currentPage: 1, page: 1, totalPages: 1, total: genericData.length } }],
                     pageParams: [1]
                 };
             }
@@ -512,33 +631,253 @@ export const useInfiniteAssets = (filters?: any) => {
 export const useAssetMutations = () => {
     const queryClient = useQueryClient();
 
+    const invalidateAssetQueries = (id?: string) => {
+        queryClient.invalidateQueries({ queryKey: ['assets'] });
+        queryClient.invalidateQueries({ queryKey: ['asset-tree'] });
+        // Hierarchy trees are derived from the root asset's payload, so refresh every cached asset detail
+        queryClient.invalidateQueries({ queryKey: ['asset'] });
+        if (id) {
+            queryClient.invalidateQueries({ queryKey: ['asset', id] });
+        }
+        queryClient.invalidateQueries({ queryKey: ['locations'] });
+        queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+        queryClient.invalidateQueries({ queryKey: ['metrics'] });
+    };
+
+    const createAsset = useMutation({
+        mutationFn: async (data: any) => {
+            const response = await api.post('/assets', data);
+            return response.data;
+        },
+        onSuccess: (data) => {
+            invalidateAssetQueries(data?.id);
+        },
+    });
+
+    const updateAsset = useMutation({
+        mutationFn: async ({ id, data }: { id: string; data: any }) => {
+            const response = await api.patch(`/assets/${id}`, data);
+            return response.data;
+        },
+        onSuccess: (_data, variables) => {
+            invalidateAssetQueries(variables?.id);
+        },
+    });
+
+    const deleteAsset = useMutation({
+        mutationFn: async (id: string) => {
+            const response = await api.delete(`/assets/${id}`);
+            return response.data;
+        },
+        onSuccess: (_data, id) => {
+            invalidateAssetQueries(id);
+        },
+    });
+
     const bulkDelete = useMutation({
         mutationFn: async (ids: string[]) => {
             const response = await api.post('/assets/bulk-delete', { ids });
             return response.data;
         },
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['assets'] });
+            invalidateAssetQueries();
+        },
+    });
+
+    const archiveAsset = useMutation({
+        mutationFn: async (id: string) => {
+            const response = await api.post(`/assets/${id}/archive`);
+            return response.data;
+        },
+        onSuccess: (_data, id) => {
+            invalidateAssetQueries(id);
+        },
+    });
+
+    const bulkArchive = useMutation({
+        mutationFn: async (ids: string[]) => {
+            const response = await api.post('/assets/bulk-archive', { ids });
+            return response.data;
+        },
+        onSuccess: () => {
+            invalidateAssetQueries();
+        },
+    });
+
+    const restoreAsset = useMutation({
+        mutationFn: async (id: string) => {
+            const response = await api.post(`/assets/${id}/restore`);
+            return response.data;
+        },
+        onSuccess: (_data, id) => {
+            invalidateAssetQueries(id);
+        },
+    });
+
+    const bulkRestore = useMutation({
+        mutationFn: async (payload: { ids?: string[]; restoreAll?: boolean }) => {
+            const response = await api.post('/assets/bulk-restore', payload);
+            return response.data;
+        },
+        onSuccess: () => {
+            invalidateAssetQueries();
+        },
+    });
+
+    const createHierarchy = useMutation({
+        mutationFn: async (data: {
+            rootParentAssetId?: string;
+            locationId?: string;
+            assignedToId?: string;
+            teamId?: string;
+            vendorId?: string;
+            customerId?: string;
+            tiers: {
+                name: string;
+                category?: string;
+                categoryId?: string;
+                criticality?: string;
+                status?: string;
+                model?: string;
+                brand?: string;
+                serialNumber?: string;
+                description?: string;
+                assignedToId?: string;
+                teamId?: string;
+                vendorId?: string;
+                customerId?: string;
+            }[];
+        }) => {
+            const response = await api.post('/assets/hierarchy', data);
+            return response.data;
+        },
+        onSuccess: () => {
+            invalidateAssetQueries();
+        },
+    });
+
+    const updateAssetParent = useMutation({
+        mutationFn: async ({ id, parentAssetId }: { id: string; parentAssetId: string | null }) => {
+            const response = await api.patch(`/assets/${id}/parent`, { parentAssetId });
+            return response.data;
+        },
+        onSuccess: (_data, variables) => {
+            invalidateAssetQueries(variables?.id);
         },
     });
 
     return {
-        bulkDelete
+        createAsset,
+        createHierarchy,
+        updateAsset,
+        updateAssetParent,
+        deleteAsset,
+        bulkDelete,
+        archiveAsset,
+        bulkArchive,
+        restoreAsset,
+        bulkRestore,
     };
 };
 
-export const useTeams = () => {
+export const useAssetTree = (params?: {
+    rootAssetId?: string;
+    status?: string;
+    search?: string;
+    locationId?: string;
+    criticality?: string;
+}) => {
+    return useQuery<{
+        trees: any[];
+        allRoots: Array<{ id: string; name: string; totalDescendants: number }>;
+        stats: {
+            totalAssets: number;
+            matchingAssets: number;
+            rootCount: number;
+            subAssembliesCount: number;
+            componentsCount: number;
+            maxDepth: number;
+            statusBreakdown: Record<string, number>;
+        };
+    }>({
+        queryKey: ['asset-tree', params],
+        queryFn: async () => {
+            const queryParams: any = {};
+            if (params?.rootAssetId && params.rootAssetId !== 'ALL') {
+                queryParams.rootAssetId = params.rootAssetId;
+            }
+            if (params?.status && params.status !== 'ALL') {
+                queryParams.status = params.status;
+            }
+            if (params?.search && params.search.trim()) {
+                queryParams.search = params.search.trim();
+            }
+            if (params?.locationId && params.locationId !== 'ALL') {
+                queryParams.locationId = params.locationId;
+            }
+            if (params?.criticality && params.criticality !== 'ALL') {
+                queryParams.criticality = params.criticality;
+            }
+            const response = await api.get('/assets/tree', {
+                params: queryParams,
+            });
+            return response.data;
+        },
+    });
+};
+
+export const useCreateAssetHierarchy = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (data: {
+            rootParentAssetId?: string;
+            locationId?: string;
+            assignedToId?: string;
+            teamId?: string;
+            vendorId?: string;
+            customerId?: string;
+            tiers: {
+                name: string;
+                category?: string;
+                categoryId?: string;
+                criticality?: string;
+                status?: string;
+                model?: string;
+                brand?: string;
+                serialNumber?: string;
+                description?: string;
+                assignedToId?: string;
+                teamId?: string;
+                vendorId?: string;
+                customerId?: string;
+            }[];
+        }) => {
+            const response = await api.post('/assets/hierarchy', data);
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['assets'] });
+            queryClient.invalidateQueries({ queryKey: ['locations'] });
+            queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+            queryClient.invalidateQueries({ queryKey: ['metrics'] });
+        }
+    });
+};
+
+export const useTeams = (options?: { enabled?: boolean }) => {
     return useQuery<Team[]>({
         queryKey: ['teams'],
         queryFn: async () => {
             const response = await api.get('/teams');
             return Array.isArray(response.data) ? response.data : response.data.items || [];
-        }
+        },
+        enabled: options?.enabled !== false
     });
 };
 
 export const useUsers = (params?: { status?: 'all' | 'active' | 'inactive' }) => {
-    return useQuery<User[]>({
+    const queryClient = useQueryClient();
+    const query = useQuery<User[]>({
         queryKey: ['users', params],
         queryFn: async () => {
             const queryParams: Record<string, any> = {};
@@ -554,6 +893,22 @@ export const useUsers = (params?: { status?: 'all' | 'active' | 'inactive' }) =>
             return Array.isArray(response.data) ? response.data : response.data.items || [];
         }
     });
+
+    const bulkDeleteUser = useMutation({
+        mutationFn: async (ids: string[]) => {
+            const response = await api.post('/users/bulk-delete', { ids });
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['users'] });
+            toast.success('Users deleted successfully');
+        },
+        onError: (error: any) => {
+            toast.error(error.response?.data?.message || 'Failed to delete users');
+        }
+    });
+
+    return { ...query, bulkDeleteUser };
 };
 
 
@@ -567,6 +922,23 @@ export const useVendors = () => {
     });
 };
 
+export const useBulkDeleteVendors = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (ids: string[]) => {
+            const response = await api.post('/vendors/bulk-delete', { ids });
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['vendors'] });
+            toast.success('Providers deleted successfully');
+        },
+        onError: (error: any) => {
+            toast.error(error.response?.data?.message || 'Failed to delete providers');
+        }
+    });
+};
+
 
 export const useCustomers = () => {
     return useQuery<Customer[]>({
@@ -574,6 +946,23 @@ export const useCustomers = () => {
         queryFn: async () => {
             const response = await api.get('/customers');
             return Array.isArray(response.data) ? response.data : response.data.items || [];
+        }
+    });
+};
+
+export const useBulkDeleteCustomers = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (ids: string[]) => {
+            const response = await api.post('/customers/bulk-delete', { ids });
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['customers'] });
+            toast.success('Customers deleted successfully');
+        },
+        onError: (error: any) => {
+            toast.error(error.response?.data?.message || 'Failed to delete customers');
         }
     });
 };
@@ -601,6 +990,44 @@ export const useCreateLocation = () => {
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['locations'] });
+            queryClient.invalidateQueries({ queryKey: ['locations-paginated'] });
+        }
+    });
+};
+
+export const useCreateLocationHierarchy = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (data: {
+            rootParentId?: string;
+            tiers: {
+                name: string;
+                type?: string;
+                description?: string;
+                address?: string;
+                latitude?: number;
+                longitude?: number;
+                timezone?: string;
+                workerIds?: string[];
+                teamIds?: string[];
+                vendorIds?: string[];
+                customerId?: string;
+            }[];
+            address?: string;
+            latitude?: number;
+            longitude?: number;
+            timezone?: string;
+            workerIds?: string[];
+            teamIds?: string[];
+            vendorIds?: string[];
+            customerId?: string;
+        }) => {
+            const response = await api.post('/locations/hierarchy', data);
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['locations'] });
+            queryClient.invalidateQueries({ queryKey: ['locations-paginated'] });
         }
     });
 };
@@ -612,8 +1039,14 @@ export const useUpdateLocation = () => {
             const response = await api.patch(`/locations/${id}`, data);
             return response.data;
         },
-        onSuccess: () => {
+        onSuccess: (_, variables) => {
             queryClient.invalidateQueries({ queryKey: ['locations'] });
+            queryClient.invalidateQueries({ queryKey: ['locations-paginated'] });
+            if (variables?.id) {
+                queryClient.invalidateQueries({ queryKey: ['location', variables.id] });
+                queryClient.invalidateQueries({ queryKey: ['location-breadcrumbs', variables.id] });
+                queryClient.invalidateQueries({ queryKey: ['location-metrics', variables.id] });
+            }
         }
     });
 };
@@ -625,19 +1058,62 @@ export const useDeleteLocation = () => {
             const response = await api.delete(`/locations/${id}`);
             return response.data;
         },
-        onSuccess: () => {
+        onSuccess: (_, id) => {
             queryClient.invalidateQueries({ queryKey: ['locations'] });
+            queryClient.invalidateQueries({ queryKey: ['locations-paginated'] });
+            if (id) {
+                queryClient.invalidateQueries({ queryKey: ['location', id] });
+            }
+            toast.success('Location deleted successfully');
+        },
+        onError: (error: any) => {
+            toast.error(error.response?.data?.message || 'Failed to delete location');
         }
     });
 };
 
+export const useBulkDeleteLocation = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (ids: string[]) => {
+            const response = await api.post('/locations/bulk-delete', { ids });
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['locations'] });
+            queryClient.invalidateQueries({ queryKey: ['locations-paginated'] });
+            toast.success('Locations deleted successfully');
+        },
+        onError: (error: any) => {
+            toast.error(error.response?.data?.message || 'Failed to delete locations');
+        }
+    });
+};
 
-export const useChecklists = () => {
+export const useChecklists = (options?: { enabled?: boolean }) => {
     return useQuery<Checklist[]>({
         queryKey: ['checklists'],
         queryFn: async () => {
             const response = await api.get('/checklists');
             return Array.isArray(response.data) ? response.data : response.data.items || [];
+        },
+        enabled: options?.enabled !== false
+    });
+};
+
+export const useBulkDeleteChecklists = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (ids: string[]) => {
+            const response = await api.post('/checklists/bulk-delete', { ids });
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['checklists'] });
+            toast.success('Checklists deleted successfully');
+        },
+        onError: (error: any) => {
+            toast.error(error.response?.data?.message || 'Failed to delete checklists');
         }
     });
 };
@@ -645,7 +1121,7 @@ export const useChecklists = () => {
 
 export const usePurchaseOrders = (params?: { search?: string; tags?: string; status?: string }) => {
     const role = getUserRole();
-    const isManager = ['OWNER', 'ADMINISTRATOR', 'MANAGER', 'ADMIN', 'MISSION SPECIALIST', 'MAINTENANCE MANAGER'].includes(role);
+    const isManager = ['OWNER', 'ADMINISTRATOR', 'MANAGER', 'ADMIN', 'MISSION SPECIALIST', 'MAINTENANCE MANAGER', 'MANAGEMENT'].includes(role);
 
     return useQuery<PurchaseOrder[]>({
         queryKey: ['purchase-orders', params],
@@ -675,11 +1151,31 @@ export const useLinkPoToWorkOrder = () => {
     });
 };
 
+export const useBulkDeletePurchaseOrders = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (ids: string[]) => {
+            const response = await api.post('/purchase-orders/bulk-delete', { ids });
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['purchase-orders'] });
+            toast.success('Purchase orders deleted successfully');
+        },
+        onError: (error: any) => {
+            toast.error(error.response?.data?.message || 'Failed to delete purchase orders');
+        }
+    });
+};
+
 export const useParts = (params?: { 
     search?: string, 
     status?: string, 
     locationId?: string, 
     categoryId?: string,
+    criticality?: string,
+    excludeIncoming?: string,
+    tags?: string,
     sortBy?: string, 
     sortOrder?: string,
     limit?: number 
@@ -701,7 +1197,24 @@ export const useParts = (params?: {
     });
 };
 
-export const useCategories = (type?: 'ASSET' | 'WORK_ORDER' | 'PART' | 'INVENTORY') => {
+export const useBulkDeletePart = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (ids: string[]) => {
+            const response = await api.post('/parts/bulk-delete', { ids });
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['parts'] });
+            toast.success('Parts deleted successfully');
+        },
+        onError: (error: any) => {
+            toast.error(error.response?.data?.message || 'Failed to delete parts');
+        }
+    });
+};
+
+export const useCategories = (type?: 'ASSET' | 'WORK_ORDER' | 'PART' | 'INVENTORY', options?: { enabled?: boolean }) => {
     return useQuery<Category[]>({
         queryKey: ['categories', type],
         queryFn: async () => {
@@ -711,7 +1224,8 @@ export const useCategories = (type?: 'ASSET' | 'WORK_ORDER' | 'PART' | 'INVENTOR
                 return categories.filter((c: Category) => c.type === type);
             }
             return categories;
-        }
+        },
+        enabled: options?.enabled !== false
     });
 };
 
@@ -741,12 +1255,17 @@ export const usePreventiveMaintenance = () => {
             const response = await api.post('/preventive-maintenance/bulk', data);
             return response.data;
         },
-        onSuccess: () => {
+        onSuccess: (data: any) => {
             queryClient.invalidateQueries({ queryKey: ['pm-schedules'] });
-            toast.success('Successfully imported PM schedules');
+            if (data?.errorCount && data.errorCount > 0) {
+                toast.success(`Imported ${data.createdCount} of ${data.totalRows} schedules (${data.errorCount} failed)`);
+            } else {
+                toast.success(`Successfully imported ${data?.createdCount ?? ''} PM schedule(s)`);
+            }
         },
         onError: (error: any) => {
-            toast.error(error.response?.data?.message || 'Failed to import PM schedules');
+            const errData = error.response?.data;
+            toast.error(errData?.message || 'Failed to import PM schedules');
         }
     });
 
@@ -815,30 +1334,8 @@ export const usePreventiveMaintenance = () => {
     });
 
     const uploadAttachment = useMutation({
-        mutationFn: async ({ id, file }: { id: string; file: File }) => {
-            try {
-                const formData = new FormData();
-                formData.append('file', file);
-                const response = await api.post(`/preventive-maintenance/${id}/attachments`, formData, {
-                    headers: { 'Content-Type': 'multipart/form-data' },
-                });
-                return response.data;
-            } catch (error) {
-                console.warn("Offline: Staging PM attachment for later sync");
-                
-                await db.mediaQueue.add({
-                    id: crypto.randomUUID(),
-                    pmScheduleId: id,
-                    file: file,
-                    fileName: file.name,
-                    fileType: file.type,
-                    timestamp: Date.now()
-                });
-
-                toast.success('Offline: PM photo saved and queued for sync');
-                return { offline: true };
-            }
-        },
+        networkMode: 'always',
+        mutationFn: ({ id, file }: { id: string; file: File }) => uploadOrQueueFile({ pmScheduleId: id }, file),
         onSuccess: (_, { id }) => {
             queryClient.invalidateQueries({ queryKey: ['pm-schedules'] });
             queryClient.invalidateQueries({ queryKey: ['pm-schedule', id] });
@@ -855,6 +1352,28 @@ export const usePreventiveMaintenance = () => {
         },
     });
 
+    const mergePM = useMutation({
+        mutationFn: async (data: { scheduleIds: string[]; targetDate: string; assignedToId?: string; bundleNote?: string }) => {
+            const response = await api.post('/preventive-maintenance/merge', data);
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['pm-schedules'] });
+            queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+        },
+    });
+
+    const revertMerge = useMutation({
+        mutationFn: async (items: { id: string; nextDueDate: string | null; assignedToId?: string | null }[]) => {
+            const response = await api.post('/preventive-maintenance/revert-merge', { items });
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['pm-schedules'] });
+            queryClient.invalidateQueries({ queryKey: ['work-orders'] });
+        },
+    });
+
     return {
         schedules,
         isLoading,
@@ -865,6 +1384,8 @@ export const usePreventiveMaintenance = () => {
         bulkDelete,
         uploadAttachment,
         removeAttachment,
+        mergePM,
+        revertMerge,
     };
 };
 
@@ -922,6 +1443,23 @@ export const useMeters = (params?: { assetId?: string, sortBy?: string, sortOrde
             return data;
         },
         enabled: true
+    });
+};
+
+export const useBulkDeleteMeter = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (ids: string[]) => {
+            const response = await api.post('/meters/bulk-delete', { ids });
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['meters'] });
+            toast.success('Meters deleted successfully');
+        },
+        onError: (error: any) => {
+            toast.error(error.response?.data?.message || 'Failed to delete meters');
+        }
     });
 };
 
@@ -1020,28 +1558,41 @@ export const useShifts = () => {
     const query = useQuery<any[]>({
         queryKey: ['shifts'],
         queryFn: async () => {
-            const response = await api.get('/shifts');
-            return response.data;
-        }
+            try {
+                const response = await api.get('/shifts');
+                return response.data;
+            } catch (err: any) {
+                if (err?.response?.status === 403) {
+                    return [];
+                }
+                throw err;
+            }
+        },
+        retry: (failureCount, error: any) => {
+            if (error?.response?.status === 403) return false;
+            return failureCount < 2;
+        },
     });
 
     const createShift = useMutation({
-        mutationFn: async (data: { name: string, startTime: string, endTime: string, workDays: number[] }) => {
+        mutationFn: async (data: { name: string, startTime: string, endTime: string, workDays: number[], color?: string, userIds?: string[] }) => {
             const response = await api.post('/shifts', data);
             return response.data;
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['shifts'] });
+            queryClient.invalidateQueries({ queryKey: ['users'] });
         }
     });
 
     const updateShift = useMutation({
-        mutationFn: async ({ id, ...data }: { id: string, name?: string, startTime?: string, endTime?: string, workDays?: number[] }) => {
+        mutationFn: async ({ id, ...data }: { id: string, name?: string, startTime?: string, endTime?: string, workDays?: number[], color?: string, userIds?: string[] }) => {
             const response = await api.patch(`/shifts/${id}`, data);
             return response.data;
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['shifts'] });
+            queryClient.invalidateQueries({ queryKey: ['users'] });
         }
     });
 
@@ -1052,6 +1603,7 @@ export const useShifts = () => {
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['shifts'] });
+            queryClient.invalidateQueries({ queryKey: ['users'] });
         }
     });
 
@@ -1149,4 +1701,50 @@ export const useApiKeys = () => {
         createApiKey,
         revokeApiKey
     };
+};
+
+// ─── Work Order Templates ───────────────────────────────────────────────────
+
+export const useWorkOrderTemplates = () => {
+    return useQuery<any[]>({
+        queryKey: ['work-order-templates'],
+        queryFn: async () => {
+            const { data } = await api.get('/work-order-templates');
+            return Array.isArray(data) ? data : [];
+        },
+    });
+};
+
+export const useCreateWorkOrderTemplate = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (payload: any) => {
+            const { data } = await api.post('/work-order-templates', payload);
+            return data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['work-order-templates'] });
+            toast.success('Template saved successfully');
+        },
+        onError: (err: any) => {
+            toast.error(err.response?.data?.message || 'Failed to save template');
+        },
+    });
+};
+
+export const useDeleteWorkOrderTemplate = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (id: string) => {
+            const { data } = await api.delete(`/work-order-templates/${id}`);
+            return data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['work-order-templates'] });
+            toast.success('Template deleted');
+        },
+        onError: (err: any) => {
+            toast.error(err.response?.data?.message || 'Failed to delete template');
+        },
+    });
 };

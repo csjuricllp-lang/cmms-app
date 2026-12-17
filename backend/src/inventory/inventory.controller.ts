@@ -63,6 +63,26 @@ export class InventoryController {
   }
 
   @RequirePermissions(Permissions.PARTS.DELETE)
+  @Post('bulk-delete')
+  async bulkDelete(@Body('ids') ids: string[]) {
+    if (!ids || !Array.isArray(ids)) return { success: false };
+    const organizationId = TenancyContext.organizationId;
+    const results = { deleted: 0, failed: 0 };
+    for (const id of ids) {
+      try {
+        await this.prisma.part.update({
+          where: { id },
+          data: { deletedAt: new Date() },
+        });
+        results.deleted++;
+      } catch (e) {
+        results.failed++;
+      }
+    }
+    return { message: `${results.deleted} part(s) deleted.`, ...results };
+  }
+
+  @RequirePermissions(Permissions.PARTS.DELETE)
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.prisma.part.update({

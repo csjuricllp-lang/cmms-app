@@ -47,7 +47,7 @@ export const AnalyticsSidebar = ({
         { name: 'Audit Trail', icon: Clock }
     ];
 
-    const filteredDashboards = ALL_DASHBOARDS.filter(d => 
+    const filteredDashboards = (ALL_DASHBOARDS || []).filter(d => 
         d.label.toLowerCase().includes(search.toLowerCase())
     );
 
@@ -96,8 +96,8 @@ export const AnalyticsSidebar = ({
 
                         {/* List */}
                         <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-6">
-                            {categories.map(cat => {
-                                const catDashboards = filteredDashboards.filter(d => d.category === cat.name);
+                            {(categories || []).map(cat => {
+                                const catDashboards = (filteredDashboards || []).filter(d => d.category === cat.name);
                                 if (catDashboards.length === 0) return null;
 
                                 return (
@@ -107,9 +107,10 @@ export const AnalyticsSidebar = ({
                                             {cat.name}
                                         </div>
                                         <div className="space-y-0.5">
-                                            {catDashboards.map(d => (
+                                            {(catDashboards || []).map(d => (
                                                 <div 
                                                     key={d.id}
+                                                    data-testid={`dashboard-item-${d.id}`}
                                                     onClick={() => { onSelectTab(d.id); onClose(); }}
                                                     className={cn(
                                                         "group flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-all",

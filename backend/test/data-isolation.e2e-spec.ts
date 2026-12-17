@@ -5,6 +5,11 @@ import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 
+const dbUrl = process.env.DATABASE_URL || '';
+if (!dbUrl || dbUrl.includes('supabase.co') || dbUrl.includes('pooler.supabase.com')) {
+  throw new Error('Refusing to run e2e tests against a Supabase or unknown database. Point DATABASE_URL at a local or dedicated test database.');
+}
+
 describe('Data Isolation (e2e)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
@@ -163,6 +168,126 @@ describe('Data Isolation (e2e)', () => {
       const res = await request(app.getHttpServer())
         .get(`/vendors/${vendorA.id}`)
         .set('Authorization', `Bearer ${tokenB}`);
+      expect(res.status).toBe(404);
+    });
+  });
+
+  describe('Work Orders Module', () => {
+    let woA: any;
+    beforeAll(async () => {
+      const res = await request(app.getHttpServer()).post('/work-orders').set('Authorization', `Bearer ${tokenA}`).send({ title: 'WO A' });
+      woA = res.body;
+    });
+    it('Org B CANNOT read Org A work order', async () => {
+      const res = await request(app.getHttpServer()).get(`/work-orders/${woA.id}`).set('Authorization', `Bearer ${tokenB}`);
+      expect(res.status).toBe(404);
+    });
+    it('Org B CANNOT update Org A work order', async () => {
+      const res = await request(app.getHttpServer()).patch(`/work-orders/${woA.id}`).set('Authorization', `Bearer ${tokenB}`).send({ title: 'Hacked' });
+      expect(res.status).toBe(404);
+    });
+    it('Org B CANNOT delete Org A work order', async () => {
+      const res = await request(app.getHttpServer()).delete(`/work-orders/${woA.id}`).set('Authorization', `Bearer ${tokenB}`);
+      expect(res.status).toBe(404);
+    });
+  });
+
+  describe('Assets Module', () => {
+    let assetA: any;
+    beforeAll(async () => {
+      const res = await request(app.getHttpServer()).post('/assets').set('Authorization', `Bearer ${tokenA}`).send({ name: 'Asset A' });
+      assetA = res.body;
+    });
+    it('Org B CANNOT read Org A asset', async () => {
+      const res = await request(app.getHttpServer()).get(`/assets/${assetA.id}`).set('Authorization', `Bearer ${tokenB}`);
+      expect(res.status).toBe(404);
+    });
+    it('Org B CANNOT update Org A asset', async () => {
+      const res = await request(app.getHttpServer()).patch(`/assets/${assetA.id}`).set('Authorization', `Bearer ${tokenB}`).send({ name: 'Hacked' });
+      expect(res.status).toBe(404);
+    });
+    it('Org B CANNOT delete Org A asset', async () => {
+      const res = await request(app.getHttpServer()).delete(`/assets/${assetA.id}`).set('Authorization', `Bearer ${tokenB}`);
+      expect(res.status).toBe(404);
+    });
+  });
+
+  describe('Parts Module', () => {
+    let partA: any;
+    beforeAll(async () => {
+      const res = await request(app.getHttpServer()).post('/parts').set('Authorization', `Bearer ${tokenA}`).send({ name: 'Part A' });
+      partA = res.body;
+    });
+    it('Org B CANNOT read Org A part', async () => {
+      const res = await request(app.getHttpServer()).get(`/parts/${partA.id}`).set('Authorization', `Bearer ${tokenB}`);
+      expect(res.status).toBe(404);
+    });
+    it('Org B CANNOT update Org A part', async () => {
+      const res = await request(app.getHttpServer()).patch(`/parts/${partA.id}`).set('Authorization', `Bearer ${tokenB}`).send({ name: 'Hacked' });
+      expect(res.status).toBe(404);
+    });
+    it('Org B CANNOT delete Org A part', async () => {
+      const res = await request(app.getHttpServer()).delete(`/parts/${partA.id}`).set('Authorization', `Bearer ${tokenB}`);
+      expect(res.status).toBe(404);
+    });
+  });
+
+  describe('Locations Module', () => {
+    let locA: any;
+    beforeAll(async () => {
+      const res = await request(app.getHttpServer()).post('/locations').set('Authorization', `Bearer ${tokenA}`).send({ name: 'Loc A' });
+      locA = res.body;
+    });
+    it('Org B CANNOT read Org A location', async () => {
+      const res = await request(app.getHttpServer()).get(`/locations/${locA.id}`).set('Authorization', `Bearer ${tokenB}`);
+      expect(res.status).toBe(404);
+    });
+    it('Org B CANNOT update Org A location', async () => {
+      const res = await request(app.getHttpServer()).patch(`/locations/${locA.id}`).set('Authorization', `Bearer ${tokenB}`).send({ name: 'Hacked' });
+      expect(res.status).toBe(404);
+    });
+    it('Org B CANNOT delete Org A location', async () => {
+      const res = await request(app.getHttpServer()).delete(`/locations/${locA.id}`).set('Authorization', `Bearer ${tokenB}`);
+      expect(res.status).toBe(404);
+    });
+  });
+
+  describe('Checklists Module', () => {
+    let listA: any;
+    beforeAll(async () => {
+      const res = await request(app.getHttpServer()).post('/checklists').set('Authorization', `Bearer ${tokenA}`).send({ name: 'List A' });
+      listA = res.body;
+    });
+    it('Org B CANNOT read Org A checklist', async () => {
+      const res = await request(app.getHttpServer()).get(`/checklists/${listA.id}`).set('Authorization', `Bearer ${tokenB}`);
+      expect(res.status).toBe(404);
+    });
+    it('Org B CANNOT update Org A checklist', async () => {
+      const res = await request(app.getHttpServer()).patch(`/checklists/${listA.id}`).set('Authorization', `Bearer ${tokenB}`).send({ name: 'Hacked' });
+      expect(res.status).toBe(404);
+    });
+    it('Org B CANNOT delete Org A checklist', async () => {
+      const res = await request(app.getHttpServer()).delete(`/checklists/${listA.id}`).set('Authorization', `Bearer ${tokenB}`);
+      expect(res.status).toBe(404);
+    });
+  });
+
+  describe('Preventive Maintenance Module', () => {
+    let pmA: any;
+    beforeAll(async () => {
+      const res = await request(app.getHttpServer()).post('/preventive-maintenance').set('Authorization', `Bearer ${tokenA}`).send({ title: 'PM A' });
+      pmA = res.body;
+    });
+    it('Org B CANNOT read Org A PM', async () => {
+      const res = await request(app.getHttpServer()).get(`/preventive-maintenance/${pmA.id}`).set('Authorization', `Bearer ${tokenB}`);
+      expect(res.status).toBe(404);
+    });
+    it('Org B CANNOT update Org A PM', async () => {
+      const res = await request(app.getHttpServer()).patch(`/preventive-maintenance/${pmA.id}`).set('Authorization', `Bearer ${tokenB}`).send({ title: 'Hacked' });
+      expect(res.status).toBe(404);
+    });
+    it('Org B CANNOT delete Org A PM', async () => {
+      const res = await request(app.getHttpServer()).delete(`/preventive-maintenance/${pmA.id}`).set('Authorization', `Bearer ${tokenB}`);
       expect(res.status).toBe(404);
     });
   });

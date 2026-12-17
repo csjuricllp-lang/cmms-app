@@ -20,7 +20,7 @@ import { TenancyContext } from '../common/tenancy.context';
 export class WebhookController {
   constructor(private prisma: PrismaService) {}
 
-  @RequirePermissions(Permissions.REPORTS.VIEW)
+  @RequirePermissions(Permissions.USERS.MANAGE)
   @Get()
   async getSubscriptions() {
     const orgId = TenancyContext.organizationId;
@@ -30,7 +30,7 @@ export class WebhookController {
     });
   }
 
-  @RequirePermissions(Permissions.REPORTS.VIEW)
+  @RequirePermissions(Permissions.USERS.MANAGE)
   @Post()
   async createSubscription(
     @Body() data: { url: string; event: string; secret?: string },
@@ -41,7 +41,7 @@ export class WebhookController {
     });
   }
 
-  @RequirePermissions(Permissions.REPORTS.VIEW)
+  @RequirePermissions(Permissions.USERS.MANAGE)
   @Delete(':id')
   async deleteSubscription(@Param('id') id: string) {
     return this.prisma.webhookSubscription.delete({

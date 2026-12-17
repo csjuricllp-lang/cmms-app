@@ -8,13 +8,15 @@ interface ProtectedRouteProps {
     requiredPermission?: string;
     requiredRole?: string | string[];
     allowedRoles?: string[];
+    requiredModule?: string;
 }
 
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ 
     children, 
     requiredPermission,
     requiredRole,
-    allowedRoles
+    allowedRoles,
+    requiredModule,
 }) => {
     const { role, hasPermission } = useUserRole();
     const location = useLocation();
@@ -39,6 +41,24 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     if (requiredPermission && !hasPermission(requiredPermission)) {
         toast.error('Access Denied: Missing Permission');
         return <Navigate to="/" replace />;
+    }
+
+    if (requiredModule) {
+        let modules: string[] | null = null;
+        try {
+            const orgStr = localStorage.getItem('organization');
+            if (orgStr && orgStr !== 'undefined') {
+                const org = JSON.parse(orgStr);
+                if (Array.isArray(org.modules)) {
+                    modules = org.modules;
+                }
+            }
+        } catch (_) {}
+
+        if (modules && modules.length > 0 && !modules.includes(requiredModule)) {
+            toast.error(`The "${requiredModule}" module is not enabled for your organization.`);
+            return <Navigate to="/dashboard" replace />;
+        }
     }
 
     return <>{children}</>;

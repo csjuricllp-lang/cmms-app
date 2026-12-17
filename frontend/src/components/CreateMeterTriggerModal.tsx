@@ -60,11 +60,17 @@ export const CreateMeterTriggerModal = ({ isOpen, onClose, meter }: CreateMeterT
     const [uploadingFiles, setUploadingFiles] = useState(false);
 
     // Fetch data
-    const { data: users }      = useQuery<any[]>({ queryKey: ['users'],      queryFn: async () => (await api.get('/users')).data });
-    const { data: categories } = useQuery<any[]>({ queryKey: ['categories'], queryFn: async () => (await api.get('/categories')).data });
-    const { data: locations }  = useQuery<any[]>({ queryKey: ['locations'],  queryFn: async () => (await api.get('/locations')).data });
-    const { data: assets }     = useQuery<any[]>({ queryKey: ['assets'],     queryFn: async () => (await api.get('/assets')).data });
-    const { data: checklists } = useQuery<any[]>({ queryKey: ['checklists'], queryFn: async () => (await api.get('/checklists')).data });
+    const { data: usersRes }      = useQuery<any>({ queryKey: ['users'],      queryFn: async () => (await api.get('/users')).data });
+    const { data: categoriesRes } = useQuery<any>({ queryKey: ['categories'], queryFn: async () => (await api.get('/categories')).data });
+    const { data: locationsRes }  = useQuery<any>({ queryKey: ['locations'],  queryFn: async () => (await api.get('/locations')).data });
+    const { data: assetsRes }     = useQuery<any>({ queryKey: ['assets'],     queryFn: async () => (await api.get('/assets')).data });
+    const { data: checklistsRes } = useQuery<any>({ queryKey: ['checklists'], queryFn: async () => (await api.get('/checklists')).data });
+
+    const users = Array.isArray(usersRes) ? usersRes : (usersRes?.items || []);
+    const categories = Array.isArray(categoriesRes) ? categoriesRes : (categoriesRes?.items || []);
+    const locations = Array.isArray(locationsRes) ? locationsRes : (locationsRes?.items || []);
+    const assets = Array.isArray(assetsRes) ? assetsRes : (assetsRes?.items || []);
+    const checklists = Array.isArray(checklistsRes) ? checklistsRes : (checklistsRes?.items || []);
 
     const uploadFilesToPM = async (pmId: string, files: File[]) => {
         for (const file of files) {

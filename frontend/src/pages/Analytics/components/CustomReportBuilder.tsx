@@ -42,6 +42,8 @@ import { toast } from 'react-hot-toast';
 
 interface CustomReportBuilderProps {
     data: any;
+    datePreset?: string;
+    setDatePreset?: (val: string) => void;
 }
 
 interface SavedReport {
@@ -54,6 +56,8 @@ interface SavedReport {
         dimension: string;
         metric: string;
         chartType: string;
+        dataSource?: 'WORK_ORDERS' | 'TIME_LOGS';
+        dateRange?: string;
     };
     createdAt: string;
 }
@@ -82,9 +86,9 @@ const CHART_TYPES = [
     { id: 'table', label: 'Data Table', icon: TableIcon }
 ];
 
-const PALETTE = ['hsl(var(--primary-raw))', '#F43F5E', '#10B981', '#F59E0B', '#3B82F6', '#8B5CF6', '#EC4899', '#14B8A6'];
+const PALETTE = ['#6366F1', '#F43F5E', '#10B981', '#F59E0B', '#3B82F6', '#8B5CF6', '#EC4899', '#14B8A6'];
 
-export const CustomReportBuilder = ({ data }: CustomReportBuilderProps) => {
+export const CustomReportBuilder = ({ data, datePreset = 'Last 30 Days', setDatePreset }: CustomReportBuilderProps) => {
     const queryClient = useQueryClient();
 
 
@@ -92,10 +96,10 @@ export const CustomReportBuilder = ({ data }: CustomReportBuilderProps) => {
     const currentUser = userStr ? JSON.parse(userStr) : null;
     const currentUserId = currentUser?.id;
     const userRole = currentUser?.role || '';
-    const isAdmin = ['ADMIN', 'LIMITED_ADMIN'].includes(userRole);
+    const isAdmin = ['OWNER', 'ADMIN', 'LIMITED_ADMIN', 'SUPER_ADMIN'].includes(userRole);
 
-    const [selectedDimension, setSelectedDimension] = useState<string | null>(null);
-    const [selectedMetric, setSelectedMetric] = useState<string | null>(null);
+    const [selectedDimension, setSelectedDimension] = useState<string | null>('woLocation');
+    const [selectedMetric, setSelectedMetric] = useState<string | null>('workOrderCount');
     const [chartType, setChartType] = useState<string>('bar');
     const [reportName, setReportName] = useState<string>('');
     const [reportDescription, setReportDescription] = useState<string>('');
@@ -104,7 +108,9 @@ export const CustomReportBuilder = ({ data }: CustomReportBuilderProps) => {
     const [editingReport, setEditingReport] = useState<SavedReport | null>(null);
     const [dragOverX, setDragOverX] = useState(false);
     const [dragOverY, setDragOverY] = useState(false);
-    const [dataSource, setDataSource] = useState<'TIME_LOGS' | 'WORK_ORDERS'>('TIME_LOGS');
+    const [dataSource, setDataSource] = useState<'TIME_LOGS' | 'WORK_ORDERS'>('WORK_ORDERS');
+
+    const activeDateRange = datePreset || 'Last 30 Days';
 
     const { data: savedReports = [], isLoading: reportsLoading } = useQuery<SavedReport[]>({
         queryKey: ['saved-views', ENTITY_TYPE],
@@ -158,12 +164,17 @@ export const CustomReportBuilder = ({ data }: CustomReportBuilderProps) => {
         },
     });
 
-    const { data: chartDataResponse } = useQuery({
-        queryKey: ['custom-report', dataSource, selectedDimension, selectedMetric],
+    const { data: chartDataResponse, isLoading, isError } = useQuery({
+        queryKey: ['custom-report', dataSource, selectedDimension, selectedMetric, activeDateRange],
         queryFn: async () => {
             if (!selectedDimension || !selectedMetric) return [];
             const res = await api.get('/analytics/build-report', {
-                params: { dataSource, dimension: selectedDimension, metric: selectedMetric }
+                params: { 
+                    dataSource, 
+                    dimension: selectedDimension, 
+                    metric: selectedMetric,
+                    dateRange: activeDateRange,
+                }
             });
             return res.data.data;
         },
@@ -206,7 +217,7 @@ export const CustomReportBuilder = ({ data }: CustomReportBuilderProps) => {
     const handleSaveReport = () => {
         if (!reportName.trim()) { toast.error('Please enter a report name.'); return; }
         if (!selectedDimension || !selectedMetric) { toast.error('Select a dimension and metric first.'); return; }
-        saveMutation.mutate({ name: reportName.trim(), description: reportDescription.trim() || undefined, config: { dimension: selectedDimension, metric: selectedMetric, chartType, dataSource }, isShared: isSharedNew });
+        saveMutation.mutate({ name: reportName.trim(), description: reportDescription.trim() || undefined, config: { dimension: selectedDimension, metric: selectedMetric, chartType, dataSource, dateRange: activeDateRange }, isShared: isSharedNew });
     };
 
     const handleLoadReport = (report: SavedReport) => {
@@ -214,6 +225,7 @@ export const CustomReportBuilder = ({ data }: CustomReportBuilderProps) => {
         setSelectedMetric(report.config.metric);
         setChartType(report.config.chartType || 'bar');
         if (report.config.dataSource) setDataSource(report.config.dataSource);
+        if (report.config.dateRange && setDatePreset) setDatePreset(report.config.dateRange);
         toast.success(`Loaded: ${report.name}`);
     };
 
@@ -226,8 +238,8 @@ export const CustomReportBuilder = ({ data }: CustomReportBuilderProps) => {
         if (chartData.length === 0) { toast.error('No data to export.'); return; }
         const dimLabel = DIMENSIONS.find(d => d.id === selectedDimension)?.label || 'Dimension';
         const metricLabel = METRICS.find(m => m.id === selectedMetric)?.label || 'Metric';
-        const rows = chartData.map(d => [`"${d.name.replace(/"/g, '""')}"`, d.value.toString()]);
-        const csvContent = 'data:text/csv;charset=utf-8,' + [[dimLabel, metricLabel].join(','), ...rows.map(e => e.join(','))].join('\n');
+        const rows = (chartData || []).map(d => [`"${d.name.replace(/"/g, '""')}"`, d.value.toString()]);
+        const csvContent = 'data:text/csv;charset=utf-8,' + [[dimLabel, metricLabel].join(','), ...(rows || []).map(e => e.join(','))].join('\n');
         const link = document.createElement('a');
         link.setAttribute('href', encodeURI(csvContent));
         link.setAttribute('download', `report_${selectedDimension}_by_${selectedMetric}.csv`);
@@ -251,16 +263,38 @@ export const CustomReportBuilder = ({ data }: CustomReportBuilderProps) => {
                     </div>
                 </div>
                 <div className="flex items-center flex-wrap gap-2.5">
-                    <div className="flex bg-muted p-1 rounded-xl border border-slate-200/50 mr-2">
+                    <div className="flex bg-muted p-1 rounded-xl border border-slate-200/50">
                         <button onClick={() => setDataSource('TIME_LOGS')} className={cn('px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all', dataSource === 'TIME_LOGS' ? 'bg-card text-primary shadow-sm' : 'text-slate-400 hover:text-slate-600')}>Time Logs</button>
                         <button onClick={() => setDataSource('WORK_ORDERS')} className={cn('px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all', dataSource === 'WORK_ORDERS' ? 'bg-card text-primary shadow-sm' : 'text-slate-400 hover:text-slate-600')}>Work Orders</button>
+                    </div>
+
+                    {/* Date Range Dropdown Filter */}
+                    <div className="relative">
+                        <select 
+                            value={activeDateRange}
+                            onChange={(e) => {
+                                if (setDatePreset) setDatePreset(e.target.value);
+                                toast.success(`Timeframe: ${e.target.value}`);
+                            }}
+                            className="h-9 px-3 bg-transparent border border-border rounded-xl text-[12px] font-bold text-foreground/90 focus:outline-none hover:bg-muted transition-colors appearance-none pr-7 cursor-pointer"
+                        >
+                            <option value="All Time">All Time</option>
+                            <option value="Today">Today</option>
+                            <option value="Last 7 Days">Last 7 Days</option>
+                            <option value="Last 14 Days">Last 14 Days</option>
+                            <option value="Last 30 Days">Last 30 Days</option>
+                            <option value="Last 90 Days">Last 90 Days</option>
+                            <option value="Year To Date">Year To Date</option>
+                            <option value="This Year">This Year</option>
+                        </select>
+                        <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 pointer-events-none">▼</span>
                     </div>
                     {savedReports.length > 0 && (
                         <div className="relative">
                             <select onChange={(e) => { const r = savedReports.find(r => r.id === e.target.value); if (r) handleLoadReport(r); e.target.value = ''; }} defaultValue=""
                                 className="h-9 px-4 bg-transparent border border-border rounded-xl text-[12px] font-bold text-foreground/90 focus:outline-none hover:bg-muted transition-colors appearance-none pr-8 cursor-pointer">
                                 <option value="" disabled>📁 Saved Reports ({savedReports.length})</option>
-                                {savedReports.map(r => <option key={r.id} value={r.id}>{r.isShared ? '🌐 ' : '🔒 '}{r.name}</option>)}
+                                {(savedReports || []).map(r => <option key={r.id} value={r.id}>{r.isShared ? '🌐 ' : '🔒 '}{r.name}</option>)}
                             </select>
                             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 pointer-events-none">▼</span>
                         </div>
@@ -287,7 +321,7 @@ export const CustomReportBuilder = ({ data }: CustomReportBuilderProps) => {
                             <HelpCircle className="w-3.5 h-3.5 text-slate-300" />
                         </div>
                         <div className="space-y-2.5">
-                            {DIMENSIONS.map((dim) => (
+                            {(DIMENSIONS || []).map((dim) => (
                                 <div key={dim.id} draggable onDragStart={(e) => handleDragStart(e, 'dimension', dim.id)} onClick={() => setSelectedDimension(dim.id)}
                                     className={cn('p-3 rounded-xl border transition-all cursor-grab active:cursor-grabbing text-left group',
                                         selectedDimension === dim.id ? 'bg-primary/10 border-primary/20 ring-2 ring-primary/20' : 'bg-transparent/50 border-slate-200/60 hover:bg-transparent hover:border-slate-300')}>
@@ -306,7 +340,7 @@ export const CustomReportBuilder = ({ data }: CustomReportBuilderProps) => {
                             <HelpCircle className="w-3.5 h-3.5 text-slate-300" />
                         </div>
                         <div className="space-y-2.5">
-                            {METRICS.map((metric) => (
+                            {(METRICS || []).map((metric) => (
                                 <div key={metric.id} draggable onDragStart={(e) => handleDragStart(e, 'metric', metric.id)} onClick={() => setSelectedMetric(metric.id)}
                                     className={cn('p-3 rounded-xl border transition-all cursor-grab active:cursor-grabbing text-left group',
                                         selectedMetric === metric.id ? 'bg-emerald-50 border-emerald-200 ring-2 ring-emerald-500/20' : 'bg-transparent/50 border-slate-200/60 hover:bg-transparent hover:border-slate-300')}>
@@ -356,7 +390,7 @@ export const CustomReportBuilder = ({ data }: CustomReportBuilderProps) => {
                             <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-6 shrink-0">
                                 <h4 className="text-[14px] font-bold text-slate-800">Visualizer Output</h4>
                                 <div className="flex bg-muted p-1 rounded-xl border border-slate-200/50">
-                                    {CHART_TYPES.map((type) => (
+                                    {(CHART_TYPES || []).map((type) => (
                                         <button key={type.id} onClick={() => setChartType(type.id)} title={type.label}
                                             className={cn('p-2 rounded-lg flex items-center justify-center transition-all', chartType === type.id ? 'bg-card text-primary shadow-sm' : 'text-slate-400 hover:text-slate-600')}>
                                             <type.icon className="w-4 h-4" />
@@ -372,14 +406,34 @@ export const CustomReportBuilder = ({ data }: CustomReportBuilderProps) => {
                                     <p className="text-[15px] font-black text-foreground/90">Canvas Awaiting Configuration</p>
                                     <p className="text-[12px] text-slate-400 font-medium leading-relaxed">Select fields from the left panel or drag them onto the drop zones.</p>
                                 </div>
-                            ) : chartData.length === 0 ? (
+                            ) : isLoading ? (
+                                <div className="flex flex-col items-center justify-center py-24 space-y-3">
+                                    <Loader2 className="w-8 h-8 text-primary animate-spin" />
+                                    <p className="text-sm font-semibold text-slate-500">Calculating analytics...</p>
+                                </div>
+                            ) : isError ? (
                                 <div className="text-center py-20 space-y-4">
+                                    <div className="w-16 h-16 bg-red-50 rounded-2xl flex items-center justify-center text-red-500 mx-auto border border-red-100"><AlertCircle className="w-8 h-8" /></div>
+                                    <p className="text-[15px] font-black text-foreground/90">Unable to Load Report</p>
+                                    <p className="text-[12px] text-slate-400 font-medium">An error occurred while fetching report data.</p>
+                                </div>
+                            ) : chartData.length === 0 ? (
+                                <div className="text-center py-20 space-y-4 max-w-md mx-auto">
                                     <div className="w-16 h-16 bg-amber-50 rounded-2xl flex items-center justify-center text-amber-500 mx-auto border border-amber-100"><FileText className="w-8 h-8" /></div>
-                                    <p className="text-[15px] font-black text-foreground/90">No Relational Match Found</p>
-                                    <p className="text-[12px] text-slate-400 font-medium">No {dataSource === 'TIME_LOGS' ? 'time logs' : 'work orders'} match this combination.</p>
+                                    <p className="text-[15px] font-black text-foreground/90">No Data Found for Selection</p>
+                                    <p className="text-[12px] text-slate-400 font-medium">
+                                        No records found for this combination in <strong>{dataSource === 'TIME_LOGS' ? 'Time Logs' : 'Work Orders'}</strong>.
+                                    </p>
+                                    {dataSource === 'TIME_LOGS' && (
+                                        <button 
+                                            onClick={() => setDataSource('WORK_ORDERS')} 
+                                            className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white text-xs font-bold rounded-xl shadow-sm hover:bg-primary/90 transition-all">
+                                            Switch to Work Orders
+                                        </button>
+                                    )}
                                 </div>
                             ) : (
-                                <div className="w-full h-full flex-1 min-h-[380px]">
+                                <div className="w-full h-[400px]">
                                     {chartType === 'table' ? (
                                         <div className="border border-slate-150 rounded-2xl overflow-hidden mt-2 max-h-[360px] overflow-y-auto">
                                             <table className="w-full text-left border-collapse">
@@ -388,7 +442,7 @@ export const CustomReportBuilder = ({ data }: CustomReportBuilderProps) => {
                                                     <th className="px-6 py-3 text-[11px] font-black uppercase tracking-widest text-white/90 text-right">{METRICS.find(m => m.id === selectedMetric)?.label} ({currentUnit})</th>
                                                 </tr></thead>
                                                 <tbody className="divide-y divide-slate-100 text-[13px]">
-                                                    {chartData.map((d, i) => (
+                                                    {(chartData || []).map((d, i) => (
                                                         <tr key={i} className="hover:bg-muted/50 transition-colors">
                                                             <td className="px-6 py-3.5 font-bold text-foreground/90">{d.name}</td>
                                                             <td className="px-6 py-3.5 font-mono text-foreground text-right font-bold">{currentUnit === '$' ? `$${d.value.toLocaleString()}` : `${d.value.toLocaleString()} ${currentUnit}`}</td>
@@ -398,7 +452,7 @@ export const CustomReportBuilder = ({ data }: CustomReportBuilderProps) => {
                                             </table>
                                         </div>
                                     ) : (
-                                        <ResponsiveContainer width="100%" height="100%">
+                                        <ResponsiveContainer width="100%" height={380}>
                                             {chartType === 'bar' ? (
                                                 <BarChart data={chartData} margin={{ top: 10, right: 30, left: 10, bottom: 20 }}>
                                                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
@@ -406,7 +460,7 @@ export const CustomReportBuilder = ({ data }: CustomReportBuilderProps) => {
                                                     <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748B' }} tickFormatter={(v) => currentUnit === '$' ? `$${v}` : v} />
                                                     <Tooltip cursor={{ fill: '#F8FAFC' }} formatter={(value: any) => [currentUnit === '$' ? `$${value.toLocaleString()}` : `${value.toLocaleString()} ${currentUnit}`, METRICS.find(m => m.id === selectedMetric)?.label]} />
                                                     <Bar dataKey="value" fill="#6366F1" radius={[8, 8, 0, 0]} barSize={40}>
-                                                        {chartData.map((_, index) => <Cell key={`cell-${index}`} fill={PALETTE[index % PALETTE.length]} />)}
+                                                        {(chartData || []).map((_, index) => <Cell key={`cell-${index}`} fill={PALETTE[index % PALETTE.length]} />)}
                                                     </Bar>
                                                 </BarChart>
                                             ) : chartType === 'line' ? (
@@ -420,7 +474,7 @@ export const CustomReportBuilder = ({ data }: CustomReportBuilderProps) => {
                                             ) : chartType === 'pie' ? (
                                                 <PieChart>
                                                     <Pie data={chartData} cx="50%" cy="45%" innerRadius={80} outerRadius={120} paddingAngle={4} dataKey="value">
-                                                        {chartData.map((_, index) => <Cell key={`cell-${index}`} fill={PALETTE[index % PALETTE.length]} />)}
+                                                        {(chartData || []).map((_, index) => <Cell key={`cell-${index}`} fill={PALETTE[index % PALETTE.length]} />)}
                                                     </Pie>
                                                     <Tooltip formatter={(value: any) => [currentUnit === '$' ? `$${value.toLocaleString()}` : `${value.toLocaleString()} ${currentUnit}`, METRICS.find(m => m.id === selectedMetric)?.label]} />
                                                     <Legend layout="horizontal" verticalAlign="bottom" align="center" iconType="circle" wrapperStyle={{ fontSize: 11, paddingTop: 10 }} />
@@ -459,7 +513,7 @@ export const CustomReportBuilder = ({ data }: CustomReportBuilderProps) => {
                     <p className="text-[12px] text-slate-400 font-medium text-center py-6">No saved reports yet. Build a chart and click "Save Report".</p>
                 )}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {savedReports.map((report) => {
+                    {(savedReports || []).map((report) => {
                         const dimLabel = DIMENSIONS.find(d => d.id === report.config?.dimension)?.label || report.config?.dimension;
                         const metricLabel = METRICS.find(m => m.id === report.config?.metric)?.label || report.config?.metric;
                         const isOwner = report.userId === currentUserId;

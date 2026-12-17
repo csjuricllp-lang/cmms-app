@@ -14,7 +14,12 @@ describe('PermissionsGuard (Fail-Closed Architecture)', () => {
     },
   };
 
-  const createMockContext = (handlerMeta: Record<string, any>, user?: any, url = '/test-route', method = 'GET'): ExecutionContext => {
+  const createMockContext = (
+    handlerMeta: Record<string, any>,
+    user?: any,
+    url = '/test-route',
+    method = 'GET',
+  ): ExecutionContext => {
     return {
       getHandler: () => ({}),
       getClass: () => ({}),
@@ -58,7 +63,10 @@ describe('PermissionsGuard (Fail-Closed Architecture)', () => {
       return undefined;
     });
 
-    const context = createMockContext({}, { userId: '123', email: 'user@example.com' });
+    const context = createMockContext(
+      {},
+      { userId: '123', email: 'user@example.com' },
+    );
     const result = await guard.canActivate(context);
     expect(result).toBe(true);
   });
@@ -66,7 +74,14 @@ describe('PermissionsGuard (Fail-Closed Architecture)', () => {
   it('should DENY access (FAIL-CLOSED) when endpoint has NO permission or public metadata', async () => {
     jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(undefined);
 
-    const context = createMockContext({}, { userId: '123', email: 'user@example.com', permissions: ['WORK_ORDERS_READ'] });
+    const context = createMockContext(
+      {},
+      {
+        userId: '123',
+        email: 'user@example.com',
+        permissions: ['WORK_ORDERS_READ'],
+      },
+    );
     const result = await guard.canActivate(context);
     expect(result).toBe(false); // Fail-Closed Deny!
   });
@@ -77,7 +92,14 @@ describe('PermissionsGuard (Fail-Closed Architecture)', () => {
       return undefined;
     });
 
-    const context = createMockContext({}, { userId: '123', email: 'user@example.com', permissions: ['WORK_ORDERS_READ'] });
+    const context = createMockContext(
+      {},
+      {
+        userId: '123',
+        email: 'user@example.com',
+        permissions: ['WORK_ORDERS_READ'],
+      },
+    );
     const result = await guard.canActivate(context);
     expect(result).toBe(true);
   });
@@ -88,7 +110,14 @@ describe('PermissionsGuard (Fail-Closed Architecture)', () => {
       return undefined;
     });
 
-    const context = createMockContext({}, { userId: '123', email: 'user@example.com', permissions: ['WORK_ORDERS_READ'] });
+    const context = createMockContext(
+      {},
+      {
+        userId: '123',
+        email: 'user@example.com',
+        permissions: ['WORK_ORDERS_READ'],
+      },
+    );
     const result = await guard.canActivate(context);
     expect(result).toBe(false);
   });

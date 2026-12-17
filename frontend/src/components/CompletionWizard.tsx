@@ -8,24 +8,52 @@ import { useFailureCodes } from '../hooks/useFailureCodes';
 interface Props {
     isOpen: boolean;
     onClose: () => void;
-    onComplete: (data: { resolutionNotes: string; rcaCode: string; signature?: string }) => void;
+    onComplete: (data: {
+        resolutionNotes: string;
+        rcaCode: string;
+        signature?: string;
+        raiseRequest?: { title: string; priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' };
+    }) => void;
     workOrderTitle: string;
+    signatureRequired?: boolean;
 }
 
-export const CompletionWizard: React.FC<Props> = ({ isOpen, onClose, onComplete, workOrderTitle }) => {
+export const CompletionWizard: React.FC<Props> = ({ 
+    isOpen, 
+    onClose, 
+    onComplete, 
+    workOrderTitle,
+    signatureRequired = false 
+}) => {
     const { failureCodes } = useFailureCodes();
     const [step, setStep] = useState(1);
     const [resolutionNotes, setResolutionNotes] = useState('');
     const [selectedRca, setSelectedRca] = useState('');
     const [signature, setSignature] = useState<string | null>(null);
     const [isPadOpen, setIsPadOpen] = useState(false);
+    const [raiseDefectRequest, setRaiseDefectRequest] = useState(false);
+    const [defectTitle, setDefectTitle] = useState('');
+    const [defectPriority, setDefectPriority] = useState<'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'>('HIGH');
 
     if (!isOpen) return null;
 
     const handleFinish = () => {
-        if (!resolutionNotes || !signature) return;
+        if (!resolutionNotes) return;
+        if (signatureRequired && !signature) return;
         if (failureCodes.data && failureCodes.data.length > 0 && !selectedRca) return;
-        onComplete({ resolutionNotes, rcaCode: selectedRca, signature });
+        onComplete({
+            resolutionNotes,
+            rcaCode: selectedRca,
+            signature: signature || undefined,
+            ...(raiseDefectRequest
+                ? {
+                      raiseRequest: {
+                          title: defectTitle.trim() || `Defect found during ${workOrderTitle}`,
+                          priority: defectPriority,
+                      },
+                  }
+                : {}),
+        });
     };
 
     return (
@@ -62,7 +90,7 @@ export const CompletionWizard: React.FC<Props> = ({ isOpen, onClose, onComplete,
                     <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-white/5">
                         <div 
                             className="h-full bg-emerald-500 transition-all duration-700 ease-out"
-                            style={{ width: `${(step / 3) * 100}%` }}
+                            style={{ width: `${(step / (signatureRequired ? 3 : 2)) * 100}%` }}
                         />
                     </div>
                 </div>
@@ -82,8 +110,40 @@ export const CompletionWizard: React.FC<Props> = ({ isOpen, onClose, onComplete,
                                     value={resolutionNotes}
                                     onChange={(e) => setResolutionNotes(e.target.value)}
                                     placeholder="Describe the solution, parts replaced, and any remaining observations..."
-                                    className="w-full min-h-[160px] p-8 bg-muted/50 border border-slate-100 rounded-[32px] text-[16px] font-bold focus:outline-none focus:ring-4 focus:ring-primary/10 focus:bg-card transition-all custom-scrollbar"
+                                    className="w-full min-h-[140px] p-6 bg-muted/50 border border-slate-100 rounded-[28px] text-[15px] font-bold focus:outline-none focus:ring-4 focus:ring-primary/10 focus:bg-card transition-all custom-scrollbar"
                                 />
+                            </div>
+
+                            <div className="p-4 rounded-2xl border border-amber-200 dark:border-amber-800/60 bg-amber-50/60 dark:bg-amber-950/20 space-y-3">
+                                <label className="flex items-center gap-2.5 text-xs font-bold text-foreground cursor-pointer select-none">
+                                    <input
+                                        type="checkbox"
+                                        checked={raiseDefectRequest}
+                                        onChange={(e) => setRaiseDefectRequest(e.target.checked)}
+                                        className="rounded border-border text-amber-600 focus:ring-amber-500 cursor-pointer"
+                                    />
+                                    <span>Defect found during check — also raise a Maintenance Request</span>
+                                </label>
+                                {raiseDefectRequest && (
+                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                                        <input
+                                            type="text"
+                                            value={defectTitle}
+                                            onChange={(e) => setDefectTitle(e.target.value)}
+                                            placeholder={`Defect found during ${workOrderTitle}`}
+                                            className="sm:col-span-2 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-foreground outline-none focus:border-amber-500"
+                                        />
+                                        <select
+                                            value={defectPriority}
+                                            onChange={(e) => setDefectPriority(e.target.value as any)}
+                                            className="px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-foreground outline-none cursor-pointer"
+                                        >
+                                            <option value="MEDIUM">Medium</option>
+                                            <option value="HIGH">High</option>
+                                            <option value="CRITICAL">Critical</option>
+                                        </select>
+                                    </div>
+                                )}
                             </div>
 
                             <button 
@@ -148,27 +208,42 @@ export const CompletionWizard: React.FC<Props> = ({ isOpen, onClose, onComplete,
                                 >
                                     Back
                                 </button>
-                                <button 
-                                    onClick={() => setStep(3)}
-                                    disabled={failureCodes.data && failureCodes.data.length > 0 ? !selectedRca : false}
-                                    className="flex-1 py-6 bg-slate-900 hover:bg-black text-white rounded-[24px] text-[15px] font-black uppercase tracking-widest italic flex items-center justify-center gap-3 transition-all active:scale-95 disabled:opacity-20 shadow-xl"
-                                >
-                                    Final Certification
-                                    <ClipboardCheck className="w-5 h-5" />
-                                </button>
+                                {signatureRequired ? (
+                                    <button 
+                                        onClick={() => setStep(3)}
+                                        disabled={failureCodes.data && failureCodes.data.length > 0 ? !selectedRca : false}
+                                        className="flex-1 py-6 bg-slate-900 hover:bg-black text-white rounded-[24px] text-[15px] font-black uppercase tracking-widest italic flex items-center justify-center gap-3 transition-all active:scale-95 disabled:opacity-20 shadow-xl"
+                                    >
+                                        Final Certification
+                                        <ClipboardCheck className="w-5 h-5" />
+                                    </button>
+                                ) : (
+                                    <button 
+                                        onClick={handleFinish}
+                                        disabled={failureCodes.data && failureCodes.data.length > 0 ? !selectedRca : false}
+                                        className="flex-1 py-6 bg-emerald-500 hover:bg-emerald-600 text-white rounded-[24px] text-[15px] font-black uppercase tracking-widest italic flex items-center justify-center gap-3 transition-all active:scale-95 disabled:opacity-20 shadow-xl shadow-emerald-500/20"
+                                    >
+                                        Finalize Mission
+                                        <CircleCheck className="w-5 h-5" />
+                                    </button>
+                                )}
                             </div>
                         </div>
                     )}
 
-                    {step === 3 && (
+                    {signatureRequired && step === 3 && (
                         <div className="space-y-4 animate-in slide-in-from-right-8 duration-500">
                             <div className="flex flex-col items-center text-center space-y-3 py-2">
                                 <div className="w-16 h-16 rounded-[24px] bg-emerald-500 shadow-[0_10px_20px_rgba(16,185,129,0.3)] flex items-center justify-center text-white mb-2">
                                     <ShieldCheck className="w-8 h-8" />
                                 </div>
-                                <h3 className="text-[24px] font-black italic uppercase tracking-tight leading-none">Technician Sign-Off</h3>
+                                <h3 className="text-[24px] font-black italic uppercase tracking-tight leading-none">
+                                    Technician Sign-Off {!signatureRequired && <span className="text-[14px] text-slate-400 font-bold ml-2">(Optional)</span>}
+                                </h3>
                                 <p className="text-slate-400 font-bold italic text-[13px] max-w-sm">
-                                    By clicking complete, you certify that all safety protocols were followed and the equipment is restored to optimal status.
+                                    {signatureRequired 
+                                        ? "A digital signature is required before completing this work order." 
+                                        : "By clicking complete, you certify that all safety protocols were followed and the equipment is restored to optimal status."}
                                 </p>
                             </div>
 
@@ -181,7 +256,7 @@ export const CompletionWizard: React.FC<Props> = ({ isOpen, onClose, onComplete,
                                         <PenTool className="w-6 h-6 text-slate-400 group-hover:text-primary transition-colors" />
                                     </div>
                                     <span className="text-[12px] font-black italic uppercase tracking-[0.1em] text-slate-400 group-hover:text-slate-600 transition-colors">
-                                        Capture Official Signature
+                                        Capture Official Signature {signatureRequired ? '(Required)' : '(Optional)'}
                                     </span>
                                 </button>
                             ) : (
@@ -212,7 +287,7 @@ export const CompletionWizard: React.FC<Props> = ({ isOpen, onClose, onComplete,
                                 </button>
                                 <button 
                                     onClick={handleFinish}
-                                    disabled={!signature}
+                                    disabled={signatureRequired ? !signature : false}
                                     className="flex-1 py-4 bg-emerald-500 hover:bg-emerald-600 text-white rounded-[20px] text-[14px] font-black uppercase tracking-widest italic flex items-center justify-center gap-3 transition-all active:scale-95 disabled:opacity-20 shadow-xl shadow-emerald-500/20"
                                 >
                                     Finalize Mission

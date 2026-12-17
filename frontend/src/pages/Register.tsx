@@ -28,7 +28,9 @@ const registerSchema = z.object({
   phone: z.string().min(1, "Required"),
   companyName: z.string().min(1, "Required"),
   teamSize: z.enum(["1-5", "6-10", "11-20", "21-50", "51-100", "100+"]),
-  password: z.string().min(8, "Min 8 chars")
+  password: z.string()
+    .min(8, "Min 8 chars")
+    .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, "Requires uppercase, lowercase, and number")
 });
 
 type RegisterData = z.infer<typeof registerSchema>;
@@ -309,7 +311,7 @@ export const RegisterPage = () => {
                                     </div>
 
                                     <motion.div variants={itemVariants} className="space-y-1">
-                                        <label className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1 italic opacity-80">Account Passphrase</label>
+                                        <label className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1 italic opacity-80">Account Password</label>
                                         <div className="relative group">
                                             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-primary transition-colors" />
                                             <input 

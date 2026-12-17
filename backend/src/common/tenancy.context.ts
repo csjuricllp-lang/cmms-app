@@ -10,14 +10,16 @@ export interface TenancyStore {
   teamIds: string[];
   locationIds: string[]; // Assigned sites for LBAC
   permissions: string[];
+  assignedOnly?: boolean; // Contractors and operators: assigned work orders only
+  verifierClasses?: string[]; // Asset criticalities this technician may verify
 }
 
 @Injectable({ scope: Scope.DEFAULT })
 export class TenancyContext {
   private static readonly storage = new AsyncLocalStorage<TenancyStore>();
 
-  static run(store: TenancyStore, callback: () => void) {
-    this.storage.run(store, callback);
+  static run<T>(store: TenancyStore, callback: () => T): T {
+    return this.storage.run(store, callback);
   }
 
   static runAsync<T>(
@@ -28,19 +30,43 @@ export class TenancyContext {
   }
 
   static get organizationId(): string {
-    return this.storage.getStore()?.organizationId!;
+    const id = this.storage.getStore()?.organizationId;
+    if (!id)
+      throw new Error(
+        'TenancyContext: no organizationId in scope — request escaped AsyncLocalStorage context',
+      );
+    return id;
+  }
+
+  /** Safe getter — returns null instead of throwing when no context is in scope */
+  static tryGetOrganizationId(): string | null {
+    return this.storage.getStore()?.organizationId ?? null;
+  }
+
+  /** Safe getter — returns null instead of throwing when no context is in scope */
+  static tryGetUserId(): string | null {
+    return this.storage.getStore()?.userId ?? null;
+  }
+
+  /** Safe getter — returns null instead of throwing when no context is in scope */
+  static tryGetUserOrgId(): string | null {
+    return this.storage.getStore()?.userOrgId ?? null;
   }
 
   static get userId(): string {
-    return this.storage.getStore()?.userId!;
+    const id = this.storage.getStore()?.userId;
+    if (!id) throw new Error('TenancyContext: no userId in scope');
+    return id;
   }
 
   static get userOrgId(): string {
-    return this.storage.getStore()?.userOrgId!;
+    const id = this.storage.getStore()?.userOrgId;
+    if (!id) throw new Error('TenancyContext: no userOrgId in scope');
+    return id;
   }
 
   static get role(): string {
-    return this.storage.getStore()?.role!;
+    return this.storage.getStore()?.role || '';
   }
 
   static get roleName(): string {
@@ -57,6 +83,14 @@ export class TenancyContext {
 
   static get permissions(): string[] {
     return this.storage.getStore()?.permissions || [];
+  }
+
+  static get assignedOnly(): boolean {
+    return this.storage.getStore()?.assignedOnly ?? false;
+  }
+
+  static get verifierClasses(): string[] {
+    return this.storage.getStore()?.verifierClasses || [];
   }
 
   static hasPermission(permission: string): boolean {

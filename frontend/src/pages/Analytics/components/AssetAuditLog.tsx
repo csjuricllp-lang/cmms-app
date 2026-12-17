@@ -62,7 +62,7 @@ export const AssetAuditLog = ({ data, showFilters }: AssetAuditLogProps) => {
                     <table className="w-full text-left border-collapse">
                         <thead className="text-white/90 bg-primary">
                             <tr className="border-b border-primary/20">
-                                {columns.map((col, idx) => (
+                                {(columns || []).map((col, idx) => (
                                     <th key={idx} className="px-8 py-4 text-[12px] font-black text-white/90 uppercase tracking-widest border-b border-slate-100 whitespace-nowrap">
                                         {col}
                                     </th>
@@ -71,7 +71,7 @@ export const AssetAuditLog = ({ data, showFilters }: AssetAuditLogProps) => {
                         </thead>
                         <tbody>
                             {reportData.length > 0 ? (
-                                reportData.map((row: any, idx: number) => (
+                                (reportData || []).map((row: any, idx: number) => (
                                     <tr key={idx} className="hover:bg-transparent/50 transition-colors group">
                                         <td className="px-8 py-4 text-[13px] text-foreground font-bold border-b border-slate-50">{row.assetName}</td>
                                         <td className="px-8 py-4 text-[13px] text-muted-foreground border-b border-slate-50">

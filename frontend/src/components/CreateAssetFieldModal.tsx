@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { cn } from '../lib/utils';
 
 import { useAssetSettings } from '../hooks/useAssetSettings';
+import toast from 'react-hot-toast';
 
 interface CreateAssetFieldModalProps {
     isOpen: boolean;
@@ -20,12 +21,31 @@ export const CreateAssetFieldModal: React.FC<CreateAssetFieldModalProps> = ({ is
     const { createField } = useAssetSettings(entityType);
 
     const handleSubmit = () => {
+        const cleanName = fieldName.trim();
+        if (!cleanName) {
+            toast.error('Field Name is required');
+            return;
+        }
+
+        const validOptions = fieldType === 'Dropdown' 
+            ? options.map(o => o.trim()).filter(Boolean) 
+            : [];
+
+        if (fieldType === 'Dropdown' && validOptions.length === 0) {
+            toast.error('Please provide at least one valid option for the dropdown');
+            return;
+        }
+
+        const parsedPrecision = (fieldType === 'Number' || fieldType === 'Currency') 
+            ? Math.max(0, Math.min(6, parseInt(precision, 10) || 0)) 
+            : undefined;
+
         createField.mutate({
-            label: fieldName,
+            label: cleanName,
             type: fieldType,
             entityType,
-            options: fieldType === 'Dropdown' ? options : [],
-            precision: (fieldType === 'Number' || fieldType === 'Currency') ? parseInt(precision) : undefined,
+            options: validOptions,
+            precision: parsedPrecision,
         }, {
             onSuccess: () => {
                 setFieldName('');

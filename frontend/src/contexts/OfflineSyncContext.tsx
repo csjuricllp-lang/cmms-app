@@ -1,7 +1,15 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { db } from '../lib/db';
-import { api } from '../lib/api';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
+import {
+  OFFLINE_QUEUE_EVENT,
+  getOfflineQueueState,
+  replayOfflineQueue,
+  type OfflineIssue,
+} from '../lib/offlineQueue';
+
+const CHECK_INTERVAL_MS = 10000;
+const MAX_RETRY_DELAY_MS = 5 * 60 * 1000;
 
 interface OfflineSyncContextType {
   isOnline: boolean;
@@ -9,166 +17,102 @@ interface OfflineSyncContextType {
   pendingChanges: number;
   mediaCount: number;
   dataCount: number;
+  issues: OfflineIssue[];
   syncNow: () => Promise<void>;
 }
 
 const OfflineSyncContext = createContext<OfflineSyncContextType | undefined>(undefined);
 
 export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const queryClient = useQueryClient();
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [isSyncing, setIsSyncing] = useState(false);
-  const [pendingChanges, setPendingChanges] = useState(0);
-  const [mediaCount, setMediaCount] = useState(0);
-  const [dataCount, setDataCount] = useState(0);
+  const [queue, setQueue] = useState({ changes: 0, files: 0, issues: [] as OfflineIssue[] });
+  const running = useRef(false);
+  const failures = useRef(0);
+  const nextAttemptAt = useRef(0);
 
-  // Monitor Network Status
-  useEffect(() => {
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
-
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-
-    return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-    };
-  }, []);
-
-  // Count pending changes
-  const updatePendingCount = useCallback(async () => {
-    const dirtyWOs = await db.workOrders.where('isDirty').equals(1).count();
-    const queueItems = await db.syncQueue.count();
-    const mCount = await db.mediaQueue.count();
-    const dCount = dirtyWOs + queueItems;
-    
-    setDataCount(dCount);
-    setMediaCount(mCount);
-    setPendingChanges(dCount + mCount);
-  }, []);
-
-  useEffect(() => {
-    updatePendingCount();
-    const interval = setInterval(updatePendingCount, 10000);
-    return () => clearInterval(interval);
-  }, [updatePendingCount]);
-
-  const [syncRetryCount, setSyncRetryCount] = useState(0);
-
-  // Sync Logic
   const syncNow = useCallback(async () => {
-    if (!navigator.onLine || isSyncing) return;
-
+    if (running.current || !navigator.onLine) return;
+    running.current = true;
     try {
-      const dirtyWOs = await db.workOrders.where('isDirty').equals(1).toArray();
-      const queueItems = await db.syncQueue.toArray();
-      const mediaItems = await db.mediaQueue.toArray();
-
-      if (dirtyWOs.length === 0 && queueItems.length === 0 && mediaItems.length === 0) return;
+      const before = await getOfflineQueueState();
+      if (before.changes + before.files === 0) return;
 
       setIsSyncing(true);
-      
-      // 1. Process Data Sync
-      if (dirtyWOs.length > 0 || queueItems.length > 0) {
-        const payload = [
-            ...dirtyWOs.map(wo => ({
-            entity: 'work-order',
-            action: wo.isNew ? 'CREATE' : 'UPDATE',
-            data: wo,
-            timestamp: Date.now()
-            })),
-            ...queueItems.map(item => ({
-            entity: item.entity,
-            action: item.action,
-            data: item.payload,
-            timestamp: item.timestamp
-            }))
-        ];
+      const { sent, retryLater } = await replayOfflineQueue();
+      failures.current = retryLater ? failures.current + 1 : 0;
 
-        await api.post('/sync/push', payload);
-
-        await db.transaction('rw', db.workOrders, db.syncQueue, async () => {
-            for (const wo of dirtyWOs) {
-            await db.workOrders.update(wo.id, { isDirty: 0, isNew: 0 });
-            }
-            await db.syncQueue.clear();
-        });
-      }
-
-      // 2. Process Media Sync (Optimized: Load one-by-one to prevent OOM on mobile)
-      const mediaIds = await db.mediaQueue.toCollection().primaryKeys();
-      
-      for (const id of mediaIds) {
-        const item = await db.mediaQueue.get(id);
-        if (!item) continue;
-
-        const formData = new FormData();
-        formData.append('file', item.file, item.fileName);
-        
-        if (item.workOrderId) {
-            formData.append('entityType', 'WorkOrder');
-            formData.append('entityId', item.workOrderId);
-        } else if (item.requestId) {
-            formData.append('entityType', 'Request');
-            formData.append('entityId', item.requestId);
-        } else if (item.pmScheduleId) {
-            formData.append('entityType', 'PMSchedule');
-            formData.append('entityId', item.pmScheduleId);
+      const after = await getOfflineQueueState();
+      if (sent > 0) {
+        for (const key of ['work-orders', 'infinite-work-orders', 'requests', 'pm-schedules']) {
+          queryClient.invalidateQueries({ queryKey: [key] });
         }
-
-        const endpoint = '/files/offline-queue';
-
-        if (endpoint) {
-            try {
-                await api.post(endpoint, formData, {
-                    headers: { 'Content-Type': 'multipart/form-data' }
-                });
-                await db.mediaQueue.delete(id);
-                // Update count after each success
-                setMediaCount(prev => Math.max(0, prev - 1));
-            } catch (error: any) {
-                if (error.response?.status === 401) {
-                    console.error("Sync Auth Failure: Stopping queue");
-                    return; // Stop processing if unauthorized
-                }
-                throw error; // Re-throw to trigger backoff
-            }
-        }
+        toast.success(`${sent} offline change${sent === 1 ? '' : 's'} saved to the server`);
       }
-
-      setPendingChanges(0);
-      setSyncRetryCount(0); // Reset on success
-      toast.success('Offline data and media synced successfully');
-    } catch (error: any) {
-      if (error.response?.status === 401) return; // Silent on auth error (handled above)
-      
-      console.error('Sync failed:', error);
-      setSyncRetryCount(prev => prev + 1);
-      
-      // Exponential backoff
-      const delay = Math.min(Math.pow(2, syncRetryCount) * 1000, 60000);
-      const jitter = Math.random() * 1000;
-      
-      setTimeout(() => syncNow(), delay + jitter);
+      if (after.issues.length > before.issues.length) {
+        toast.error('Some offline changes were not accepted. See the list on screen.');
+      }
+    } catch (error) {
+      console.error('Offline sync failed:', error);
+      failures.current += 1;
     } finally {
+      nextAttemptAt.current = failures.current
+        ? Date.now() + Math.min(2 ** failures.current * 5000, MAX_RETRY_DELAY_MS)
+        : 0;
+      running.current = false;
       setIsSyncing(false);
+      setQueue(await getOfflineQueueState().catch(() => ({ changes: 0, files: 0, issues: [] })));
     }
-  }, [isSyncing, syncRetryCount]);
+  }, [queryClient]);
 
-  // Auto-sync when coming back online
   useEffect(() => {
-    if (isOnline) {
-      syncNow();
-    }
-  }, [isOnline, syncNow]);
+    const check = async () => {
+      try {
+        setQueue(await getOfflineQueueState());
+        if (Date.now() >= nextAttemptAt.current) await syncNow();
+      } catch (error) {
+        console.error('Could not read offline changes:', error);
+      }
+    };
+    const handleOnline = () => {
+      setIsOnline(true);
+      nextAttemptAt.current = 0;
+      check();
+    };
+    const handleOffline = () => setIsOnline(false);
+
+    check();
+    const interval = setInterval(check, CHECK_INTERVAL_MS);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    window.addEventListener(OFFLINE_QUEUE_EVENT, check);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener(OFFLINE_QUEUE_EVENT, check);
+    };
+  }, [syncNow]);
 
   return (
-    <OfflineSyncContext.Provider value={{ isOnline, isSyncing, pendingChanges, mediaCount, dataCount, syncNow }}>
+    <OfflineSyncContext.Provider
+      value={{
+        isOnline,
+        isSyncing,
+        pendingChanges: queue.changes + queue.files,
+        mediaCount: queue.files,
+        dataCount: queue.changes,
+        issues: queue.issues,
+        syncNow,
+      }}
+    >
       {children}
     </OfflineSyncContext.Provider>
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useOfflineSync = () => {
   const context = useContext(OfflineSyncContext);
   if (context === undefined) {

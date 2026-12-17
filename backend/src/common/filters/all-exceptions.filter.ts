@@ -25,7 +25,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const isHttpException = exception instanceof HttpException;
 
     const httpStatus = isHttpException
-      ? (exception as HttpException).getStatus()
+      ? exception.getStatus()
       : HttpStatus.INTERNAL_SERVER_ERROR;
 
     // Security Fix: Mask raw database/unhandled exception messages in production to prevent information disclosure
@@ -36,8 +36,12 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     let detailedMessage = errorMessage;
     if (isHttpException) {
-      const response = (exception as HttpException).getResponse();
-      if (typeof response === 'object' && response !== null && 'message' in response) {
+      const response = exception.getResponse();
+      if (
+        typeof response === 'object' &&
+        response !== null &&
+        'message' in response
+      ) {
         detailedMessage = (response as any).message;
       }
     }

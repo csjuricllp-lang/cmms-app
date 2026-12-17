@@ -45,7 +45,41 @@ export class CategoriesService {
       data: {
         ...(data.name !== undefined && { name: data.name }),
         ...(data.color !== undefined && { color: data.color }),
+        ...(data.parentId !== undefined && { parentId: data.parentId || null }),
       },
     });
+  }
+
+  async syncPartCategories(organizationId: string) {
+    const parts = await this.prisma.part.findMany({
+      where: { organizationId, category: { not: null } },
+      select: { id: true, category: true, categoryId: true },
+    });
+
+    const categoryNames = Array.from(new Set(parts.map(p => p.category?.trim()).filter(Boolean))) as string[];
+    let createdCount = 0;
+
+    for (const name of categoryNames) {
+      let cat = await this.prisma.category.findFirst({
+        where: { organizationId, name: { equals: name, mode: 'insensitive' }, type: CategoryType.PART },
+      });
+      if (!cat) {
+        cat = await this.prisma.category.create({
+          data: {
+            name,
+            type: CategoryType.PART,
+            organizationId,
+          },
+        });
+        createdCount++;
+      }
+      // Link parts without categoryId
+      await this.prisma.part.updateMany({
+        where: { organizationId, category: name, categoryId: null },
+        data: { categoryId: cat.id },
+      });
+    }
+
+    return { synced: categoryNames.length, created: createdCount };
   }
 }

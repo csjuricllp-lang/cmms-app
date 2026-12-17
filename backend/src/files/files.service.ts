@@ -14,13 +14,15 @@ export class FilesService {
     }
 
     const path = await this.storageProvider.uploadFile(file, folder);
+    const fileUrl = this.storageProvider.getFileUrl(path);
 
     return {
       filename: path.split('/').pop(),
       originalname: file.originalname,
       size: file.size,
       mimetype: file.mimetype,
-      path: this.storageProvider.getFileUrl(path),
+      path: fileUrl,
+      url: fileUrl,
       key: path, // used for deletion
     };
   }
@@ -30,7 +32,12 @@ export class FilesService {
     return { message: 'File deleted successfully' };
   }
 
-  async uploadBuffer(buffer: Buffer, originalname: string, mimetype: string, folder = 'archives') {
+  async uploadBuffer(
+    buffer: Buffer,
+    originalname: string,
+    mimetype: string,
+    folder = 'archives',
+  ) {
     // Create a mock Express.Multer.File object for the provider
     const file: any = {
       buffer,
@@ -38,12 +45,14 @@ export class FilesService {
       mimetype,
       size: buffer.length,
     };
-    
+
     const path = await this.storageProvider.uploadFile(file, folder);
-    
+    const fileUrl = this.storageProvider.getFileUrl(path);
+
     return {
       filename: path.split('/').pop(),
-      path: this.storageProvider.getFileUrl(path),
+      path: fileUrl,
+      url: fileUrl,
       key: path,
     };
   }

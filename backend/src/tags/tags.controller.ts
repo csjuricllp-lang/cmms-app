@@ -1,4 +1,15 @@
-import { Controller, Get, Post, Delete, Body, Param, Request, UseGuards, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Delete,
+  Body,
+  Param,
+  Request,
+  UseGuards,
+  Query,
+} from '@nestjs/common';
 import { TagsService } from './tags.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../auth/guards/permissions.guard';
@@ -20,8 +31,20 @@ export class TagsController {
   create(@Request() req, @Body() data: any) {
     return this.tagsService.create(req.user.organizationId, {
       ...data,
-      model: data.model || 'WORK_ORDER'
+      model: data.model || 'WORK_ORDER',
     });
+  }
+
+  @AllowAnyRole()
+  @Patch(':id')
+  update(@Request() req, @Param('id') id: string, @Body() data: any) {
+    return this.tagsService.update(id, req.user.organizationId, data);
+  }
+
+  @AllowAnyRole()
+  @Post(':id')
+  updatePost(@Request() req, @Param('id') id: string, @Body() data: any) {
+    return this.tagsService.update(id, req.user.organizationId, data);
   }
 
   @AllowAnyRole()

@@ -1,4 +1,12 @@
-import { IsArray, IsNotEmpty, IsNumber, IsString, ValidateNested } from 'class-validator';
+import {
+  IsArray,
+  IsNotEmpty,
+  IsNumber,
+  IsString,
+  ValidateNested,
+  IsPositive,
+  Max,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class PartEntryDto {
@@ -8,6 +16,8 @@ export class PartEntryDto {
 
   @IsNumber()
   @IsNotEmpty()
+  @IsPositive()
+  @Max(10000)
   quantity: number;
 }
 

@@ -25,7 +25,8 @@ interface POItem {
 import { CreateVendorModal } from './CreateVendorModal';
 
 export const CreatePurchaseOrderModal = ({ isOpen, onClose, initialPartId }: CreatePurchaseOrderModalProps) => {
-    const { data: vendors = [] } = useVendors();
+    const { data: vendorsRes } = useVendors();
+    const vendors = Array.isArray(vendorsRes) ? vendorsRes : (vendorsRes?.items || []);
     const createPOMutation = useCreatePurchaseOrder();
 
     const [isVendorModalOpen, setIsVendorModalOpen] = useState(false);
@@ -254,13 +255,38 @@ export const CreatePurchaseOrderModal = ({ isOpen, onClose, initialPartId }: Cre
                     <div className="flex-1 flex flex-col space-y-8 min-w-0">
                         <div className="flex items-center justify-between px-2">
                             <h3 className="text-[12px] font-black text-primary uppercase tracking-[0.4em] italic">Manifest Line Items</h3>
-                            <button 
-                                onClick={() => setDropdowns({ ...dropdowns, parts: !dropdowns.parts })}
-                                className="px-8 py-4 rounded-2xl bg-primary text-white flex items-center gap-4 text-[11px] font-black uppercase tracking-[0.2em] shadow-xl hover:scale-105 active:scale-95 transition-all"
-                            >
-                                <Plus className="w-4 h-4" />
-                                Add Catalog Item
-                            </button>
+                            <div className="relative">
+                                <button 
+                                    onClick={() => setDropdowns({ ...dropdowns, parts: !dropdowns.parts })}
+                                    className="px-8 py-4 rounded-2xl bg-primary text-white flex items-center gap-4 text-[11px] font-black uppercase tracking-[0.2em] shadow-xl hover:scale-105 active:scale-95 transition-all"
+                                >
+                                    <Plus className="w-4 h-4" />
+                                    Add Catalog Item
+                                </button>
+                                {dropdowns.parts && (
+                                    <div className="absolute top-full right-0 mt-3 w-80 p-2 bg-card dark:bg-[#0A0A0A] border border-border dark:border-white/10 rounded-2xl shadow-2xl z-[150] animate-in slide-in-from-top-4 max-h-64 overflow-y-auto custom-scrollbar space-y-1">
+                                        {parts.length === 0 ? (
+                                            <div className="p-4 text-center text-sm text-slate-400 italic font-bold">No parts available in catalog.</div>
+                                        ) : (
+                                            parts.map((part: any) => (
+                                                <button
+                                                    key={part.id}
+                                                    onClick={() => {
+                                                        if (!items.find(i => i.partId === part.id)) {
+                                                            setItems([...items, { partId: part.id, partName: part.name, quantity: 1, unitCost: part.cost || 0 }]);
+                                                        }
+                                                        setDropdowns({ ...dropdowns, parts: false });
+                                                    }}
+                                                    className="w-full text-left px-4 py-3 rounded-xl hover:bg-primary/10 text-foreground dark:text-white font-black transition-all flex flex-col group"
+                                                >
+                                                    <span className="group-hover:text-primary transition-colors text-sm">{part.name}</span>
+                                                    <span className="text-[10px] text-slate-400 uppercase tracking-widest mt-1">Cost: ₹{part.cost || 0}</span>
+                                                </button>
+                                            ))
+                                        )}
+                                    </div>
+                                )}
+                            </div>
                         </div>
 
                         <div className="flex-1 bg-slate-900/5 dark:bg-white/5 border border-border dark:border-white/10 rounded-[2.5rem] overflow-hidden flex flex-col min-h-0">

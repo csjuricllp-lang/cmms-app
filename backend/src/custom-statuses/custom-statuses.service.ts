@@ -13,7 +13,10 @@ export class CustomStatusesService {
     });
   }
 
-  async create(organizationId: string, data: { label: string, color: string, systemStatus: WorkOrderStatus }) {
+  async create(
+    organizationId: string,
+    data: { label: string; color: string; systemStatus: WorkOrderStatus },
+  ) {
     return this.prisma.customStatus.create({
       data: {
         ...data,
@@ -27,7 +30,7 @@ export class CustomStatusesService {
       where: { id, organizationId },
     });
     if (!status) throw new NotFoundException('Status not found');
-    
+
     return this.prisma.customStatus.delete({
       where: { id },
     });

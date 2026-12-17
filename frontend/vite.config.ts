@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -21,7 +21,9 @@ export default defineConfig({
         clientsClaim: true,
       },
       injectManifest: {
-        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024
+        // woff2 is included so the bundled Inter font also works offline
+        globPatterns: ['**/*.{js,css,html,woff2}'],
+        maximumFileSizeToCacheInBytes: 10 * 1024 * 1024
       },
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg', 'pwa-192x192.png', 'pwa-512x512.png'],
       manifest: {
@@ -61,5 +63,13 @@ export default defineConfig({
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
+  },
+  server: {
+    host: '0.0.0.0',
+    port: 5173,
+  },
+  test: {
+    environment: 'jsdom',
+    globals: true,
   },
 })

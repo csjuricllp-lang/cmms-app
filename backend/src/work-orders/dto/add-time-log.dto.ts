@@ -1,3 +1,4 @@
+import { Min, Max } from 'class-validator';
 import {
   IsDateString,
   IsNotEmpty,
@@ -9,6 +10,8 @@ import {
 export class AddTimeLogDto {
   @IsNumber()
   @IsNotEmpty()
+  @Min(0.01)
+  @Max(24)
   hoursLogged: number;
 
   @IsString()

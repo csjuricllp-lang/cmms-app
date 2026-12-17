@@ -27,7 +27,7 @@ import { MailModule } from '../mail/mail.module';
         return {
           secret,
           signOptions: {
-            expiresIn: (process.env.JWT_ACCESS_EXPIRY || '15m') as any,
+            expiresIn: (process.env.JWT_ACCESS_EXPIRY || '7d') as any,
           },
         };
       },

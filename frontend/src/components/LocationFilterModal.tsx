@@ -18,18 +18,21 @@ interface LocationFilterModalProps {
     anchorRect?: DOMRect;
 }
 
-const buildTree = (list: Location[]): LocationWithChildren[] => {
+const buildTree = (rawList: any): LocationWithChildren[] => {
+    const list: Location[] = Array.isArray(rawList) ? rawList : (rawList?.items || []);
     const map: Record<string, LocationWithChildren> = {};
     const roots: LocationWithChildren[] = [];
 
     list.forEach(item => {
+        if (!item || !item.id) return;
         map[item.id] = { ...item, children: [] };
     });
 
     list.forEach(item => {
-        if (item.parentId && map[item.parentId]) {
+        if (!item || !item.id) return;
+        if (item.parentId && item.parentId !== item.id && map[item.parentId]) {
             map[item.parentId].children?.push(map[item.id]);
-        } else {
+        } else if (map[item.id]) {
             roots.push(map[item.id]);
         }
     });
@@ -132,10 +135,12 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
         if (!searchQuery) return locationTree;
 
         const filter = (nodes: LocationWithChildren[]): LocationWithChildren[] => {
-            return nodes
+            return (nodes || [])
                 .map(node => {
                     const children = filter(node.children || []);
-                    if (node.name.toLowerCase().includes(searchQuery.toLowerCase()) || children.length > 0) {
+                    const name = String(node.name || '').toLowerCase();
+                    const query = searchQuery.trim().toLowerCase();
+                    if (name.includes(query) || children.length > 0) {
                         return { ...node, children } as LocationWithChildren;
                     }
                     return null;
@@ -200,7 +205,7 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
                                 <div key={i} className="h-6 bg-muted/50 rounded animate-pulse" />
                             ))}
                         </div>
-                    ) : filteredTree.length > 0 ? (
+                    ) : (filteredTree && filteredTree.length > 0) ? (
                         filteredTree.map(location => (
                             <LocationItem 
                                 key={location.id} 

@@ -1,11 +1,12 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAssets, useMeters, useMeterReadings, useAddMeterReading } from '../hooks/useData';
+import { useAsset, useAssets, useMeters, useMeterReadings, useAddMeterReading } from '../hooks/useData';
 import { useWorkOrders } from '../hooks/useWorkOrders';
 import { 
   ChevronLeft, Box, MapPin, Barcode, 
   Calendar, Settings, 
-  FileText, Zap, Camera, Plus, Loader2, AlertCircle, Check
+  FileText, Zap, Camera, Plus, Loader2, AlertCircle, Check, Maximize2,
+  ShieldCheck, ExternalLink, Phone, Mail
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '../lib/utils';
@@ -13,6 +14,8 @@ import { api } from '../lib/api';
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
 import { PriorityBadge } from '../components/PriorityBadge';
+import { getAssetImageUrl } from '../lib/media';
+import { ImageViewerModal } from '../components/ImageViewerModal';
 
 interface MobileAssetDetailProps {
   id: string;
@@ -21,10 +24,12 @@ interface MobileAssetDetailProps {
 export const MobileAssetDetail: React.FC<MobileAssetDetailProps> = ({ id }) => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<'INFO' | 'WORK_ORDERS' | 'METERS' | 'ACTIONS'>('INFO');
+  const [viewerImage, setViewerImage] = useState<{ url: string; title: string; subtitle?: string } | null>(null);
 
   // Fetch Data
+  const { data: assetData, isLoading: isAssetLoading, refetch: refetchAsset } = useAsset(id);
   const { data: assets, isLoading: isAssetsLoading, refetch: refetchAssets } = useAssets();
-  const asset = useMemo(() => assets?.find((a: any) => a.id === id), [assets, id]);
+  const asset = assetData || assets?.find((a: any) => a.id === id);
 
   const { workOrders, isLoading: isWOsLoading } = useWorkOrders({ assetId: id });
   
@@ -42,6 +47,7 @@ export const MobileAssetDetail: React.FC<MobileAssetDetailProps> = ({ id }) => {
     setIsUpdatingStatus(true);
     try {
       await api.patch(`/assets/${id}`, { status: newStatus });
+      await refetchAsset();
       await refetchAssets();
       toast.success(`Asset status updated to ${newStatus}`);
     } catch {
@@ -96,7 +102,7 @@ export const MobileAssetDetail: React.FC<MobileAssetDetailProps> = ({ id }) => {
     }
   };
 
-  if (isAssetsLoading) {
+  if ((isAssetLoading || isAssetsLoading) && !asset) {
     return (
       <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center gap-3">
         <Loader2 className="w-8 h-8 text-primary animate-spin" />
@@ -178,9 +184,33 @@ export const MobileAssetDetail: React.FC<MobileAssetDetailProps> = ({ id }) => {
               className="space-y-6"
             >
               {/* Asset Main Image / Context */}
-              <div className="w-full h-44 rounded-2xl border border-border overflow-hidden bg-card relative shadow-inner">
+              <div 
+                onClick={() => {
+                  if (asset.imageUrl) {
+                    setViewerImage({
+                      url: getAssetImageUrl(asset.imageUrl)!,
+                      title: asset.name,
+                      subtitle: asset.category || asset.location?.name
+                    });
+                  }
+                }}
+                className={cn(
+                  "w-full h-44 rounded-2xl border border-border overflow-hidden bg-card relative shadow-inner group",
+                  asset.imageUrl ? "cursor-pointer active:scale-[0.99] transition-transform" : ""
+                )}
+              >
                 {asset.imageUrl ? (
-                  <img src={asset.imageUrl} alt={asset.name} className="w-full h-full object-cover" />
+                  <>
+                    <img 
+                      src={getAssetImageUrl(asset.imageUrl) || ''} 
+                      alt={asset.name} 
+                      className="w-full h-full object-cover" 
+                    />
+                    <div className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-xs text-white text-[10px] font-bold flex items-center gap-1.5 shadow-sm">
+                      <Maximize2 className="w-3 h-3 text-primary-300" />
+                      <span>View</span>
+                    </div>
+                  </>
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-muted-foreground/35">
                     <Box className="w-10 h-10" />
@@ -212,13 +242,53 @@ export const MobileAssetDetail: React.FC<MobileAssetDetailProps> = ({ id }) => {
               </div>
 
               {/* Identity Parameters */}
+              {/* Mobile Contact Quick Action */}
+              {(asset.contact?.name || asset.contact?.phone || asset.custodian?.user?.name) && (
+                <div className="bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-blue-500/10 border border-emerald-500/20 rounded-2xl p-4 shadow-sm space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-black uppercase tracking-widest text-emerald-700 dark:text-emerald-400">On-Site Contact</span>
+                    <span className="text-[10px] font-semibold text-muted-foreground bg-card/60 px-2 py-0.5 rounded-full border border-border">Optional</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[14px] font-bold text-foreground truncate">
+                        {asset.contact?.name || asset.custodian?.user?.name}
+                      </p>
+                      <p className="text-[11px] font-medium text-muted-foreground truncate">
+                        {asset.contact?.role || asset.custodian?.user?.jobTitle || (asset.custodian ? 'Primary Custodian' : 'Contact Person')}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {(asset.contact?.phone || asset.custodian?.user?.phone) && (
+                        <a
+                          href={`tel:${asset.contact?.phone || asset.custodian?.user?.phone}`}
+                          className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm active:scale-95 transition-transform"
+                          title="Call Contact"
+                        >
+                          <Phone className="w-4 h-4" />
+                        </a>
+                      )}
+                      {(asset.contact?.email || asset.custodian?.user?.email) && (
+                        <a
+                          href={`mailto:${asset.contact?.email || asset.custodian?.user?.email}?subject=${encodeURIComponent(`Regarding Asset: ${asset.name}`)}`}
+                          className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm active:scale-95 transition-transform"
+                          title="Email Contact"
+                        >
+                          <Mail className="w-4 h-4" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div className="space-y-4">
                 <h3 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Identity Parameters</h3>
                 <div className="bg-card rounded-2xl border border-border p-4 space-y-4 shadow-sm">
                   {[
                     { label: 'Asset Name', value: asset.name, icon: Box },
                     { label: 'Category', value: asset.category || 'General Machinery', icon: Settings },
-                    { label: 'Sector Location', value: asset.location?.name || 'Mobile / Field', icon: MapPin },
+                    { label: 'Sector Location', value: asset.location?.hierarchyPath || asset.location?.name || 'Mobile / Field', icon: MapPin },
                     { label: 'Barcode Ref', value: asset.barCode || 'Uncoded', icon: Barcode },
                     { label: 'Serial Number', value: asset.serialNumber || 'N/A', icon: FileText },
                     { label: 'Model Number', value: asset.model || 'N/A', icon: Settings },
@@ -239,19 +309,106 @@ export const MobileAssetDetail: React.FC<MobileAssetDetailProps> = ({ id }) => {
                 <h3 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Procurement Lifecycle</h3>
                 <div className="bg-card rounded-2xl border border-border p-4 space-y-4 shadow-sm">
                   {[
-                    { label: 'Purchase Price', value: asset.purchasePrice ? `$${Number(asset.purchasePrice).toLocaleString()}` : '$10,000.00' },
-                    { label: 'Purchase Date', value: asset.purchaseDate ? format(new Date(asset.purchaseDate), 'MMMM d, yyyy') : 'June 30, 2015' },
-                    { label: 'Residual Price', value: asset.residualValue ? `$${Number(asset.residualValue).toLocaleString()}` : '$1,000.00' },
-                    { label: 'Expected Useful Life', value: asset.usefulLifeYears ? `${asset.usefulLifeYears} Years` : '10 Years' },
-                    { label: 'Warranty Expiration', value: asset.warrantyExpiration ? format(new Date(asset.warrantyExpiration), 'MMMM d, yyyy') : 'May 11, 2026' },
+                    { label: 'Purchase Price', value: asset.purchasePrice ? `$${Number(asset.purchasePrice).toLocaleString('en-US', { minimumFractionDigits: 2 })}` : '-' },
+                    { label: 'Purchase Date', value: asset.purchaseDate ? format(new Date(asset.purchaseDate), 'MMMM d, yyyy') : '-' },
+                    { label: 'Residual Price', value: asset.residualValue ? `$${Number(asset.residualValue).toLocaleString('en-US', { minimumFractionDigits: 2 })}` : '-' },
+                    { label: 'Expected Useful Life', value: asset.usefulLifeYears ? `${asset.usefulLifeYears} Years` : '-' },
+                    { 
+                      label: 'Warranty Expiration', 
+                      value: (asset as any).warrantyExpiry 
+                        ? format(new Date((asset as any).warrantyExpiry), 'MMMM d, yyyy') 
+                        : (asset.warrantyExpiration ? format(new Date(asset.warrantyExpiration), 'MMMM d, yyyy') : '-') 
+                    },
                   ].map((item, idx) => (
                     <div key={idx} className="flex justify-between items-center py-0.5">
                       <span className="text-[12px] font-bold text-muted-foreground">{item.label}</span>
                       <span className="text-[13px] font-black text-foreground">{item.value}</span>
                     </div>
                   ))}
+
+                  {(asset.specifications as any)?.warrantyFileUrl && (
+                    <div className="flex justify-between items-center py-1 border-t border-border pt-3">
+                      <span className="text-[12px] font-bold text-muted-foreground">Warranty Document</span>
+                      <a
+                        href={getAssetImageUrl((asset.specifications as any).warrantyFileUrl) || '#'}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[12px] font-black text-primary flex items-center gap-1 hover:underline"
+                      >
+                        <ShieldCheck className="w-3.5 h-3.5 text-primary" />
+                        <span>{(asset.specifications as any)?.warrantyFileName || 'View Document'}</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
+                  )}
                 </div>
               </div>
+
+              {/* Linked Spare Parts (BOM) */}
+              {asset.spareParts && asset.spareParts.length > 0 && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Linked Spare Parts (BOM)</h3>
+                    <span className="text-[10px] font-bold bg-primary/10 text-primary px-2 py-0.5 rounded-full">
+                      {asset.spareParts.length} linked
+                    </span>
+                  </div>
+                  <div className="bg-card rounded-2xl border border-border p-3 space-y-2.5 shadow-sm divide-y divide-border">
+                    {asset.spareParts.map((sp: any) => {
+                      const part = sp.part || {};
+                      return (
+                        <div key={sp.id || part.id} className="pt-2 first:pt-0 flex items-center justify-between">
+                          <div className="min-w-0 flex-1 pr-2">
+                            <p className="text-[13px] font-black text-foreground truncate">{part.name}</p>
+                            <p className="text-[10px] text-muted-foreground font-semibold">
+                              Part #{part.partNumber || '-'} • {part.category || 'General'}
+                            </p>
+                          </div>
+                          <div className="text-right shrink-0">
+                            <span className="text-[11px] font-black text-primary px-2.5 py-1 bg-blue-50 border border-blue-200 rounded-lg">
+                              {sp.quantityNeeded || 1} required
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Attached Documentation */}
+              {asset.attachments && asset.attachments.length > 0 && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Attached Documentation</h3>
+                    <span className="text-[10px] font-bold bg-primary/10 text-primary px-2 py-0.5 rounded-full">
+                      {asset.attachments.length} file{asset.attachments.length !== 1 ? 's' : ''}
+                    </span>
+                  </div>
+                  <div className="bg-card rounded-2xl border border-border p-3 space-y-2 shadow-sm">
+                    {asset.attachments.map((file: any) => {
+                      const fileUrl = getAssetImageUrl(file.url) || file.url;
+                      return (
+                        <div key={file.id} className="flex items-center justify-between p-2.5 bg-muted/30 rounded-xl">
+                          <div className="flex items-center gap-2.5 min-w-0 flex-1 pr-2">
+                            <FileText className="w-4 h-4 text-primary shrink-0" />
+                            <span className="text-[12px] font-bold text-foreground truncate">{file.filename}</span>
+                          </div>
+                          <a
+                            href={fileUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="p-1.5 text-primary hover:bg-primary/10 rounded-lg shrink-0"
+                            title="Open File"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </motion.div>
           )}
 
@@ -455,6 +612,14 @@ export const MobileAssetDetail: React.FC<MobileAssetDetailProps> = ({ id }) => {
           )}
         </AnimatePresence>
       </div>
+
+      <ImageViewerModal
+        isOpen={!!viewerImage}
+        onClose={() => setViewerImage(null)}
+        imageUrl={viewerImage?.url || null}
+        title={viewerImage?.title || 'Asset Image'}
+        subtitle={viewerImage?.subtitle}
+      />
     </div>
   );
 };

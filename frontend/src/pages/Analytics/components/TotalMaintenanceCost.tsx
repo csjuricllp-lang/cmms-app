@@ -23,13 +23,13 @@ export const TotalMaintenanceCost = ({ data }: { data: AnalyticsData }) => {
     const topAssets = assetDowntime?.topAssets || [];
 
     // Use real cost and downtime data from backend
-    const correlationData = topAssets.slice(0, 8).map((a: any) => ({
+    const correlationData = (topAssets || []).slice(0, 8).map((a: any) => ({
         name: a.name,
         downtimeHours: parseFloat(a.downtimeHours) || 0,
         cost: a.maintenanceCost || 0
     }));
 
-    const trendCorrelation = weeklyTrend.map((t: any) => ({
+    const trendCorrelation = (weeklyTrend || []).map((t: any) => ({
         name: t.name,
         cost: t.cost,
         downtimeHours: t.downtimeHours || 0

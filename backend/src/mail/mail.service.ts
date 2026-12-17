@@ -15,7 +15,9 @@ export class MailService {
     const pass = this.configService.get<string>('SMTP_PASS');
 
     if (host && port && user && pass) {
-      const secure = this.configService.get<boolean>('SMTP_SECURE') === true || String(this.configService.get('SMTP_SECURE')) === 'true';
+      const secure =
+        this.configService.get<boolean>('SMTP_SECURE') === true ||
+        String(this.configService.get('SMTP_SECURE')) === 'true';
       this.transporter = nodemailer.createTransport({
         host,
         port: Number(port),
@@ -30,9 +32,13 @@ export class MailService {
         socketTimeout: 10000,
       } as any);
       this.useRealEmail = true;
-      this.logger.log(`MailService initialized with real SMTP transporter: ${host}:${port}`);
+      this.logger.log(
+        `MailService initialized with real SMTP transporter: ${host}:${port}`,
+      );
     } else {
-      this.logger.warn('SMTP configuration is missing in environment variables. Falling back to log-based mock mail.');
+      this.logger.warn(
+        'SMTP configuration is missing in environment variables. Falling back to log-based mock mail.',
+      );
     }
   }
 
@@ -42,11 +48,14 @@ export class MailService {
     content: string,
     urlSuffix: string,
   ) {
-    const frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'http://localhost:3000';
+    const frontendUrl =
+      this.configService.get<string>('FRONTEND_URL') || 'http://localhost:3000';
     const url = `${frontendUrl}${urlSuffix}`;
 
     if (this.useRealEmail && this.transporter) {
-      const from = this.configService.get<string>('SMTP_FROM') || '"CMMS App Alert" <no-reply@example.com>';
+      const from =
+        this.configService.get<string>('SMTP_FROM') ||
+        '"CMMS App Alert" <no-reply@example.com>';
       try {
         await this.transporter.sendMail({
           from,
@@ -69,9 +78,13 @@ export class MailService {
             </div>
           `,
         });
-        this.logger.log(`Real email sent successfully to ${email} (Subject: ${title})`);
+        this.logger.log(
+          `Real email sent successfully to ${email} (Subject: ${title})`,
+        );
       } catch (error) {
-        this.logger.error(`Failed to send real email to ${email}: ${error.message}`);
+        this.logger.error(
+          `Failed to send real email to ${email}: ${error.message}`,
+        );
       }
     } else {
       this.logger.log(`[MAIL MOCK] Sending Notification to ${email}`);
@@ -81,43 +94,65 @@ export class MailService {
     }
   }
 
-  async sendVendorMessage(email: string, vendorName: string, subject: string, message: string) {
+  /**
+   * Emails a provider. Returns true when the message was handed to SMTP and
+   * false when SMTP is not configured (the message is only logged), so the
+   * caller can tell the user honestly whether it went out.
+   */
+  async sendVendorMessage(
+    email: string,
+    vendorName: string,
+    subject: string,
+    message: string,
+    replyTo?: string,
+  ): Promise<boolean> {
     if (this.useRealEmail && this.transporter) {
-      const from = this.configService.get<string>('SMTP_FROM') || '"CMMS App Alert" <no-reply@example.com>';
+      const from =
+        this.configService.get<string>('SMTP_FROM') ||
+        '"CMMS App Alert" <no-reply@example.com>';
+      const escape = (v: string) =>
+        v
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
       try {
         await this.transporter.sendMail({
           from,
           to: email,
+          replyTo,
           subject: subject,
           text: message,
           html: `
             <div style="font-family: sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #eee; border-radius: 8px;">
-              <h2 style="color: #1976d2; border-bottom: 2px solid #1976d2; padding-bottom: 10px; margin-top: 0;">Message regarding ${vendorName}</h2>
-              <p style="font-size: 16px; line-height: 1.5; color: #555; white-space: pre-wrap;">${message}</p>
+              <h2 style="color: #1976d2; border-bottom: 2px solid #1976d2; padding-bottom: 10px; margin-top: 0;">Message for ${escape(vendorName)}</h2>
+              <p style="font-size: 16px; line-height: 1.5; color: #555; white-space: pre-wrap;">${escape(message)}</p>
               <br/><br/>
               <hr style="border: 0; border-top: 1px solid #eee;"/>
-              <p style="font-size: 12px; color: #999; text-align: center;">This is an automated message sent from your CMMS platform.</p>
+              <p style="font-size: 12px; color: #999; text-align: center;">Sent from your CMMS platform.${replyTo ? ' Reply to this email to answer the sender.' : ''}</p>
             </div>
           `,
         });
-        this.logger.log(`Real email sent successfully to vendor ${email} (Subject: ${subject})`);
+        this.logger.log(`Email sent to provider ${email} (Subject: ${subject})`);
+        return true;
       } catch (error: any) {
-        this.logger.error(`Failed to send real email to vendor ${email}: ${error.message}`);
+        this.logger.error(`Failed to email provider ${email}: ${error.message}`);
         throw new Error(`Failed to send email: ${error.message}`);
       }
-    } else {
-      this.logger.log(`[MAIL MOCK] Sending Message to Vendor: ${email}`);
-      this.logger.log(`[MAIL MOCK] Subject: ${subject}`);
-      this.logger.log(`[MAIL MOCK] Content: ${message}`);
     }
+    this.logger.log(`[MAIL MOCK] Message to provider ${email}: ${subject}`);
+    return false;
   }
 
   async sendInvitationEmail(email: string, token: string, orgName: string) {
-    const frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'http://localhost:3000';
+    const frontendUrl =
+      this.configService.get<string>('FRONTEND_URL') || 'http://localhost:3000';
     const inviteUrl = `${frontendUrl}/accept-invitation/${token}`;
 
     if (this.useRealEmail && this.transporter) {
-      const from = this.configService.get<string>('SMTP_FROM') || '"CMMS App Alert" <no-reply@example.com>';
+      const from =
+        this.configService.get<string>('SMTP_FROM') ||
+        '"CMMS App Alert" <no-reply@example.com>';
       try {
         await this.transporter.sendMail({
           from,
@@ -142,7 +177,9 @@ export class MailService {
         });
         this.logger.log(`Real invitation email sent successfully to ${email}`);
       } catch (error) {
-        this.logger.error(`Failed to send real invitation email to ${email}: ${error.message}`);
+        this.logger.error(
+          `Failed to send real invitation email to ${email}: ${error.message}`,
+        );
         throw new BadRequestException(`SMTP Error: ${error.message}`);
       }
     } else {
@@ -158,11 +195,14 @@ export class MailService {
     content: string,
     urlSuffix: string,
   ) {
-    const frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'http://localhost:3000';
+    const frontendUrl =
+      this.configService.get<string>('FRONTEND_URL') || 'http://localhost:3000';
     const url = `${frontendUrl}${urlSuffix}`;
 
     if (this.useRealEmail && this.transporter) {
-      const from = this.configService.get<string>('SMTP_FROM') || '"CMMS App Alert" <no-reply@example.com>';
+      const from =
+        this.configService.get<string>('SMTP_FROM') ||
+        '"CMMS App Alert" <no-reply@example.com>';
       try {
         await this.transporter.sendMail({
           from,
@@ -185,9 +225,13 @@ export class MailService {
             </div>
           `,
         });
-        this.logger.log(`Real inventory alert email sent successfully to ${email} (Subject: ${title})`);
+        this.logger.log(
+          `Real inventory alert email sent successfully to ${email} (Subject: ${title})`,
+        );
       } catch (error) {
-        this.logger.error(`Failed to send real inventory email to ${email}: ${error.message}`);
+        this.logger.error(
+          `Failed to send real inventory email to ${email}: ${error.message}`,
+        );
       }
     } else {
       this.logger.log(`[MAIL MOCK] Sending Inventory Alert to ${email}`);
@@ -197,30 +241,41 @@ export class MailService {
     }
   }
 
-  async sendPurchaseOrderEmail(
-    vendorEmail: string,
-    po: any,
-    orgName: string,
-  ) {
+  async sendPurchaseOrderEmail(vendorEmail: string, po: any, orgName: string) {
     const title = `Purchase Order from ${orgName} - ${po.number || 'New Order'}`;
-    
-    // Format currency
-    const formatCurrency = (val: any) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(Number(val) || 0);
 
-    const itemsRows = po.items && po.items.length > 0
-      ? po.items.map((i: any) => `
+    // Format currency
+    const formatCurrency = (val: any) =>
+      new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+      }).format(Number(val) || 0);
+
+    const itemsRows =
+      po.items && po.items.length > 0
+        ? po.items
+            .map(
+              (i: any) => `
         <tr style="border-bottom: 1px solid #e2e8f0;">
           <td style="padding: 12px 16px; color: #334155; font-size: 14px;">${i.part?.name || 'Item'}</td>
           <td style="padding: 12px 16px; color: #334155; font-size: 14px; text-align: center;">${i.quantity}</td>
           <td style="padding: 12px 16px; color: #334155; font-size: 14px; text-align: right;">${formatCurrency(i.unitCost)}</td>
           <td style="padding: 12px 16px; color: #0f172a; font-weight: 600; font-size: 14px; text-align: right;">${formatCurrency(Number(i.quantity) * Number(i.unitCost))}</td>
-        </tr>`).join('')
-      : '<tr><td colspan="4" style="padding: 16px; text-align: center; color: #94a3b8;">No items listed</td></tr>';
+        </tr>`,
+            )
+            .join('')
+        : '<tr><td colspan="4" style="padding: 16px; text-align: center; color: #94a3b8;">No items listed</td></tr>';
 
-    const subtotal = po.items ? po.items.reduce((sum: number, i: any) => sum + (Number(i.quantity) * Number(i.unitCost)), 0) : 0;
+    const subtotal = po.items
+      ? po.items.reduce(
+          (sum: number, i: any) =>
+            sum + Number(i.quantity) * Number(i.unitCost),
+          0,
+        )
+      : 0;
     const shipping = Number(po.shippingCost) || 0;
     const tax = Number(po.taxAmount) || 0;
-    const grandTotal = Number(po.totalCost) || (subtotal + shipping + tax);
+    const grandTotal = Number(po.totalCost) || subtotal + shipping + tax;
 
     const htmlTemplate = `
       <!DOCTYPE html>
@@ -326,7 +381,9 @@ export class MailService {
     `;
 
     if (this.useRealEmail && this.transporter) {
-      const from = this.configService.get<string>('SMTP_FROM') || '"CMMS App Alert" <no-reply@example.com>';
+      const from =
+        this.configService.get<string>('SMTP_FROM') ||
+        '"CMMS App Alert" <no-reply@example.com>';
       try {
         await this.transporter.sendMail({
           from,
@@ -335,9 +392,13 @@ export class MailService {
           text: content,
           html: htmlTemplate,
         });
-        this.logger.log(`Real PO email sent successfully to ${vendorEmail} (Subject: ${title})`);
+        this.logger.log(
+          `Real PO email sent successfully to ${vendorEmail} (Subject: ${title})`,
+        );
       } catch (error) {
-        this.logger.error(`Failed to send real PO email to ${vendorEmail}: ${error.message}`);
+        this.logger.error(
+          `Failed to send real PO email to ${vendorEmail}: ${error.message}`,
+        );
       }
     } else {
       this.logger.log(`[MAIL MOCK] Sending PO to Vendor ${vendorEmail}`);
@@ -347,11 +408,14 @@ export class MailService {
   }
 
   async sendPasswordResetEmail(email: string, token: string) {
-    const frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'http://localhost:3000';
+    const frontendUrl =
+      this.configService.get<string>('FRONTEND_URL') || 'http://localhost:3000';
     const resetUrl = `${frontendUrl}/reset-password/${token}`;
 
     if (this.useRealEmail && this.transporter) {
-      const from = this.configService.get<string>('SMTP_FROM') || '"CMMS App Alert" <no-reply@example.com>';
+      const from =
+        this.configService.get<string>('SMTP_FROM') ||
+        '"CMMS App Alert" <no-reply@example.com>';
       try {
         await this.transporter.sendMail({
           from,
@@ -375,9 +439,13 @@ export class MailService {
             </div>
           `,
         });
-        this.logger.log(`Real password reset email sent successfully to ${email}`);
+        this.logger.log(
+          `Real password reset email sent successfully to ${email}`,
+        );
       } catch (error) {
-        this.logger.error(`Failed to send real password reset email to ${email}: ${error.message}`);
+        this.logger.error(
+          `Failed to send real password reset email to ${email}: ${error.message}`,
+        );
       }
     } else {
       this.logger.log(`[MAIL MOCK] Sending Password Reset to ${email}`);

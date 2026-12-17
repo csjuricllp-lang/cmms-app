@@ -25,7 +25,7 @@ export const ItemizedTimeReport = ({ data, datePreset, setDatePreset, showFilter
     const [pageSize, setPageSize] = useState(4);
 
     const totalPages = Math.ceil(reportData.length / pageSize);
-    const paginatedData = reportData.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+    const paginatedData = (reportData || []).slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
     const columns = [
         "Start Time", "End Time", "Type", "Worker Full Name", "Hourly Rate",
@@ -173,7 +173,7 @@ export const ItemizedTimeReport = ({ data, datePreset, setDatePreset, showFilter
                     <table className="w-full text-left border-collapse">
                         <thead className="text-white/90 bg-primary">
                             <tr className="border-b border-primary/20">
-                                {columns.map((col, idx) => (
+                                {(columns || []).map((col, idx) => (
                                     <th key={idx} className="px-6 py-4 text-[13px] font-black text-white/90 uppercase tracking-tight border-b border-slate-100 whitespace-nowrap">
                                         <div className="flex items-center gap-2">
                                             {col}
@@ -185,7 +185,7 @@ export const ItemizedTimeReport = ({ data, datePreset, setDatePreset, showFilter
                         </thead>
                         <tbody>
                             {paginatedData.length > 0 ? (
-                                paginatedData.map((row: any, idx: number) => (
+                                (paginatedData || []).map((row: any, idx: number) => (
                                     <tr key={idx} className="hover:bg-transparent/50 transition-colors">
                                         <td className="px-6 py-4 text-[14px] text-slate-600 border-b border-slate-50">{row.startTime}</td>
                                         <td className="px-6 py-4 text-[14px] text-slate-600 border-b border-slate-50">{row.endTime}</td>

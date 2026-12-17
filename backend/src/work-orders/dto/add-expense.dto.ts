@@ -1,3 +1,4 @@
+import { Min } from 'class-validator';
 import {
   IsDateString,
   IsNotEmpty,
@@ -17,6 +18,8 @@ export class AddExpenseDto {
 
   @IsNumber()
   @IsNotEmpty()
+  @Min(0.01)
+  @Min(0.01)
   cost: number;
 
   @IsString()

@@ -60,6 +60,7 @@ interface MobileAssetsProps {
   onGenerateQR: () => void;
   onDownloadLabels: () => void;
   onOpenFiltersModal: () => void;
+  onOpenScanner?: () => void;
 }
 
 export const MobileAssets = ({
@@ -82,7 +83,8 @@ export const MobileAssets = ({
   onImport,
   onGenerateQR,
   onDownloadLabels,
-  onOpenFiltersModal
+  onOpenFiltersModal,
+  onOpenScanner
 }: MobileAssetsProps) => {
   const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState('ALL');
@@ -90,9 +92,11 @@ export const MobileAssets = ({
   const [isHeaderActionsDrawerOpen, setIsHeaderActionsDrawerOpen] = useState(false);
 
   // Get unique categories for quick filtering
-  const categories = ['ALL', ...Array.from(new Set(assets.map((a: any) => a.category).filter(Boolean))) as string[]];
+  const safeAssets = assets || [];
+  const categories = ['ALL', ...Array.from(new Set(safeAssets.map((a: any) => a?.category).filter(Boolean))) as string[]];
 
-  const filteredAssets = assets.filter((asset: any) => {
+  const filteredAssets = safeAssets.filter((asset: any) => {
+    if (!asset) return false;
     const matchesSearch = 
       (asset.name || '').toLowerCase().includes(searchTerm.toLowerCase()) || 
       (asset.barCode || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -103,15 +107,16 @@ export const MobileAssets = ({
       asset.category === activeCategory;
 
     const matchesLocation = 
-      selectedLocationIds.length === 0 || 
-      (asset.locationId && selectedLocationIds.includes(asset.locationId)) ||
-      (includeSubLocations && asset.location?.parentId && selectedLocationIds.includes(asset.location.parentId));
+      (selectedLocationIds || []).length === 0 || 
+      (asset.locationId && (selectedLocationIds || []).includes(asset.locationId)) ||
+      (includeSubLocations && asset.location?.parentId && (selectedLocationIds || []).includes(asset.location.parentId));
 
-    const matchesActiveFilters = activeFilters.every((filter: any) => {
+    const matchesActiveFilters = (activeFilters || []).every((filter: any) => {
+      if (!filter) return true;
       if (filter.type === 'Status' && filter.value === 'Hide Archived') return asset.status !== 'ARCHIVED';
-      if (filter.type === 'Name') return asset.name.toLowerCase().includes(filter.value.toLowerCase());
-      if (filter.type === 'Category') return (asset.category || '').toLowerCase().includes(filter.value.toLowerCase());
-      if (filter.type === 'Serial Number') return (asset.serialNumber || '').toLowerCase().includes(filter.value.toLowerCase());
+      if (filter.type === 'Name') return (asset.name || '').toLowerCase().includes((filter.value || '').toLowerCase());
+      if (filter.type === 'Category') return (asset.category || '').toLowerCase().includes((filter.value || '').toLowerCase());
+      if (filter.type === 'Serial Number') return (asset.serialNumber || '').toLowerCase().includes((filter.value || '').toLowerCase());
       return true;
     });
 
@@ -168,8 +173,21 @@ export const MobileAssets = ({
               placeholder="Search assets, barcodes, serials..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full h-11 pl-10 pr-4 bg-transparent border border-transparent rounded-xl text-[14px] font-semibold text-foreground outline-none focus:bg-card focus:border-primary/80/30 focus:ring-4 focus:ring-primary/5 transition-all placeholder:text-slate-400"
+              className={cn(
+                "w-full h-11 pl-10 bg-transparent border border-transparent rounded-xl text-[14px] font-semibold text-foreground outline-none focus:bg-card focus:border-primary/80/30 focus:ring-4 focus:ring-primary/5 transition-all placeholder:text-slate-400",
+                onOpenScanner ? "pr-10" : "pr-4"
+              )}
             />
+            {onOpenScanner && (
+              <button
+                type="button"
+                onClick={onOpenScanner}
+                title="Scan Asset QR / Barcode"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-primary hover:bg-primary/10 rounded-lg transition-colors cursor-pointer"
+              >
+                <Barcode className="w-4 h-4" />
+              </button>
+            )}
           </div>
           
           <button

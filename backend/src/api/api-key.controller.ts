@@ -14,9 +14,12 @@ import { PermissionsGuard } from '../auth/guards/permissions.guard';
 import { RequirePermissions } from '../auth/decorators/require-permissions.decorator';
 import { Permissions } from '../auth/permissions/permissions.constants';
 import { TenancyContext } from '../common/tenancy.context';
+import { ModuleAccessGuard } from '../auth/guards/module-access.guard';
+import { RequireModule } from '../auth/decorators/require-module.decorator';
 
 @Controller('api-keys')
-@UseGuards(JwtAuthGuard, PermissionsGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard, ModuleAccessGuard)
+@RequireModule('api_access')
 export class ApiKeyController {
   constructor(
     private readonly apiKeyService: ApiKeyService,

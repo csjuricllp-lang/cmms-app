@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, IsUUID } from 'class-validator';
+import { IsNotEmpty, IsString, IsUUID, IsIn } from 'class-validator';
 
 export class AddLinkDto {
   @IsUUID()
@@ -7,5 +7,6 @@ export class AddLinkDto {
 
   @IsString()
   @IsNotEmpty()
+  @IsIn(['RELATED', 'BLOCKS', 'BLOCKED_BY'])
   type: string;
 }

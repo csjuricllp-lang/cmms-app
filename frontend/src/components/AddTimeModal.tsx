@@ -117,7 +117,7 @@ const AddTimeModal: React.FC<AddTimeModalProps> = ({ isOpen, onClose, workOrderI
                         <div className="col-span-4 space-y-2">
                             <label className="text-[14px] font-bold text-foreground/90">Hourly Rate</label>
                             <div className="relative">
-                                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[14px] font-bold text-slate-400">$</span>
+                                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[14px] font-bold text-slate-400">₹</span>
                                 <input 
                                     type="number"
                                     className="w-full pl-8 pr-4 py-3 bg-card border border-border rounded-xl text-[14px] font-bold text-slate-600 text-right focus:ring-2 focus:ring-primary/20 outline-none"

@@ -17,13 +17,20 @@ export class PushNotificationService implements OnModuleInit {
       webpush.setVapidDetails(email, publicKey, privateKey);
       this.logger.log('Web Push VAPID details configured.');
     } else {
-      this.logger.warn('Web Push VAPID details missing in environment variables.');
+      this.logger.warn(
+        'Web Push VAPID details missing in environment variables.',
+      );
     }
   }
 
-  async subscribe(userId: string, organizationId: string, deviceId: string | undefined, subscription: any) {
+  async subscribe(
+    userId: string,
+    organizationId: string,
+    deviceId: string | undefined,
+    subscription: any,
+  ) {
     const { endpoint, keys } = subscription;
-    
+
     return this.prisma.pushSubscription.upsert({
       where: { endpoint },
       update: {
@@ -44,7 +51,12 @@ export class PushNotificationService implements OnModuleInit {
     });
   }
 
-  async sendNotification(userId: string, title: string, body: string, url?: string) {
+  async sendNotification(
+    userId: string,
+    title: string,
+    body: string,
+    url?: string,
+  ) {
     const subscriptions = await this.prisma.pushSubscription.findMany({
       where: { userId },
     });
@@ -85,12 +97,17 @@ export class PushNotificationService implements OnModuleInit {
       if (res.status === 'rejected') {
         const error = res.reason;
         if (error.statusCode === 404 || error.statusCode === 410) {
-          this.logger.warn(`Push subscription expired or not found. Deleting: ${subscriptions[i].endpoint}`);
+          this.logger.warn(
+            `Push subscription expired or not found. Deleting: ${subscriptions[i].endpoint}`,
+          );
           await this.prisma.pushSubscription.delete({
             where: { endpoint: subscriptions[i].endpoint },
           });
         } else {
-          this.logger.error(`Failed to send push notification to ${subscriptions[i].endpoint}:`, error);
+          this.logger.error(
+            `Failed to send push notification to ${subscriptions[i].endpoint}:`,
+            error,
+          );
         }
       }
     }

@@ -20,4 +20,8 @@ export class LoginDto {
   @IsString()
   @IsOptional()
   organizationId?: string;
+
+  @IsString()
+  @IsOptional()
+  otp?: string;
 }

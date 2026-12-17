@@ -15,11 +15,7 @@ export class SubscriptionGuard implements CanActivate {
     const orgId = TenancyContext.organizationId;
     if (!orgId) return false;
 
-    // TEMPORARY BYPASS: Allow all access during development
-    return true;
-
-    /*
-    const organization = await (this.prisma as any).organization.findUnique({
+    const organization = await this.prisma.organization.findUnique({
       where: { id: orgId },
       select: { plan: true, subscriptionEndsAt: true },
     });
@@ -27,11 +23,15 @@ export class SubscriptionGuard implements CanActivate {
     if (!organization) return false;
 
     // Check if subscription expired
-    if (organization.subscriptionEndsAt && new Date(organization.subscriptionEndsAt) < new Date()) {
-      throw new ForbiddenException('Subscription Expired. Your organization must renew to access premium features.');
+    if (
+      organization.subscriptionEndsAt &&
+      new Date(organization.subscriptionEndsAt) < new Date()
+    ) {
+      throw new ForbiddenException(
+        'Subscription Expired. Your organization must renew to access premium features.',
+      );
     }
 
     return true;
-    */
   }
 }

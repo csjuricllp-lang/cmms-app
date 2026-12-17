@@ -3,6 +3,7 @@ import { Clock, Plus, Search, Calendar as CalendarIcon, Users, X, UserPlus, Tras
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '../lib/utils';
 import { useShifts } from '../hooks/useData';
+import { useUsers } from '../hooks/useUsers';
 import { toast } from 'react-hot-toast';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -24,20 +25,33 @@ interface ShiftModalProps {
     startTime: string;
     endTime: string;
     workDays: number[];
+    selectedUserIds: string[];
+    users: any[];
+    searchTerm: string;
+    isDropdownOpen: boolean;
     isSaving: boolean;
     onClose: () => void;
-    onSave: () => void;
+    onSave: (addAnother: boolean) => void;
     onNameChange: (v: string) => void;
     onStartTimeChange: (v: string) => void;
     onEndTimeChange: (v: string) => void;
     onToggleDay: (i: number) => void;
+    onSearchTermChange: (v: string) => void;
+    onToggleDropdown: (v: boolean) => void;
+    onToggleUser: (id: string) => void;
 }
 
 const ShiftModal = ({
-    isOpen, selectedShift, name, startTime, endTime, workDays, isSaving,
-    onClose, onSave, onNameChange, onStartTimeChange, onEndTimeChange, onToggleDay
-}: ShiftModalProps) => (
-    <AnimatePresence>
+    isOpen, selectedShift, name, startTime, endTime, workDays, selectedUserIds, users, searchTerm, isDropdownOpen, isSaving,
+    onClose, onSave, onNameChange, onStartTimeChange, onEndTimeChange, onToggleDay, onSearchTermChange, onToggleDropdown, onToggleUser
+}: ShiftModalProps) => {
+    const filteredUsers = users?.filter(u => 
+        !selectedUserIds.includes(u.userOrgId) && 
+        u.name?.toLowerCase().includes(searchTerm.toLowerCase())
+    ) || [];
+
+    return (
+        <AnimatePresence>
         {isOpen && (
             <div className="fixed inset-0 z-[100] flex flex-col justify-end">
                 {/* Backdrop */}
@@ -133,11 +147,64 @@ const ShiftModal = ({
                         </div>
 
                         {/* Assign Users */}
-                        <div className="pt-1 border-t border-slate-100">
-                            <button className="flex items-center gap-2 text-[13px] font-black text-primary hover:text-primary/90 transition-colors">
-                                <UserPlus className="w-4 h-4" />
-                                Assign Users to Shift
-                            </button>
+                        <div className="pt-3 border-t border-slate-100 space-y-2 relative">
+                            <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Team Members</label>
+                            
+                            {/* Selected Members Chips */}
+                            {selectedUserIds.length > 0 && (
+                                <div className="flex flex-wrap gap-2 mb-2">
+                                    {selectedUserIds.map(id => {
+                                        const user = users?.find(u => u.userOrgId === id);
+                                        return (
+                                            <div key={id} className="flex items-center gap-2 px-3 py-1.5 bg-primary/10 text-primary rounded-lg text-[13px] font-bold">
+                                                {user?.name || 'Unknown'}
+                                                <button onClick={() => onToggleUser(id)}>
+                                                    <X className="w-3 h-3 hover:text-red-500" />
+                                                </button>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
+
+                            <div className="relative">
+                                <input 
+                                    type="text"
+                                    placeholder="Search team members..."
+                                    value={searchTerm}
+                                    onChange={(e) => onSearchTermChange(e.target.value)}
+                                    onFocus={() => onToggleDropdown(true)}
+                                    className="w-full px-4 py-3 bg-transparent border border-border rounded-xl text-[14px] font-medium text-foreground outline-none focus:bg-card focus:border-primary/80/50 transition-all"
+                                />
+                                {isDropdownOpen && filteredUsers.length > 0 && (
+                                    <div className="absolute z-50 bottom-full mb-2 left-0 right-0 bg-card border border-border rounded-xl shadow-lg max-h-48 overflow-y-auto">
+                                        {filteredUsers.map(user => (
+                                            <div 
+                                                key={user.userOrgId} 
+                                                className="px-4 py-3 hover:bg-muted cursor-pointer text-[14px] font-medium text-slate-700"
+                                                onClick={() => {
+                                                    if (user.shift && user.shift.id !== selectedShift?.id) {
+                                                        if (!window.confirm(`${user.name} is currently assigned to the "${user.shift.name}" shift.\n\nAre you sure you want to move them to this shift?`)) {
+                                                            return;
+                                                        }
+                                                    }
+                                                    onToggleUser(user.userOrgId);
+                                                    onSearchTermChange('');
+                                                    onToggleDropdown(false);
+                                                }}
+                                            >
+                                                {user.name}
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                                {isDropdownOpen && (
+                                    <div 
+                                        className="fixed inset-0 z-40" 
+                                        onClick={() => onToggleDropdown(false)} 
+                                    />
+                                )}
+                            </div>
                         </div>
                     </div>
 
@@ -145,12 +212,21 @@ const ShiftModal = ({
                     <div className="px-5 py-4 bg-transparent border-t border-slate-100 flex items-center gap-3">
                         <button
                             onClick={onClose}
-                            className="flex-1 h-11 bg-card border border-border text-slate-600 text-[13px] font-black rounded-xl transition-all active:scale-95"
+                            className="flex-[0.5] h-11 bg-card border border-border text-slate-600 text-[13px] font-black rounded-xl transition-all active:scale-95"
                         >
                             Cancel
                         </button>
+                        {!selectedShift && (
+                            <button
+                                onClick={() => onSave(true)}
+                                disabled={isSaving}
+                                className="flex-1 h-11 bg-slate-100 text-slate-600 text-[13px] font-black rounded-xl transition-all active:scale-95 disabled:opacity-50"
+                            >
+                                Save & Add Another
+                            </button>
+                        )}
                         <button
-                            onClick={onSave}
+                            onClick={() => onSave(false)}
                             disabled={isSaving}
                             className="flex-1 h-11 bg-primary hover:bg-primary/90 text-white text-[13px] font-black rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
                         >
@@ -162,12 +238,14 @@ const ShiftModal = ({
             </div>
         )}
     </AnimatePresence>
-);
+    );
+};
 
 // ─── Mobile Shifts Page ────────────────────────────────────────────────────────
 
 export const MobileShifts = () => {
     const { shifts, isLoading, createShift, updateShift, deleteShift } = useShifts();
+    const { data: users } = useUsers();
     const [searchQuery, setSearchQuery] = useState('');
     const [currentView, setCurrentView] = useState<'List' | 'Calendar'>('List');
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -178,6 +256,9 @@ export const MobileShifts = () => {
     const [startTime, setStartTime] = useState('09:00');
     const [endTime, setEndTime] = useState('17:00');
     const [workDays, setWorkDays] = useState<number[]>([1, 2, 3, 4, 5]);
+    const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
     const filteredShifts = (shifts || []).filter(s => s.name.toLowerCase().includes(searchQuery.toLowerCase()));
 
@@ -187,6 +268,9 @@ export const MobileShifts = () => {
         setStartTime('09:00');
         setEndTime('17:00');
         setWorkDays([1, 2, 3, 4, 5]);
+        setSelectedUserIds([]);
+        setSearchTerm('');
+        setIsDropdownOpen(false);
         setIsCreateModalOpen(true);
     };
 
@@ -196,6 +280,9 @@ export const MobileShifts = () => {
         setStartTime(shift.startTime);
         setEndTime(shift.endTime);
         setWorkDays(shift.workDays);
+        setSelectedUserIds(shift.userIds || []);
+        setSearchTerm('');
+        setIsDropdownOpen(false);
         setIsCreateModalOpen(true);
     };
 
@@ -207,18 +294,24 @@ export const MobileShifts = () => {
         );
     };
 
-    const handleSave = async () => {
+    const handleSave = async (addAnother: boolean = false) => {
         if (!name.trim()) { toast.error('Shift name is required'); return; }
         try {
             if (selectedShift) {
-                await updateShift.mutateAsync({ id: selectedShift.id, name, startTime, endTime, workDays });
+                await updateShift.mutateAsync({ id: selectedShift.id, name, startTime, endTime, workDays, userIds: selectedUserIds });
                 toast.success('Shift updated successfully');
             } else {
-                await createShift.mutateAsync({ name, startTime, endTime, workDays });
+                await createShift.mutateAsync({ name, startTime, endTime, workDays, userIds: selectedUserIds });
                 toast.success('Shift created successfully');
             }
-            setIsCreateModalOpen(false);
-            setSelectedShift(null);
+            if (addAnother) {
+                setName('');
+                setSelectedUserIds([]);
+                setSearchTerm('');
+            } else {
+                setIsCreateModalOpen(false);
+                setSelectedShift(null);
+            }
         } catch {
             toast.error('Failed to save shift');
         }
@@ -479,6 +572,10 @@ export const MobileShifts = () => {
                 startTime={startTime}
                 endTime={endTime}
                 workDays={workDays}
+                selectedUserIds={selectedUserIds}
+                users={users || []}
+                searchTerm={searchTerm}
+                isDropdownOpen={isDropdownOpen}
                 isSaving={createShift.isPending || updateShift.isPending}
                 onClose={() => { setIsCreateModalOpen(false); setSelectedShift(null); }}
                 onSave={handleSave}
@@ -486,6 +583,9 @@ export const MobileShifts = () => {
                 onStartTimeChange={setStartTime}
                 onEndTimeChange={setEndTime}
                 onToggleDay={handleToggleDay}
+                onSearchTermChange={setSearchTerm}
+                onToggleDropdown={setIsDropdownOpen}
+                onToggleUser={(id) => setSelectedUserIds(prev => prev.includes(id) ? prev.filter(uid => uid !== id) : [...prev, id])}
             />
         </div>
     );

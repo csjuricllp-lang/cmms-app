@@ -1,0 +1,589 @@
+﻿
+> backend@0.0.1 build
+> nest build
+
+node.exe : [96msrc/assets/assets.service.ts[0m:[93m233[0m:[93m9[0m - [91merror[0m[90m TS2322: [0mType '{ 
+assetId: string; fromStatus: $Enums.AssetStatus; toStatus: any; changedById: string; reason: string | null; }' is not 
+assignable to type 'Exact<(Without<AssetStatusHistoryCreateInput, AssetStatusHistoryUncheckedCreateInput> & 
+AssetStatusHistoryUncheckedCreateInput) | (Without<...> & AssetStatusHistoryCreateInput), (Without<...> & 
+AssetStatusHistoryUncheckedCreateInput) | (Without<...> & AssetStatusHistoryCreateInput)>'.
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([96msrc/assets...CreateInput)>'.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  Type '{ assetId: string; fromStatus: $Enums.AssetStatus; toStatus: any; changedById: string; reason: string | null; 
+}' is not assignable to type '(Without<AssetStatusHistoryCreateInput, AssetStatusHistoryUncheckedCreateInput> & 
+AssetStatusHistoryUncheckedCreateInput) | { ...; }'.
+    Property 'organizationId' is missing in type '{ assetId: string; fromStatus: $Enums.AssetStatus; toStatus: any; 
+changedById: string; reason: string | null; }' but required in type '{ organization?: undefined; asset?: undefined; 
+id?: Exact<string | undefined, string | undefined>; assetId: string; fromStatus?: Exact<AssetStatus | null | 
+undefined, AssetStatus | ... 1 more ... | undefined>; ... 4 more ...; organizationId: string; }'.
+
+[7m233[0m         data: {
+[7m   [0m [91m        ~~~~[0m
+
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m141947[0m:[93m5[0m
+    [7m141947[0m     organizationId: string
+    [7m      [0m [96m    ~~~~~~~~~~~~~~[0m
+    'organizationId' is declared here.
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m35083[0m:[93m5[0m
+    [7m35083[0m     data: XOR<AssetStatusHistoryCreateInput, AssetStatusHistoryUncheckedCreateInput>
+    [7m     [0m [96m    ~~~~[0m
+    The expected type comes from property 'data' which is declared here on type '{ select?: 
+Exact<AssetStatusHistorySelect<InternalArgs & { result: {}; model: {}; query: {}; client: {}; }> | null | undefined, 
+AssetStatusHistorySelect<InternalArgs & { ...; }> | null | undefined>; omit?: Exact<...>; include?: Exact<...>; data: 
+Exact<...>; }'
+[96msrc/assets/assets.service.ts[0m:[93m334[0m:[93m7[0m - [91merror[0m[90m TS2322: [0mType '{ assetId: 
+string; filename: string; url: string; mimeType: string; size: number; uploadedById: string; }' is not assignable to 
+type 'Exact<(Without<AssetFileCreateInput, AssetFileUncheckedCreateInput> & AssetFileUncheckedCreateInput) | 
+(Without<...> & AssetFileCreateInput), (Without<...> & AssetFileUncheckedCreateInput) | (Without<...> & 
+AssetFileCreateInput)>'.
+  Type '{ assetId: string; filename: string; url: string; mimeType: string; size: number; uploadedById: string; }' is 
+not assignable to type '(Without<AssetFileCreateInput, AssetFileUncheckedCreateInput> & AssetFileUncheckedCreateInput) 
+| { ...; }'.
+    Property 'organizationId' is missing in type '{ assetId: string; filename: string; url: string; mimeType: string; 
+size: number; uploadedById: string; }' but required in type '{ organization?: undefined; asset?: undefined; id?: 
+Exact<string | undefined, string | undefined>; assetId: string; filename: string; url: string; mimeType?: Exact<string 
+| null | undefined, string | ... 1 more ... | undefined>; ... 7 more ...; organizationId: string; }'.
+
+[7m334[0m       data: {
+[7m   [0m [91m      ~~~~[0m
+
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m142032[0m:[93m5[0m
+    [7m142032[0m     organizationId: string
+    [7m      [0m [96m    ~~~~~~~~~~~~~~[0m
+    'organizationId' is declared here.
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m36283[0m:[93m5[0m
+    [7m36283[0m     data: XOR<AssetFileCreateInput, AssetFileUncheckedCreateInput>
+    [7m     [0m [96m    ~~~~[0m
+    The expected type comes from property 'data' which is declared here on type '{ select?: 
+Exact<AssetFileSelect<InternalArgs & { result: {}; model: {}; query: {}; client: {}; }> | null | undefined, 
+AssetFileSelect<InternalArgs & { ...; }> | null | undefined>; omit?: Exact<...>; include?: Exact<...>; data: 
+Exact<...>; }'
+[96msrc/assets/assets.service.ts[0m:[93m446[0m:[93m7[0m - [91merror[0m[90m TS2322: [0mType '{ meterId: 
+string; value: number; recordedById: string; notes: string | null; }' is not assignable to type 
+'Exact<(Without<MeterReadingCreateInput, MeterReadingUncheckedCreateInput> & MeterReadingUncheckedCreateInput) | 
+(Without<...> & MeterReadingCreateInput), (Without<...> & MeterReadingUncheckedCreateInput) | (Without<...> & 
+MeterReadingCreateInput)>'.
+  Type '{ meterId: string; value: number; recordedById: string; notes: string | null; }' is not assignable to type 
+'(Without<MeterReadingCreateInput, MeterReadingUncheckedCreateInput> & MeterReadingUncheckedCreateInput) | { ...; }'.
+    Property 'organizationId' is missing in type '{ meterId: string; value: number; recordedById: string; notes: 
+string | null; }' but required in type '{ organization?: undefined; meter?: undefined; id?: Exact<string | undefined, 
+string | undefined>; value: Exact<string | number | Decimal | DecimalJsLike, string | ... 2 more ... | DecimalJsLike>; 
+... 4 more ...; organizationId: string; }'.
+
+[7m446[0m       data: { meterId, value, recordedById: userOrgId, notes: notes || null },
+[7m   [0m [91m      ~~~~[0m
+
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m144179[0m:[93m5[0m
+    [7m144179[0m     organizationId: string
+    [7m      [0m [96m    ~~~~~~~~~~~~~~[0m
+    'organizationId' is declared here.
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m60167[0m:[93m5[0m
+    [7m60167[0m     data: XOR<MeterReadingCreateInput, MeterReadingUncheckedCreateInput>
+    [7m     [0m [96m    ~~~~[0m
+    The expected type comes from property 'data' which is declared here on type '{ select?: 
+Exact<MeterReadingSelect<InternalArgs & { result: {}; model: {}; query: {}; client: {}; }> | null | undefined, 
+MeterReadingSelect<InternalArgs & { ...; }> | null | undefined>; omit?: Exact<...>; include?: Exact<...>; data: 
+Exact<...>; }'
+[96msrc/checklists/checklists.service.ts[0m:[93m20[0m:[93m11[0m - [91merror[0m[90m TS2322: [0mType 
+'CreateChecklistItemDto[]' is not assignable to type 'Exact<(Without<ChecklistItemCreateWithoutChecklistInput, 
+ChecklistItemUncheckedCreateWithoutChecklistInput> & ChecklistItemUncheckedCreateWithoutChecklistInput) | 
+(Without<...> & ChecklistItemCreateWithoutChecklistInput) | ChecklistItemCreateWithoutChecklistInput[] | 
+ChecklistItemUncheckedCreateWithoutChecklistInput...'.
+  Type 'CreateChecklistItemDto[]' is not assignable to type 'ChecklistItemCreateWithoutChecklistInput[]'.
+    Property 'organization' is missing in type 'CreateChecklistItemDto' but required in type 
+'ChecklistItemCreateWithoutChecklistInput'.
+
+[7m20[0m           create: items,
+[7m  [0m [91m          ~~~~~~[0m
+
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m216331[0m:[93m5[0m
+    [7m216331[0m     organization: OrganizationCreateNestedOneWithoutChecklistItemsInput
+    [7m      [0m [96m    ~~~~~~~~~~~~[0m
+    'organization' is declared here.
+[96msrc/locations/locations.service.ts[0m:[93m297[0m:[93m7[0m - [91merror[0m[90m TS2322: [0mType '{ 
+locationId: string; filename: string; url: string; mimeType: string; size: number; uploadedById: string; }' is not 
+assignable to type 'Exact<(Without<LocationFileCreateInput, LocationFileUncheckedCreateInput> & 
+LocationFileUncheckedCreateInput) | (Without<...> & LocationFileCreateInput), (Without<...> & 
+LocationFileUncheckedCreateInput) | (Without<...> & LocationFileCreateInput)>'.
+  Type '{ locationId: string; filename: string; url: string; mimeType: string; size: number; uploadedById: string; }' 
+is not assignable to type '(Without<LocationFileCreateInput, LocationFileUncheckedCreateInput> & 
+LocationFileUncheckedCreateInput) | { ...; }'.
+    Property 'organizationId' is missing in type '{ locationId: string; filename: string; url: string; mimeType: 
+string; size: number; uploadedById: string; }' but required in type '{ organization?: undefined; location?: undefined; 
+id?: Exact<string | undefined, string | undefined>; locationId: string; filename: string; url: string; mimeType?: 
+Exact<string | null | undefined, string | ... 1 more ... | undefined>; size?: Exact<...>; uploadedById: string; 
+createdAt?: Exact<...>; organizationId: s...'.
+
+[7m297[0m       data: {
+[7m   [0m [91m      ~~~~[0m
+
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m141343[0m:[93m5[0m
+    [7m141343[0m     organizationId: string
+    [7m      [0m [96m    ~~~~~~~~~~~~~~[0m
+    'organizationId' is declared here.
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m29544[0m:[93m5[0m
+    [7m29544[0m     data: XOR<LocationFileCreateInput, LocationFileUncheckedCreateInput>
+    [7m     [0m [96m    ~~~~[0m
+    The expected type comes from property 'data' which is declared here on type '{ select?: 
+Exact<LocationFileSelect<InternalArgs & { result: {}; model: {}; query: {}; client: {}; }> | null | undefined, 
+LocationFileSelect<InternalArgs & { ...; }> | null | undefined>; omit?: Exact<...>; include?: Exact<...>; data: 
+Exact<...>; }'
+[96msrc/parts/parts.service.ts[0m:[93m371[0m:[93m7[0m - [91merror[0m[90m TS2322: [0mType '{ partId: string; 
+filename: any; url: any; mimeType: any; size: any; uploadedById: string; }' is not assignable to type 
+'Exact<(Without<PartFileCreateInput, PartFileUncheckedCreateInput> & PartFileUncheckedCreateInput) | (Without<...> & 
+PartFileCreateInput), (Without<...> & PartFileUncheckedCreateInput) | (Without<...> & PartFileCreateInput)>'.
+  Type '{ partId: string; filename: any; url: any; mimeType: any; size: any; uploadedById: string; }' is not 
+assignable to type '(Without<PartFileCreateInput, PartFileUncheckedCreateInput> & PartFileUncheckedCreateInput) | { 
+...; }'.
+    Property 'organizationId' is missing in type '{ partId: string; filename: any; url: any; mimeType: any; size: any; 
+uploadedById: string; }' but required in type '{ organization?: undefined; part?: undefined; id?: Exact<string | 
+undefined, string | undefined>; partId: string; filename: string; url: string; mimeType?: Exact<string | null | 
+undefined, string | ... 1 more ... | undefined>; size?: Exact<...>; uploadedById: string; createdAt?: Exact<...>; 
+organizationId: string; }'.
+
+[7m371[0m       data: {
+[7m   [0m [91m      ~~~~[0m
+
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m145087[0m:[93m5[0m
+    [7m145087[0m     organizationId: string
+    [7m      [0m [96m    ~~~~~~~~~~~~~~[0m
+    'organizationId' is declared here.
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m68478[0m:[93m5[0m
+    [7m68478[0m     data: XOR<PartFileCreateInput, PartFileUncheckedCreateInput>
+    [7m     [0m [96m    ~~~~[0m
+    The expected type comes from property 'data' which is declared here on type '{ select?: 
+Exact<PartFileSelect<InternalArgs & { result: {}; model: {}; query: {}; client: {}; }> | null | undefined, 
+PartFileSelect<InternalArgs & { ...; }> | null | undefined>; omit?: Exact<...>; include?: Exact<...>; data: 
+Exact<...>; }'
+[96msrc/permits/permits.service.ts[0m:[93m163[0m:[93m7[0m - [91merror[0m[90m TS2322: [0mType '{ permitId: 
+string; userId: string; signatureType: string; notes: string | undefined; }' is not assignable to type 
+'Exact<(Without<PermitSignatureCreateInput, PermitSignatureUncheckedCreateInput> & 
+PermitSignatureUncheckedCreateInput) | (Without<...> & PermitSignatureCreateInput), (Without<...> & 
+PermitSignatureUncheckedCreateInput) | (Without<...> & PermitSignatureCreateInput)>'.
+  Type '{ permitId: string; userId: string; signatureType: string; notes: string | undefined; }' is not assignable to 
+type '(Without<PermitSignatureCreateInput, PermitSignatureUncheckedCreateInput> & PermitSignatureUncheckedCreateInput) 
+| { ...; }'.
+    Property 'organizationId' is missing in type '{ permitId: string; userId: string; signatureType: string; notes: 
+string | undefined; }' but required in type '{ organization?: undefined; user?: undefined; permit?: undefined; id?: 
+Exact<string | undefined, string | undefined>; permitId: string; userId: string; role?: Exact<string | null | 
+undefined, string | ... 1 more ... | undefined>; signatureType?: Exact<...>; notes?: Exact<...>; createdAt?: 
+Exact<...>; organizationId:...'.
+
+[7m163[0m       data: {
+[7m   [0m [91m      ~~~~[0m
+
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m143237[0m:[93m5[0m
+    [7m143237[0m     organizationId: string
+    [7m      [0m [96m    ~~~~~~~~~~~~~~[0m
+    'organizationId' is declared here.
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m47310[0m:[93m5[0m
+    [7m47310[0m     data: XOR<PermitSignatureCreateInput, PermitSignatureUncheckedCreateInput>
+    [7m     [0m [96m    ~~~~[0m
+    The expected type comes from property 'data' which is declared here on type '{ select?: 
+Exact<PermitSignatureSelect<InternalArgs & { result: {}; model: {}; query: {}; client: {}; }> | null | undefined, 
+PermitSignatureSelect<InternalArgs & { ...; }> | null | undefined>; omit?: Exact<...>; include?: Exact<...>; data: 
+Exact<...>; }'
+[96msrc/preventive-maintenance/preventive-maintenance.service.ts[0m:[93m411[0m:[93m7[0m - [91merror[0m[90m 
+TS2322: [0mType '{ pmScheduleId: string; filename: string; url: string; mimeType: string; size: number; uploadedById: 
+string; }' is not assignable to type 'Exact<(Without<PMScheduleFileCreateInput, PMScheduleFileUncheckedCreateInput> & 
+PMScheduleFileUncheckedCreateInput) | (Without<...> & PMScheduleFileCreateInput), (Without<...> & 
+PMScheduleFileUncheckedCreateInput) | (Without<...> & PMScheduleFileCreateInput)>'.
+  Type '{ pmScheduleId: string; filename: string; url: string; mimeType: string; size: number; uploadedById: string; 
+}' is not assignable to type '(Without<PMScheduleFileCreateInput, PMScheduleFileUncheckedCreateInput> & 
+PMScheduleFileUncheckedCreateInput) | { ...; }'.
+    Property 'organizationId' is missing in type '{ pmScheduleId: string; filename: string; url: string; mimeType: 
+string; size: number; uploadedById: string; }' but required in type '{ organization?: undefined; pmSchedule?: 
+undefined; uploadedBy?: undefined; id?: Exact<string | undefined, string | undefined>; pmScheduleId: string; filename: 
+string; url: string; ... 4 more ...; organizationId: string; }'.
+
+[7m411[0m       data: {
+[7m   [0m [91m      ~~~~[0m
+
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m146543[0m:[93m5[0m
+    [7m146543[0m     organizationId: string
+    [7m      [0m [96m    ~~~~~~~~~~~~~~[0m
+    'organizationId' is declared here.
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m82624[0m:[93m5[0m
+    [7m82624[0m     data: XOR<PMScheduleFileCreateInput, PMScheduleFileUncheckedCreateInput>
+    [7m     [0m [96m    ~~~~[0m
+    The expected type comes from property 'data' which is declared here on type '{ select?: 
+Exact<PMScheduleFileSelect<InternalArgs & { result: {}; model: {}; query: {}; client: {}; }> | null | undefined, 
+PMScheduleFileSelect<InternalArgs & { ...; }> | null | undefined>; omit?: Exact<...>; include?: Exact<...>; data: 
+Exact<...>; }'
+[96msrc/purchase-orders/purchase-orders.service.ts[0m:[93m546[0m:[93m13[0m - [91merror[0m[90m TS2322: 
+[0mType '{ partId: any; quantity: any; unitCost: Decimal; }[]' is not assignable to type 
+'Exact<(Without<PurchaseOrderItemCreateWithoutPurchaseOrderInput, 
+PurchaseOrderItemUncheckedCreateWithoutPurchaseOrderInput> & 
+PurchaseOrderItemUncheckedCreateWithoutPurchaseOrderInput) | (Without<...> & 
+PurchaseOrderItemCreateWithoutPurchaseOrderInput) | PurchaseOrderItemCreateWithoutPurchaseOrderInput[] | PurchaseO...'.
+  Type '{ partId: any; quantity: any; unitCost: Decimal; }[]' is not assignable to type 
+'PurchaseOrderItemCreateWithoutPurchaseOrderInput[]'.
+    Type '{ partId: any; quantity: any; unitCost: Decimal; }' is missing the following properties from type 
+'PurchaseOrderItemCreateWithoutPurchaseOrderInput': part, organization
+
+[7m546[0m             create: items.map((i: any) => ({
+[7m   [0m [91m            ~~~~~~[0m
+[96msrc/queues/processors/uploads.processor.ts[0m:[93m44[0m:[93m11[0m - [91merror[0m[90m TS2322: [0mType '{ 
+workOrderId: any; filename: any; url: string; mimeType: any; size: any; uploadedById: any; }' is not assignable to 
+type 'Exact<(Without<WorkOrderFileCreateInput, WorkOrderFileUncheckedCreateInput> & WorkOrderFileUncheckedCreateInput) 
+| (Without<...> & WorkOrderFileCreateInput), (Without<...> & WorkOrderFileUncheckedCreateInput) | (Without<...> & 
+WorkOrderFileCreateInput)>'.
+  Type '{ workOrderId: any; filename: any; url: string; mimeType: any; size: any; uploadedById: any; }' is missing the 
+following properties from type '{ organizationId?: undefined; workOrderId?: undefined; id?: Exact<string | undefined, 
+string | undefined>; filename: string; url: string; mimeType?: Exact<string | null | undefined, string | ... 1 more 
+... | undefined>; ... 9 more ...; organization: { ...; }; }': workOrder, organization
+
+[7m44[0m           data: {
+[7m  [0m [91m          ~~~~[0m
+
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m54240[0m:[93m5[0m
+    [7m54240[0m     data: XOR<WorkOrderFileCreateInput, WorkOrderFileUncheckedCreateInput>
+    [7m     [0m [96m    ~~~~[0m
+    The expected type comes from property 'data' which is declared here on type '{ select?: 
+Exact<WorkOrderFileSelect<InternalArgs & { result: {}; model: {}; query: {}; client: {}; }> | null | undefined, 
+WorkOrderFileSelect<InternalArgs & { ...; }> | null | undefined>; omit?: Exact<...>; include?: Exact<...>; data: 
+Exact<...>; }'
+[96msrc/vendors/vendors.service.ts[0m:[93m72[0m:[93m7[0m - [91merror[0m[90m TS2322: [0mType '{ vendorId: 
+string; filename: any; url: any; mimeType: any; size: any; uploadedById: string; }' is not assignable to type 
+'Exact<(Without<VendorFileCreateInput, VendorFileUncheckedCreateInput> & VendorFileUncheckedCreateInput) | 
+(Without<...> & VendorFileCreateInput), (Without<...> & VendorFileUncheckedCreateInput) | (Without<...> & 
+VendorFileCreateInput)>'.
+  Type '{ vendorId: string; filename: any; url: any; mimeType: any; size: any; uploadedById: string; }' is not 
+assignable to type '(Without<VendorFileCreateInput, VendorFileUncheckedCreateInput> & VendorFileUncheckedCreateInput) 
+| { ...; }'.
+    Property 'organizationId' is missing in type '{ vendorId: string; filename: any; url: any; mimeType: any; size: 
+any; uploadedById: string; }' but required in type '{ organization?: undefined; vendor?: undefined; id?: Exact<string 
+| undefined, string | undefined>; vendorId: string; filename: string; url: string; mimeType?: Exact<string | null | 
+undefined, string | ... 1 more ... | undefined>; size?: Exact<...>; uploadedById: string; createdAt?: Exact<...>; 
+organizationId: strin...'.
+
+[7m72[0m       data: {
+[7m  [0m [91m      ~~~~[0m
+
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m144484[0m:[93m5[0m
+    [7m144484[0m     organizationId: string
+    [7m      [0m [96m    ~~~~~~~~~~~~~~[0m
+    'organizationId' is declared here.
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m62863[0m:[93m5[0m
+    [7m62863[0m     data: XOR<VendorFileCreateInput, VendorFileUncheckedCreateInput>
+    [7m     [0m [96m    ~~~~[0m
+    The expected type comes from property 'data' which is declared here on type '{ select?: 
+Exact<VendorFileSelect<InternalArgs & { result: {}; model: {}; query: {}; client: {}; }> | null | undefined, 
+VendorFileSelect<InternalArgs & { ...; }> | null | undefined>; omit?: Exact<...>; include?: Exact<...>; data: 
+Exact<...>; }'
+[96msrc/work-orders/work-order-collaboration.service.ts[0m:[93m19[0m:[93m7[0m - [91merror[0m[90m TS2322: 
+[0mType '{ workOrderId: string; userId: string; text: string; }' is not assignable to type 
+'Exact<(Without<WorkOrderCommentCreateInput, WorkOrderCommentUncheckedCreateInput> & 
+WorkOrderCommentUncheckedCreateInput) | (Without<...> & WorkOrderCommentCreateInput), (Without<...> & 
+WorkOrderCommentUncheckedCreateInput) | (Without<...> & WorkOrderCommentCreateInput)>'.
+  Type '{ workOrderId: string; userId: string; text: string; }' is not assignable to type 
+'(Without<WorkOrderCommentCreateInput, WorkOrderCommentUncheckedCreateInput> & WorkOrderCommentUncheckedCreateInput) | 
+{ ...; }'.
+    Property 'organizationId' is missing in type '{ workOrderId: string; userId: string; text: string; }' but required 
+in type '{ organization?: undefined; user?: undefined; workOrder?: undefined; id?: Exact<string | undefined, string | 
+undefined>; workOrderId: string; userId: string; text: string; createdAt?: Exact<...>; updatedAt?: Exact<...>; 
+organizationId: string; }'.
+
+[7m19[0m       data: {
+[7m  [0m [91m      ~~~~[0m
+
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m143453[0m:[93m5[0m
+    [7m143453[0m     organizationId: string
+    [7m      [0m [96m    ~~~~~~~~~~~~~~[0m
+    'organizationId' is declared here.
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m50633[0m:[93m5[0m
+    [7m50633[0m     data: XOR<WorkOrderCommentCreateInput, WorkOrderCommentUncheckedCreateInput>
+    [7m     [0m [96m    ~~~~[0m
+    The expected type comes from property 'data' which is declared here on type '{ select?: 
+Exact<WorkOrderCommentSelect<InternalArgs & { result: {}; model: {}; query: {}; client: {}; }> | null | undefined, 
+WorkOrderCommentSelect<InternalArgs & { ...; }> | null | undefined>; omit?: Exact<...>; include?: Exact<...>; data: 
+Exact<...>; }'
+[96msrc/work-orders/work-order-collaboration.service.ts[0m:[93m34[0m:[93m7[0m - [91merror[0m[90m TS2322: 
+[0mType '{ workOrderId: string; filename: string; url: string; mimeType: string; size: number; uploadedById: string; 
+}' is not assignable to type 'Exact<(Without<WorkOrderFileCreateInput, WorkOrderFileUncheckedCreateInput> & 
+WorkOrderFileUncheckedCreateInput) | (Without<...> & WorkOrderFileCreateInput), (Without<...> & 
+WorkOrderFileUncheckedCreateInput) | (Without<...> & WorkOrderFileCreateInput)>'.
+  Type '{ workOrderId: string; filename: string; url: string; mimeType: string; size: number; uploadedById: string; }' 
+is not assignable to type '(Without<WorkOrderFileCreateInput, WorkOrderFileUncheckedCreateInput> & 
+WorkOrderFileUncheckedCreateInput) | { ...; }'.
+    Property 'organizationId' is missing in type '{ workOrderId: string; filename: string; url: string; mimeType: 
+string; size: number; uploadedById: string; }' but required in type '{ organization?: undefined; workOrder?: 
+undefined; id?: Exact<string | undefined, string | undefined>; workOrderId: string; filename: string; url: string; 
+mimeType?: Exact<string | null | undefined, string | ... 1 more ... | undefined>; ... 8 more ...; organizationId: 
+string; }'.
+
+[7m34[0m       data: {
+[7m  [0m [91m      ~~~~[0m
+
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m143717[0m:[93m5[0m
+    [7m143717[0m     organizationId: string
+    [7m      [0m [96m    ~~~~~~~~~~~~~~[0m
+    'organizationId' is declared here.
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m54240[0m:[93m5[0m
+    [7m54240[0m     data: XOR<WorkOrderFileCreateInput, WorkOrderFileUncheckedCreateInput>
+    [7m     [0m [96m    ~~~~[0m
+    The expected type comes from property 'data' which is declared here on type '{ select?: 
+Exact<WorkOrderFileSelect<InternalArgs & { result: {}; model: {}; query: {}; client: {}; }> | null | undefined, 
+WorkOrderFileSelect<InternalArgs & { ...; }> | null | undefined>; omit?: Exact<...>; include?: Exact<...>; data: 
+Exact<...>; }'
+[96msrc/work-orders/work-order-finance.service.ts[0m:[93m160[0m:[93m9[0m - [91merror[0m[90m TS2322: [0mType 
+'{ workOrderId: string; partId: string; quantity: Prisma.Decimal; unitCost: Prisma.Decimal; totalCost: Prisma.Decimal; 
+assignedById: string; }' is not assignable to type 'Exact<(Without<WorkOrderPartCreateInput, 
+WorkOrderPartUncheckedCreateInput> & WorkOrderPartUncheckedCreateInput) | (Without<...> & WorkOrderPartCreateInput), 
+(Without<...> & WorkOrderPartUncheckedCreateInput) | (Without<...> & WorkOrderPartCreateInput)>'.
+  Type '{ workOrderId: string; partId: string; quantity: Prisma.Decimal; unitCost: Prisma.Decimal; totalCost: 
+Prisma.Decimal; assignedById: string; }' is not assignable to type '(Without<WorkOrderPartCreateInput, 
+WorkOrderPartUncheckedCreateInput> & WorkOrderPartUncheckedCreateInput) | { ...; }'.
+    Property 'organizationId' is missing in type '{ workOrderId: string; partId: string; quantity: Prisma.Decimal; 
+unitCost: Prisma.Decimal; totalCost: Prisma.Decimal; assignedById: string; }' but required in type '{ organization?: 
+undefined; workOrder?: undefined; part?: undefined; inventoryLine?: undefined; assignedBy?: undefined; id?: 
+Exact<string | undefined, string | undefined>; workOrderId: string; ... 7 more ...; organizationId: string; }'.
+
+[7m160[0m         data: {
+[7m   [0m [91m        ~~~~[0m
+
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m143826[0m:[93m5[0m
+    [7m143826[0m     organizationId: string
+    [7m      [0m [96m    ~~~~~~~~~~~~~~[0m
+    'organizationId' is declared here.
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m55437[0m:[93m5[0m
+    [7m55437[0m     data: XOR<WorkOrderPartCreateInput, WorkOrderPartUncheckedCreateInput>
+    [7m     [0m [96m    ~~~~[0m
+    The expected type comes from property 'data' which is declared here on type '{ select?: 
+Exact<WorkOrderPartSelect<InternalArgs & { result: {}; model: {}; query: {}; client: {}; }> | null | undefined, 
+WorkOrderPartSelect<InternalArgs & { ...; }> | null | undefined>; omit?: Exact<...>; include?: Exact<...>; data: 
+Exact<...>; }'
+[96msrc/work-orders/work-order-lifecycle.service.ts[0m:[93m31[0m:[93m7[0m - [91merror[0m[90m TS2322: [0mType 
+'{ workOrderId: string; userId: string; startTime: Date; hourlyRate: number; hoursLogged: number; totalCost: number; 
+description: string; }' is not assignable to type 'Exact<(Without<WorkOrderTimeLogCreateInput, 
+WorkOrderTimeLogUncheckedCreateInput> & WorkOrderTimeLogUncheckedCreateInput) | (Without<...> & 
+WorkOrderTimeLogCreateInput), (Without<...> & WorkOrderTimeLogUncheckedCreateInput) | (Without<...> & 
+WorkOrderTimeLogCreateInput)>'.
+  Type '{ workOrderId: string; userId: string; startTime: Date; hourlyRate: number; hoursLogged: number; totalCost: 
+number; description: string; }' is not assignable to type '(Without<WorkOrderTimeLogCreateInput, 
+WorkOrderTimeLogUncheckedCreateInput> & WorkOrderTimeLogUncheckedCreateInput) | { ...; }'.
+    Property 'organizationId' is missing in type '{ workOrderId: string; userId: string; startTime: Date; hourlyRate: 
+number; hoursLogged: number; totalCost: number; description: string; }' but required in type '{ organization?: 
+undefined; user?: undefined; workOrder?: undefined; id?: Exact<string | undefined, string | undefined>; workOrderId: 
+string; userId: string; category?: Exact<string | null | undefined, string | ... 1 more ... | undefined>; ... 7 more 
+...; organizationId: string; }'.
+
+[7m31[0m       data: {
+[7m  [0m [91m      ~~~~[0m
+
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m143530[0m:[93m5[0m
+    [7m143530[0m     organizationId: string
+    [7m      [0m [96m    ~~~~~~~~~~~~~~[0m
+    'organizationId' is declared here.
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m51840[0m:[93m5[0m
+    [7m51840[0m     data: XOR<WorkOrderTimeLogCreateInput, WorkOrderTimeLogUncheckedCreateInput>
+    [7m     [0m [96m    ~~~~[0m
+    The expected type comes from property 'data' which is declared here on type '{ select?: 
+Exact<WorkOrderTimeLogSelect<InternalArgs & { result: {}; model: {}; query: {}; client: {}; }> | null | undefined, 
+WorkOrderTimeLogSelect<InternalArgs & { ...; }> | null | undefined>; omit?: Exact<...>; include?: Exact<...>; data: 
+Exact<...>; }'
+[96msrc/work-orders/work-orders.service.ts[0m:[93m356[0m:[93m13[0m - [91merror[0m[90m TS2322: [0mType '{ 
+task: any; isRequired: true; dataType: "PASS_FAIL"; }[]' is not assignable to type 
+'Exact<(Without<ChecklistItemCreateWithoutChecklistInput, ChecklistItemUncheckedCreateWithoutChecklistInput> & 
+ChecklistItemUncheckedCreateWithoutChecklistInput) | (Without<...> & ChecklistItemCreateWithoutChecklistInput) | 
+ChecklistItemCreateWithoutChecklistInput[] | ChecklistItemUncheckedCreateWithoutChecklistInput...'.
+  Type '{ task: any; isRequired: true; dataType: "PASS_FAIL"; }[]' is not assignable to type 
+'ChecklistItemCreateWithoutChecklistInput[]'.
+    Property 'organization' is missing in type '{ task: any; isRequired: true; dataType: "PASS_FAIL"; }' but required 
+in type 'ChecklistItemCreateWithoutChecklistInput'.
+
+[7m356[0m             create: tasks.map((t) => ({
+[7m   [0m [91m            ~~~~~~[0m
+
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m216331[0m:[93m5[0m
+    [7m216331[0m     organization: OrganizationCreateNestedOneWithoutChecklistItemsInput
+    [7m      [0m [96m    ~~~~~~~~~~~~[0m
+    'organization' is declared here.
+[96msrc/work-orders/work-orders.service.ts[0m:[93m466[0m:[93m15[0m - [91merror[0m[90m TS2322: [0mType '{ 
+assetId: string; toStatus: "EMERGENCY_STOP"; changedById: string; reason: string; }' is not assignable to type 
+'Exact<(Without<AssetStatusHistoryCreateInput, AssetStatusHistoryUncheckedCreateInput> & 
+AssetStatusHistoryUncheckedCreateInput) | (Without<...> & AssetStatusHistoryCreateInput), (Without<...> & 
+AssetStatusHistoryUncheckedCreateInput) | (Without<...> & AssetStatusHistoryCreateInput)>'.
+  Type '{ assetId: string; toStatus: "EMERGENCY_STOP"; changedById: string; reason: string; }' is not assignable to 
+type '(Without<AssetStatusHistoryCreateInput, AssetStatusHistoryUncheckedCreateInput> & 
+AssetStatusHistoryUncheckedCreateInput) | { ...; }'.
+    Property 'organizationId' is missing in type '{ assetId: string; toStatus: "EMERGENCY_STOP"; changedById: string; 
+reason: string; }' but required in type '{ organization?: undefined; asset?: undefined; id?: Exact<string | undefined, 
+string | undefined>; assetId: string; fromStatus?: Exact<AssetStatus | null | undefined, AssetStatus | ... 1 more ... 
+| undefined>; ... 4 more ...; organizationId: string; }'.
+
+[7m466[0m               data: {
+[7m   [0m [91m              ~~~~[0m
+
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m141947[0m:[93m5[0m
+    [7m141947[0m     organizationId: string
+    [7m      [0m [96m    ~~~~~~~~~~~~~~[0m
+    'organizationId' is declared here.
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m35083[0m:[93m5[0m
+    [7m35083[0m     data: XOR<AssetStatusHistoryCreateInput, AssetStatusHistoryUncheckedCreateInput>
+    [7m     [0m [96m    ~~~~[0m
+    The expected type comes from property 'data' which is declared here on type '{ select?: 
+Exact<AssetStatusHistorySelect<InternalArgs & { result: {}; model: {}; query: {}; client: {}; }> | null | undefined, 
+AssetStatusHistorySelect<InternalArgs & { ...; }> | null | undefined>; omit?: Exact<...>; include?: Exact<...>; data: 
+Exact<...>; }'
+[96msrc/work-orders/work-orders.service.ts[0m:[93m961[0m:[93m9[0m - [91merror[0m[90m TS2322: [0mType '{ 
+workOrderId: string; fromStatus: "COMPLETED"; toStatus: "CLOSED"; changedById: string; reason: string; }' is not 
+assignable to type 'Exact<(Without<WorkOrderStatusHistoryCreateInput, WorkOrderStatusHistoryUncheckedCreateInput> & 
+WorkOrderStatusHistoryUncheckedCreateInput) | (Without<...> & WorkOrderStatusHistoryCreateInput), (Without<...> & 
+WorkOrderStatusHistoryUncheckedCreateInput) | (Without<...> & WorkOrderStatusHistoryCreateInput)>'.
+  Type '{ workOrderId: string; fromStatus: "COMPLETED"; toStatus: "CLOSED"; changedById: string; reason: string; }' is 
+not assignable to type '(Without<WorkOrderStatusHistoryCreateInput, WorkOrderStatusHistoryUncheckedCreateInput> & 
+WorkOrderStatusHistoryUncheckedCreateInput) | { ...; }'.
+    Property 'organizationId' is missing in type '{ workOrderId: string; fromStatus: "COMPLETED"; toStatus: "CLOSED"; 
+changedById: string; reason: string; }' but required in type '{ organization?: undefined; workOrder?: undefined; id?: 
+Exact<string | undefined, string | undefined>; workOrderId: string; fromStatus?: Exact<WorkOrderStatus | null | 
+undefined, WorkOrderStatus | ... 1 more ... | undefined>; ... 4 more ...; organizationId: string; }'.
+
+[7m961[0m         data: {
+[7m   [0m [91m        ~~~~[0m
+
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m143908[0m:[93m5[0m
+    [7m143908[0m     organizationId: string
+    [7m      [0m [96m    ~~~~~~~~~~~~~~[0m
+    'organizationId' is declared here.
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m56580[0m:[93m5[0m
+    [7m56580[0m     data: XOR<WorkOrderStatusHistoryCreateInput, WorkOrderStatusHistoryUncheckedCreateInput>
+    [7m     [0m [96m    ~~~~[0m
+    The expected type comes from property 'data' which is declared here on type '{ select?: 
+Exact<WorkOrderStatusHistorySelect<InternalArgs & { result: {}; model: {}; query: {}; client: {}; }> | null | 
+undefined, WorkOrderStatusHistorySelect<InternalArgs & { ...; }> | null | undefined>; omit?: Exact<...>; include?: 
+Exact<...>; data: Exact<...>; }'
+[96msrc/work-orders/work-orders.service.ts[0m:[93m990[0m:[93m11[0m - [91merror[0m[90m TS2322: [0mType '{ 
+workOrderId: string; text: string; userId: string; }' is not assignable to type 
+'Exact<(Without<WorkOrderCommentCreateInput, WorkOrderCommentUncheckedCreateInput> & 
+WorkOrderCommentUncheckedCreateInput) | (Without<...> & WorkOrderCommentCreateInput), (Without<...> & 
+WorkOrderCommentUncheckedCreateInput) | (Without<...> & WorkOrderCommentCreateInput)>'.
+  Type '{ workOrderId: string; text: string; userId: string; }' is not assignable to type 
+'(Without<WorkOrderCommentCreateInput, WorkOrderCommentUncheckedCreateInput> & WorkOrderCommentUncheckedCreateInput) | 
+{ ...; }'.
+    Property 'organizationId' is missing in type '{ workOrderId: string; text: string; userId: string; }' but required 
+in type '{ organization?: undefined; user?: undefined; workOrder?: undefined; id?: Exact<string | undefined, string | 
+undefined>; workOrderId: string; userId: string; text: string; createdAt?: Exact<...>; updatedAt?: Exact<...>; 
+organizationId: string; }'.
+
+[7m990[0m           data: {
+[7m   [0m [91m          ~~~~[0m
+
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m143453[0m:[93m5[0m
+    [7m143453[0m     organizationId: string
+    [7m      [0m [96m    ~~~~~~~~~~~~~~[0m
+    'organizationId' is declared here.
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m50633[0m:[93m5[0m
+    [7m50633[0m     data: XOR<WorkOrderCommentCreateInput, WorkOrderCommentUncheckedCreateInput>
+    [7m     [0m [96m    ~~~~[0m
+    The expected type comes from property 'data' which is declared here on type '{ select?: 
+Exact<WorkOrderCommentSelect<InternalArgs & { result: {}; model: {}; query: {}; client: {}; }> | null | undefined, 
+WorkOrderCommentSelect<InternalArgs & { ...; }> | null | undefined>; omit?: Exact<...>; include?: Exact<...>; data: 
+Exact<...>; }'
+[96msrc/work-orders/work-orders.service.ts[0m:[93m999[0m:[93m9[0m - [91merror[0m[90m TS2322: [0mType '{ 
+workOrderId: string; fromStatus: "COMPLETED"; toStatus: "IN_PROGRESS"; changedById: string; reason: string; }' is not 
+assignable to type 'Exact<(Without<WorkOrderStatusHistoryCreateInput, WorkOrderStatusHistoryUncheckedCreateInput> & 
+WorkOrderStatusHistoryUncheckedCreateInput) | (Without<...> & WorkOrderStatusHistoryCreateInput), (Without<...> & 
+WorkOrderStatusHistoryUncheckedCreateInput) | (Without<...> & WorkOrderStatusHistoryCreateInput)>'.
+  Type '{ workOrderId: string; fromStatus: "COMPLETED"; toStatus: "IN_PROGRESS"; changedById: string; reason: string; 
+}' is not assignable to type '(Without<WorkOrderStatusHistoryCreateInput, WorkOrderStatusHistoryUncheckedCreateInput> 
+& WorkOrderStatusHistoryUncheckedCreateInput) | { ...; }'.
+    Property 'organizationId' is missing in type '{ workOrderId: string; fromStatus: "COMPLETED"; toStatus: 
+"IN_PROGRESS"; changedById: string; reason: string; }' but required in type '{ organization?: undefined; workOrder?: 
+undefined; id?: Exact<string | undefined, string | undefined>; workOrderId: string; fromStatus?: Exact<WorkOrderStatus 
+| null | undefined, WorkOrderStatus | ... 1 more ... | undefined>; ... 4 more ...; organizationId: string; }'.
+
+[7m999[0m         data: {
+[7m   [0m [91m        ~~~~[0m
+
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m143908[0m:[93m5[0m
+    [7m143908[0m     organizationId: string
+    [7m      [0m [96m    ~~~~~~~~~~~~~~[0m
+    'organizationId' is declared here.
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m56580[0m:[93m5[0m
+    [7m56580[0m     data: XOR<WorkOrderStatusHistoryCreateInput, WorkOrderStatusHistoryUncheckedCreateInput>
+    [7m     [0m [96m    ~~~~[0m
+    The expected type comes from property 'data' which is declared here on type '{ select?: 
+Exact<WorkOrderStatusHistorySelect<InternalArgs & { result: {}; model: {}; query: {}; client: {}; }> | null | 
+undefined, WorkOrderStatusHistorySelect<InternalArgs & { ...; }> | null | undefined>; omit?: Exact<...>; include?: 
+Exact<...>; data: Exact<...>; }'
+[96msrc/work-orders/work-orders.service.ts[0m:[93m1322[0m:[93m9[0m - [91merror[0m[90m TS2322: [0mType '{ 
+workOrderId: string; fromStatus: $Enums.WorkOrderStatus; toStatus: any; changedById: string; reason: string | null; }' 
+is not assignable to type 'Exact<(Without<WorkOrderStatusHistoryCreateInput, 
+WorkOrderStatusHistoryUncheckedCreateInput> & WorkOrderStatusHistoryUncheckedCreateInput) | (Without<...> & 
+WorkOrderStatusHistoryCreateInput), (Without<...> & WorkOrderStatusHistoryUncheckedCreateInput) | (Without<...> & 
+WorkOrderStatusHistoryCreateInput)>'.
+  Type '{ workOrderId: string; fromStatus: $Enums.WorkOrderStatus; toStatus: any; changedById: string; reason: string 
+| null; }' is not assignable to type '(Without<WorkOrderStatusHistoryCreateInput, 
+WorkOrderStatusHistoryUncheckedCreateInput> & WorkOrderStatusHistoryUncheckedCreateInput) | { ...; }'.
+    Property 'organizationId' is missing in type '{ workOrderId: string; fromStatus: $Enums.WorkOrderStatus; toStatus: 
+any; changedById: string; reason: string | null; }' but required in type '{ organization?: undefined; workOrder?: 
+undefined; id?: Exact<string | undefined, string | undefined>; workOrderId: string; fromStatus?: Exact<WorkOrderStatus 
+| null | undefined, WorkOrderStatus | ... 1 more ... | undefined>; ... 4 more ...; organizationId: string; }'.
+
+[7m1322[0m         data: {
+[7m    [0m [91m        ~~~~[0m
+Found 23 error(s).
+
+
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m143908[0m:[93m5[0m
+    [7m143908[0m     organizationId: string
+    [7m      [0m [96m    ~~~~~~~~~~~~~~[0m
+    'organizationId' is declared here.
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m56580[0m:[93m5[0m
+    [7m56580[0m     data: XOR<WorkOrderStatusHistoryCreateInput, WorkOrderStatusHistoryUncheckedCreateInput>
+    [7m     [0m [96m    ~~~~[0m
+    The expected type comes from property 'data' which is declared here on type '{ select?: 
+Exact<WorkOrderStatusHistorySelect<InternalArgs & { result: {}; model: {}; query: {}; client: {}; }> | null | 
+undefined, WorkOrderStatusHistorySelect<InternalArgs & { ...; }> | null | undefined>; omit?: Exact<...>; include?: 
+Exact<...>; data: Exact<...>; }'
+[96msrc/work-orders/work-orders.service.ts[0m:[93m1578[0m:[93m9[0m - [91merror[0m[90m TS2322: [0mType '{ 
+workOrderId: string; fromStatus: "OPEN" | "ON_HOLD"; toStatus: "IN_PROGRESS"; changedById: string; reason: string; }' 
+is not assignable to type 'Exact<(Without<WorkOrderStatusHistoryCreateInput, 
+WorkOrderStatusHistoryUncheckedCreateInput> & WorkOrderStatusHistoryUncheckedCreateInput) | (Without<...> & 
+WorkOrderStatusHistoryCreateInput), (Without<...> & WorkOrderStatusHistoryUncheckedCreateInput) | (Without<...> & 
+WorkOrderStatusHistoryCreateInput)>'.
+  Type '{ workOrderId: string; fromStatus: "OPEN" | "ON_HOLD"; toStatus: "IN_PROGRESS"; changedById: string; reason: 
+string; }' is not assignable to type '(Without<WorkOrderStatusHistoryCreateInput, 
+WorkOrderStatusHistoryUncheckedCreateInput> & WorkOrderStatusHistoryUncheckedCreateInput) | { ...; }'.
+    Property 'organizationId' is missing in type '{ workOrderId: string; fromStatus: "OPEN" | "ON_HOLD"; toStatus: 
+"IN_PROGRESS"; changedById: string; reason: string; }' but required in type '{ organization?: undefined; workOrder?: 
+undefined; id?: Exact<string | undefined, string | undefined>; workOrderId: string; fromStatus?: Exact<WorkOrderStatus 
+| null | undefined, WorkOrderStatus | ... 1 more ... | undefined>; ... 4 more ...; organizationId: string; }'.
+
+[7m1578[0m         data: {
+[7m    [0m [91m        ~~~~[0m
+
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m143908[0m:[93m5[0m
+    [7m143908[0m     organizationId: string
+    [7m      [0m [96m    ~~~~~~~~~~~~~~[0m
+    'organizationId' is declared here.
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m56580[0m:[93m5[0m
+    [7m56580[0m     data: XOR<WorkOrderStatusHistoryCreateInput, WorkOrderStatusHistoryUncheckedCreateInput>
+    [7m     [0m [96m    ~~~~[0m
+    The expected type comes from property 'data' which is declared here on type '{ select?: 
+Exact<WorkOrderStatusHistorySelect<InternalArgs & { result: {}; model: {}; query: {}; client: {}; }> | null | 
+undefined, WorkOrderStatusHistorySelect<InternalArgs & { ...; }> | null | undefined>; omit?: Exact<...>; include?: 
+Exact<...>; data: Exact<...>; }'
+[96msrc/work-orders/work-orders.service.ts[0m:[93m1920[0m:[93m11[0m - [91merror[0m[90m TS2322: [0mType '{ 
+task: any; dataType: any; isRequired: any; order: any; }[]' is not assignable to type 
+'Exact<(Without<ChecklistItemCreateWithoutChecklistInput, ChecklistItemUncheckedCreateWithoutChecklistInput> & 
+ChecklistItemUncheckedCreateWithoutChecklistInput) | (Without<...> & ChecklistItemCreateWithoutChecklistInput) | 
+ChecklistItemCreateWithoutChecklistInput[] | ChecklistItemUncheckedCreateWithoutChecklistInput...'.
+  Type '{ task: any; dataType: any; isRequired: any; order: any; }[]' is not assignable to type 
+'ChecklistItemCreateWithoutChecklistInput[]'.
+    Property 'organization' is missing in type '{ task: any; dataType: any; isRequired: any; order: any; }' but 
+required in type 'ChecklistItemCreateWithoutChecklistInput'.
+
+[7m1920[0m           create: template.items.map((item: any) => ({
+[7m    [0m [91m          ~~~~~~[0m
+
+  [96mnode_modules/.prisma/client/index.d.ts[0m:[93m216331[0m:[93m5[0m
+    [7m216331[0m     organization: OrganizationCreateNestedOneWithoutChecklistItemsInput
+    [7m      [0m [96m    ~~~~~~~~~~~~[0m
+    'organization' is declared here.
+

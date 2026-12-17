@@ -1,17 +1,24 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useWorkOrderDetail, useWorkOrders } from '../hooks/useWorkOrders';
-import { useUsers, useParts } from '../hooks/useData';
-import { 
-  ChevronLeft, Calendar, MapPin, Box, Check, Clock, 
-  Package, Camera, Send, FileSignature, 
+import { useUsers, useParts, useDepartments, useLocations } from '../hooks/useData';
+import {
+  ChevronLeft, Calendar, MapPin, Box, Check, Clock,
+  Package, Camera, Send, FileSignature,
   Trash2, RotateCcw, AlertTriangle, Loader2,
-  Printer, X, Bookmark, Link, DollarSign, Edit3, MoreHorizontal,
-  FileText, ExternalLink, Download
+  Printer, X, Bookmark, Link, IndianRupee, Edit3, MoreHorizontal,
+  FileText, ExternalLink, Download,
+  ShieldAlert, ShieldCheck, Lock, CalendarClock
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '../lib/utils';
 import { toast } from 'react-hot-toast';
 import { api } from '../lib/api';
+import { formatJobCardCode } from '../lib/workOrderNumber';
+import { formatRequestCode } from '../lib/requestNumber';
+import { getTenantCurrency, CURRENCY_SYMBOLS } from '../lib/currency';
+import { RootCauseAnalysisWorkspace } from '../components/work-orders/RootCauseAnalysisWorkspace';
+import { RescheduleJobCardModal } from '../components/RescheduleJobCardModal';
 import { HoldReasonModal } from '../components/HoldReasonModal';
 import AddTimeModal from '../components/AddTimeModal';
 import AddCostModal from '../components/AddCostModal';
@@ -20,6 +27,21 @@ import { AddSavedFileModal } from '../components/AddSavedFileModal';
 import { DeferWorkOrderModal } from '../components/DeferWorkOrderModal';
 import { EditWorkOrderModal } from '../components/EditWorkOrderModal';
 import { LinkWorkOrderModal } from '../components/LinkWorkOrderModal';
+import { LOTOWizard } from '../components/LOTOWizard';
+
+const WORK_ORDER_TABS = [
+  { id: 'Overview', label: 'Overview' },
+  { id: 'Checklist', label: 'Checklist' },
+  { id: 'Manpower', label: 'Manpower' },
+  { id: 'Spares', label: 'Spares' },
+  { id: 'Work Permit', label: 'Work Permit' },
+  { id: 'Root Cause', label: 'Root Cause' },
+  { id: 'Documents', label: 'Documents' },
+  { id: 'Cost', label: 'Cost' },
+  { id: 'Related', label: 'Related' },
+  { id: 'History', label: 'History' },
+  { id: 'Vendor', label: 'Vendor' },
+];
 
 const formatDuration = (hours: number) => {
   const totalSeconds = Math.round(hours * 3600);
@@ -33,6 +55,14 @@ const formatDuration = (hours: number) => {
   return `${hours.toFixed(1)}h`;
 };
 
+const formatManpowerHours = (hours: number): string => {
+  if (!hours || hours <= 0) return '0:00';
+  const totalMinutes = Math.round(hours * 60);
+  const h = Math.floor(totalMinutes / 60);
+  const m = totalMinutes % 60;
+  return `${h}:${String(m).padStart(2, '0')}`;
+};
+
 interface MobileWorkOrderDetailProps {
   id: string;
   onClose: () => void;
@@ -40,13 +70,14 @@ interface MobileWorkOrderDetailProps {
 }
 
 export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id, onClose, asOverlay = false }) => {
+  const queryClient = useQueryClient();
   const { data: order, isLoading } = useWorkOrderDetail(id);
-  const { 
-    updateStatus, 
-    addTimeLog, 
-    consumePart, 
-    uploadFile, 
-    removeFile, 
+  const {
+    updateStatus,
+    addTimeLog,
+    consumePart,
+    uploadFile,
+    removeFile,
     addComment,
     startTimer,
     pauseTimer,
@@ -56,17 +87,43 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
     unshare,
     removeLink,
     deferWorkOrder,
-    resumeWorkOrder
+    resumeWorkOrder,
+    completeLOTO
   } = useWorkOrders({ enabled: false });
 
   const { data: usersData } = useUsers();
   const { data: partsData } = useParts();
-  
+  const { data: departmentsData } = useDepartments();
+  const { data: locationsData } = useLocations();
+
   const users = (Array.isArray(usersData) ? usersData : (usersData as any)?.items || []) as any[];
   const parts = (Array.isArray(partsData) ? partsData : (partsData as any)?.items || []) as any[];
+  const departments = (Array.isArray(departmentsData) ? departmentsData : (departmentsData as any)?.items || []) as any[];
+  const locations = (Array.isArray(locationsData) ? locationsData : (locationsData as any)?.items || []) as any[];
 
   const userLocal = JSON.parse(localStorage.getItem('user') || '{}');
-  
+
+  const currentUserRole = React.useMemo(() => {
+    try {
+      const token = localStorage.getItem('token');
+      if (token) {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        if (payload.role) return payload.role.toUpperCase();
+      }
+    } catch { }
+    try {
+      const userStr = localStorage.getItem('user');
+      if (userStr) {
+        const user = JSON.parse(userStr);
+        const r = user?.roleName || user?.role || user?.organizations?.[0]?.role;
+        if (r) return r.toUpperCase();
+      }
+    } catch { }
+    return null;
+  }, []);
+
+  const isManagerOrAdmin = ['ADMINISTRATOR', 'OWNER', 'MANAGER', 'ADMIN', 'LIMITED ADMINISTRATOR', 'LIMITED_ADMINISTRATOR', 'MAINTENANCE MANAGER', 'MAINTENANCE_MANAGER', 'MAINTENANCE LEADS', 'SUPER_ADMIN', 'SUPERADMIN'].includes(currentUserRole || '');
+
   // Navigation / Tabs state
   const [activeTab, setActiveTab] = useState<string>('Overview');
 
@@ -75,6 +132,23 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
   const [isAddCostModalOpen, setIsAddCostModalOpen] = useState(false);
   const [isAddPartModalOpen, setIsAddPartModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isLOTOWizardOpen, setIsLOTOWizardOpen] = useState(false);
+  const [isRescheduleModalOpen, setIsRescheduleModalOpen] = useState(false);
+
+  const handleLOTOComplete = (data: { lockVerified: boolean; tagVerified: boolean; energyVerified: boolean }) => {
+    completeLOTO.mutate({
+      workOrderId: order.id,
+      data: {
+        lockVerified: data.lockVerified,
+        tagVerified: data.tagVerified,
+        energyVerified: data.energyVerified,
+        locksApplied: data.lockVerified ? 1 : 0,
+        tagsApplied: data.tagVerified ? 1 : 0,
+        energyIsolated: data.energyVerified
+      }
+    });
+    setIsLOTOWizardOpen(false);
+  };
   const [isLinkModalOpen, setIsLinkModalOpen] = useState(false);
   const [isAddSavedFileModalOpen, setIsAddSavedFileModalOpen] = useState(false);
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
@@ -82,7 +156,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
 
   // Timer states
   const [elapsedTime, setElapsedTime] = useState<string>('');
-  
+
   // Extract current userOrgId from token
   const currentUserOrgId = React.useMemo(() => {
     const token = localStorage.getItem('token');
@@ -130,6 +204,18 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
     return () => clearInterval(interval);
   }, [activeTimeLog]);
 
+  const totalLoggedHours = React.useMemo(() => {
+    return (order?.timeLogs || []).reduce((acc: number, log: any) => acc + Number(log.hoursLogged || 0), 0);
+  }, [order?.timeLogs]);
+
+  const totalCost = React.useMemo(() => {
+    if (!order) return 0;
+    const sparesCost = (order.partsUsed || []).reduce((acc: number, p: any) => acc + Number(p.totalCost || 0), 0);
+    const manpowerCost = (order.timeLogs || []).reduce((acc: number, l: any) => acc + Number(l.totalCost || 0), 0);
+    const expensesCost = ((order as any).expenses || []).reduce((acc: number, e: any) => acc + Number(e.amount || 0), 0);
+    return sparesCost + manpowerCost + expensesCost;
+  }, [order]);
+
   // Signature Pad Refs & States
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isDrawing, setIsDrawing] = useState(false);
@@ -152,15 +238,29 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
 
   // Local Checklist Responses Cache
   const [localResponses, setLocalResponses] = useState<Record<string, string>>({});
+  const [localNotes, setLocalNotes] = useState<Record<string, string>>({});
+  const [localPhotos, setLocalPhotos] = useState<Record<string, string>>({});
+  const [localUrls, setLocalUrls] = useState<Record<string, string>>({});
+  const [uploadingItemId, setUploadingItemId] = useState<string | null>(null);
+  const mobileFileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const [isHoldReasonModalOpen, setIsHoldReasonModalOpen] = useState(false);
 
   useEffect(() => {
     if (order?.checklistResponses) {
-      const initial: Record<string, string> = {};
-      order.checklistResponses.forEach((res: any) => {
-        initial[res.checklistItemId] = res.responseValue;
+      const initialResp: Record<string, string> = {};
+      const initialNotes: Record<string, string> = {};
+      const initialPhotos: Record<string, string> = {};
+      const initialUrls: Record<string, string> = {};
+      (order.checklistResponses || []).forEach((res: any) => {
+        initialResp[res.checklistItemId] = res.responseValue || '';
+        initialNotes[res.checklistItemId] = res.notes || '';
+        initialPhotos[res.checklistItemId] = res.photoUrl || '';
+        initialUrls[res.checklistItemId] = res.url || '';
       });
-      setLocalResponses(initial);
+      setLocalResponses(initialResp);
+      setLocalNotes(initialNotes);
+      setLocalPhotos(initialPhotos);
+      setLocalUrls(initialUrls);
     }
   }, [order]);
 
@@ -235,13 +335,91 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
     );
   }
 
-  // Handle Checklist items updates
-  const handleChecklistItemChange = async (itemId: string, value: string) => {
-    setLocalResponses(prev => ({ ...prev, [itemId]: value }));
+  // Handle Mobile Photo Upload for Checklist
+  const handleMobilePhotoUpload = async (itemId: string, file: File) => {
+    setUploadingItemId(itemId);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const uploadRes = await api.post(`/work-orders/${id}/files`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      const photoUrl = uploadRes.data.url;
+      setLocalPhotos(prev => ({ ...prev, [itemId]: photoUrl }));
+
+      await api.post(`/work-orders/${id}/checklist-responses`, {
+        checklistItemId: itemId,
+        responseValue: localResponses[itemId] || 'Incomplete',
+        passed: localResponses[itemId] === 'Completed',
+        notes: localNotes[itemId] || null,
+        url: localUrls[itemId] || null,
+        photoUrl: photoUrl
+      });
+      toast.success('Task photo attached');
+    } catch {
+      toast.error('Failed to upload task photo');
+    } finally {
+      setUploadingItemId(null);
+    }
+  };
+
+  const handleMobileNotesBlur = async (itemId: string) => {
     try {
       await api.post(`/work-orders/${id}/checklist-responses`, {
         checklistItemId: itemId,
+        responseValue: localResponses[itemId] || 'Incomplete',
+        passed: localResponses[itemId] === 'Completed',
+        notes: localNotes[itemId] || null,
+        url: localUrls[itemId] || null,
+        photoUrl: localPhotos[itemId] || null
+      });
+    } catch {
+      // offline queue
+    }
+  };
+
+  const handleMobileUrlBlur = async (itemId: string) => {
+    try {
+      await api.post(`/work-orders/${id}/checklist-responses`, {
+        checklistItemId: itemId,
+        responseValue: localResponses[itemId] || 'Incomplete',
+        passed: localResponses[itemId] === 'Completed',
+        notes: localNotes[itemId] || null,
+        url: localUrls[itemId] || null,
+        photoUrl: localPhotos[itemId] || null
+      });
+    } catch {
+      // offline queue
+    }
+  };
+
+  // Handle Checklist items updates with strict evidence validation
+  const handleChecklistItemChange = async (item: any, value: string) => {
+    const isFinishing = value === 'Completed' || value === 'Pass';
+    if (isFinishing) {
+      if (item.requireNotes && (!localNotes[item.id] || !localNotes[item.id].trim())) {
+        toast.error(`"${item.task}" requires notes before marking as completed.`);
+        return;
+      }
+      if (item.requirePhoto && !localPhotos[item.id]) {
+        toast.error(`"${item.task}" requires a photo attachment before marking as completed.`);
+        mobileFileInputRefs.current[item.id]?.click();
+        return;
+      }
+      if (item.requireUrl && (!localUrls[item.id] || !localUrls[item.id].trim())) {
+        toast.error(`"${item.task}" requires a reference URL before marking as completed.`);
+        return;
+      }
+    }
+
+    setLocalResponses(prev => ({ ...prev, [item.id]: value }));
+    try {
+      await api.post(`/work-orders/${id}/checklist-responses`, {
+        checklistItemId: item.id,
         responseValue: value,
+        notes: localNotes[item.id] || null,
+        url: localUrls[item.id] || null,
+        photoUrl: localPhotos[item.id] || null
       });
       toast.success('Task updated');
     } catch {
@@ -257,7 +435,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
       return;
     }
     const currentWorker = users.find(u => u.userId === userLocal.id) || users[0];
-    
+
     try {
       await addTimeLog.mutateAsync({
         workOrderId: id,
@@ -349,7 +527,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
     <div className="min-h-screen bg-background text-foreground pb-20">
       {/* Top Header Bar */}
       <div className="sticky top-0 z-50 bg-background/95 backdrop-blur-md px-4 py-3 border-b border-white/5 flex items-center justify-between">
-        <button 
+        <button
           onClick={onClose}
           className="flex items-center gap-1 text-muted-foreground active:scale-95 transition-all py-1.5 pr-2 pl-1"
         >
@@ -357,19 +535,22 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
           <span className="text-[12px] font-black uppercase tracking-widest">Back</span>
         </button>
 
-        <span className="text-[14px] font-black tracking-widest italic uppercase">
-          WO #{order.woNumber || id.slice(0, 5).toUpperCase()}
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="w-1.5 h-4 bg-primary rounded-full shrink-0" />
+          <span className="text-[14px] font-black tracking-widest uppercase">
+            {formatJobCardCode(order, departments, locations)}
+          </span>
+        </div>
 
         <div className="flex items-center gap-2">
-          <button 
+          <button
             onClick={() => window.print()}
             className="p-1.5 hover:text-primary active:scale-95 text-muted-foreground rounded-lg transition-all"
             title="Print Work Order"
           >
             <Printer className="w-5 h-5" />
           </button>
-          <button 
+          <button
             onClick={onClose}
             className="p-1.5 hover:text-primary active:scale-95 text-muted-foreground rounded-lg transition-all"
             title="Close"
@@ -391,23 +572,32 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
         <div className="flex items-center justify-between gap-3">
           {/* Status selector */}
           <div className="relative">
-            <select
+            <select disabled={['MANAGEMENT', 'STORE LEAD'].includes(currentUserRole || '')}
               value={order.status?.toUpperCase().replace(' ', '_')}
               onChange={(e) => {
                 const status = e.target.value;
+                const currentStatusNormalized = order.status?.toUpperCase().replace(' ', '_');
                 if (status === 'ON_HOLD') {
                   setIsHoldReasonModalOpen(true);
-                } else {
-                  updateStatus.mutate({ id, status }, {
-                    onSuccess: () => {
-                      toast.success(`Status updated to ${status}`);
-                    }
-                  });
+                  return;
                 }
+                if (status === 'OPEN' && currentStatusNormalized === 'IN_PROGRESS') {
+                  const confirmReopen = window.confirm(
+                    "Returning this work order to 'Open' will stop the active labor timer and return the job to the backlog queue. Do you want to proceed?"
+                  );
+                  if (!confirmReopen) return;
+                }
+                updateStatus.mutate({ id, status }, {
+                  onSuccess: () => {
+                    toast.success(`Status updated to ${status}`);
+                  }
+                });
               }}
               className="flex items-center gap-2 px-3 py-2 bg-background border border-border rounded-xl text-[12px] font-black uppercase tracking-wider text-foreground outline-none cursor-pointer"
             >
-              <option value="OPEN">🟢 OPEN</option>
+              {(order.status?.toUpperCase().replace(' ', '_') !== 'IN_PROGRESS' || isManagerOrAdmin) && (
+                <option value="OPEN">🟢 OPEN</option>
+              )}
               <option value="IN_PROGRESS">🔵 IN PROGRESS</option>
               <option value="ON_HOLD">🟡 ON HOLD</option>
               <option value="COMPLETED">⚫ COMPLETED</option>
@@ -416,14 +606,14 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
 
           {/* Defer or Resume Action */}
           {(order as any).deferredUntilDate ? (
-            <button 
+            <button
               onClick={() => resumeWorkOrder.mutate(id)}
               className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-[12px] font-black uppercase tracking-widest shadow-lg shadow-emerald-500/20 active:scale-95 transition-all"
             >
               Resume
             </button>
           ) : (
-            <button 
+            <button
               onClick={() => setIsDeferModalOpen(true)}
               className="px-4 py-2 bg-card border border-orange-200 text-orange-600 hover:bg-orange-50 rounded-xl text-[12px] font-black uppercase tracking-widest shadow-sm active:scale-95 transition-all"
             >
@@ -431,7 +621,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
             </button>
           )}
 
-          {/* Start/Stop Timer button */}
+          {/* Start/Stop Work button */}
           <button
             onClick={async () => {
               if (activeTimeLog) {
@@ -441,15 +631,16 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               }
             }}
             disabled={startTimer.isPending || pauseTimer.isPending}
+            title="Records manpower time automatically."
             className={cn(
               "flex items-center gap-2 px-4 py-2 border rounded-xl text-[12px] font-black transition-all shadow-sm active:scale-95 disabled:opacity-50",
-              activeTimeLog 
-                ? "bg-rose-500/10 border-rose-500/20 text-rose-500 hover:bg-rose-500/20" 
+              activeTimeLog
+                ? "bg-rose-500/10 border-rose-500/20 text-rose-500 hover:bg-rose-500/20"
                 : "bg-background border-border text-primary hover:bg-muted"
             )}
           >
             <Clock className={cn("w-3.5 h-3.5", activeTimeLog ? "text-rose-500 animate-spin" : "text-primary")} style={{ animationDuration: activeTimeLog ? '8s' : undefined }} />
-            {activeTimeLog ? `Stop (${elapsedTime})` : 'Start Timer'}
+            {activeTimeLog ? `Stop Work (${elapsedTime})` : 'Start Work'}
           </button>
         </div>
 
@@ -469,7 +660,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
             className="p-2 hover:text-primary active:scale-95 rounded-lg transition-all flex flex-col items-center gap-1"
             title="Add Cost"
           >
-            <DollarSign className="w-5 h-5 text-emerald-500" />
+            <IndianRupee className="w-5 h-5 text-emerald-500" />
             <span className="text-[9px] font-bold uppercase tracking-tight">Cost</span>
           </button>
 
@@ -494,14 +685,16 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
             <span className="text-[9px] font-bold uppercase tracking-tight">Save</span>
           </button>
 
-          <button
-            onClick={() => setIsEditModalOpen(true)}
-            className="p-2 hover:text-primary active:scale-95 rounded-lg transition-all flex flex-col items-center gap-1"
-            title="Edit Detail"
-          >
-            <Edit3 className="w-5 h-5 text-primary" />
-            <span className="text-[9px] font-bold uppercase tracking-tight">Edit</span>
-          </button>
+          {isManagerOrAdmin && (
+            <button
+              onClick={() => setIsEditModalOpen(true)}
+              className="p-2 hover:text-primary active:scale-95 rounded-lg transition-all flex flex-col items-center gap-1"
+              title="Edit Detail"
+            >
+              <Edit3 className="w-5 h-5 text-primary" />
+              <span className="text-[9px] font-bold uppercase tracking-tight">Edit</span>
+            </button>
+          )}
 
           <button
             onClick={() => setIsLinkModalOpen(true)}
@@ -524,7 +717,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               <MoreHorizontal className="w-5 h-5" />
               <span className="text-[9px] font-bold uppercase tracking-tight">More</span>
             </button>
-            
+
             {isMoreMenuOpen && (
               <div className="absolute right-0 top-full mt-2 bg-background border border-border rounded-2xl shadow-2xl z-[80] py-2 w-48 animate-in fade-in slide-in-from-top-2 duration-200">
                 <button
@@ -582,24 +775,14 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
 
       {/* Horizontal Scrollable Tabs */}
       <div className="flex border-b border-white/5 bg-card sticky top-[49px] z-40 overflow-x-auto scrollbar-hide flex-nowrap whitespace-nowrap">
-        {[
-          { id: 'Overview', label: 'Overview' },
-          { id: 'Tasks', label: 'Tasks' },
-          { id: 'Labor', label: 'Labor' },
-          { id: 'Parts', label: 'Parts' },
-          { id: 'Costs', label: 'Costs' },
-          { id: 'Files', label: 'Files' },
-          { id: 'Activity', label: 'Activity' },
-          { id: 'Links', label: 'Links' },
-          { id: 'Provider Portal', label: 'Provider Portal' }
-        ].map((tab) => (
+        {WORK_ORDER_TABS.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id as any)}
             className={cn(
               "px-5 py-3.5 text-[11px] font-black uppercase tracking-widest relative border-b-2 transition-colors shrink-0",
-              activeTab === tab.id 
-                ? "border-primary text-primary font-black" 
+              activeTab === tab.id
+                ? "border-primary text-primary font-black"
                 : "border-transparent text-muted-foreground hover:text-foreground"
             )}
           >
@@ -619,6 +802,61 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               exit={{ opacity: 0, y: -10 }}
               className="space-y-6"
             >
+              {/* Mobile LOTO Safety Banner */}
+              {order.requiresLOTO && !order.lotoVerified && (
+                <div className="p-4 rounded-2xl bg-red-500/10 border-2 border-red-500/30 space-y-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0">
+                      <ShieldAlert className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <span className="text-[9px] font-black uppercase tracking-wider text-red-500 bg-red-500/10 px-2 py-0.5 rounded">
+                        OSHA 1910.147
+                      </span>
+                      <h4 className="text-[14px] font-black uppercase italic text-foreground mt-0.5">
+                        LOTO Safety Audit Pending
+                      </h4>
+                    </div>
+                  </div>
+                  <p className="text-[12px] font-medium text-muted-foreground">
+                    Hazardous energy isolation must be certified before starting work on this asset.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setIsLOTOWizardOpen(true)}
+                    className="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2 shadow-md active:scale-95"
+                  >
+                    <Lock className="w-3.5 h-3.5" />
+                    Perform LOTO Audit
+                  </button>
+                </div>
+              )}
+
+              {order.requiresLOTO && order.lotoVerified && (
+                <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                      <ShieldCheck className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="text-[13px] font-black uppercase text-foreground">
+                        LOTO Verified & Locked
+                      </h4>
+                      <p className="text-[11px] text-muted-foreground">
+                        Certified by {order.lotoAudit?.lockedBy?.user?.name || 'Technician'}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsLOTOWizardOpen(true)}
+                    className="px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 rounded-lg text-[11px] font-bold uppercase tracking-wider shrink-0"
+                  >
+                    View Log
+                  </button>
+                </div>
+              )}
+
               <div>
                 <h2 className="text-[18px] font-black uppercase tracking-tight mb-2">{order.title}</h2>
                 {order.description && (
@@ -630,31 +868,30 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
 
               {/* Mission Metrics Summary (Mobile Friendly) */}
               <div className="bg-card rounded-2xl border border-border p-4 flex items-center justify-between shadow-sm">
-                <div className="flex items-center gap-6">
+                <div className="flex items-center gap-4">
                   <div className="space-y-1">
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest leading-none">Active Parts</p>
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest leading-none">Spares Used</p>
                     <p className="text-[16px] font-black text-foreground mt-1">{order.partsUsed?.length || 0}</p>
                   </div>
                   <div className="w-px h-8 bg-white/5" />
                   <div className="space-y-1">
-                    <div className="flex items-center gap-1">
-                      <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest leading-none">Mission Capital</p>
-                    </div>
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest leading-none">Manpower Hours</p>
+                    <p className="text-[16px] font-black text-foreground mt-1">{formatManpowerHours(totalLoggedHours)}</p>
+                  </div>
+                  <div className="w-px h-8 bg-white/5" />
+                  <div className="space-y-1">
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest leading-none">Total Cost</p>
                     <p className="text-[16px] font-black text-foreground mt-1">
-                      ${(
-                        (order.partsUsed?.reduce((acc: number, p: any) => acc + Number(p.totalCost || 0), 0) || 0) +
-                        (order.timeLogs?.reduce((acc: number, l: any) => acc + Number(l.totalCost || 0), 0) || 0) +
-                        ((order as any).expenses?.reduce((acc: number, e: any) => acc + Number(e.amount || 0), 0) || 0)
-                      ).toFixed(2)}
+                      {totalCost === 0 ? '₹0' : `₹${totalCost.toFixed(2)}`}
                     </p>
                   </div>
                 </div>
 
                 <label className="cursor-pointer group shrink-0">
-                  <input 
-                    type="file" 
+                  <input
+                    type="file"
                     accept="image/*"
-                    className="hidden" 
+                    className="hidden"
                     onChange={handleCameraCapture}
                   />
                   <div className="w-12 h-12 border border-dashed border-border rounded-xl flex items-center justify-center text-muted-foreground hover:border-primary hover:text-primary transition-all">
@@ -715,14 +952,38 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <Calendar className="w-5 h-5 text-primary/75" />
-                  <div>
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest leading-none">Deadline</p>
-                    <p className="text-[14px] font-black mt-1">
-                      {order.dueDate ? new Date(order.dueDate).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'Flexible'}
-                    </p>
+                <div
+                  className={cn("flex items-center justify-between", isManagerOrAdmin && "cursor-pointer hover:opacity-80 transition-opacity")}
+                  onClick={() => {
+                    if (isManagerOrAdmin) {
+                      setIsRescheduleModalOpen(true);
+                    }
+                  }}
+                >
+                  <div className="flex items-center gap-3">
+                    <Calendar className="w-5 h-5 text-primary/75" />
+                    <div>
+                      <div className="flex items-center gap-1.5">
+                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest leading-none">Due By</p>
+                        {isManagerOrAdmin && <Edit3 className="w-3 h-3 text-primary" />}
+                      </div>
+                      <div className="flex items-center gap-1.5 mt-1">
+                        <p className="text-[14px] font-black">
+                          {order.dueDate ? new Date(order.dueDate).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'Flexible'}
+                        </p>
+                        {order.customFields?.originalDueDate && new Date(order.customFields.originalDueDate).toDateString() !== new Date(order.dueDate).toDateString() && (
+                          <span className="text-[10px] font-bold text-amber-600 bg-amber-500/10 px-1.5 py-0.5 rounded">
+                            Promised: {new Date(order.customFields.originalDueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                          </span>
+                        )}
+                      </div>
+                    </div>
                   </div>
+                  {isManagerOrAdmin && (
+                    <span className="text-[10px] font-black uppercase text-primary tracking-wider">
+                      Change Due By
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -741,21 +1002,24 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
             </motion.div>
           )}
 
-          {/* 2. TASKS TAB */}
-          {activeTab === 'Tasks' && (
+          {/* 2. CHECKLIST TAB */}
+          {(activeTab === 'Checklist' || activeTab === 'Tasks') && (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               className="space-y-4"
             >
-              <h3 className="text-[16px] font-black uppercase tracking-tight mb-2">Protocol Tasks</h3>
-              
+              <h3 className="text-[16px] font-black uppercase tracking-tight mb-2">Checklist</h3>
+
               {order.checklist?.items?.length > 0 ? (
                 <div className="space-y-3">
-                  {order.checklist.items.map((item: any, index: number) => {
+                  {(order.checklist.items || []).map((item: any, index: number) => {
                     const response = localResponses[item.id] || 'Incomplete';
-                    
+                    const hasNotes = !!localNotes[item.id];
+                    const hasPhoto = !!localPhotos[item.id];
+                    const hasUrl = !!localUrls[item.id];
+
                     return (
                       <div key={item.id} className="p-4 bg-card border border-border rounded-2xl space-y-3">
                         <div className="flex items-start justify-between gap-3">
@@ -763,19 +1027,36 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                             <span className="text-muted-foreground mr-1.5">{index + 1}.</span>
                             {item.task}
                           </h4>
-                          {item.isRequired && (
-                            <span className="text-[8px] bg-rose-500/15 text-rose-500 border border-rose-500/10 rounded px-1.5 py-0.5 font-bold uppercase tracking-wider shrink-0">
-                              Req
-                            </span>
-                          )}
+                          <div className="flex items-center gap-1 flex-wrap shrink-0">
+                            {item.isRequired && (
+                              <span className="text-[8px] bg-rose-500/15 text-rose-500 border border-rose-500/10 rounded px-1.5 py-0.5 font-bold uppercase tracking-wider">
+                                Req
+                              </span>
+                            )}
+                            {item.requireNotes && (
+                              <span className="text-[8px] bg-amber-500/15 text-amber-500 border border-amber-500/10 rounded px-1.5 py-0.5 font-bold uppercase tracking-wider">
+                                Notes
+                              </span>
+                            )}
+                            {item.requirePhoto && (
+                              <span className="text-[8px] bg-purple-500/15 text-purple-500 border border-purple-500/10 rounded px-1.5 py-0.5 font-bold uppercase tracking-wider">
+                                Photo
+                              </span>
+                            )}
+                            {item.requireUrl && (
+                              <span className="text-[8px] bg-blue-500/15 text-blue-500 border border-blue-500/10 rounded px-1.5 py-0.5 font-bold uppercase tracking-wider">
+                                URL
+                              </span>
+                            )}
+                          </div>
                         </div>
 
                         {/* Input options based on type */}
                         <div className="relative">
                           {item.dataType === 'PASS_FAIL' || item.dataType === 'MULTIPLE_CHOICE' ? (
-                            <select 
+                            <select
                               value={response}
-                              onChange={(e) => handleChecklistItemChange(item.id, e.target.value)}
+                              onChange={(e) => handleChecklistItemChange(item, e.target.value)}
                               className="w-full h-11 bg-muted border border-border rounded-xl px-4 text-[13px] font-bold text-foreground outline-none cursor-pointer"
                             >
                               <option value="Incomplete">Incomplete</option>
@@ -785,16 +1066,119 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                               <option value="On Hold">On Hold</option>
                             </select>
                           ) : (
-                            <input 
+                            <input
                               type="text"
                               value={response}
                               onChange={(e) => setLocalResponses(prev => ({ ...prev, [item.id]: e.target.value }))}
-                              onBlur={(e) => handleChecklistItemChange(item.id, e.target.value)}
+                              onBlur={(e) => handleChecklistItemChange(item, e.target.value)}
                               placeholder="Record reading value..."
                               className="w-full h-11 bg-muted border border-border rounded-xl px-4 text-[13px] font-bold text-foreground outline-none"
                             />
                           )}
                         </div>
+
+                        {/* Mobile Notes Input */}
+                        {(item.requireNotes || hasNotes) && (
+                          <div className="space-y-1 pt-1">
+                            <label className="text-[10px] font-bold text-muted-foreground uppercase flex items-center justify-between">
+                              <span className="flex items-center gap-1">
+                                <FileText className="w-3 h-3 text-amber-500" />
+                                Task Notes
+                              </span>
+                              {item.requireNotes && <span className="text-amber-500 font-bold">* Required</span>}
+                            </label>
+                            <textarea
+                              value={localNotes[item.id] || ''}
+                              onChange={(e) => setLocalNotes(prev => ({ ...prev, [item.id]: e.target.value }))}
+                              onBlur={() => handleMobileNotesBlur(item.id)}
+                              placeholder={item.requireNotes ? "Notes are required for this task..." : "Add task notes..."}
+                              rows={2}
+                              className={cn(
+                                "w-full bg-muted border rounded-xl p-2.5 text-[12px] font-medium outline-none",
+                                item.requireNotes && !localNotes[item.id]?.trim() ? "border-amber-500/50" : "border-border"
+                              )}
+                            />
+                          </div>
+                        )}
+
+                        {/* Mobile Photo Upload Input */}
+                        {(item.requirePhoto || hasPhoto) && (
+                          <div className="space-y-1 pt-1">
+                            <label className="text-[10px] font-bold text-muted-foreground uppercase flex items-center justify-between">
+                              <span className="flex items-center gap-1">
+                                <Camera className="w-3 h-3 text-purple-500" />
+                                Task Photo
+                              </span>
+                              {item.requirePhoto && <span className="text-purple-500 font-bold">* Required</span>}
+                            </label>
+                            {localPhotos[item.id] ? (
+                              <div className="relative w-28 h-20 rounded-xl overflow-hidden border border-border group">
+                                <img src={localPhotos[item.id]} alt="Attachment" className="w-full h-full object-cover" />
+                                <a href={localPhotos[item.id]} target="_blank" rel="noreferrer" className="absolute top-1 right-1 p-1 bg-black/60 text-white rounded">
+                                  <ExternalLink className="w-3 h-3" />
+                                </a>
+                              </div>
+                            ) : (
+                              <div
+                                onClick={() => mobileFileInputRefs.current[item.id]?.click()}
+                                className={cn(
+                                  "p-2.5 border-2 border-dashed rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-all",
+                                  item.requirePhoto ? "border-purple-500/40 bg-purple-500/5 text-purple-600" : "border-border text-muted-foreground"
+                                )}
+                              >
+                                {uploadingItemId === item.id ? (
+                                  <Loader2 className="w-4 h-4 animate-spin" />
+                                ) : (
+                                  <Camera className="w-4 h-4" />
+                                )}
+                                <span className="text-[11px] font-bold">
+                                  {uploadingItemId === item.id ? "Uploading..." : item.requirePhoto ? "Upload Required Photo" : "Attach Photo"}
+                                </span>
+                              </div>
+                            )}
+                            <input
+                              type="file"
+                              accept="image/*"
+                              ref={(el) => { mobileFileInputRefs.current[item.id] = el; }}
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) handleMobilePhotoUpload(item.id, file);
+                              }}
+                              className="hidden"
+                            />
+                          </div>
+                        )}
+
+                        {/* Mobile URL Input */}
+                        {(item.requireUrl || hasUrl) && (
+                          <div className="space-y-1 pt-1">
+                            <label className="text-[10px] font-bold text-muted-foreground uppercase flex items-center justify-between">
+                              <span className="flex items-center gap-1">
+                                <Link className="w-3 h-3 text-blue-500" />
+                                Reference URL
+                              </span>
+                              {item.requireUrl && <span className="text-blue-500 font-bold">* Required</span>}
+                            </label>
+                            <div className="relative">
+                              <input
+                                type="text"
+                                value={localUrls[item.id] || ''}
+                                onChange={(e) => setLocalUrls(prev => ({ ...prev, [item.id]: e.target.value }))}
+                                onBlur={() => handleMobileUrlBlur(item.id)}
+                                placeholder="https://..."
+                                className={cn(
+                                  "w-full h-9 bg-muted border rounded-xl px-3 pr-8 text-[12px] font-medium outline-none",
+                                  item.requireUrl && !localUrls[item.id]?.trim() ? "border-blue-500/50" : "border-border"
+                                )}
+                              />
+                              {localUrls[item.id] && (
+                                <a href={localUrls[item.id]} target="_blank" rel="noreferrer" className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-primary">
+                                  <ExternalLink className="w-3.5 h-3.5" />
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     );
                   })}
@@ -808,8 +1192,8 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
             </motion.div>
           )}
 
-          {/* 3. LABOR TAB */}
-          {activeTab === 'Labor' && (
+          {/* 3. MANPOWER TAB */}
+          {(activeTab === 'Manpower' || activeTab === 'Labor') && (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -817,7 +1201,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               className="space-y-4"
             >
               <div className="flex justify-between items-center pb-2 border-b border-white/5">
-                <h3 className="text-[16px] font-black uppercase tracking-tight">Labor Hours</h3>
+                <h3 className="text-[16px] font-black uppercase tracking-tight">Manpower Hours</h3>
                 <button
                   onClick={() => setIsAddTimeModalOpen(true)}
                   className="px-4 py-2 bg-primary text-primary-foreground text-[11px] font-black uppercase tracking-wider rounded-xl active:scale-95 transition-all flex items-center gap-1.5"
@@ -830,9 +1214,9 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               <div className="space-y-3">
                 {(order.timeLogs || []).map((log: any) => {
                   const workerName = log.user?.user?.name || log.user?.name || 'Technician';
-                  const durationStr = formatDuration(Number(log.hoursLogged || 0));
+                  const durationStr = formatManpowerHours(Number(log.hoursLogged || 0));
                   const costVal = Number(log.totalCost || 0);
-                  
+
                   return (
                     <div key={log.id} className="p-4 bg-card border border-border rounded-2xl flex justify-between items-center shadow-sm">
                       <div>
@@ -843,8 +1227,8 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                         {log.description && <p className="text-[11px] text-muted-foreground/80 mt-1 italic">"{log.description}"</p>}
                       </div>
                       <div className="text-right">
-                        <p className="text-[14px] font-black text-foreground">{durationStr}</p>
-                        {costVal > 0 && <p className="text-[11px] text-emerald-500 font-bold mt-0.5">${costVal.toFixed(2)}</p>}
+                        <p className="text-[14px] font-black text-foreground">{durationStr} hrs</p>
+                        {costVal > 0 && <p className="text-[11px] text-emerald-500 font-bold mt-0.5">₹{costVal.toFixed(2)}</p>}
                       </div>
                     </div>
                   );
@@ -852,15 +1236,15 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
 
                 {(!order.timeLogs || order.timeLogs.length === 0) && (
                   <div className="py-12 border border-border border-dashed rounded-3xl text-center text-muted-foreground/60 italic text-[12px] font-bold uppercase tracking-widest">
-                    No labor hours logged yet.
+                    No manpower hours logged yet.
                   </div>
                 )}
               </div>
             </motion.div>
           )}
 
-          {/* 4. PARTS TAB */}
-          {activeTab === 'Parts' && (
+          {/* 4. SPARES TAB */}
+          {(activeTab === 'Spares' || activeTab === 'Parts') && (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -868,13 +1252,13 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               className="space-y-4"
             >
               <div className="flex justify-between items-center pb-2 border-b border-white/5">
-                <h3 className="text-[16px] font-black uppercase tracking-tight">Parts Consumed</h3>
+                <h3 className="text-[16px] font-black uppercase tracking-tight">Spares Used</h3>
                 <button
                   onClick={() => setIsAddPartModalOpen(true)}
                   className="px-4 py-2 bg-primary text-primary-foreground text-[11px] font-black uppercase tracking-wider rounded-xl active:scale-95 transition-all flex items-center gap-1.5"
                 >
                   <Package className="w-3.5 h-3.5" />
-                  Add Part
+                  Add Spare
                 </button>
               </div>
 
@@ -882,8 +1266,8 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                 {(order.partsUsed || []).map((part: any) => {
                   const unitCost = Number(part.unitCost || 0);
                   const qty = Number(part.quantity || 0);
-                  const totalCost = Number(part.totalCost || unitCost * qty);
-                  
+                  const partTotalCost = Number(part.totalCost || unitCost * qty);
+
                   return (
                     <div key={part.id} className="p-4 bg-card border border-border rounded-2xl flex justify-between items-center shadow-sm">
                       <div>
@@ -894,7 +1278,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                       </div>
                       <div className="text-right">
                         <p className="text-[14px] font-black text-foreground">Qty: {qty}</p>
-                        <p className="text-[11px] text-emerald-500 font-bold mt-0.5">${totalCost.toFixed(2)}</p>
+                        <p className="text-[11px] text-emerald-500 font-bold mt-0.5">₹{partTotalCost.toFixed(2)}</p>
                       </div>
                     </div>
                   );
@@ -902,28 +1286,59 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
 
                 {(!order.partsUsed || order.partsUsed.length === 0) && (
                   <div className="py-12 border border-border border-dashed rounded-3xl text-center text-muted-foreground/60 italic text-[12px] font-bold uppercase tracking-widest">
-                    No parts consumed yet.
+                    No spares used yet.
                   </div>
                 )}
               </div>
             </motion.div>
           )}
 
-          {/* 5. COSTS TAB */}
-          {activeTab === 'Costs' && (
+          {/* 5. COST TAB */}
+          {(activeTab === 'Cost' || activeTab === 'Costs') && (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               className="space-y-4"
             >
+              {/* Cost Reconciliation Breakdown Card */}
+              <div className="p-4 bg-card border border-border rounded-2xl space-y-3 shadow-sm">
+                <h4 className="text-[12px] font-black uppercase tracking-wider text-muted-foreground">Cost Breakdown (₹)</h4>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="p-3 bg-muted/40 rounded-xl border border-border/50">
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase">Spares Cost</span>
+                    <p className="text-[15px] font-black text-foreground mt-0.5">
+                      ₹{((order.partsUsed || []).reduce((acc: number, p: any) => acc + Number(p.totalCost || 0), 0)).toFixed(2)}
+                    </p>
+                  </div>
+                  <div className="p-3 bg-muted/40 rounded-xl border border-border/50">
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase">Manpower Cost</span>
+                    <p className="text-[15px] font-black text-foreground mt-0.5">
+                      ₹{((order.timeLogs || []).reduce((acc: number, l: any) => acc + Number(l.totalCost || 0), 0)).toFixed(2)}
+                    </p>
+                  </div>
+                  <div className="p-3 bg-muted/40 rounded-xl border border-border/50">
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase">Vendor / Expenses</span>
+                    <p className="text-[15px] font-black text-foreground mt-0.5">
+                      ₹{(((order as any).expenses || []).reduce((acc: number, e: any) => acc + Number(e.amount || 0), 0)).toFixed(2)}
+                    </p>
+                  </div>
+                  <div className="p-3 bg-primary/10 rounded-xl border border-primary/20">
+                    <span className="text-[10px] font-black text-primary uppercase">Total Job Cost</span>
+                    <p className="text-[15px] font-black text-primary mt-0.5">
+                      ₹{totalCost.toFixed(2)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
               <div className="flex justify-between items-center pb-2 border-b border-white/5">
-                <h3 className="text-[16px] font-black uppercase tracking-tight">Mission Expenses</h3>
+                <h3 className="text-[16px] font-black uppercase tracking-tight">Expenses</h3>
                 <button
                   onClick={() => setIsAddCostModalOpen(true)}
                   className="px-4 py-2 bg-primary text-primary-foreground text-[11px] font-black uppercase tracking-wider rounded-xl active:scale-95 transition-all flex items-center gap-1.5"
                 >
-                  <DollarSign className="w-3.5 h-3.5" />
+                  <IndianRupee className="w-3.5 h-3.5" />
                   Add Cost
                 </button>
               </div>
@@ -934,11 +1349,11 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                     <div>
                       <p className="text-[14px] font-bold text-foreground">{expense.description || 'Miscellaneous Expense'}</p>
                       <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-0.5">
-                        {new Date(expense.createdAt).toLocaleDateString()} • {expense.category || 'Mission Supply'}
+                        {new Date(expense.createdAt).toLocaleDateString()} • {expense.category || 'Maintenance Expense'}
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-[14px] font-black text-foreground">${Number(expense.amount || 0).toFixed(2)}</p>
+                      <p className="text-[14px] font-black text-foreground">₹{Number(expense.amount || 0).toFixed(2)}</p>
                     </div>
                   </div>
                 ))}
@@ -952,8 +1367,8 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
             </motion.div>
           )}
 
-          {/* 6. FILES TAB */}
-          {activeTab === 'Files' && (
+          {/* 6. DOCUMENTS TAB */}
+          {(activeTab === 'Documents' || activeTab === 'Files') && (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -961,7 +1376,10 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               className="space-y-4"
             >
               <div className="flex justify-between items-center pb-2 border-b border-white/5">
-                <h3 className="text-[16px] font-black uppercase tracking-tight">Documentation</h3>
+                <div>
+                  <h3 className="text-[16px] font-black uppercase tracking-tight">Documents and Photos</h3>
+                  <p className="text-[11px] text-muted-foreground font-medium">Drawings, photos and reports for this job.</p>
+                </div>
                 <div className="flex gap-2">
                   <button
                     onClick={() => setIsAddSavedFileModalOpen(true)}
@@ -970,10 +1388,10 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                     From Saved
                   </button>
                   <label className="cursor-pointer">
-                    <input 
-                      type="file" 
+                    <input
+                      type="file"
                       accept="image/*"
-                      className="hidden" 
+                      className="hidden"
                       onChange={handleCameraCapture}
                     />
                     <div className="px-3 py-2 bg-primary text-primary-foreground text-[10px] font-black uppercase tracking-wider rounded-xl active:scale-95 transition-all flex items-center gap-1">
@@ -1029,15 +1447,15 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
             </motion.div>
           )}
 
-          {/* 7. ACTIVITY TAB */}
-          {activeTab === 'Activity' && (
+          {/* 7. HISTORY TAB */}
+          {(activeTab === 'History' || activeTab === 'Activity') && (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               className="space-y-4"
             >
-              <h3 className="text-[16px] font-black uppercase tracking-tight">Activity Feed</h3>
+              <h3 className="text-[16px] font-black uppercase tracking-tight">History</h3>
 
               <div className="space-y-4 max-h-[350px] overflow-y-auto pr-1">
                 {/* Cornerstone event */}
@@ -1054,21 +1472,44 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                 </div>
 
                 {/* Status history */}
-                {(order.statusHistory || []).map((history: any, idx: number) => (
-                  <div key={`hist-${idx}`} className="flex items-start gap-2.5">
-                    <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-[12px] font-black text-slate-400 shrink-0 uppercase">
-                      {history.user?.name?.[0] || 'U'}
+                {(order.statusHistory || []).map((history: any, idx: number) => {
+                  const isDeferredTransition = history.reason?.startsWith('Deferred:') ||
+                    history.reason?.toLowerCase().includes('deferred') ||
+                    (history.toStatus === 'ON_HOLD' && history.reason && history.reason.toLowerCase().includes('defer'));
+                  const isResumedFromDeferred = history.reason?.toLowerCase().includes('resumed from deferred') ||
+                    history.reason?.toLowerCase().includes('un-defer');
+
+                  const fromLabel = isResumedFromDeferred
+                    ? 'DEFERRED'
+                    : (history.fromStatus || history.oldStatus || 'NONE');
+                  const toLabel = isDeferredTransition
+                    ? 'DEFERRED'
+                    : (history.toStatus || history.newStatus || 'UNKNOWN');
+                  const deferReason = isDeferredTransition
+                    ? history.reason.replace(/^Deferred:\s*/i, '')
+                    : (history.reason && !isResumedFromDeferred ? history.reason : null);
+
+                  return (
+                    <div key={`hist-${idx}`} className="flex items-start gap-2.5">
+                      <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-[12px] font-black text-slate-400 shrink-0 uppercase">
+                        {history.user?.name?.[0] || 'U'}
+                      </div>
+                      <div>
+                        <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                          {history.user?.name || 'System Agent'} • {new Date(history.createdAt).toLocaleDateString()}
+                        </p>
+                        <p className="text-[13px] font-bold text-foreground mt-0.5">
+                          Status Changed: <span className="text-primary">{fromLabel}</span> → <span className="text-emerald-500">{toLabel}</span>
+                        </p>
+                        {deferReason && (
+                          <p className="text-[12px] font-semibold text-amber-600/90 italic mt-0.5">
+                            Reason: {deferReason}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
-                        {history.user?.name || 'System Agent'} • {new Date(history.createdAt).toLocaleDateString()}
-                      </p>
-                      <p className="text-[13px] font-bold text-foreground mt-0.5">
-                        Status Changed: <span className="text-primary">{history.oldStatus || 'NONE'}</span> → <span className="text-emerald-500">{history.newStatus}</span>
-                      </p>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
 
                 {/* Comments */}
                 {[...(order.comments || [])].sort((a: any, b: any) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()).map((comment: any, idx: number) => {
@@ -1076,12 +1517,12 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                   const isSelf = comment.user?.userId === userLocal.id;
 
                   return (
-                    <div 
-                      key={`comment-${idx}`} 
+                    <div
+                      key={`comment-${idx}`}
                       className={cn(
                         "flex items-start gap-2.5 max-w-[85%] rounded-2xl p-3 text-[13px]",
-                        isSelf 
-                          ? "bg-primary text-primary-foreground ml-auto" 
+                        isSelf
+                          ? "bg-primary text-primary-foreground ml-auto"
                           : "bg-muted text-foreground"
                       )}
                     >
@@ -1121,8 +1562,8 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
             </motion.div>
           )}
 
-          {/* 8. LINKS TAB */}
-          {activeTab === 'Links' && (
+          {/* 8. RELATED TAB */}
+          {(activeTab === 'Related' || activeTab === 'Links') && (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -1130,7 +1571,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               className="space-y-4"
             >
               <div className="flex justify-between items-center pb-2 border-b border-white/5">
-                <h3 className="text-[16px] font-black uppercase tracking-tight">Mission Links</h3>
+                <h3 className="text-[16px] font-black uppercase tracking-tight">Related Request & Linked Jobs</h3>
                 <button
                   onClick={() => setIsLinkModalOpen(true)}
                   className="px-4 py-2 bg-primary text-primary-foreground text-[11px] font-black uppercase tracking-wider rounded-xl active:scale-95 transition-all flex items-center gap-1.5"
@@ -1139,6 +1580,16 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                   Link Order
                 </button>
               </div>
+
+              {(order.requestId || order.request) && (
+                <div className="p-4 bg-primary/5 border border-primary/20 rounded-2xl space-y-1 shadow-sm">
+                  <span className="text-[9px] font-black uppercase text-primary tracking-widest">Originated Request</span>
+                  <p className="text-[14px] font-black text-foreground">
+                    {order.request?.requestCode || (order.request ? formatRequestCode(order.request) : 'Maintenance Request')}
+                  </p>
+                  <p className="text-[12px] text-muted-foreground font-medium">{order.request?.title || order.title}</p>
+                </div>
+              )}
 
               <div className="space-y-3">
                 {[...(order.linkedWorkOrders || []), ...(order.linkedFromOrders || [])].map((link: any) => {
@@ -1180,8 +1631,8 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
             </motion.div>
           )}
 
-          {/* 9. PROVIDER PORTAL TAB */}
-          {activeTab === 'Provider Portal' && (
+          {/* 9. VENDOR TAB */}
+          {(activeTab === 'Vendor' || activeTab === 'Provider Portal') && (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -1189,11 +1640,11 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               className="space-y-4"
             >
               <div className="flex items-center justify-between pb-2 border-b border-white/5">
-                <h3 className="text-[16px] font-black uppercase tracking-tight">Provider Portal</h3>
+                <h3 className="text-[16px] font-black uppercase tracking-tight">Vendor</h3>
                 <div className="relative inline-flex items-center cursor-pointer select-none">
-                  <input 
-                    type="checkbox" 
-                    className="sr-only peer" 
+                  <input
+                    type="checkbox"
+                    className="sr-only peer"
                     checked={order.isShared}
                     onChange={(e) => {
                       if (e.target.checked) share.mutate(order.id);
@@ -1214,7 +1665,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                     <div className="flex-1 px-3 py-2 bg-background border border-border rounded-xl text-[12px] font-bold text-muted-foreground truncate shadow-inner">
                       {window.location.origin}/public/wo/{order.shareToken}
                     </div>
-                    <button 
+                    <button
                       onClick={() => {
                         navigator.clipboard.writeText(`${window.location.origin}/public/wo/${order.shareToken}`);
                         toast.success('Link copied!');
@@ -1228,11 +1679,77 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               )}
 
               <div className="p-6 bg-card border border-border rounded-2xl text-center space-y-2">
-                <h4 className="text-[14px] font-black text-foreground uppercase tracking-tight">Collaborate With Vendors</h4>
+                <h4 className="text-[14px] font-black text-foreground uppercase tracking-tight">Outside Vendor / OEM Collaboration</h4>
                 <p className="text-[12px] text-muted-foreground leading-relaxed">
-                  Assign a vendor to this Work Order to set up a live provider portal link. Vendors can view updates and upload files without needing a system account.
+                  Outside vendor or OEM work: quotation, visit report, invoice. Enable the collaborator portal link above to share with external technicians without requiring system login.
                 </p>
               </div>
+            </motion.div>
+          )}
+
+          {/* 10. WORK PERMIT TAB */}
+          {(activeTab === 'Work Permit' || activeTab === 'Permits') && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="space-y-4"
+            >
+              <div className="pb-2 border-b border-white/5 space-y-1">
+                <h3 className="text-[16px] font-black uppercase tracking-tight">Work Permit (PTW)</h3>
+                <p className="text-[11px] text-muted-foreground font-medium">
+                  Hot work, work at height, electrical isolation / LOTO. Common safety requirement in Indian plants.
+                </p>
+              </div>
+
+              <div className="p-4 bg-card border border-border rounded-2xl space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <ShieldAlert className="w-4 h-4 text-primary" />
+                    <span className="text-[13px] font-black uppercase">LOTO Safety Audit</span>
+                  </div>
+                  <span className={cn(
+                    "px-2.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider",
+                    order.lotoVerified ? "bg-emerald-500/15 text-emerald-500" : "bg-amber-500/15 text-amber-500"
+                  )}>
+                    {order.lotoVerified ? 'Verified' : 'Audit Required'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsLOTOWizardOpen(true)}
+                  className="w-full py-2.5 bg-primary text-primary-foreground text-xs font-black uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm active:scale-95"
+                >
+                  <Lock className="w-3.5 h-3.5" />
+                  {order.lotoVerified ? 'Review LOTO Protocol' : 'Perform LOTO Audit'}
+                </button>
+              </div>
+
+              <div className="p-8 border border-dashed border-border rounded-2xl text-center space-y-2">
+                <p className="text-[13px] font-bold text-foreground">No Permits Linked</p>
+                <p className="text-[11px] text-muted-foreground max-w-xs mx-auto">
+                  If this mission requires a Permit to Work (PTW), you must request it before starting work.
+                </p>
+              </div>
+            </motion.div>
+          )}
+
+          {/* 11. ROOT CAUSE TAB */}
+          {activeTab === 'Root Cause' && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="pb-6"
+            >
+              <RootCauseAnalysisWorkspace
+                order={order}
+                canEdit={order.status !== 'COMPLETED' && order.status !== 'CLOSED'}
+                onUpdate={() => {
+                  queryClient.invalidateQueries({ queryKey: ['workOrder', id] });
+                  queryClient.invalidateQueries({ queryKey: ['workOrders'] });
+                }}
+              />
             </motion.div>
           )}
         </AnimatePresence>
@@ -1243,7 +1760,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
         {showCompleteForm && (
           <div className="fixed inset-0 z-[100] flex items-end justify-center">
             {/* Backdrop */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -1252,7 +1769,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
             />
 
             {/* Modal Body */}
-            <motion.div 
+            <motion.div
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
@@ -1264,7 +1781,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                   <FileSignature className="w-5 h-5 text-emerald-500" />
                   Sign-Off Mission
                 </h3>
-                <button 
+                <button
                   onClick={() => setShowCompleteForm(false)}
                   className="px-3 py-1 bg-muted text-muted-foreground rounded-lg text-[10px] font-bold uppercase tracking-wider"
                 >
@@ -1282,37 +1799,39 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                 />
               </div>
 
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Draw Hand Signature</label>
-                  {hasSignature && (
-                    <button
-                      onClick={clearSignature}
-                      className="text-[10px] font-black text-rose-500 hover:text-rose-600 uppercase tracking-widest flex items-center gap-1"
-                    >
-                      <RotateCcw className="w-3 h-3" /> Clear
-                    </button>
-                  )}
-                </div>
+              {order.signatureRequired && (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Draw Hand Signature</label>
+                    {hasSignature && (
+                      <button
+                        onClick={clearSignature}
+                        className="text-[10px] font-black text-rose-500 hover:text-rose-600 uppercase tracking-widest flex items-center gap-1"
+                      >
+                        <RotateCcw className="w-3 h-3" /> Clear
+                      </button>
+                    )}
+                  </div>
 
-                {/* Touch Signature Canvas */}
-                <div className="border border-dashed border-border rounded-2xl overflow-hidden bg-muted h-[150px] relative">
-                  <canvas
-                    ref={canvasRef}
-                    width={350}
-                    height={150}
-                    onTouchStart={startDrawing}
-                    onTouchMove={draw}
-                    onTouchEnd={stopDrawing}
-                    className="w-full h-full cursor-crosshair touch-none"
-                  />
-                  {!hasSignature && (
-                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none text-muted-foreground/45 text-[11px] font-bold uppercase tracking-widest">
-                      Sign with finger here
-                    </div>
-                  )}
+                  {/* Touch Signature Canvas */}
+                  <div className="border border-dashed border-border rounded-2xl overflow-hidden bg-muted h-[150px] relative">
+                    <canvas
+                      ref={canvasRef}
+                      width={350}
+                      height={150}
+                      onTouchStart={startDrawing}
+                      onTouchMove={draw}
+                      onTouchEnd={stopDrawing}
+                      className="w-full h-full cursor-crosshair touch-none"
+                    />
+                    {!hasSignature && (
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none text-muted-foreground/45 text-[11px] font-bold uppercase tracking-widest">
+                        Sign with finger here
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
 
               <button
                 onClick={handleCompleteWorkOrder}
@@ -1350,23 +1869,23 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
         }}
       />
 
-      <AddTimeModal 
-        isOpen={isAddTimeModalOpen} 
-        onClose={() => setIsAddTimeModalOpen(false)} 
+      <AddTimeModal
+        isOpen={isAddTimeModalOpen}
+        onClose={() => setIsAddTimeModalOpen(false)}
         workOrderId={order.id}
         defaultWorkerId={order.assignedToId}
       />
 
-      <AddCostModal 
-        isOpen={isAddCostModalOpen} 
-        onClose={() => setIsAddCostModalOpen(false)} 
+      <AddCostModal
+        isOpen={isAddCostModalOpen}
+        onClose={() => setIsAddCostModalOpen(false)}
         workOrderId={order.id}
         defaultUserId={order.assignedToId}
       />
 
-      <AddPartModal 
-        isOpen={isAddPartModalOpen} 
-        onClose={() => setIsAddPartModalOpen(false)} 
+      <AddPartModal
+        isOpen={isAddPartModalOpen}
+        onClose={() => setIsAddPartModalOpen(false)}
         workOrderId={order.id}
         onPartsAdded={() => setActiveTab('ACTIONS')}
       />
@@ -1377,7 +1896,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
         workOrder={order}
       />
 
-      <LinkWorkOrderModal 
+      <LinkWorkOrderModal
         isOpen={isLinkModalOpen}
         onClose={() => setIsLinkModalOpen(false)}
         currentWorkOrder={order}
@@ -1387,6 +1906,25 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
         isOpen={isAddSavedFileModalOpen}
         onClose={() => setIsAddSavedFileModalOpen(false)}
         workOrderId={order.id}
+      />
+
+      <LOTOWizard
+        isOpen={isLOTOWizardOpen}
+        onClose={() => setIsLOTOWizardOpen(false)}
+        onComplete={handleLOTOComplete}
+        workOrderTitle={order.title}
+        isAlreadyVerified={Boolean(order.lotoVerified)}
+        initialData={order.lotoAudit}
+      />
+
+      <RescheduleJobCardModal
+        isOpen={isRescheduleModalOpen}
+        onClose={() => setIsRescheduleModalOpen(false)}
+        workOrder={order}
+        onSuccess={() => {
+          queryClient.invalidateQueries({ queryKey: ['workOrder', id] });
+          queryClient.invalidateQueries({ queryKey: ['workOrders'] });
+        }}
       />
     </div>
   );

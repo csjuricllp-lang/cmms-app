@@ -5,6 +5,11 @@ import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 
+const dbUrl = process.env.DATABASE_URL || '';
+if (!dbUrl || dbUrl.includes('supabase.co') || dbUrl.includes('pooler.supabase.com')) {
+  throw new Error('Refusing to run e2e tests against a Supabase or unknown database. Point DATABASE_URL at a local or dedicated test database.');
+}
+
 describe('Workflow: PM Work Order Location Sync (e2e)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;

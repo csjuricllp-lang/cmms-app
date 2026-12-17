@@ -1,7 +1,9 @@
-import { HelpCircle, Palette, Monitor, ChevronRight, PanelLeft, Menu } from 'lucide-react';
+import { seesOnlyOwnRequests } from '../../constants/roles';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { HelpCircle, Palette, Monitor, ChevronRight, PanelLeft, Menu, Check } from 'lucide-react';
 import { useLocation, NavLink } from 'react-router-dom';
 import { useThemeStore } from '../../store/useThemeStore';
-import { THEME_OPTIONS, ACCENT_COLORS } from '../../constants/theme';
+import { THEME_OPTIONS, ACCENT_COLORS, DEFAULT_ACCENT, DEFAULT_THEME, type Theme } from '../../constants/theme';
 import { NotificationsPopover } from '../NotificationsPopover';
 import { GlobalSearchModal } from '../GlobalSearchModal';
 import { cn } from '../../lib/utils';
@@ -13,7 +15,7 @@ const ROUTE_LABELS: Record<string, string> = {
     '/work-orders':   'Work Orders',
     '/pm':            'Preventive Maintenance',
     '/scheduler':     'Scheduler',
-    '/requests':      'Requests',
+    '/requests':      'Request Board',
     '/shared':        'Shared Orders',
     '/locations':     'Locations',
     '/assets':        'Assets',
@@ -33,13 +35,16 @@ const ROUTE_LABELS: Record<string, string> = {
 };
 
 // Build breadcrumb segments from a pathname
-function buildBreadcrumbs(pathname: string): { label: string; path: string }[] {
+function buildBreadcrumbs(pathname: string, isRequester: boolean = false): { label: string; path: string }[] {
     if (pathname === '/') return [{ label: 'Dashboard', path: '/' }];
 
     const crumbs: { label: string; path: string }[] = [{ label: 'Dashboard', path: '/' }];
 
     // Try exact match first
-    const exactLabel = ROUTE_LABELS[pathname];
+    let exactLabel = ROUTE_LABELS[pathname];
+    if (pathname === '/requests' && isRequester) {
+        exactLabel = 'My Requests';
+    }
     if (exactLabel) {
         crumbs.push({ label: exactLabel, path: pathname });
         return crumbs;
@@ -79,13 +84,147 @@ function buildBreadcrumbs(pathname: string): { label: string; path: string }[] {
     return crumbs;
 }
 
+/** Closes a header popover when the user clicks or taps outside it. */
+function useOutsideClose(open: boolean, close: () => void) {
+    const ref = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        const handler = (e: MouseEvent | TouchEvent) => {
+            if (ref.current && !ref.current.contains(e.target as Node)) close();
+        };
+        if (open) {
+            document.addEventListener('mousedown', handler);
+            document.addEventListener('touchstart', handler);
+        }
+        return () => {
+            document.removeEventListener('mousedown', handler);
+            document.removeEventListener('touchstart', handler);
+        };
+    }, [open, close]);
+    return ref;
+}
+
+const popoverClass = 'absolute top-full right-0 mt-2 bg-card border border-border rounded-xl shadow-lg z-[110] animate-in fade-in zoom-in-95 duration-150';
+const triggerClass = (open: boolean) =>
+    cn('w-9 h-9 flex items-center justify-center rounded-xl transition-all', open ? 'bg-primary/10 text-primary' : 'hover:bg-primary/10 text-primary/70 hover:text-primary');
+
+function ThemeSelector({ theme, setTheme, accentColor, setAccentColor }: {
+    theme: Theme; setTheme: (id: Theme) => void; accentColor: string; setAccentColor: (value: string) => void;
+}) {
+    const [open, setOpen] = useState(false);
+    const ref = useOutsideClose(open, useCallback(() => setOpen(false), []));
+    const isDefault = theme === DEFAULT_THEME && accentColor === DEFAULT_ACCENT;
+
+    return (
+        <div ref={ref} className="relative">
+            <button onClick={() => setOpen(!open)} className={triggerClass(open)} title="Workspace mood" aria-expanded={open}>
+                <Monitor className="w-4.5 h-4.5" />
+            </button>
+            {open && (
+                <div className={cn(popoverClass, 'w-72 p-2 max-h-[calc(100vh-5rem)] overflow-y-auto')}>
+                    <p className="px-2 pt-1 pb-2 text-[12px] font-semibold text-foreground">Workspace mood</p>
+                    {(['light', 'dark'] as const).map((mode) => (
+                        <div key={mode} className="mb-1">
+                            <p className="px-2 pt-1 pb-1 text-[11px] font-medium text-muted-foreground">{mode === 'light' ? 'Light' : 'Dark'}</p>
+                            {THEME_OPTIONS.filter(t => t.mode === mode).map((opt) => {
+                                const active = theme === opt.id;
+                                return (
+                                    <button
+                                        key={opt.id}
+                                        onClick={() => { setTheme(opt.id); setOpen(false); }}
+                                        aria-pressed={active}
+                                        className={cn('w-full flex items-center gap-3 px-2 py-1.5 rounded-lg text-left transition-colors', active ? 'bg-primary/10' : 'hover:bg-muted')}
+                                    >
+                                        {/* Preview: page background, a card and the current accent */}
+                                        <span
+                                            className="relative w-10 h-7 rounded-md shrink-0 overflow-hidden"
+                                            style={{ backgroundColor: opt.preview.background, border: `1px solid ${opt.preview.border}` }}
+                                        >
+                                            <span
+                                                className="absolute left-1.5 top-1.5 right-1.5 bottom-0 rounded-t-[3px]"
+                                                style={{ backgroundColor: opt.preview.card, border: `1px solid ${opt.preview.border}`, borderBottom: 'none' }}
+                                            />
+                                            <span className="absolute left-2.5 top-2.5 w-3 h-1 rounded-full" style={{ backgroundColor: `hsl(${accentColor})` }} />
+                                        </span>
+                                        <span className="min-w-0 flex-1">
+                                            <span className={cn('block text-[13px] font-medium', active ? 'text-primary' : 'text-foreground')}>{opt.name}</span>
+                                            <span className="block text-[11px] text-muted-foreground truncate">{opt.description}</span>
+                                        </span>
+                                        {active && <Check className="w-4 h-4 text-primary shrink-0" />}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    ))}
+                    <div className="border-t border-border mt-1 pt-1.5 px-2 pb-0.5 flex items-center justify-between">
+                        <span className="text-[11px] text-muted-foreground">Default: Porcelain + Cobalt</span>
+                        <button
+                            onClick={() => { setTheme(DEFAULT_THEME); setAccentColor(DEFAULT_ACCENT); setOpen(false); }}
+                            disabled={isDefault}
+                            className="text-[12px] font-medium text-primary hover:underline disabled:text-muted-foreground disabled:no-underline disabled:cursor-default"
+                        >
+                            Reset to default
+                        </button>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+function ColorSelector({ accentColor, setAccentColor }: { accentColor: string, setAccentColor: (value: string) => void }) {
+    const [open, setOpen] = useState(false);
+    const ref = useOutsideClose(open, useCallback(() => setOpen(false), []));
+    const current = ACCENT_COLORS.find(c => c.value === accentColor);
+
+    return (
+        <div ref={ref} className="relative">
+            <button onClick={() => setOpen(!open)} className={triggerClass(open)} title="Accent colour" aria-expanded={open}>
+                <Palette className="w-4.5 h-4.5" />
+            </button>
+            {open && (
+                <div className={cn(popoverClass, 'w-64 p-3')}>
+                    <p className="text-[12px] font-semibold text-foreground mb-3">Accent colour</p>
+                    <div className="grid grid-cols-5 gap-2.5 justify-items-center">
+                        {ACCENT_COLORS.map((color) => {
+                            const active = accentColor === color.value;
+                            return (
+                                <button
+                                    key={color.value}
+                                    onClick={() => setAccentColor(color.value)}
+                                    aria-pressed={active}
+                                    aria-label={color.name}
+                                    title={color.name}
+                                    className={cn(
+                                        'w-8 h-8 rounded-full flex items-center justify-center transition-transform hover:scale-110 ring-offset-2 ring-offset-card',
+                                        active && 'ring-2'
+                                    )}
+                                    style={{ backgroundColor: `hsl(${color.value})`, ['--tw-ring-color' as string]: `hsl(${color.value})` }}
+                                >
+                                    {active && <Check className="w-4 h-4 text-white" strokeWidth={3} />}
+                                </button>
+                            );
+                        })}
+                    </div>
+                    <p className="mt-3 pt-2 border-t border-border text-[12px] text-muted-foreground">
+                        <span className="font-medium text-foreground">{current?.name ?? 'Custom'}</span>
+                        {accentColor === DEFAULT_ACCENT && ' · default'}
+                    </p>
+                </div>
+            )}
+        </div>
+    );
+}
+
 export const Header = () => {
     const { theme, setTheme, setAccentColor, accentColor, toggleSidebar } = useThemeStore();
     const location = useLocation();
-    const crumbs = buildBreadcrumbs(location.pathname);
+    const userStr = typeof window !== 'undefined' ? localStorage.getItem('user') : null;
+    const user = userStr && userStr !== 'undefined' ? JSON.parse(userStr) : null;
+    const isRequester = seesOnlyOwnRequests(user?.roleName || user?.role || user?.organizations?.[0]?.role);
+    const crumbs = buildBreadcrumbs(location.pathname, isRequester);
 
     return (
-        <header className="h-14 border-b border-primary/20 bg-transparent sticky top-0 z-[100] flex items-center justify-between px-4 gap-4 shrink-0" style={{ boxShadow: 'inset 0 -2px 0 0 hsl(var(--primary-raw) / 0.12)' }}>
+        <header className="@container h-14 border-b border-border bg-card sticky top-0 z-[100] flex items-center justify-between px-3 @3xl:px-4 gap-2 @3xl:gap-4 shrink-0">
             {/* Left: toggle + breadcrumbs */}
             <div className="flex items-center gap-2 flex-1 min-w-0">
                 {/* Sidebar toggle */}
@@ -104,20 +243,20 @@ export const Header = () => {
                         const isLast = idx === crumbs.length - 1;
                         // On mobile: only show the last (current) crumb
                         return (
-                            <div key={crumb.path} className={cn("flex items-center space-x-2", !isLast && "hidden md:flex", isLast && "min-w-0")}>
+                            <div key={crumb.path} className={cn("flex items-center space-x-2", !isLast && "hidden @3xl:flex", isLast && "min-w-0")}>
                                 {idx > 0 && (
-                                    <ChevronRight className="w-3.5 h-3.5 text-primary/30 shrink-0 mx-0.5" />
+                                    <ChevronRight className="hidden @3xl:block w-3.5 h-3.5 text-muted-foreground/60 shrink-0 mx-0.5" />
                                 )}
                                 {isLast ? (
                                     // Current page — bold, colored with primary
-                                    <span className="text-[13px] font-bold text-primary truncate max-w-[160px] md:max-w-[200px]">
+                                    <span className="text-[13px] font-semibold text-primary truncate block max-w-[200px]">
                                         {crumb.label}
                                     </span>
                                 ) : (
                                     // Ancestor — link, muted
                                     <NavLink
                                         to={crumb.path}
-                                        className="text-[13px] font-medium text-primary/50 hover:text-primary transition-colors shrink-0"
+                                        className="text-[13px] font-medium text-muted-foreground hover:text-primary transition-colors shrink-0"
                                     >
                                         {crumb.label}
                                     </NavLink>
@@ -129,8 +268,8 @@ export const Header = () => {
             </div>
 
             {/* Centre: Global search — opens ⌘K command palette */}
-            <div className="flex items-center gap-2 md:gap-4">
-                <div>
+            <div className="flex items-center justify-end gap-2 @3xl:gap-3 min-w-0 @3xl:flex-1">
+                <div className="shrink-0">
                     <SyncIndicator />
                 </div>
                 <GlobalSearchModal />
@@ -138,67 +277,12 @@ export const Header = () => {
 
             {/* Right: actions */}
             <div className="flex items-center gap-1 md:gap-2 shrink-0">
-                {/* Theme Mood Selector */}
-                <div className="relative group/mood">
-                    <button
-                        className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-primary/10 text-primary/70 hover:text-primary transition-all"
-                        title="Workspace mood"
-                    >
-                        <Monitor className="w-4.5 h-4.5" />
-                    </button>
-                    <div className="absolute top-11 right-0 w-60 bg-background/95 border border-border backdrop-blur-2xl rounded-2xl p-3 opacity-0 invisible group-hover/mood:opacity-100 group-hover/mood:visible transition-all duration-200 translate-y-2 group-hover/mood:translate-y-0 shadow-[0_20px_50px_rgba(0,0,0,0.15)] overflow-hidden z-[110]">
-                        <p className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest mb-2 px-1">Workspace Mood</p>
-                        <div className="grid grid-cols-1 gap-0.5 max-h-[280px] overflow-y-auto pr-0.5">
-                            {THEME_OPTIONS.map((opt) => (
-                                <button
-                                    key={opt.id}
-                                    onClick={() => setTheme(opt.id)}
-                                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl transition-all ${
-                                        theme === opt.id
-                                            ? 'bg-primary text-white shadow-lg shadow-primary/25'
-                                            : 'hover:bg-foreground/5 text-foreground/70 hover:text-foreground'
-                                    }`}
-                                >
-                                    <div className="flex items-center gap-2.5">
-                                        <div className="w-3.5 h-3.5 rounded-full border border-border shrink-0" style={{ backgroundColor: opt.color }} />
-                                        <span className="text-[11px] font-bold whitespace-nowrap">{opt.name}</span>
-                                    </div>
-                                    {theme === opt.id && <div className="w-1.5 h-1.5 rounded-full bg-card animate-pulse" />}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
+                {/* Theme and accent pickers: hidden when the bar is phone-narrow, so the page name has room */}
+                <div className="hidden @md:flex items-center gap-1 md:gap-2">
+                    <ThemeSelector theme={theme} setTheme={setTheme} accentColor={accentColor} setAccentColor={setAccentColor} />
+                    <ColorSelector accentColor={accentColor} setAccentColor={setAccentColor} />
+                    <div className="h-7 w-[1px] bg-border mx-1" />
                 </div>
-
-                {/* Accent Color Picker */}
-                <div className="relative group/palette">
-                    <button
-                        className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-primary/10 text-primary/70 hover:text-primary transition-all"
-                        title="Accent color"
-                    >
-                        <Palette className="w-4.5 h-4.5" />
-                    </button>
-                    <div className="absolute top-11 right-0 w-60 bg-background/98 border border-border backdrop-blur-2xl rounded-2xl p-4 opacity-0 invisible group-hover/palette:opacity-100 group-hover/palette:visible transition-all duration-200 translate-y-2 group-hover/palette:translate-y-0 shadow-[0_20px_50px_rgba(0,0,0,0.15)] z-[110]">
-                        <p className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest mb-3">Branding Accent</p>
-                        <div className="grid grid-cols-5 gap-2.5">
-                            {ACCENT_COLORS.map((color) => (
-                                <button
-                                    key={color.name}
-                                    onClick={() => setAccentColor(color.value)}
-                                    className={`w-8 h-8 rounded-full transition-all hover:scale-110 border-2 ${
-                                        accentColor === color.value
-                                            ? 'border-primary ring-4 ring-primary/40 scale-105'
-                                            : 'border-border'
-                                    }`}
-                                    style={{ backgroundColor: `hsl(${color.value})` }}
-                                    title={color.name}
-                                />
-                            ))}
-                        </div>
-                    </div>
-                </div>
-
-                <div className="h-7 w-[1px] bg-primary/20 mx-1" />
 
                 <button
                     className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-primary/10 text-primary/70 hover:text-primary transition-all"

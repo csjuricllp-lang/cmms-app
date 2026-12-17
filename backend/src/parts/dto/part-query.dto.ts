@@ -37,6 +37,14 @@ export class PartQueryDto {
 
   @IsOptional()
   @IsString()
+  tags?: string;
+
+  @IsOptional()
+  @IsString()
+  excludeIncoming?: string;
+
+  @IsOptional()
+  @IsString()
   sortBy?: string;
 
   @IsOptional()

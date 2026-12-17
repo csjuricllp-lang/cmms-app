@@ -3,6 +3,9 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { PrismaService } from '../prisma/prisma.service';
 import { FilesService } from '../files/files.service';
 import { subDays } from 'date-fns';
+import { CronHealthService } from '../super-admin/services/cron-health.service';
+
+const JOB_KEY = 'audit-archiver';
 
 @Injectable()
 export class AuditArchiverService {
@@ -11,7 +14,14 @@ export class AuditArchiverService {
   constructor(
     private prisma: PrismaService,
     private filesService: FilesService,
-  ) {}
+    private cronHealth: CronHealthService,
+  ) {
+    this.cronHealth.register(
+      JOB_KEY,
+      'Audit Log Archiver',
+      'Weekly (Sunday midnight)',
+    );
+  }
 
   /**
    * Weekly Cron: Archive logs older than 365 days.
@@ -19,12 +29,15 @@ export class AuditArchiverService {
    */
   @Cron(CronExpression.EVERY_WEEK)
   async archiveOldLogs() {
+    this.cronHealth.markRunning(JOB_KEY);
     const retentionDays = 365;
     const thresholdDate = subDays(new Date(), retentionDays);
-    
-    this.logger.log(`Starting Audit Log archival for records older than ${retentionDays} days (before ${thresholdDate.toISOString()})...`);
 
-    // 1. Identify organizations to process (to create separate archives per org if needed, 
+    this.logger.log(
+      `Starting Audit Log archival for records older than ${retentionDays} days (before ${thresholdDate.toISOString()})...`,
+    );
+
+    // 1. Identify organizations to process (to create separate archives per org if needed,
     // but for simplicity we'll do global batching)
     const totalCount = await this.prisma.auditLog.count({
       where: { createdAt: { lt: thresholdDate } },
@@ -60,25 +73,31 @@ export class AuditArchiverService {
           buffer,
           filename,
           'application/json',
-          'audit-archives'
+          'audit-archives',
         );
 
         this.logger.log(`Archived ${logs.length} logs to ${uploadResult.path}`);
 
         // 3. Delete from Database
-        const ids = logs.map(l => l.id);
+        const ids = logs.map((l) => l.id);
         await this.prisma.auditLog.deleteMany({
           where: { id: { in: ids } },
         });
 
         processed += logs.length;
-        this.logger.log(`Progress: ${processed}/${totalCount} logs cleaned from DB.`);
+        this.logger.log(
+          `Progress: ${processed}/${totalCount} logs cleaned from DB.`,
+        );
       } catch (error) {
-        this.logger.error(`Archival failed for batch starting at ${processed}: ${error.message}`);
-        break; // Stop on failure to prevent data loss or infinite loops
+        this.logger.error(
+          `Archival failed for batch starting at ${processed}: ${error.message}`,
+        );
+        this.cronHealth.markFailed(JOB_KEY, error.message);
+        break;
       }
     }
 
     this.logger.log('Audit Log archival task completed.');
+    this.cronHealth.markSuccess(JOB_KEY);
   }
 }

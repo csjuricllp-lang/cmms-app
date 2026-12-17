@@ -28,12 +28,13 @@ export const CreateVendorModal = ({ isOpen, onClose }: CreateVendorModalProps) =
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['vendors'] });
-            toast.success('Supplier authorized successfully!');
+            toast.success('Supplier added');
             onClose();
             setFormData({ name: '', email: '', phone: '', address: '', website: '', isPreferred: false });
         },
-        onError: () => {
-            toast.error('Identity verification failed. Please try again.');
+        onError: (error: any) => {
+            const msg = error?.response?.data?.message;
+            toast.error((Array.isArray(msg) ? msg[0] : msg) || 'Failed to add supplier');
         }
     });
 

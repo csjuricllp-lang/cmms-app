@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { DEFAULT_ACCENT, DEFAULT_THEME, isAccent, isTheme, type Theme } from '../constants/theme';
 
-export type Theme = 'light' | 'dark' | 'midnight' | 'emerald' | 'slate' | 'amethyst' | 'sand' | 'ruby' | 'light-blue' | 'light-mint' | 'light-peach';
+export type { Theme };
 
 interface ThemeState {
     theme: Theme;
@@ -12,10 +13,6 @@ interface ThemeState {
     setAccentColor: (color: string) => void;
     toggleSidebar: () => void;
 }
-
-// Default: Peach Dawn (Warm Beige) theme + Crimson Red accent
-const DEFAULT_THEME: Theme = 'light-peach';
-const DEFAULT_ACCENT = '346.8 77.2% 49.8%'; // Crimson Rose (the signature red)
 
 export const useThemeStore = create<ThemeState>()(
     persist(
@@ -40,6 +37,10 @@ export const useThemeStore = create<ThemeState>()(
             name: 'elite-theme-storage',
             onRehydrateStorage: () => (state) => {
                 if (state) {
+                    // A theme or accent saved before the palette was rebuilt falls back to
+                    // the default Porcelain + Cobalt Royal Blue.
+                    if (!isTheme(state.theme)) state.theme = DEFAULT_THEME;
+                    if (!isAccent(state.accentColor)) state.accentColor = DEFAULT_ACCENT;
                     document.documentElement.setAttribute('data-theme', state.theme);
                     document.documentElement.style.setProperty('--primary-raw', state.accentColor);
                 }

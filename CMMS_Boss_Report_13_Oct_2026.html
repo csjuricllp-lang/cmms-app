@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CMMS Boss Implementation Report - 13-Oct-2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-hover: #1e40af;
+      --success: #059669;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 32px 24px;
+    }
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    header {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 32px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .header-left h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    .header-left p {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-left: 8px;
+    }
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      border: none;
+    }
+    .btn-primary {
+      background: #0284c7;
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-success {
+      background: #059669;
+      color: #ffffff;
+    }
+    .btn-success:hover { background: #047857; }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    .search-bar {
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .search-input {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    .table-container {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13.5px;
+    }
+    thead {
+      background: #1e3a8a;
+      color: #ffffff;
+    }
+    th {
+      padding: 14px 16px;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      border-bottom: 1px solid #172554;
+    }
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tbody tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+    tbody tr:hover {
+      background-color: #f1f5f9;
+    }
+    .col-id {
+      font-weight: 700;
+      color: #1e3a8a;
+      width: 60px;
+    }
+    .col-date {
+      white-space: nowrap;
+      color: #64748b;
+      font-weight: 500;
+      width: 100px;
+    }
+    .col-cat {
+      white-space: nowrap;
+      font-weight: 600;
+      width: 160px;
+    }
+    .col-area {
+      white-space: nowrap;
+      font-weight: 600;
+      color: #334155;
+      width: 180px;
+    }
+    .col-item {
+      font-weight: 600;
+      color: #0f172a;
+      width: 280px;
+    }
+    .col-desc {
+      color: #334155;
+      line-height: 1.5;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .tag-sec { background: #fee2e2; color: #991b1b; }
+    .tag-feat { background: #dcfce7; color: #166534; }
+    .tag-bug { background: #fef3c7; color: #92400e; }
+    .tag-ui { background: #e0e7ff; color: #3730a3; }
+    .tag-test { background: #f3e8ff; color: #6b21a8; }
+    .tag-rev { background: #e2e8f0; color: #334155; }
+
+    @media print {
+      body { padding: 0; background: #fff; }
+      header, .search-bar, .actions { display: none; }
+      .table-container { border: none; box-shadow: none; }
+      table { font-size: 11px; }
+      th, td { padding: 6px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-left">
+        <h1>CMMS Daily Implementation Report</h1>
+        <p>Date: <strong>13-Oct-2026</strong> &bull; Total Items: <span class="badge">51 Implementations & Fixes</span> &bull; Status: <strong>Verified</strong></p>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="downloadCSV()">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/></svg>
+          Download CSV
+        </button>
+        <button class="btn btn-success" onclick="downloadExcel()">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/></svg>
+          Download Excel (.xlsx)
+        </button>
+        <button class="btn btn-secondary" onclick="window.print()">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M2.5 8a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1z"/><path d="M5 1a2 2 0 0 0-2 2v2H2a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1v1a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-1h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1V3a2 2 0 0 0-2-2H5zm1 2a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2H6V3zm7 8v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2h10zm1-3.5a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1z"/></svg>
+          Print / PDF
+        </button>
+      </div>
+    </header>
+
+    <div class="search-bar">
+      <input type="text" id="searchInput" class="search-input" placeholder="Search implementations, modules, security categories, bug fixes..." onkeyup="filterTable()">
+    </div>
+
+    <div class="table-container">
+      <table id="reportTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Date</th>
+            <th>Category</th>
+            <th>Area / Module</th>
+            <th>Implementation Item</th>
+            <th>Description / Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+              <td class="col-id">457</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-sec">Security & LBAC</span></td>
+              <td class="col-area">Users / Access Control</td>
+              <td class="col-item">Cross-Tenant Location Assignment Vulnerability Remediation</td>
+              <td class="col-desc">Patched updateLocationAccess() in users.service.ts to validate every requested locationId against the authenticated caller's organizationId. Completely eliminated cross-tenant privilege escalation where a tenant admin could assign foreign sites to users.</td>
+            </tr>
+<tr>
+              <td class="col-id">458</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-rev">Validation & DTO</span></td>
+              <td class="col-area">Users Module</td>
+              <td class="col-item">UpdateLocationAccessDto Input Validation Hardening</td>
+              <td class="col-desc">Created update-location-access.dto.ts enforcing @IsArray(), @IsUUID(4, { each: true }), and array length boundaries on assigned locations to reject malformed payloads, injection vectors, and prototype pollution.</td>
+            </tr>
+<tr>
+              <td class="col-id">459</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-sec">Security Testing</span></td>
+              <td class="col-area">Users Module</td>
+              <td class="col-item">Cross-Tenant Location Assignment Regression Test Suite</td>
+              <td class="col-desc">Engineered automated regression tests in users.service.spec.ts verifying that assigning locations belonging to foreign organizations triggers an explicit 404/403 rejection and halts database mutation.</td>
+            </tr>
+<tr>
+              <td class="col-id">460</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-rev">Data Architecture</span></td>
+              <td class="col-area">Auth & Tenancy</td>
+              <td class="col-item">Global User Identity vs Organization Membership Separation</td>
+              <td class="col-desc">Decoupled global User records from tenant-scoped UserOrganization records. Deactivating or removing a user from one organization now preserves their identity, credentials, and access to other independent tenant workspaces.</td>
+            </tr>
+<tr>
+              <td class="col-id">461</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-rev">Data Integrity</span></td>
+              <td class="col-area">Prisma / Tenancy</td>
+              <td class="col-item">UserOrganization Soft-Delete Filtering Schema & Extension</td>
+              <td class="col-desc">Updated prisma-extension.ts and schema.prisma to inject compound filtering where: { deletedAt: null } on all UserOrganization queries, preventing soft-deleted memberships from appearing in active user counts or tenant lists.</td>
+            </tr>
+<tr>
+              <td class="col-id">462</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-bug">Bug Fix</span></td>
+              <td class="col-area">Users Module</td>
+              <td class="col-item">Soft-Deleted Membership Rejoining & Reactivation Flow</td>
+              <td class="col-desc">Hardened users.service.ts to detect pre-existing soft-deleted UserOrganization records on re-invite, restoring the deletedAt: null state instead of failing with PostgreSQL unique constraint collisions.</td>
+            </tr>
+<tr>
+              <td class="col-id">463</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-sec">Security & Lifecycle</span></td>
+              <td class="col-area">Invitations Module</td>
+              <td class="col-item">48-Hour Invitation Expiration Lifespan Enforcement</td>
+              <td class="col-desc">Implemented strict 48-hour expiration calculation (expiresAt = now + 48h) in invitations.service.ts. Outdated invitation tokens are rejected on acceptance with a clear expired notification.</td>
+            </tr>
+<tr>
+              <td class="col-id">464</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-sec">Security & Guardrails</span></td>
+              <td class="col-area">Invitations Module</td>
+              <td class="col-item">Cryptographic Token Rotation on Invitation Resend</td>
+              <td class="col-desc">Engineered resendInvitation() in invitations.service.ts to atomically generate a new cryptographically secure token, update expiresAt, and invalidate previously issued invitation links.</td>
+            </tr>
+<tr>
+              <td class="col-id">465</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-sec">Security & Auth</span></td>
+              <td class="col-area">Invitations Module</td>
+              <td class="col-item">Server-Side Invitation Acceptance Verification</td>
+              <td class="col-desc">Hardened acceptInvitation() in invitations.service.ts to validate token validity, expiration timestamps, organization membership existence, and tenant boundaries in a single database transaction.</td>
+            </tr>
+<tr>
+              <td class="col-id">466</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-sec">Security & Anti-Replay</span></td>
+              <td class="col-area">Invitations Module</td>
+              <td class="col-item">Anti-Replay Attack Protection on Invitation Tokens</td>
+              <td class="col-desc">Enforced one-time token consumption in invitations.service.ts. Tokens transition to ACCEPTED or REVOKED status immediately upon receipt, blocking replay attacks and duplicate user creation.</td>
+            </tr>
+<tr>
+              <td class="col-id">467</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-rev">API Implementation</span></td>
+              <td class="col-area">Invitations Module</td>
+              <td class="col-item">Manual Resend Invitation Endpoint & Rate-Limiting</td>
+              <td class="col-desc">Added @Post(':id/resend') endpoint in invitations.controller.ts with granular admin permissions, tenancy verification, and debounce checks to prevent email notification spam.</td>
+            </tr>
+<tr>
+              <td class="col-id">468</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-rev">API Implementation</span></td>
+              <td class="col-area">Invitations Module</td>
+              <td class="col-item">Invitation Revocation & Cancellation Endpoint</td>
+              <td class="col-desc">Added @Delete(':id') endpoint in invitations.controller.ts and revokeInvitation() in invitations.service.ts, allowing admins to immediately revoke pending invites and deny access.</td>
+            </tr>
+<tr>
+              <td class="col-id">469</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-test">Automated Testing</span></td>
+              <td class="col-area">Invitations Module</td>
+              <td class="col-item">Comprehensive Invitation Lifecycle Test Suite</td>
+              <td class="col-desc">Engineered full test suite in invitations.service.spec.ts covering 48-hour expiration, token rotation, tenant isolation, resend rate-limiting, revocation, and replay attack prevention.</td>
+            </tr>
+<tr>
+              <td class="col-id">470</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-rev">Concurrency & Billing</span></td>
+              <td class="col-area">Subscription & Tenancy</td>
+              <td class="col-item">Concurrency-Safe Seat Quota Database Enforcement</td>
+              <td class="col-desc">Implemented transactional seat-limit locking in users.service.ts and invitations.service.ts. Utilized database row-level locking during invite acceptance and role transitions to prevent race conditions exceeding licensed seats.</td>
+            </tr>
+<tr>
+              <td class="col-id">471</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-sec">Security & Access</span></td>
+              <td class="col-area">Auth / Session</td>
+              <td class="col-item">Deactivated Account Session & Authentication Invalidation</td>
+              <td class="col-desc">Hardened users.service.ts and JWT guards to immediately reject API requests and invalidate refresh tokens for deactivated users, terminating active sessions instantly.</td>
+            </tr>
+<tr>
+              <td class="col-id">472</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-rev">Audit & Compliance</span></td>
+              <td class="col-area">Users / Work Orders</td>
+              <td class="col-item">Historical Work Order & Audit Log Business Data Preservation</td>
+              <td class="col-desc">Restructured user deactivation and removal to preserve all historical work order logs, preventive maintenance schedules, approvals, and audit records with user attribution intact.</td>
+            </tr>
+<tr>
+              <td class="col-id">473</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-sec">Security & RBAC</span></td>
+              <td class="col-area">Users Module</td>
+              <td class="col-item">Last Active Organization Admin / Owner Protection Guard</td>
+              <td class="col-desc">Implemented protective guard in users.service.ts preventing removal, deactivation, or demotion of the sole remaining active admin/owner in an organization, averting tenant lockout.</td>
+            </tr>
+<tr>
+              <td class="col-id">474</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-sec">Security & RBAC</span></td>
+              <td class="col-area">Users Module</td>
+              <td class="col-item">Unauthorized Privilege Escalation & Role Transition Defense</td>
+              <td class="col-desc">Added strict role elevation checks in users.service.ts preventing users from assigning roles higher than their own or modifying protected system permissions.</td>
+            </tr>
+<tr>
+              <td class="col-id">475</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-test">Automated Testing</span></td>
+              <td class="col-area">Users Module</td>
+              <td class="col-item">User Lifecycle & Concurrency Unit Test Suite</td>
+              <td class="col-desc">Added automated tests in users.service.spec.ts validating seat exhaustion concurrency, last-admin protection, deactivation session revoking, and role modification guards.</td>
+            </tr>
+<tr>
+              <td class="col-id">476</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-ui">UI Enhancement</span></td>
+              <td class="col-area">People Module</td>
+              <td class="col-item">People Page Header Actions 3-Dot Dropdown Integration</td>
+              <td class="col-desc">Implemented 3-dot option dropdown menu adjacent to "Add Person" in People.tsx, featuring "Export Filtered View", "Import Data", and "Manage Invitations" with dropdown state management.</td>
+            </tr>
+<tr>
+              <td class="col-id">477</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-feat">Feature Implementation</span></td>
+              <td class="col-area">People Module</td>
+              <td class="col-item">Export Filtered View with Juric Branding & Excel Generation</td>
+              <td class="col-desc">Engineered client-side XLSX export in People.tsx respecting active search/role filters, auto-sizing columns, and exporting with "juric-people-export" naming conventions.</td>
+            </tr>
+<tr>
+              <td class="col-id">478</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-ui">UI Enhancement</span></td>
+              <td class="col-area">People Module</td>
+              <td class="col-item">User Status Filtering Tabs (All, Active, Pending, Deactivated)</td>
+              <td class="col-desc">Added multi-state filter tabs in People.tsx allowing administrators to filter between active team members, pending 48-hour invitations, and deactivated accounts.</td>
+            </tr>
+<tr>
+              <td class="col-id">479</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-ui">UI Enhancement</span></td>
+              <td class="col-area">People Module</td>
+              <td class="col-item">UserInspector Enhanced Action Bar & Invite Utilities</td>
+              <td class="col-desc">Upgraded UserInspector.tsx with "Resend Invite" button, one-click "Copy Invite Link" with clipboard API and toast notifications, and safe deactivation confirmation dialogs.</td>
+            </tr>
+<tr>
+              <td class="col-id">480</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-ui">UI Enhancement</span></td>
+              <td class="col-area">People Module</td>
+              <td class="col-item">EditUserModal Form Architecture & Field Synchronization</td>
+              <td class="col-desc">Rebuilt EditUserModal.tsx with comprehensive multi-select location picker, team assignments, hourly rate inputs, job titles, and phone number validation.</td>
+            </tr>
+<tr>
+              <td class="col-id">481</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-rev">Branding & Polish</span></td>
+              <td class="col-area">Full Stack App</td>
+              <td class="col-item">Complete UpKeep Branding Purge & Juric Brand Standardization</td>
+              <td class="col-desc">Conducted full sweep replacing all third-party UpKeep references with "Juric". Updated exported filenames, modal titles, breadcrumbs, and notification messages.</td>
+            </tr>
+<tr>
+              <td class="col-id">482</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-sec">Security & Compliance</span></td>
+              <td class="col-area">Full Stack App</td>
+              <td class="col-item">External Documentation Redirect Neutralization</td>
+              <td class="col-desc">Removed external UpKeep help center URLs and video links from UI components, replacing them with in-app native guides and tenant-safe documentation.</td>
+            </tr>
+<tr>
+              <td class="col-id">483</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-ui">UI Testing</span></td>
+              <td class="col-area">People Module</td>
+              <td class="col-item">People Component Automated Test Suite</td>
+              <td class="col-desc">Created automated test suite in frontend/src/pages/People.test.tsx covering table rendering, inspector drawer opening, search filtering, and invite resending.</td>
+            </tr>
+<tr>
+              <td class="col-id">484</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-feat">Feature Implementation</span></td>
+              <td class="col-area">Import System</td>
+              <td class="col-item">Universal 5-Step CSV/Excel Import Wizard Modal (ImportDataModal.tsx)</td>
+              <td class="col-desc">Engineered comprehensive 5-step modal wizard in ImportDataModal.tsx supporting end-to-end guided file ingestion across all 10 core CMMS entities.</td>
+            </tr>
+<tr>
+              <td class="col-id">485</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-feat">Feature Implementation</span></td>
+              <td class="col-area">Import System</td>
+              <td class="col-item">Multi-Entity Data Set Selection Architecture</td>
+              <td class="col-desc">Built step 1 data set selector supporting People, Work Orders, Assets, Locations, Parts, Vendors, Meters, Customers, Categories, and Teams with entity-specific schemas.</td>
+            </tr>
+<tr>
+              <td class="col-id">486</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-rev">Backend Integration</span></td>
+              <td class="col-area">Import Module</td>
+              <td class="col-item">Full Backend Ingestion Endpoints Wiring (import.controller.ts)</td>
+              <td class="col-desc">Expanded ImportController with 10 dedicated ingestion endpoints (/import/people, /import/work-orders, /import/assets, etc.) with multipart file interceptors and RBAC guards.</td>
+            </tr>
+<tr>
+              <td class="col-id">487</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-ui">UI Implementation</span></td>
+              <td class="col-area">Import System</td>
+              <td class="col-item">Step 2: "Select the Header Row" Excel Preview Interface</td>
+              <td class="col-desc">Engineered interactive spreadsheet view in ImportDataModal.tsx rendering real file rows with Excel-style column lettering (A, B, C...) and row index indicators.</td>
+            </tr>
+<tr>
+              <td class="col-id">488</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-ui">UI Implementation</span></td>
+              <td class="col-area">Import System</td>
+              <td class="col-item">Dynamic Header Row Selection & "No Header" Fallback</td>
+              <td class="col-desc">Implemented interactive row clicking to select header row, automatic column name detection, and a dedicated "The file has no column names" toggle button.</td>
+            </tr>
+<tr>
+              <td class="col-id">489</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-ui">UI Implementation</span></td>
+              <td class="col-area">Import System</td>
+              <td class="col-item">Step 3: "Match Your Columns" AI/Fuzzy Header Mapping Grid</td>
+              <td class="col-desc">Built step 3 column mapping interface pairing uploaded file headers with target entity schema attributes using fuzzy matching suggestions and confidence badges.</td>
+            </tr>
+<tr>
+              <td class="col-id">490</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-ui">UI Enhancement</span></td>
+              <td class="col-area">Import System</td>
+              <td class="col-item">Bulk Column Mapping Tools ("Ignore All" & "Show Unmatched Only")</td>
+              <td class="col-desc">Implemented "Ignore all" bulk reset button and "Show unmatched only" filter toggle in ImportDataModal.tsx, streamlining complex CSV files with dozens of columns.</td>
+            </tr>
+<tr>
+              <td class="col-id">491</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-ui">UI Implementation</span></td>
+              <td class="col-area">Import System</td>
+              <td class="col-item">Step 4: "Validate & Bulk Fix" Data Cleansing Grid</td>
+              <td class="col-desc">Engineered step 4 interactive data grid highlighting validation errors, type mismatches, and missing required fields prior to database ingestion.</td>
+            </tr>
+<tr>
+              <td class="col-id">492</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-feat">Feature Implementation</span></td>
+              <td class="col-area">Import System</td>
+              <td class="col-item">Interactive Find and Replace Modal Utility</td>
+              <td class="col-desc">Built dedicated Find and Replace dialog within Step 4 featuring case-sensitive matching toggle, "Replace blank values" mode, cell targeting, and batch substitution.</td>
+            </tr>
+<tr>
+              <td class="col-id">493</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-rev">UX & Ergonomics</span></td>
+              <td class="col-area">Import System</td>
+              <td class="col-item">Modal Dismissal Ergonomics (Close Icon, Backdrop, ESC Key)</td>
+              <td class="col-desc">Hardened ImportDataModal.tsx close triggers: wired up the top-right X close button, outside backdrop click handler, and keyboard Escape event listener with clean unmounting.</td>
+            </tr>
+<tr>
+              <td class="col-id">494</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-test">Automated Testing</span></td>
+              <td class="col-area">Import System</td>
+              <td class="col-item">Import Wizard 11-Test Vitest Test Suite (ImportDataModal.test.tsx)</td>
+              <td class="col-desc">Authored complete test suite covering 5-step wizard progression, header row selection, column matching, find-and-replace modal, file upload triggers, and keyboard shortcuts.</td>
+            </tr>
+<tr>
+              <td class="col-id">495</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-rev">Data Architecture</span></td>
+              <td class="col-area">Import Module</td>
+              <td class="col-item">10-Entity High-Performance Import Engine (import.service.ts)</td>
+              <td class="col-desc">Implemented comprehensive multi-entity parsing engine in import.service.ts with schema normalization, relational resolution, and transaction batching.</td>
+            </tr>
+<tr>
+              <td class="col-id">496</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-sec">Security & Tenancy</span></td>
+              <td class="col-area">Import Module</td>
+              <td class="col-item">Strict Tenant-Scoped Foreign Key Resolution in Imports</td>
+              <td class="col-desc">Enforced tenant isolation on all relational foreign keys during bulk import (e.g. verifying locationId, assetId, and vendorId belong strictly to the tenant organization).</td>
+            </tr>
+<tr>
+              <td class="col-id">497</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-sec">Security & Injection</span></td>
+              <td class="col-area">Import Module</td>
+              <td class="col-item">CSV Formula Injection (CWE-1236) Ingestion Sanitization</td>
+              <td class="col-desc">Integrated sanitizeCell() in import.service.ts stripping hazardous formula triggers (=, +, -, @, 	, ) from all incoming spreadsheet text cells.</td>
+            </tr>
+<tr>
+              <td class="col-id">498</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-rev">Resilience & DoS</span></td>
+              <td class="col-area">Import Module</td>
+              <td class="col-item">Memory-Bounded Chunked Ingestion & Row Limits (CWE-400)</td>
+              <td class="col-desc">Bounded import parsing to max 1,000 rows per batch and implemented chunked Prisma $transaction writes to prevent database connection pool exhaustion.</td>
+            </tr>
+<tr>
+              <td class="col-id">499</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-test">Automated Testing</span></td>
+              <td class="col-area">Import Module</td>
+              <td class="col-item">Backend Import Service Unit & Integration Tests</td>
+              <td class="col-desc">Created import.service.spec.ts validating multi-entity import processing, tenant boundary verification, formula neutralization, and error rollback.</td>
+            </tr>
+<tr>
+              <td class="col-id">500</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-ui">UI Enhancement</span></td>
+              <td class="col-area">Asset Module</td>
+              <td class="col-item">CreateAssetModal Typography & Visual Contrast Overhaul</td>
+              <td class="col-desc">Refactored CreateAssetModal.tsx to fix dim/blurred field text. Replaced low-contrast gray styles with high-contrast text-slate-900, crisp font weights, and clear borders.</td>
+            </tr>
+<tr>
+              <td class="col-id">501</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-ui">UI Consistency</span></td>
+              <td class="col-area">Design System</td>
+              <td class="col-item">Global Input Field Typography Harmonization</td>
+              <td class="col-desc">Standardized form labels, placeholder opacity, and focus rings in CreateAssetModal.tsx to perfectly align with CreateLocationModal design specifications.</td>
+            </tr>
+<tr>
+              <td class="col-id">502</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-bug">Bug Fix & Tooling</span></td>
+              <td class="col-area">Frontend / Testing</td>
+              <td class="col-item">Vitest Global Environment Scope Defect Resolution</td>
+              <td class="col-desc">Fixed TypeScript "Cannot find name 'global'" compilation error in ImportDataModal.test.tsx. Replaced Node global.FileReader with Vitest vi.stubGlobal and vi.unstubAllGlobals.</td>
+            </tr>
+<tr>
+              <td class="col-id">503</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-rev">Domain Review</span></td>
+              <td class="col-area">Architecture</td>
+              <td class="col-item">Customer Entity Domain Logic & RBAC Relationship Review</td>
+              <td class="col-desc">Conducted technical review defining the role of Customers in CMMS: client organization tracking, billable work order associations, external request portal access, and tenant isolation.</td>
+            </tr>
+<tr>
+              <td class="col-id">504</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-rev">Domain Review</span></td>
+              <td class="col-area">Architecture</td>
+              <td class="col-item">Location Entity Lifecycle & Field Architecture Review</td>
+              <td class="col-desc">Documented comprehensive functional breakdown of Create Location fields including parent hierarchy, GPS coordinates, assigned teams, and address normalization.</td>
+            </tr>
+<tr>
+              <td class="col-id">505</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-rev">Domain Review</span></td>
+              <td class="col-area">Architecture</td>
+              <td class="col-item">Asset Entity Hierarchy, Metering & Depreciation Analysis</td>
+              <td class="col-desc">Delivered end-to-end review of Asset creation logic: parent-child asset trees, straight-line depreciation calculations, runtime meters, and warranty tracking.</td>
+            </tr>
+<tr>
+              <td class="col-id">506</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-sec">Security Audit</span></td>
+              <td class="col-area">Full Stack System</td>
+              <td class="col-item">End-to-End Multi-Tenant Isolation & Zero-Leakage Audit</td>
+              <td class="col-desc">Executed comprehensive security verification across newly added endpoints, queries, and DTOs confirming complete multi-tenant scoping and zero data leakage.</td>
+            </tr>
+<tr>
+              <td class="col-id">507</td>
+              <td class="col-date">46308.00011574074</td>
+              <td class="col-cat"><span class="tag tag-rev">Verification</span></td>
+              <td class="col-area">Full Stack System</td>
+              <td class="col-item">Full Test Suite & Production Build Verification</td>
+              <td class="col-desc">Executed vitest test runs and TypeScript compilation across frontend and backend modules, confirming test pass rate and clean build stability.</td>
+            </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+  <script>
+    const csvData = "#,Date,Category,Area / Module,Implementation Item,Description / Details\n457,13-Oct-2026,\"Security & LBAC\",\"Users / Access Control\",\"Cross-Tenant Location Assignment Vulnerability Remediation\",\"Patched updateLocationAccess() in users.service.ts to validate every requested locationId against the authenticated caller's organizationId. Completely eliminated cross-tenant privilege escalation where a tenant admin could assign foreign sites to users.\"\n458,13-Oct-2026,\"Validation & DTO\",\"Users Module\",\"UpdateLocationAccessDto Input Validation Hardening\",\"Created update-location-access.dto.ts enforcing @IsArray(), @IsUUID(4, { each: true }), and array length boundaries on assigned locations to reject malformed payloads, injection vectors, and prototype pollution.\"\n459,13-Oct-2026,\"Security Testing\",\"Users Module\",\"Cross-Tenant Location Assignment Regression Test Suite\",\"Engineered automated regression tests in users.service.spec.ts verifying that assigning locations belonging to foreign organizations triggers an explicit 404/403 rejection and halts database mutation.\"\n460,13-Oct-2026,\"Data Architecture\",\"Auth & Tenancy\",\"Global User Identity vs Organization Membership Separation\",\"Decoupled global User records from tenant-scoped UserOrganization records. Deactivating or removing a user from one organization now preserves their identity, credentials, and access to other independent tenant workspaces.\"\n461,13-Oct-2026,\"Data Integrity\",\"Prisma / Tenancy\",\"UserOrganization Soft-Delete Filtering Schema & Extension\",\"Updated prisma-extension.ts and schema.prisma to inject compound filtering where: { deletedAt: null } on all UserOrganization queries, preventing soft-deleted memberships from appearing in active user counts or tenant lists.\"\n462,13-Oct-2026,\"Bug Fix\",\"Users Module\",\"Soft-Deleted Membership Rejoining & Reactivation Flow\",\"Hardened users.service.ts to detect pre-existing soft-deleted UserOrganization records on re-invite, restoring the deletedAt: null state instead of failing with PostgreSQL unique constraint collisions.\"\n463,13-Oct-2026,\"Security & Lifecycle\",\"Invitations Module\",\"48-Hour Invitation Expiration Lifespan Enforcement\",\"Implemented strict 48-hour expiration calculation (expiresAt = now + 48h) in invitations.service.ts. Outdated invitation tokens are rejected on acceptance with a clear expired notification.\"\n464,13-Oct-2026,\"Security & Guardrails\",\"Invitations Module\",\"Cryptographic Token Rotation on Invitation Resend\",\"Engineered resendInvitation() in invitations.service.ts to atomically generate a new cryptographically secure token, update expiresAt, and invalidate previously issued invitation links.\"\n465,13-Oct-2026,\"Security & Auth\",\"Invitations Module\",\"Server-Side Invitation Acceptance Verification\",\"Hardened acceptInvitation() in invitations.service.ts to validate token validity, expiration timestamps, organization membership existence, and tenant boundaries in a single database transaction.\"\n466,13-Oct-2026,\"Security & Anti-Replay\",\"Invitations Module\",\"Anti-Replay Attack Protection on Invitation Tokens\",\"Enforced one-time token consumption in invitations.service.ts. Tokens transition to ACCEPTED or REVOKED status immediately upon receipt, blocking replay attacks and duplicate user creation.\"\n467,13-Oct-2026,\"API Implementation\",\"Invitations Module\",\"Manual Resend Invitation Endpoint & Rate-Limiting\",\"Added @Post(':id/resend') endpoint in invitations.controller.ts with granular admin permissions, tenancy verification, and debounce checks to prevent email notification spam.\"\n468,13-Oct-2026,\"API Implementation\",\"Invitations Module\",\"Invitation Revocation & Cancellation Endpoint\",\"Added @Delete(':id') endpoint in invitations.controller.ts and revokeInvitation() in invitations.service.ts, allowing admins to immediately revoke pending invites and deny access.\"\n469,13-Oct-2026,\"Automated Testing\",\"Invitations Module\",\"Comprehensive Invitation Lifecycle Test Suite\",\"Engineered full test suite in invitations.service.spec.ts covering 48-hour expiration, token rotation, tenant isolation, resend rate-limiting, revocation, and replay attack prevention.\"\n470,13-Oct-2026,\"Concurrency & Billing\",\"Subscription & Tenancy\",\"Concurrency-Safe Seat Quota Database Enforcement\",\"Implemented transactional seat-limit locking in users.service.ts and invitations.service.ts. Utilized database row-level locking during invite acceptance and role transitions to prevent race conditions exceeding licensed seats.\"\n471,13-Oct-2026,\"Security & Access\",\"Auth / Session\",\"Deactivated Account Session & Authentication Invalidation\",\"Hardened users.service.ts and JWT guards to immediately reject API requests and invalidate refresh tokens for deactivated users, terminating active sessions instantly.\"\n472,13-Oct-2026,\"Audit & Compliance\",\"Users / Work Orders\",\"Historical Work Order & Audit Log Business Data Preservation\",\"Restructured user deactivation and removal to preserve all historical work order logs, preventive maintenance schedules, approvals, and audit records with user attribution intact.\"\n473,13-Oct-2026,\"Security & RBAC\",\"Users Module\",\"Last Active Organization Admin / Owner Protection Guard\",\"Implemented protective guard in users.service.ts preventing removal, deactivation, or demotion of the sole remaining active admin/owner in an organization, averting tenant lockout.\"\n474,13-Oct-2026,\"Security & RBAC\",\"Users Module\",\"Unauthorized Privilege Escalation & Role Transition Defense\",\"Added strict role elevation checks in users.service.ts preventing users from assigning roles higher than their own or modifying protected system permissions.\"\n475,13-Oct-2026,\"Automated Testing\",\"Users Module\",\"User Lifecycle & Concurrency Unit Test Suite\",\"Added automated tests in users.service.spec.ts validating seat exhaustion concurrency, last-admin protection, deactivation session revoking, and role modification guards.\"\n476,13-Oct-2026,\"UI Enhancement\",\"People Module\",\"People Page Header Actions 3-Dot Dropdown Integration\",\"Implemented 3-dot option dropdown menu adjacent to \"\"Add Person\"\" in People.tsx, featuring \"\"Export Filtered View\"\", \"\"Import Data\"\", and \"\"Manage Invitations\"\" with dropdown state management.\"\n477,13-Oct-2026,\"Feature Implementation\",\"People Module\",\"Export Filtered View with Juric Branding & Excel Generation\",\"Engineered client-side XLSX export in People.tsx respecting active search/role filters, auto-sizing columns, and exporting with \"\"juric-people-export\"\" naming conventions.\"\n478,13-Oct-2026,\"UI Enhancement\",\"People Module\",\"User Status Filtering Tabs (All, Active, Pending, Deactivated)\",\"Added multi-state filter tabs in People.tsx allowing administrators to filter between active team members, pending 48-hour invitations, and deactivated accounts.\"\n479,13-Oct-2026,\"UI Enhancement\",\"People Module\",\"UserInspector Enhanced Action Bar & Invite Utilities\",\"Upgraded UserInspector.tsx with \"\"Resend Invite\"\" button, one-click \"\"Copy Invite Link\"\" with clipboard API and toast notifications, and safe deactivation confirmation dialogs.\"\n480,13-Oct-2026,\"UI Enhancement\",\"People Module\",\"EditUserModal Form Architecture & Field Synchronization\",\"Rebuilt EditUserModal.tsx with comprehensive multi-select location picker, team assignments, hourly rate inputs, job titles, and phone number validation.\"\n481,13-Oct-2026,\"Branding & Polish\",\"Full Stack App\",\"Complete UpKeep Branding Purge & Juric Brand Standardization\",\"Conducted full sweep replacing all third-party UpKeep references with \"\"Juric\"\". Updated exported filenames, modal titles, breadcrumbs, and notification messages.\"\n482,13-Oct-2026,\"Security & Compliance\",\"Full Stack App\",\"External Documentation Redirect Neutralization\",\"Removed external UpKeep help center URLs and video links from UI components, replacing them with in-app native guides and tenant-safe documentation.\"\n483,13-Oct-2026,\"UI Testing\",\"People Module\",\"People Component Automated Test Suite\",\"Created automated test suite in frontend/src/pages/People.test.tsx covering table rendering, inspector drawer opening, search filtering, and invite resending.\"\n484,13-Oct-2026,\"Feature Implementation\",\"Import System\",\"Universal 5-Step CSV/Excel Import Wizard Modal (ImportDataModal.tsx)\",\"Engineered comprehensive 5-step modal wizard in ImportDataModal.tsx supporting end-to-end guided file ingestion across all 10 core CMMS entities.\"\n485,13-Oct-2026,\"Feature Implementation\",\"Import System\",\"Multi-Entity Data Set Selection Architecture\",\"Built step 1 data set selector supporting People, Work Orders, Assets, Locations, Parts, Vendors, Meters, Customers, Categories, and Teams with entity-specific schemas.\"\n486,13-Oct-2026,\"Backend Integration\",\"Import Module\",\"Full Backend Ingestion Endpoints Wiring (import.controller.ts)\",\"Expanded ImportController with 10 dedicated ingestion endpoints (/import/people, /import/work-orders, /import/assets, etc.) with multipart file interceptors and RBAC guards.\"\n487,13-Oct-2026,\"UI Implementation\",\"Import System\",\"Step 2: \"\"Select the Header Row\"\" Excel Preview Interface\",\"Engineered interactive spreadsheet view in ImportDataModal.tsx rendering real file rows with Excel-style column lettering (A, B, C...) and row index indicators.\"\n488,13-Oct-2026,\"UI Implementation\",\"Import System\",\"Dynamic Header Row Selection & \"\"No Header\"\" Fallback\",\"Implemented interactive row clicking to select header row, automatic column name detection, and a dedicated \"\"The file has no column names\"\" toggle button.\"\n489,13-Oct-2026,\"UI Implementation\",\"Import System\",\"Step 3: \"\"Match Your Columns\"\" AI/Fuzzy Header Mapping Grid\",\"Built step 3 column mapping interface pairing uploaded file headers with target entity schema attributes using fuzzy matching suggestions and confidence badges.\"\n490,13-Oct-2026,\"UI Enhancement\",\"Import System\",\"Bulk Column Mapping Tools (\"\"Ignore All\"\" & \"\"Show Unmatched Only\"\")\",\"Implemented \"\"Ignore all\"\" bulk reset button and \"\"Show unmatched only\"\" filter toggle in ImportDataModal.tsx, streamlining complex CSV files with dozens of columns.\"\n491,13-Oct-2026,\"UI Implementation\",\"Import System\",\"Step 4: \"\"Validate & Bulk Fix\"\" Data Cleansing Grid\",\"Engineered step 4 interactive data grid highlighting validation errors, type mismatches, and missing required fields prior to database ingestion.\"\n492,13-Oct-2026,\"Feature Implementation\",\"Import System\",\"Interactive Find and Replace Modal Utility\",\"Built dedicated Find and Replace dialog within Step 4 featuring case-sensitive matching toggle, \"\"Replace blank values\"\" mode, cell targeting, and batch substitution.\"\n493,13-Oct-2026,\"UX & Ergonomics\",\"Import System\",\"Modal Dismissal Ergonomics (Close Icon, Backdrop, ESC Key)\",\"Hardened ImportDataModal.tsx close triggers: wired up the top-right X close button, outside backdrop click handler, and keyboard Escape event listener with clean unmounting.\"\n494,13-Oct-2026,\"Automated Testing\",\"Import System\",\"Import Wizard 11-Test Vitest Test Suite (ImportDataModal.test.tsx)\",\"Authored complete test suite covering 5-step wizard progression, header row selection, column matching, find-and-replace modal, file upload triggers, and keyboard shortcuts.\"\n495,13-Oct-2026,\"Data Architecture\",\"Import Module\",\"10-Entity High-Performance Import Engine (import.service.ts)\",\"Implemented comprehensive multi-entity parsing engine in import.service.ts with schema normalization, relational resolution, and transaction batching.\"\n496,13-Oct-2026,\"Security & Tenancy\",\"Import Module\",\"Strict Tenant-Scoped Foreign Key Resolution in Imports\",\"Enforced tenant isolation on all relational foreign keys during bulk import (e.g. verifying locationId, assetId, and vendorId belong strictly to the tenant organization).\"\n497,13-Oct-2026,\"Security & Injection\",\"Import Module\",\"CSV Formula Injection (CWE-1236) Ingestion Sanitization\",\"Integrated sanitizeCell() in import.service.ts stripping hazardous formula triggers (=, +, -, @, \t, \r) from all incoming spreadsheet text cells.\"\n498,13-Oct-2026,\"Resilience & DoS\",\"Import Module\",\"Memory-Bounded Chunked Ingestion & Row Limits (CWE-400)\",\"Bounded import parsing to max 1,000 rows per batch and implemented chunked Prisma $transaction writes to prevent database connection pool exhaustion.\"\n499,13-Oct-2026,\"Automated Testing\",\"Import Module\",\"Backend Import Service Unit & Integration Tests\",\"Created import.service.spec.ts validating multi-entity import processing, tenant boundary verification, formula neutralization, and error rollback.\"\n500,13-Oct-2026,\"UI Enhancement\",\"Asset Module\",\"CreateAssetModal Typography & Visual Contrast Overhaul\",\"Refactored CreateAssetModal.tsx to fix dim/blurred field text. Replaced low-contrast gray styles with high-contrast text-slate-900, crisp font weights, and clear borders.\"\n501,13-Oct-2026,\"UI Consistency\",\"Design System\",\"Global Input Field Typography Harmonization\",\"Standardized form labels, placeholder opacity, and focus rings in CreateAssetModal.tsx to perfectly align with CreateLocationModal design specifications.\"\n502,13-Oct-2026,\"Bug Fix & Tooling\",\"Frontend / Testing\",\"Vitest Global Environment Scope Defect Resolution\",\"Fixed TypeScript \"\"Cannot find name 'global'\"\" compilation error in ImportDataModal.test.tsx. Replaced Node global.FileReader with Vitest vi.stubGlobal and vi.unstubAllGlobals.\"\n503,13-Oct-2026,\"Domain Review\",\"Architecture\",\"Customer Entity Domain Logic & RBAC Relationship Review\",\"Conducted technical review defining the role of Customers in CMMS: client organization tracking, billable work order associations, external request portal access, and tenant isolation.\"\n504,13-Oct-2026,\"Domain Review\",\"Architecture\",\"Location Entity Lifecycle & Field Architecture Review\",\"Documented comprehensive functional breakdown of Create Location fields including parent hierarchy, GPS coordinates, assigned teams, and address normalization.\"\n505,13-Oct-2026,\"Domain Review\",\"Architecture\",\"Asset Entity Hierarchy, Metering & Depreciation Analysis\",\"Delivered end-to-end review of Asset creation logic: parent-child asset trees, straight-line depreciation calculations, runtime meters, and warranty tracking.\"\n506,13-Oct-2026,\"Security Audit\",\"Full Stack System\",\"End-to-End Multi-Tenant Isolation & Zero-Leakage Audit\",\"Executed comprehensive security verification across newly added endpoints, queries, and DTOs confirming complete multi-tenant scoping and zero data leakage.\"\n507,13-Oct-2026,\"Verification\",\"Full Stack System\",\"Full Test Suite & Production Build Verification\",\"Executed vitest test runs and TypeScript compilation across frontend and backend modules, confirming test pass rate and clean build stability.\"";
+
+    function downloadCSV() {
+      const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'CMMS_Boss_Report_13_Oct_2026.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function downloadExcel() {
+      if (window.XLSX) {
+        const wb = XLSX.read(csvData, { type: 'string' });
+        XLSX.writeFile(wb, 'CMMS_Boss_Report_13_Oct_2026.xlsx');
+      } else {
+        alert('Downloading CSV instead...');
+        downloadCSV();
+      }
+    }
+
+    function filterTable() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const trs = document.querySelectorAll('#reportTable tbody tr');
+      trs.forEach(tr => {
+        const text = tr.innerText.toLowerCase();
+        tr.style.display = text.includes(query) ? '' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>

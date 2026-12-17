@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { 
     Search, MoreHorizontal, Filter, 
     Tag, ChevronDown, ListChecks, 
-    CheckSquare
+    CheckSquare, Check, Trash2, X
 } from 'lucide-react';
-import { useChecklists } from '../hooks/useData';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useChecklists, useBulkDeleteChecklists } from '../hooks/useData';
 import { CreateChecklistModal } from '../components/CreateChecklistModal';
+import { ConfirmationModal } from '../components/ConfirmationModal';
 import { cn } from '../lib/utils';
 import toast from 'react-hot-toast';
 import { useMediaQuery } from '../hooks/useMediaQuery';
@@ -18,15 +20,44 @@ export const ChecklistsPage = () => {
     const [activeTab, setActiveTab] = useState<Tab>('your');
     const [searchTerm, setSearchTerm] = useState('');
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [selectedChecklistIds, setSelectedChecklistIds] = useState<string[]>([]);
+    const [isBulkDeleteModalOpen, setIsBulkDeleteModalOpen] = useState(false);
     
     const { data: checklists, isLoading } = useChecklists();
+    const bulkDeleteMutation = useBulkDeleteChecklists();
 
     const filteredChecklists = (checklists || []).filter((c: any) =>
         (c.title || c.name || '').toLowerCase().includes(searchTerm.toLowerCase())
     );
 
+    const toggleChecklist = (id: string) => {
+        setSelectedChecklistIds(prev => 
+            prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]
+        );
+    };
+
+    const toggleAllChecklists = () => {
+        if (selectedChecklistIds.length === filteredChecklists.length && filteredChecklists.length > 0) {
+            setSelectedChecklistIds([]);
+        } else {
+            setSelectedChecklistIds(filteredChecklists.map((c: any) => c.id));
+        }
+    };
+
+    const handleBulkDelete = async () => {
+        if (selectedChecklistIds.length === 0) return;
+        try {
+            await bulkDeleteMutation.mutateAsync(selectedChecklistIds);
+            setSelectedChecklistIds([]);
+            setIsBulkDeleteModalOpen(false);
+        } catch (error) {
+            console.error('Failed to bulk delete checklists:', error);
+        }
+    };
+
     const handleResetFilters = () => {
         setSearchTerm('');
+        setSelectedChecklistIds([]);
         toast.success('Filters reset to procedural defaults');
     };
 
@@ -35,35 +66,44 @@ export const ChecklistsPage = () => {
 
     return (
         <div className="flex flex-col h-full bg-transparent relative overflow-hidden">
-            {/* Page Header (Matching Reference Image) */}
-            <div className="flex items-center justify-between px-8 py-5 border-b border-gray-100 bg-card z-20">
-                <div className="flex items-center gap-12">
-                    <h1 className="text-[22px] font-bold text-foreground tracking-tight">Checklists</h1>
+            {/* Page Header */}
+            <div className="flex items-center justify-between px-4 md:px-6 h-12 border-b border-gray-100 bg-card z-20 shrink-0">
+                <div className="flex items-center gap-6 h-full">
+                    <h1 className="text-[18px] font-semibold text-primary tracking-tight whitespace-nowrap">Checklists</h1>
+                    <div className="flex items-center gap-5 h-full">
+                        <button 
+                            onClick={() => setActiveTab('your')}
+                            className={cn(
+                                "text-[13px] font-bold h-full flex items-center transition-all relative whitespace-nowrap",
+                                activeTab === 'your' ? "text-primary after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-primary" : "text-gray-400 hover:text-gray-600"
+                            )}
+                        >
+                            Your Checklists
+                        </button>
+                        <button 
+                            onClick={() => setActiveTab('library')}
+                            className={cn(
+                                "text-[13px] font-bold h-full flex items-center transition-all relative whitespace-nowrap",
+                                activeTab === 'library' ? "text-primary after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-primary" : "text-gray-400 hover:text-gray-600"
+                            )}
+                        >
+                            Template Library
+                        </button>
+                    </div>
                 </div>
-            </div>
-
-            {/* Sub Header / Tabs (Matching Reference Image) */}
-            <div className="px-8 border-b border-gray-100 bg-card">
-                <div className="flex gap-10">
-                    <button 
-                        onClick={() => setActiveTab('your')}
-                        className={cn(
-                            "text-[14px] font-bold py-4 transition-all relative",
-                            activeTab === 'your' ? "text-primary after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-primary" : "text-gray-400 hover:text-gray-600"
-                        )}
-                    >
-                        Your Checklists
-                    </button>
-                    <button 
-                        onClick={() => setActiveTab('library')}
-                        className={cn(
-                            "text-[14px] font-bold py-4 transition-all relative",
-                            activeTab === 'library' ? "text-primary after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-primary" : "text-gray-400 hover:text-gray-600"
-                        )}
-                    >
-                        Template Library
-                    </button>
-                </div>
+                {activeTab === 'your' && (
+                    <div className="flex items-center gap-2 shrink-0">
+                        <button 
+                            onClick={() => setIsCreateModalOpen(true)}
+                            className="flex items-center gap-1.5 h-8 px-3 bg-primary hover:bg-primary/90 text-white rounded-lg text-xs font-bold transition-all shadow-sm active:scale-95 whitespace-nowrap"
+                        >
+                            Add Checklist
+                        </button>
+                        <button className="h-8 w-8 flex items-center justify-center hover:bg-muted/50 rounded-lg text-gray-400 border border-border/60">
+                            <MoreHorizontal className="w-4 h-4" />
+                        </button>
+                    </div>
+                )}
             </div>
 
             {activeTab === 'library' ? (
@@ -72,52 +112,68 @@ export const ChecklistsPage = () => {
                 </div>
             ) : (
                 <>
-                    {/* Action Bar 1 (Count & Search & Add) */}
-                    <div className="flex items-center justify-between px-8 py-3 bg-card border-b border-gray-50">
+                    {/* Action Bar 1 (Count & Search) */}
+                    <div className="flex items-center justify-between px-4 md:px-6 py-2 bg-card border-b border-gray-100 shrink-0">
                 <div className="flex items-center gap-2">
-                    <span className="text-[14px] font-bold text-muted-foreground">
-                        {filteredChecklists.length} {filteredChecklists.length === 1 ? 'Checklist' : 'Checklists'}
+                    <span className="text-xs font-medium text-muted-foreground">
+                        <span className="font-bold text-primary mr-1">{filteredChecklists.length}</span>
+                        {filteredChecklists.length === 1 ? 'Checklist' : 'Checklists'} Returned
                     </span>
+                    {selectedChecklistIds.length > 0 && (
+                        <div className="flex items-center gap-2 px-3 py-1 bg-primary/10 rounded-lg border border-primary/20 ml-2">
+                            <span className="text-xs font-bold text-primary">
+                                {selectedChecklistIds.length} selected
+                            </span>
+                            <button
+                                type="button"
+                                onClick={() => setSelectedChecklistIds([])}
+                                className="text-xs text-muted-foreground hover:text-foreground underline cursor-pointer"
+                            >
+                                Clear
+                            </button>
+                            <button
+                                type="button"
+                                data-testid="bulk-delete-btn"
+                                onClick={() => setIsBulkDeleteModalOpen(true)}
+                                className="flex items-center gap-1.5 px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold transition-all shadow-xs cursor-pointer ml-1 active:scale-95"
+                                title="Delete selected checklists"
+                            >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                Delete Selected ({selectedChecklistIds.length})
+                            </button>
+                        </div>
+                    )}
                 </div>
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3">
                     <div className="relative group">
                         <input 
                             type="text" 
                             placeholder="Search by Name" 
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="pl-5 pr-10 py-2 border border-blue-100/30 bg-gray-50/50 rounded-lg text-[13px] font-bold w-64 focus:bg-card focus:ring-4 focus:ring-primary/5 outline-none transition-all placeholder:text-gray-300"
+                            className="h-8 pl-3.5 pr-8 border border-border/70 bg-muted/40 rounded-lg text-xs font-medium w-56 focus:bg-card focus:border-primary/60 focus:ring-2 focus:ring-primary/10 outline-none transition-all placeholder:text-gray-400"
                         />
-                        <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300 group-focus-within:text-primary transition-colors" />
+                        <Search className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 group-focus-within:text-primary transition-colors" />
                     </div>
-                    <button className="p-2 hover:bg-muted/50 rounded-lg text-gray-400">
-                        <MoreHorizontal className="w-5 h-5" />
-                    </button>
-                    <button 
-                        onClick={() => setIsCreateModalOpen(true)}
-                        className="flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/90 text-white rounded-lg text-[14px] font-bold transition-all shadow-sm active:scale-95"
-                    >
-                        Add Checklist
-                    </button>
                 </div>
             </div>
 
             {/* Action Bar 2 (Filters & Tags) */}
-            <div className="flex items-center gap-4 px-8 py-3 bg-card border-b border-gray-100">
-                <button className="flex items-center gap-2 px-5 py-2.5 bg-emerald-50 border border-emerald-200 rounded-2xl text-[15px] font-black text-emerald-500 hover:bg-emerald-100/50 transition-all">
-                    <Filter className="w-5 h-5 text-emerald-400" />
+            <div className="flex items-center gap-2.5 px-4 md:px-6 py-2 bg-card border-b border-gray-100 shrink-0">
+                <button className="flex items-center gap-1.5 h-7 px-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs font-bold text-emerald-700 hover:bg-emerald-100/60 transition-all">
+                    <Filter className="w-3.5 h-3.5 text-emerald-600" />
                     Filters
                 </button>
                 <div className="relative group">
-                    <button className="flex items-center gap-2 px-5 py-2.5 bg-sky-50 border border-sky-200 rounded-2xl text-[15px] font-black text-sky-500 hover:bg-sky-100/50 transition-all">
-                        <Tag className="w-5 h-5 text-sky-400" />
+                    <button className="flex items-center gap-1.5 h-7 px-3 bg-sky-50 border border-sky-200 rounded-lg text-xs font-bold text-sky-700 hover:bg-sky-100/60 transition-all">
+                        <Tag className="w-3.5 h-3.5 text-sky-600" />
                         Tags
-                        <ChevronDown className="w-4 h-4 text-sky-400 ml-1 stroke-[3]" />
+                        <ChevronDown className="w-3.5 h-3.5 text-sky-500" />
                     </button>
                 </div>
                 <button 
                     onClick={handleResetFilters}
-                    className="text-[13px] font-bold text-primary hover:text-primary/90 ml-4 transition-colors"
+                    className="text-xs font-bold text-primary hover:text-primary/80 ml-2 transition-colors"
                 >
                     Reset Filters
                 </button>
@@ -129,14 +185,35 @@ export const ChecklistsPage = () => {
                     <table className="w-full text-left border-collapse">
                         <thead className="bg-primary">
                             <tr className="border-b border-primary/20">
-                                <th className="px-6 py-4 w-14 text-center">
-                                    <input type="checkbox" className="w-4 h-4 rounded border-white/50 text-white focus:ring-white/50 cursor-pointer" />
+                                <th className="px-3 py-2.5 w-10 text-center">
+                                    <div className="flex items-center justify-center">
+                                        <div 
+                                            data-testid="select-all-checklists-checkbox"
+                                            onClick={toggleAllChecklists}
+                                            className={cn(
+                                                "w-4 h-4 rounded border flex items-center justify-center cursor-pointer transition-colors relative",
+                                                selectedChecklistIds.length === filteredChecklists.length && filteredChecklists.length > 0 
+                                                    ? "bg-white text-primary border-white shadow-sm" 
+                                                    : selectedChecklistIds.length > 0
+                                                    ? "bg-white/30 border-white text-white"
+                                                    : "border-white/50 bg-white/10 hover:border-white"
+                                            )}
+                                            title={selectedChecklistIds.length === filteredChecklists.length && filteredChecklists.length > 0 ? "Deselect all" : "Select all"}
+                                        >
+                                            {selectedChecklistIds.length === filteredChecklists.length && filteredChecklists.length > 0 && (
+                                                <Check className="w-3 h-3 stroke-[3]" />
+                                            )}
+                                            {selectedChecklistIds.length > 0 && selectedChecklistIds.length < filteredChecklists.length && (
+                                                <div className="w-2 h-0.5 bg-white rounded-full" />
+                                            )}
+                                        </div>
+                                    </div>
                                 </th>
-                                <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest text-white/90">Name</th>
-                                <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest text-white/90 border-l border-primary/20">Description</th>
-                                <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest text-white/90 border-l border-primary/20 text-center">Tasks</th>
-                                <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest text-white/90 border-l border-primary/20">Tags</th>
-                                <th className="w-14"></th>
+                                <th className="px-3 py-2.5 text-[11px] font-black uppercase tracking-wider text-white/95">Name</th>
+                                <th className="px-3 py-2.5 text-[11px] font-black uppercase tracking-wider text-white/95 border-l border-primary/20">Description</th>
+                                <th className="px-3 py-2.5 text-[11px] font-black uppercase tracking-wider text-white/95 border-l border-primary/20 text-center">Tasks</th>
+                                <th className="px-3 py-2.5 text-[11px] font-black uppercase tracking-wider text-white/95 border-l border-primary/20">Tags</th>
+                                <th className="w-10"></th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-50">
@@ -162,34 +239,56 @@ export const ChecklistsPage = () => {
                                 </tr>
                             ) : (
                                 filteredChecklists.map((checklist: any) => (
-                                    <tr key={checklist.id} className="hover:bg-blue-50/30 transition-all group cursor-pointer bg-card">
-                                        <td className="px-6 py-5 text-center">
-                                            <input type="checkbox" className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer" onClick={(e) => e.stopPropagation()} />
-                                        </td>
-                                        <td className="px-6 py-5">
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-primary group-hover:bg-blue-100 transition-colors">
-                                                    <CheckSquare className="w-4 h-4" />
+                                    <tr 
+                                        key={checklist.id} 
+                                        className={cn(
+                                            "hover:bg-blue-50/30 transition-all group cursor-pointer bg-card",
+                                            selectedChecklistIds.includes(checklist.id) && "bg-primary/5"
+                                        )}
+                                    >
+                                        <td className="px-3 py-2.5 text-center" onClick={(e) => e.stopPropagation()}>
+                                            <div className="flex items-center justify-center">
+                                                <div
+                                                    data-testid={`select-checklist-checkbox-${checklist.id}`}
+                                                    onClick={() => toggleChecklist(checklist.id)}
+                                                    className={cn(
+                                                        "w-4 h-4 rounded border flex items-center justify-center cursor-pointer transition-colors",
+                                                        selectedChecklistIds.includes(checklist.id)
+                                                            ? "bg-primary border-primary text-white"
+                                                            : "border-gray-300 hover:border-primary/80 bg-card"
+                                                    )}
+                                                    title={selectedChecklistIds.includes(checklist.id) ? "Deselect" : "Select"}
+                                                >
+                                                    {selectedChecklistIds.includes(checklist.id) && (
+                                                        <Check className="w-3 h-3 stroke-[3]" />
+                                                    )}
                                                 </div>
-                                                <span className="text-[14px] font-bold text-foreground group-hover:text-primary transition-colors">
+                                            </div>
+                                        </td>
+                                        <td className="px-3 py-2.5">
+                                            <div className="flex items-center gap-2.5 max-w-[280px]">
+                                                <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center text-primary group-hover:bg-blue-100 transition-colors shrink-0">
+                                                    <CheckSquare className="w-3.5 h-3.5" />
+                                                </div>
+                                                <span className="text-[13px] font-bold text-foreground group-hover:text-primary transition-colors line-clamp-2">
                                                     {checklist.title || checklist.name}
                                                 </span>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-5 text-[14px] font-medium text-muted-foreground border-l border-gray-100/50">
+                                        <td className="px-3 py-2.5 text-[13px] font-medium text-muted-foreground border-l border-gray-100/50 max-w-[260px]">
                                             <div className="flex items-center justify-between">
                                                 <span className="line-clamp-1 italic text-gray-400">
                                                     {checklist.description || "These tasks and checks should be performed for standardized operations..."}
                                                 </span>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-5 text-center border-l border-gray-100/50">
-                                            <span className="px-3 py-1 bg-blue-50 text-primary rounded-full text-[12px] font-black">
+                                        <td className="px-3 py-2.5 text-center border-l border-gray-100/50">
+                                            <span className="px-2.5 py-0.5 bg-blue-50 text-primary rounded-full text-xs font-bold">
                                                 {checklist.items?.length || 0}
                                             </span>
                                         </td>
-                                        <td className="px-6 py-5 border-l border-gray-100/50">
-                                            <div className="flex flex-wrap gap-2">
+                                        <td className="px-3 py-2.5 border-l border-gray-100/50">
+                                            <div className="flex items-center flex-nowrap gap-1.5 whitespace-nowrap">
                                                 {(checklist.tags || ['Safety', 'Audit']).map((tag: string, i: number) => (
                                                     <span key={i} className="px-2 py-0.5 bg-muted text-muted-foreground rounded text-[10px] font-bold uppercase tracking-wider">
                                                         {tag}
@@ -197,9 +296,9 @@ export const ChecklistsPage = () => {
                                                 ))}
                                             </div>
                                         </td>
-                                        <td className="px-6 py-5 text-right">
-                                            <button className="p-2 hover:bg-muted rounded-lg text-gray-300 hover:text-gray-600 transition-all">
-                                                <MoreHorizontal className="w-5 h-5" />
+                                        <td className="px-3 py-2.5 text-right">
+                                            <button className="p-1.5 hover:bg-muted rounded-lg text-gray-300 hover:text-gray-600 transition-all">
+                                                <MoreHorizontal className="w-4 h-4" />
                                             </button>
                                         </td>
                                     </tr>
@@ -211,6 +310,64 @@ export const ChecklistsPage = () => {
             </div>
             </>
             )}
+
+            {/* Floating Bulk Actions Dock */}
+            <AnimatePresence>
+                {selectedChecklistIds.length > 0 && (
+                    <motion.div 
+                        data-testid="bulk-actions-dock"
+                        initial={{ opacity: 0, y: 50, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 50, scale: 0.95 }}
+                        className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-4 px-6 py-3.5 bg-slate-900/95 backdrop-blur-md rounded-2xl shadow-2xl border border-white/10 text-white"
+                    >
+                        <div className="flex items-center gap-2">
+                            <span className="w-2.5 h-2.5 rounded-full bg-primary animate-pulse" />
+                            <span className="text-[13px] font-black tracking-wide">
+                                {selectedChecklistIds.length} CHECKLIST{selectedChecklistIds.length > 1 ? 'S' : ''} SELECTED
+                            </span>
+                        </div>
+
+                        <div className="w-px h-6 bg-white/10" />
+
+                        <div className="flex items-center gap-3">
+                            <button 
+                                type="button"
+                                data-testid="dock-delete-button"
+                                onClick={() => setIsBulkDeleteModalOpen(true)}
+                                className="flex items-center gap-2 px-5 py-2.5 bg-rose-500 hover:bg-rose-600 rounded-xl text-[12px] font-black uppercase tracking-widest text-white shadow-lg shadow-rose-500/20 active:scale-95 transition-all cursor-pointer"
+                            >
+                                <Trash2 className="w-4 h-4" />
+                                Delete Selected
+                            </button>
+                        </div>
+
+                        <div className="w-px h-6 bg-white/10" />
+
+                        <button 
+                            type="button"
+                            onClick={() => setSelectedChecklistIds([])}
+                            className="p-2 hover:bg-white/10 rounded-xl transition-all text-white/40 hover:text-white cursor-pointer"
+                            title="Clear Selection"
+                        >
+                            <X className="w-5 h-5" />
+                        </button>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Bulk Delete Confirmation Modal */}
+            <ConfirmationModal
+                isOpen={isBulkDeleteModalOpen}
+                onClose={() => setIsBulkDeleteModalOpen(false)}
+                onConfirm={handleBulkDelete}
+                title="Delete Checklists"
+                message={`Are you sure you want to delete ${selectedChecklistIds.length} selected checklist${selectedChecklistIds.length > 1 ? 's' : ''}? This action will archive them.`}
+                confirmText={bulkDeleteMutation.isPending ? "Deleting..." : "Delete"}
+                cancelText="Cancel"
+                variant="danger"
+                isLoading={bulkDeleteMutation.isPending}
+            />
 
             {/* Template Creation Modal */}
             <CreateChecklistModal 

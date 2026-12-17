@@ -1,6 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
 
+const EMPTY_ROLES: Role[] = [];
+const EMPTY_PERMISSIONS: Permission[] = [];
+
 export interface Permission {
     id: string;
     key: string;
@@ -14,7 +17,18 @@ export interface Role {
     description?: string;
     isSystem: boolean;
     permissions: Permission[];
+    externalId?: string | null;
+    /** Default permission keys of a built-in role; null for a role made in Settings. */
+    defaultPermissions?: string[] | null;
+    hasDefault?: boolean;
+    /** A built-in role whose permissions an admin changed from the default. */
+    isCustomized?: boolean;
+    /** Owner / Administrator: always full access, not edited. */
+    isFullAccess?: boolean;
     organizationId?: string;
+    _count?: {
+        userOrganizations: number;
+    };
 }
 
 export const useRoles = () => {
@@ -56,6 +70,16 @@ export const useRoles = () => {
         },
     });
 
+    const resetRole = useMutation({
+        mutationFn: async (id: string) => {
+            const response = await api.post(`/roles/${id}/reset`);
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['roles'] });
+        },
+    });
+
     const deleteRole = useMutation({
         mutationFn: async (id: string) => {
             await api.delete(`/roles/${id}`);
@@ -65,13 +89,19 @@ export const useRoles = () => {
         },
     });
 
+    const roles = rolesQuery.data ?? EMPTY_ROLES;
+    const permissions = permissionsQuery.data ?? EMPTY_PERMISSIONS;
+
     return {
-        roles: rolesQuery.data || [],
+        roles,
+        data: roles,
         isLoadingRoles: rolesQuery.isLoading,
-        permissions: permissionsQuery.data || [],
+        isLoading: rolesQuery.isLoading,
+        permissions,
         isLoadingPermissions: permissionsQuery.isLoading,
         createRole,
         updateRole,
+        resetRole,
         deleteRole,
     };
 };

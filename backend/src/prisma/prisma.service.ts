@@ -4,7 +4,14 @@ import { getExtendedClient, ExtendedPrismaClient } from './prisma-extension';
 
 const ExtendedClient = class {
   constructor() {
-    return getExtendedClient(new PrismaClient({ log: ['query', 'info', 'warn', 'error'] })) as any;
+    const isProduction = process.env.NODE_ENV === 'production';
+    return getExtendedClient(
+      new PrismaClient({
+        log: isProduction
+          ? (['warn', 'error'] as any)
+          : (['warn', 'error', 'info'] as any),
+      }),
+    ) as any;
   }
 } as unknown as { new (): ExtendedPrismaClient };
 

@@ -152,7 +152,7 @@ async function main() {
 
     for (const po of poSamples) {
         const { items, ...poData } = po;
-        
+
         // Clean up existing items to prevent duplicates/violations on seed rerun
         const existing = await prisma.purchaseOrder.findUnique({
             where: { number_organizationId: { number: po.number, organizationId: orgId } }
@@ -171,14 +171,24 @@ async function main() {
                 title: po.title,
                 totalCost: po.totalCost,
                 items: {
-                    create: items
+                    create: items.map(item => ({
+                        quantity: item.quantity,
+                        unitCost: item.unitCost,
+                        organizationId: orgId,
+                        partId: item.partId
+                    }))
                 }
             },
             create: {
                 ...poData,
                 organizationId: orgId,
                 items: {
-                    create: items
+                    create: items.map(item => ({
+                        quantity: item.quantity,
+                        unitCost: item.unitCost,
+                        organizationId: orgId,
+                        partId: item.partId
+                    }))
                 }
             }
         });
@@ -208,7 +218,7 @@ async function main() {
 main()
     .catch((e) => {
         console.error(e);
-        process.exit(1);
+        process.exit(1); 1
     })
     .finally(async () => {
         await prisma.$disconnect();

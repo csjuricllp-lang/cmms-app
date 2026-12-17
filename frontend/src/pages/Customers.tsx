@@ -2,14 +2,16 @@ import { useState } from 'react';
 import { 
     Search, 
     Columns, 
-    MoreHorizontal, UserSquare, ArrowUpDown, Check
+    MoreHorizontal, UserSquare, ArrowUpDown, Check, Trash2, X
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useCustomers } from '../hooks/useData';
+import { useCustomers, useBulkDeleteCustomers } from '../hooks/useData';
 import { CustomerModal } from '../components/CustomerModal';
 import { CustomerInspector } from '../components/CustomerInspector';
+import { ConfirmationModal } from '../components/ConfirmationModal';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { MobileCustomers } from './MobileCustomers';
+import { cn } from '../lib/utils';
 
 export const CustomersPage = () => {
     const [searchTerm, setSearchTerm] = useState('');
@@ -17,6 +19,8 @@ export const CustomersPage = () => {
     const [isSortMenuOpen, setIsSortMenuOpen] = useState(false);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [selectedCustomer, setSelectedCustomer] = useState<any>(null);
+    const [selectedCustomerIds, setSelectedCustomerIds] = useState<string[]>([]);
+    const [isBulkDeleteModalOpen, setIsBulkDeleteModalOpen] = useState(false);
     const [sortBy, setSortBy] = useState('Date Created');
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
     
@@ -67,6 +71,33 @@ export const CustomersPage = () => {
         }
     });
 
+    const bulkDeleteMutation = useBulkDeleteCustomers();
+
+    const toggleCustomer = (id: string) => {
+        setSelectedCustomerIds(prev => 
+            prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]
+        );
+    };
+
+    const toggleAllCustomers = () => {
+        if (selectedCustomerIds.length === filteredCustomers.length && filteredCustomers.length > 0) {
+            setSelectedCustomerIds([]);
+        } else {
+            setSelectedCustomerIds(filteredCustomers.map((c: any) => c.id));
+        }
+    };
+
+    const handleBulkDelete = async () => {
+        if (selectedCustomerIds.length === 0) return;
+        try {
+            await bulkDeleteMutation.mutateAsync(selectedCustomerIds);
+            setSelectedCustomerIds([]);
+            setIsBulkDeleteModalOpen(false);
+        } catch (error) {
+            console.error('Failed to bulk delete customers:', error);
+        }
+    };
+
     const isMobile = useMediaQuery('(max-width: 768px)');
 
     if (isMobile) {
@@ -96,31 +127,61 @@ export const CustomersPage = () => {
     return (
         <div className="flex flex-col h-full bg-transparent min-h-screen font-outfit">
             {/* Header */}
-            <div className="flex items-center justify-between px-8 py-5 border-b border-gray-100 bg-card sticky top-0 z-30 shrink-0 overflow-x-auto no-scrollbar py-2">
+            <div className="flex items-center justify-between px-4 md:px-6 h-12 border-b border-gray-100 bg-card sticky top-0 z-30 shrink-0">
                 <div className="flex items-center gap-3">
-                    <h1 className="text-xl font-semibold text-foreground">Customers</h1>
+                    <h1 className="text-[18px] font-semibold text-primary tracking-tight">Customers</h1>
                 </div>
 
-                <div className="flex items-center gap-3 text-sm">
+                <div className="flex items-center gap-2 text-sm">
                     <button 
                         onClick={() => setIsCreateModalOpen(true)}
-                        className="h-9 px-4 bg-primary text-white rounded-md font-medium hover:bg-primary/90 transition-colors"
+                        className="h-8 px-3 bg-primary text-white rounded-lg text-xs font-bold hover:bg-primary/90 transition-colors whitespace-nowrap"
                     >
                         Create Customer
                     </button>
-                    <button className="h-9 w-9 flex items-center justify-center text-gray-600 hover:bg-muted rounded-md transition-colors">
-                        <MoreHorizontal className="w-5 h-5" />
+                    <button className="h-8 w-8 flex items-center justify-center text-gray-600 hover:bg-muted rounded-lg transition-colors">
+                        <MoreHorizontal className="w-4 h-4" />
                     </button>
                 </div>
             </div>
 
             {/* Secondary Toolbar */}
-            <div className="flex items-center justify-between px-8 py-4 bg-card border-b border-gray-50 shrink-0 overflow-x-auto no-scrollbar py-2">
-                <div className="flex items-center gap-8">
+            <div className="flex items-center justify-between px-4 md:px-6 py-2 bg-card border-b border-gray-100 shrink-0 gap-3">
+                <div className="flex items-center gap-3">
                     <div className="flex flex-col">
-                        <span className="text-[14px] font-bold text-foreground leading-none">{filteredCustomers.length} Result{filteredCustomers.length !== 1 ? 's' : ''} Returned</span>
+                        <span className="text-xs font-medium text-muted-foreground leading-none whitespace-nowrap">
+                            <span className="font-bold text-primary mr-1">{filteredCustomers.length}</span>
+                            Result{filteredCustomers.length !== 1 ? 's' : ''} Returned
+                        </span>
                     </div>
 
+                    {selectedCustomerIds.length > 0 && (
+                        <div className="flex items-center gap-2 px-3 py-1 bg-primary/10 rounded-lg border border-primary/20">
+                            <span className="text-xs font-bold text-primary">
+                                {selectedCustomerIds.length} selected
+                            </span>
+                            <button
+                                type="button"
+                                onClick={() => setSelectedCustomerIds([])}
+                                className="text-xs text-muted-foreground hover:text-foreground underline cursor-pointer"
+                            >
+                                Clear
+                            </button>
+                            <button
+                                type="button"
+                                data-testid="bulk-delete-btn"
+                                onClick={() => setIsBulkDeleteModalOpen(true)}
+                                className="flex items-center gap-1.5 px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold transition-all shadow-xs cursor-pointer ml-1 active:scale-95"
+                                title="Delete selected customers"
+                            >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                Delete Selected ({selectedCustomerIds.length})
+                            </button>
+                        </div>
+                    )}
+                </div>
+
+                <div className="flex items-center gap-3">
                     <div className="flex items-center gap-2">
                         <div className="relative">
                             <button 
@@ -237,42 +298,64 @@ export const CustomersPage = () => {
 
                     <div className="relative group">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 group-focus-within:text-primary/80 transition-colors" />
-                        <input
-                            type="text"
-                            placeholder="Search"
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="h-9 w-64 pl-10 pr-4 bg-gray-100/50 border border-transparent rounded-md text-[13px] text-foreground focus:bg-card focus:border-primary/80/30 focus:ring-4 focus:ring-primary/5 transition-all outline-none"
-                        />
+                            <input
+                                type="text"
+                                placeholder="Search customers..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                className="h-8 w-56 pl-9 pr-3 bg-muted/60 border border-border/70 rounded-lg text-xs text-foreground focus:bg-card focus:border-primary/80 focus:ring-2 focus:ring-primary/10 transition-all outline-none"
+                            />
+                        </div>
                     </div>
                 </div>
-            </div>
 
             {/* Table Area - Industrial Grid Style */}
-            <div className="flex-1 bg-transparent/50 p-8 max-w-full overflow-hidden">
+            <div className="flex-1 bg-transparent/50 p-4 max-w-full overflow-hidden">
                 <div className="bg-card rounded-xl border border-border overflow-x-auto shadow-sm">
-                    <table className="w-full border-collapse min-w-max">
-                        <thead>
-                            <tr className="border-b border-border">
-                                <th className="w-14 px-4 py-4 bg-card border-r border-slate-100 flex items-center justify-center">
-                                    <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary" />
+                    <table className="w-full border-collapse min-w-full">
+                        <thead className="sticky top-0 z-10 bg-primary text-white">
+                            <tr className="border-b border-primary/20">
+                                <th className="w-10 px-3 py-2.5">
+                                    <div className="flex items-center justify-center">
+                                        <div 
+                                            data-testid="select-all-customers-checkbox"
+                                            onClick={toggleAllCustomers}
+                                            data-hover-tooltip={selectedCustomerIds.length === filteredCustomers.length && filteredCustomers.length > 0 ? "Deselect all customers" : "Select all customers"}
+                                            className={cn(
+                                                "w-4 h-4 rounded border flex items-center justify-center cursor-pointer transition-colors relative",
+                                                selectedCustomerIds.length === filteredCustomers.length && filteredCustomers.length > 0 
+                                                    ? "bg-white border-white text-primary" 
+                                                    : selectedCustomerIds.length > 0
+                                                    ? "bg-white/30 border-white text-white"
+                                                    : "border-white/50 hover:border-white bg-transparent"
+                                            )}
+                                            title={selectedCustomerIds.length === filteredCustomers.length && filteredCustomers.length > 0 ? "Deselect all" : "Select all"}
+                                        >
+                                            {selectedCustomerIds.length === filteredCustomers.length && filteredCustomers.length > 0 && (
+                                                <Check className="w-3 h-3 stroke-[3]" />
+                                            )}
+                                            {selectedCustomerIds.length > 0 && selectedCustomerIds.length < filteredCustomers.length && (
+                                                <div className="w-2 h-0.5 bg-white rounded-full" />
+                                            )}
+                                        </div>
+                                    </div>
                                 </th>
-                                <th className="text-left px-5 py-4 bg-card border-r border-slate-100 text-[11px] font-bold text-slate-800 uppercase tracking-widest min-w-[200px]">Name</th>
-                                {visibleColumns.address && <th className="text-left px-5 py-4 bg-card border-r border-slate-100 text-[11px] font-bold text-slate-800 uppercase tracking-widest min-w-[200px]">Address</th>}
-                                {visibleColumns.phone && <th className="text-left px-5 py-4 bg-card border-r border-slate-100 text-[11px] font-bold text-slate-800 uppercase tracking-widest min-w-[150px]">Phone Number</th>}
-                                {visibleColumns.email && <th className="text-left px-5 py-4 bg-card border-r border-slate-100 text-[11px] font-bold text-slate-800 uppercase tracking-widest min-w-[200px]">Email</th>}
-                                {visibleColumns.customerType && <th className="text-left px-5 py-4 bg-card border-r border-slate-100 text-[11px] font-bold text-slate-800 uppercase tracking-widest min-w-[150px]">Customer Type</th>}
-                                {visibleColumns.website && <th className="text-left px-5 py-4 bg-card border-r border-slate-100 text-[11px] font-bold text-slate-800 uppercase tracking-widest min-w-[200px]">Website</th>}
+                                <th className="text-left px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider whitespace-nowrap">Name</th>
+                                {visibleColumns.address && <th className="text-left px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider whitespace-nowrap">Address</th>}
+                                {visibleColumns.phone && <th className="text-left px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider whitespace-nowrap">Phone Number</th>}
+                                {visibleColumns.email && <th className="text-left px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider whitespace-nowrap">Email</th>}
+                                {visibleColumns.customerType && <th className="text-left px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider whitespace-nowrap">Customer Type</th>}
+                                {visibleColumns.website && <th className="text-left px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider whitespace-nowrap">Website</th>}
                                 {visibleColumns.createdAt && (
-                                    <th className="text-left px-5 py-4 bg-card border-r border-slate-100 text-[11px] font-bold text-slate-800 uppercase tracking-widest min-w-[180px]">
-                                        <div className="flex items-center gap-2">
+                                    <th className="text-left px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider whitespace-nowrap">
+                                        <div className="flex items-center gap-1.5">
                                             Date Created
-                                            <ArrowUpDown className="w-3 h-3 text-slate-400" />
+                                            <ArrowUpDown className="w-3 h-3 text-white/70" />
                                         </div>
                                     </th>
                                 )}
-                                {visibleColumns.hourlyRate && <th className="text-left px-5 py-4 bg-card border-r border-slate-100 text-[11px] font-bold text-slate-800 uppercase tracking-widest min-w-[120px]">Hourly Rate</th>}
-                                <th className="w-10 px-4 py-4 bg-card text-right"></th>
+                                {visibleColumns.hourlyRate && <th className="text-left px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider whitespace-nowrap">Hourly Rate</th>}
+                                <th className="w-10 px-3 py-2.5 text-right"></th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 text-[13px]">
@@ -289,52 +372,114 @@ export const CustomersPage = () => {
                                 ))
                             ) : filteredCustomers.length > 0 ? (
                                 filteredCustomers.map((customer: any) => (
-                                <tr 
+                                    <tr 
                                         key={customer.id} 
                                         onClick={() => setSelectedCustomer(customer)}
-                                        className="hover:bg-transparent/50 transition-colors group cursor-pointer border-b border-slate-100 last:border-0 font-outfit"
+                                        className={cn(
+                                            "hover:bg-transparent/50 transition-colors group cursor-pointer border-b border-slate-100 last:border-0 font-outfit",
+                                            selectedCustomerIds.includes(customer.id) && "bg-primary/5"
+                                        )}
                                     >
-                                        <td className="px-4 py-4 border-r border-slate-100 flex items-center justify-center h-[53px]" onClick={(e) => e.stopPropagation()}>
-                                            <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary" />
+                                        <td className="px-3 py-2.5 border-r border-slate-100" onClick={(e) => e.stopPropagation()}>
+                                            <div className="flex items-center justify-center">
+                                                <div
+                                                    data-testid={`select-customer-checkbox-${customer.id}`}
+                                                    onClick={() => toggleCustomer(customer.id)}
+                                                    data-hover-tooltip={selectedCustomerIds.includes(customer.id) ? `Deselect customer "${customer.name}"` : `Select customer "${customer.name}"`}
+                                                    className={cn(
+                                                        "w-4 h-4 rounded border flex items-center justify-center cursor-pointer transition-colors",
+                                                        selectedCustomerIds.includes(customer.id)
+                                                            ? "bg-primary border-primary text-white"
+                                                            : "border-slate-300 hover:border-primary/80 bg-card"
+                                                    )}
+                                                    title={selectedCustomerIds.includes(customer.id) ? "Deselect" : "Select"}
+                                                >
+                                                    {selectedCustomerIds.includes(customer.id) && (
+                                                        <Check className="w-3 h-3 stroke-[3]" />
+                                                    )}
+                                                </div>
+                                            </div>
                                         </td>
-                                        <td className="px-5 py-4 font-semibold text-foreground border-r border-slate-100 max-w-[180px] break-words">{customer.name}</td>
+                                        <td className="px-3 py-2.5 font-semibold text-foreground border-r border-slate-100 max-w-[220px]">
+                                            <span 
+                                                data-hover-tooltip={`Customer: ${customer.name}${customer.type ? ` • Type: ${customer.type}` : ''}${customer.email ? ` • Email: ${customer.email}` : ''}${customer.phone ? ` • Tel: ${customer.phone}` : ''}`}
+                                                className="cursor-pointer hover:text-primary transition-colors truncate block"
+                                            >
+                                                {customer.name}
+                                            </span>
+                                        </td>
                                         {visibleColumns.address && (
-                                            <td className="px-5 py-4 text-muted-foreground border-r border-slate-100 max-w-xs truncate">
-                                                {customer.address || '-'}
+                                            <td className="px-3 py-2.5 text-muted-foreground border-r border-slate-100 max-w-[200px] truncate">
+                                                <span 
+                                                    data-hover-tooltip={customer.address ? `Billing / Facility Address: ${customer.address}` : "No address specified"}
+                                                    className="cursor-pointer"
+                                                >
+                                                    {customer.address || '-'}
+                                                </span>
                                             </td>
                                         )}
                                         {visibleColumns.phone && (
-                                            <td className="px-5 py-4 text-muted-foreground border-r border-slate-100">
-                                                {customer.phone || '-'}
+                                            <td className="px-3 py-2.5 text-muted-foreground border-r border-slate-100 whitespace-nowrap">
+                                                <span 
+                                                    data-hover-tooltip={customer.phone ? `Phone: ${customer.phone}` : "No phone number recorded"}
+                                                    className="cursor-pointer"
+                                                >
+                                                    {customer.phone || '-'}
+                                                </span>
                                             </td>
                                         )}
                                         {visibleColumns.email && (
-                                            <td className="px-5 py-4 text-muted-foreground border-r border-slate-100 truncate">
-                                                {customer.email || '-'}
+                                            <td className="px-3 py-2.5 text-muted-foreground border-r border-slate-100 max-w-[200px] truncate">
+                                                <span 
+                                                    data-hover-tooltip={customer.email ? `Email: ${customer.email}` : "No email recorded"}
+                                                    className="cursor-pointer"
+                                                >
+                                                    {customer.email || '-'}
+                                                </span>
                                             </td>
                                         )}
                                         {visibleColumns.customerType && (
-                                            <td className="px-5 py-4 text-muted-foreground border-r border-slate-100">
-                                                {customer.type || 'Internal'}
+                                            <td className="px-3 py-2.5 text-muted-foreground border-r border-slate-100 whitespace-nowrap">
+                                                <span 
+                                                    data-hover-tooltip={`Classification: ${customer.type || 'Internal'} account`}
+                                                    className="cursor-pointer"
+                                                >
+                                                    {customer.type || 'Internal'}
+                                                </span>
                                             </td>
                                         )}
                                         {visibleColumns.website && (
-                                            <td className="px-5 py-4 text-primary border-r border-slate-100 truncate hover:underline">
-                                                {customer.website || '-'}
+                                            <td className="px-3 py-2.5 text-primary border-r border-slate-100 max-w-[180px] truncate hover:underline">
+                                                <span 
+                                                    data-hover-tooltip={customer.website ? `Website: ${customer.website}` : "No website on file"}
+                                                    className="cursor-pointer"
+                                                >
+                                                    {customer.website || '-'}
+                                                </span>
                                             </td>
                                         )}
                                         {visibleColumns.createdAt && (
-                                            <td className="px-5 py-4 text-muted-foreground border-r border-slate-100">
-                                                {customer.createdAt ? new Date(customer.createdAt).toLocaleDateString('en-US', {
-                                                    month: '2-digit', day: '2-digit', year: '2-digit'
-                                                }) + ' - ' + new Date(customer.createdAt).toLocaleTimeString('en-US', {
-                                                    hour: '2-digit', minute: '2-digit', hour12: false
-                                                }) : '-'}
+                                            <td className="px-3 py-2.5 text-muted-foreground border-r border-slate-100 whitespace-nowrap">
+                                                <span 
+                                                    data-hover-tooltip={customer.createdAt ? `Account Enrolled: ${new Date(customer.createdAt).toLocaleString(undefined, { dateStyle: 'full', timeStyle: 'short' })}` : "Enrollment date not recorded"}
+                                                    className="cursor-pointer"
+                                                >
+                                                    {customer.createdAt ? new Date(customer.createdAt).toLocaleDateString('en-US', {
+                                                        month: '2-digit', day: '2-digit', year: '2-digit'
+                                                    }) + ' - ' + new Date(customer.createdAt).toLocaleTimeString('en-US', {
+                                                        hour: '2-digit', minute: '2-digit', hour12: false
+                                                    }) : '-'}
+                                                </span>
                                             </td>
                                         )}
                                         {visibleColumns.hourlyRate && (
-                                            <td className="px-5 py-4 text-muted-foreground border-r border-slate-100">
-                                                {customer.hourlyRate ? `$${customer.hourlyRate}` : 'N/A'}
+                                            <td className="px-3 py-2.5 text-muted-foreground border-r border-slate-100 whitespace-nowrap">
+                                                <span 
+                                                    data-hover-tooltip={customer.hourlyRate ? `Billed Hourly Rate: $${customer.hourlyRate}/hr` : "No hourly billing rate configured"}
+                                                    className="cursor-pointer"
+                                                >
+                                                    {customer.hourlyRate ? `$${customer.hourlyRate}` : 'N/A'}
+                                                </span>
                                             </td>
                                         )}
                                         <td className="px-4 py-4 text-right">
@@ -358,6 +503,64 @@ export const CustomersPage = () => {
                     </table>
                 </div>
             </div>
+
+            {/* Floating Bulk Actions Dock */}
+            <AnimatePresence>
+                {selectedCustomerIds.length > 0 && (
+                    <motion.div 
+                        data-testid="bulk-actions-dock"
+                        initial={{ opacity: 0, y: 50, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 50, scale: 0.95 }}
+                        className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-4 px-6 py-3.5 bg-slate-900/95 backdrop-blur-md rounded-2xl shadow-2xl border border-white/10 text-white"
+                    >
+                        <div className="flex items-center gap-2">
+                            <span className="w-2.5 h-2.5 rounded-full bg-primary animate-pulse" />
+                            <span className="text-[13px] font-black tracking-wide">
+                                {selectedCustomerIds.length} CUSTOMER{selectedCustomerIds.length > 1 ? 'S' : ''} SELECTED
+                            </span>
+                        </div>
+
+                        <div className="w-px h-6 bg-white/10" />
+
+                        <div className="flex items-center gap-3">
+                            <button 
+                                type="button"
+                                data-testid="dock-delete-button"
+                                onClick={() => setIsBulkDeleteModalOpen(true)}
+                                className="flex items-center gap-2 px-5 py-2.5 bg-rose-500 hover:bg-rose-600 rounded-xl text-[12px] font-black uppercase tracking-widest text-white shadow-lg shadow-rose-500/20 active:scale-95 transition-all cursor-pointer"
+                            >
+                                <Trash2 className="w-4 h-4" />
+                                Delete Selected
+                            </button>
+                        </div>
+
+                        <div className="w-px h-6 bg-white/10" />
+
+                        <button 
+                            type="button"
+                            onClick={() => setSelectedCustomerIds([])}
+                            className="p-2 hover:bg-white/10 rounded-xl transition-all text-white/40 hover:text-white cursor-pointer"
+                            title="Clear Selection"
+                        >
+                            <X className="w-5 h-5" />
+                        </button>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Bulk Delete Confirmation Modal */}
+            <ConfirmationModal
+                isOpen={isBulkDeleteModalOpen}
+                onClose={() => setIsBulkDeleteModalOpen(false)}
+                onConfirm={handleBulkDelete}
+                title="Delete Customers"
+                message={`Are you sure you want to delete ${selectedCustomerIds.length} selected customer${selectedCustomerIds.length > 1 ? 's' : ''}? This action will archive them.`}
+                confirmText={bulkDeleteMutation.isPending ? "Deleting..." : "Delete"}
+                cancelText="Cancel"
+                variant="danger"
+                isLoading={bulkDeleteMutation.isPending}
+            />
 
             {isCreateModalOpen && <CustomerModal onClose={() => setIsCreateModalOpen(false)} />}
             

@@ -103,6 +103,7 @@ export class ApprovalChainsService {
               approvalChainId: chain.id,
               roleId: role.id,
               order: step.order,
+              organizationId,
             },
           });
         }
@@ -159,9 +160,13 @@ export class ApprovalChainsService {
         where: { id },
         data: {
           ...(data.name && { name: data.name }),
-          ...(data.description !== undefined && { description: data.description }),
+          ...(data.description !== undefined && {
+            description: data.description,
+          }),
           ...(data.module && { entityType: data.module }),
-          ...(data.triggerAmount !== undefined && { minCost: data.triggerAmount }),
+          ...(data.triggerAmount !== undefined && {
+            minCost: data.triggerAmount,
+          }),
         },
       });
 
@@ -187,6 +192,7 @@ export class ApprovalChainsService {
               approvalChainId: id,
               roleId: role.id,
               order: step.order,
+              organizationId,
             },
           });
         }

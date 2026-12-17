@@ -1,4 +1,10 @@
-import { IsString, IsNotEmpty, IsDateString, IsOptional } from 'class-validator';
+import { IsIn } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsDateString,
+  IsOptional,
+} from 'class-validator';
 
 export class DeferWorkOrderDto {
   @IsString()
@@ -11,6 +17,7 @@ export class DeferWorkOrderDto {
 
   @IsString()
   @IsNotEmpty()
+  @IsIn(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'])
   deferredRiskLevel: string;
 
   @IsString()

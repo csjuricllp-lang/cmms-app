@@ -1,15 +1,26 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Cron, CronExpression } from '@nestjs/schedule';
+import { CronHealthService } from '../super-admin/services/cron-health.service';
+
+const JOB_KEY = 'scheduled-reports';
 
 @Injectable()
 export class ScheduledReportsService {
   private readonly logger = new Logger(ScheduledReportsService.name);
 
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private cronHealth: CronHealthService,
+  ) {
+    this.cronHealth.register(JOB_KEY, 'Scheduled Reports Sender', 'Every hour');
+  }
 
   async create(organizationId: string, data: any) {
-    const nextRunAt = this.calculateNextRunAt(data.frequency, data.deliveryTime);
+    const nextRunAt = this.calculateNextRunAt(
+      data.frequency,
+      data.deliveryTime,
+    );
     return this.prisma.scheduledReport.create({
       data: {
         ...data,
@@ -37,7 +48,7 @@ export class ScheduledReportsService {
   async update(organizationId: string, id: string, data: any) {
     await this.findOne(organizationId, id); // check existence
     if (data.frequency || data.deliveryTime) {
-       // Ideally calculate new nextRunAt if these changed
+      // Ideally calculate new nextRunAt if these changed
     }
     return this.prisma.scheduledReport.update({
       where: { id },
@@ -54,53 +65,67 @@ export class ScheduledReportsService {
 
   @Cron(CronExpression.EVERY_HOUR)
   async handleCron() {
+    this.cronHealth.markRunning(JOB_KEY);
     this.logger.log('Checking for due scheduled reports...');
     const now = new Date();
-    const dueReports = await this.prisma.scheduledReport.findMany({
-      where: {
-        isActive: true,
-        nextRunAt: {
-          lte: now,
-        },
-      },
-    });
+    try {
+      const dueReports = await this.prisma.scheduledReport.findMany({
+        where: { isActive: true, nextRunAt: { lte: now } },
+      });
 
-    if (dueReports.length > 0) {
-      this.logger.log(`Found ${dueReports.length} due reports.`);
-    }
-
-    for (const report of dueReports) {
-      try {
-        // Mock generation and sending
-        this.logger.log(`[Report ${report.id}] Generating ${report.format} report: ${report.name}`);
-        this.logger.log(`[Report ${report.id}] Sending to ${report.recipients.join(', ')}`);
-        
-        // Calculate next run
-        const nextRunAt = this.calculateNextRunAt(report.frequency, report.deliveryTime);
-        
-        await this.prisma.scheduledReport.update({
-          where: { id: report.id },
-          data: {
-            lastSentAt: now,
-            nextRunAt,
-          },
-        });
-        
-        this.logger.log(`[Report ${report.id}] Success. Next run at: ${nextRunAt.toISOString()}`);
-      } catch (err) {
-        this.logger.error(`[Report ${report.id}] Error processing report:`, err);
+      if (dueReports.length > 0) {
+        this.logger.log(`Found ${dueReports.length} due reports.`);
       }
+
+      for (const report of dueReports) {
+        try {
+          // Mock generation and sending
+          this.logger.log(
+            `[Report ${report.id}] Generating ${report.format} report: ${report.name}`,
+          );
+          this.logger.log(
+            `[Report ${report.id}] Sending to ${report.recipients.join(', ')}`,
+          );
+
+          // Calculate next run
+          const nextRunAt = this.calculateNextRunAt(
+            report.frequency,
+            report.deliveryTime,
+          );
+
+          await this.prisma.scheduledReport.update({
+            where: { id: report.id },
+            data: {
+              lastSentAt: now,
+              nextRunAt,
+            },
+          });
+
+          this.logger.log(
+            `[Report ${report.id}] Success. Next run at: ${nextRunAt.toISOString()}`,
+          );
+        } catch (err) {
+          this.logger.error(
+            `[Report ${report.id}] Error processing report:`,
+            err,
+          );
+        }
+      }
+      this.cronHealth.markSuccess(JOB_KEY);
+    } catch (err: any) {
+      this.cronHealth.markFailed(JOB_KEY, err?.message || 'Unknown error');
+      this.logger.error('Scheduled reports cron failed', err);
     }
   }
 
   private calculateNextRunAt(frequency: string, time: string): Date {
     // Basic fallback if not provided properly
     if (!time || !time.includes(':')) {
-       time = '08:00';
+      time = '08:00';
     }
-    
+
     const [hours, minutes] = time.split(':').map(Number);
-    let nextRun = new Date();
+    const nextRun = new Date();
     nextRun.setHours(hours, minutes, 0, 0);
 
     if (nextRun <= new Date()) {
@@ -112,7 +137,7 @@ export class ScheduledReportsService {
     } else if (frequency === 'MONTHLY') {
       nextRun.setMonth(nextRun.getMonth() + 1);
     }
-    
+
     return nextRun;
   }
 }

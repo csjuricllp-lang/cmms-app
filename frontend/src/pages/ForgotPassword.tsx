@@ -116,7 +116,7 @@ export const ForgotPasswordPage = () => {
                 
                 <div className="mt-8 text-center">
                     <Link to="/login" className="text-xs font-medium text-muted-foreground hover:text-white transition-colors">
-                        Remember your passphrase? <span className="text-primary italic font-black uppercase tracking-wide">Return to Login</span>
+                        Remember your password? <span className="text-primary italic font-black uppercase tracking-wide">Return to Login</span>
                     </Link>
                 </div>
             </motion.div>

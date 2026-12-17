@@ -7,6 +7,20 @@ export class DocumentsService {
   constructor(private prisma: PrismaService) {}
 
   async create(organizationId: string, userId: string, dto: CreateDocumentDto) {
+    // uploadedById in Document schema references UserOrganization.id
+    let uploadedById = userId;
+    const member = await this.prisma.userOrganization.findFirst({
+      where: {
+        OR: [
+          { id: userId },
+          { userId: userId, organizationId: organizationId },
+        ],
+      },
+    });
+    if (member) {
+      uploadedById = member.id;
+    }
+
     return this.prisma.document.create({
       data: {
         filename: dto.filename,
@@ -15,7 +29,7 @@ export class DocumentsService {
         size: dto.size,
         tags: dto.tags || [],
         organizationId,
-        uploadedById: userId,
+        uploadedById,
       },
       include: {
         uploadedBy: {
@@ -26,11 +40,11 @@ export class DocumentsService {
                 lastName: true,
                 name: true,
                 avatarUrl: true,
-              }
-            }
-          }
-        }
-      }
+              },
+            },
+          },
+        },
+      },
     });
   }
 
@@ -47,17 +61,17 @@ export class DocumentsService {
                 lastName: true,
                 name: true,
                 avatarUrl: true,
-              }
-            }
-          }
-        }
-      }
+              },
+            },
+          },
+        },
+      },
     });
   }
 
   async remove(id: string, organizationId: string) {
     const doc = await this.prisma.document.findFirst({
-      where: { id, organizationId }
+      where: { id, organizationId },
     });
 
     if (!doc) {
@@ -65,7 +79,18 @@ export class DocumentsService {
     }
 
     return this.prisma.document.delete({
-      where: { id }
+      where: { id },
     });
+  }
+
+  async bulkRemove(ids: string[], organizationId: string) {
+    const result = await this.prisma.document.deleteMany({
+      where: {
+        id: { in: ids },
+        ...(organizationId ? { organizationId } : {}),
+      },
+    });
+
+    return { count: result.count, message: `${result.count} documents deleted successfully` };
   }
 }

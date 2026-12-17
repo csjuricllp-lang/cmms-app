@@ -8,7 +8,10 @@ import {
   Min,
   IsNumber,
   IsBoolean,
+  IsArray,
   ValidateIf,
+  Max,
+  IsIn,
 } from 'class-validator';
 
 export enum FrequencyType {
@@ -62,6 +65,10 @@ export class CreatePMScheduleDto {
 
   @IsString()
   @IsOptional()
+  locationId?: string;
+
+  @IsString()
+  @IsOptional()
   checklistId?: string;
 
   @IsString()
@@ -71,6 +78,13 @@ export class CreatePMScheduleDto {
   @IsString()
   @IsOptional()
   categoryId?: string;
+
+  @IsString()
+  @IsOptional()
+  teamId?: string;
+
+  @IsOptional()
+  additionalWorkers?: any;
 
   @IsEnum(Priority)
   @IsOptional()
@@ -84,27 +98,47 @@ export class CreatePMScheduleDto {
   @IsOptional()
   requiresSignature?: boolean;
 
+  @IsBoolean()
+  @IsOptional()
+  requiresLOTO?: boolean;
+
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  requiredToolIds?: string[];
+
   @IsEnum(FrequencyType)
   @IsNotEmpty()
   frequencyType: FrequencyType;
 
-  @ValidateIf(o => o.frequencyType !== FrequencyType.METER)
+  @ValidateIf((o) => o.frequencyType !== FrequencyType.METER)
   @IsNotEmpty()
   @IsInt()
   @Min(1)
   frequencyValue?: number;
 
-  @ValidateIf(o => o.frequencyType !== FrequencyType.METER)
+  @ValidateIf((o) => o.frequencyType !== FrequencyType.METER)
   @IsNotEmpty()
   @IsDateString()
   nextDueDate?: string;
+
+  @IsDateString()
+  @IsOptional()
+  endDate?: string | null;
 
   @IsOptional()
   isActive?: boolean;
 
   @IsInt()
+  @Min(0)
+  @Max(365)
   @IsOptional()
   advanceNoticeDays?: number;
+
+  /** For HYBRID PMs: the unit of the calendar side (frequencyValue of these). */
+  @IsIn(['DAYS', 'WEEKS', 'MONTHS', 'YEARS'])
+  @IsOptional()
+  hybridTimeUnit?: string;
 
   @IsOptional()
   isFloating?: boolean;
@@ -123,16 +157,23 @@ export class CreatePMScheduleDto {
   @IsString()
   @IsOptional()
   meterId?: string;
- 
-  @IsInt()
+
+  @IsNumber()
   @IsOptional()
   meterInterval?: number;
+
+  @IsDateString()
+  @IsOptional()
+  lastGenerated?: string;
 
   @IsOptional()
   plannedParts?: { partId: string; quantity: number }[];
 
   @IsOptional()
   plannedTasks?: { task: string; order: number }[];
+
+  @IsOptional()
+  tasks?: any[];
 
   @IsString()
   @IsOptional()
@@ -165,6 +206,10 @@ export class CreatePMScheduleDto {
 
   @IsOptional()
   inactivePeriods?: { startDate: string; endDate: string; reason?: string }[];
+
+  @IsString()
+  @IsOptional()
+  dueDateChangeReason?: string;
 
   @IsBoolean()
   @IsOptional()
@@ -202,6 +247,17 @@ export class UpdatePMScheduleDto {
 
   @IsString()
   @IsOptional()
+  locationId?: string;
+
+  @IsString()
+  @IsOptional()
+  teamId?: string;
+
+  @IsOptional()
+  additionalWorkers?: any;
+
+  @IsString()
+  @IsOptional()
   checklistId?: string;
 
   @IsEnum(Priority)
@@ -216,6 +272,15 @@ export class UpdatePMScheduleDto {
   @IsOptional()
   requiresSignature?: boolean;
 
+  @IsBoolean()
+  @IsOptional()
+  requiresLOTO?: boolean;
+
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  requiredToolIds?: string[];
+
   @IsEnum(FrequencyType)
   @IsOptional()
   frequencyType?: FrequencyType;
@@ -229,6 +294,10 @@ export class UpdatePMScheduleDto {
   @IsOptional()
   nextDueDate?: string;
 
+  @IsDateString()
+  @IsOptional()
+  endDate?: string | null;
+
   @IsString()
   @IsOptional()
   assignedToId?: string;
@@ -237,8 +306,15 @@ export class UpdatePMScheduleDto {
   isActive?: boolean;
 
   @IsInt()
+  @Min(0)
+  @Max(365)
   @IsOptional()
   advanceNoticeDays?: number;
+
+  /** For HYBRID PMs: the unit of the calendar side (frequencyValue of these). */
+  @IsIn(['DAYS', 'WEEKS', 'MONTHS', 'YEARS'])
+  @IsOptional()
+  hybridTimeUnit?: string;
 
   @IsOptional()
   isFloating?: boolean;
@@ -258,9 +334,13 @@ export class UpdatePMScheduleDto {
   @IsOptional()
   meterId?: string;
 
-  @IsInt()
+  @IsNumber()
   @IsOptional()
   meterInterval?: number;
+
+  @IsDateString()
+  @IsOptional()
+  lastGenerated?: string;
 
   @IsString()
   @IsOptional()
@@ -285,6 +365,10 @@ export class UpdatePMScheduleDto {
   @IsOptional()
   inactivePeriods?: { startDate: string; endDate: string; reason?: string }[];
 
+  @IsString()
+  @IsOptional()
+  dueDateChangeReason?: string;
+
   @IsBoolean()
   @IsOptional()
   createNow?: boolean;
@@ -299,6 +383,9 @@ export class UpdatePMScheduleDto {
   @IsOptional()
   plannedTasks?: { task: string; order: number }[];
 
+  @IsOptional()
+  tasks?: any[];
+
   @IsString()
   @IsOptional()
   assetId?: string;
@@ -312,3 +399,32 @@ export class UpdatePMScheduleDto {
     assignedToId?: string;
   }[];
 }
+
+export class MergePMSchedulesDto {
+  @IsArray()
+  @IsString({ each: true })
+  @IsNotEmpty()
+  scheduleIds: string[];
+
+  @IsDateString()
+  @IsNotEmpty()
+  targetDate: string;
+
+  @IsString()
+  @IsOptional()
+  assignedToId?: string;
+
+  @IsString()
+  @IsOptional()
+  bundleNote?: string;
+}
+
+export class RevertMergePMSchedulesDto {
+  @IsArray()
+  items: {
+    id: string;
+    nextDueDate: string | null;
+    assignedToId?: string | null;
+  }[];
+}
+

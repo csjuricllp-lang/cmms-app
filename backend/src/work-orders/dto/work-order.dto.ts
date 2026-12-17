@@ -21,6 +21,10 @@ export class CreateWorkOrderDto {
   @IsOptional()
   status?: WorkOrderStatus;
 
+  @IsString()
+  @IsOptional()
+  progress?: string;
+
   @IsOptional()
   @IsString()
   idempotencyKey?: string;
@@ -57,6 +61,14 @@ export class CreateWorkOrderDto {
 
   @IsString()
   @IsOptional()
+  requestId?: string;
+
+  @IsString()
+  @IsOptional()
+  pmScheduleId?: string;
+
+  @IsString()
+  @IsOptional()
   assignedToId?: string;
 
   @IsString()
@@ -70,10 +82,6 @@ export class CreateWorkOrderDto {
   @IsString()
   @IsOptional()
   parentWorkOrderId?: string;
-
-  @IsString()
-  @IsOptional()
-  pmScheduleId?: string;
 
   @IsString()
   @IsOptional()
@@ -176,6 +184,10 @@ export class UpdateWorkOrderDto {
   @IsOptional()
   status?: WorkOrderStatus;
 
+  @IsString()
+  @IsOptional()
+  progress?: string;
+
   @IsOptional()
   priority?: Priority;
 
@@ -216,6 +228,14 @@ export class UpdateWorkOrderDto {
 
   @IsString()
   @IsOptional()
+  requestId?: string;
+
+  @IsString()
+  @IsOptional()
+  pmScheduleId?: string;
+
+  @IsString()
+  @IsOptional()
   assignedToId?: string;
 
   @IsString()
@@ -229,10 +249,6 @@ export class UpdateWorkOrderDto {
   @IsString()
   @IsOptional()
   parentWorkOrderId?: string;
-
-  @IsString()
-  @IsOptional()
-  pmScheduleId?: string;
 
   @IsString()
   @IsOptional()
@@ -350,6 +366,10 @@ export class UpdateWorkOrderDto {
   @IsOptional()
   statusChangeReason?: string; // Captures reason for SLA audit log
 
+  @IsString()
+  @IsOptional()
+  dueDateChangeReason?: string; // D.4: Mandatory reason when changing Due By date
+
   @IsArray()
   @IsOptional()
   tasks?: any[];
@@ -357,4 +377,8 @@ export class UpdateWorkOrderDto {
   @IsArray()
   @IsOptional()
   parts?: any[];
+
+  @IsBoolean()
+  @IsOptional()
+  restoreAssetOperational?: boolean;
 }

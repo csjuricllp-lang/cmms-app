@@ -1,8 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateMeterDto } from './dto/create-meter.dto';
 import { UpdateMeterDto } from './dto/update-meter.dto';
-import { PMService } from '../pm/pm.service';
 import { PreventiveMaintenanceService } from '../preventive-maintenance/preventive-maintenance.service';
 import { TenancyContext } from '../common/tenancy.context';
 
@@ -10,19 +13,52 @@ import { TenancyContext } from '../common/tenancy.context';
 export class MetersService {
   constructor(
     private prisma: PrismaService,
-    private pmService: PMService,
     private preventiveMaintenanceService: PreventiveMaintenanceService,
   ) {}
 
   async create(createMeterDto: CreateMeterDto) {
     const data = { ...createMeterDto };
-    if (data.assignedToId === '') delete data.assignedToId;
-    if (data.locationId === '') delete data.locationId;
-    if (data.categoryId === '') delete data.categoryId;
-    if (data.imageUrl === '') delete data.imageUrl;
+    const { assignedToId, locationId, categoryId, imageUrl, ...restDto } = data;
+
+    let actualAssignedToId: string | undefined = undefined;
+    if (assignedToId) {
+      const assignedUserOrg = await this.prisma.userOrganization.findFirst({
+        where: {
+          organizationId: TenancyContext.organizationId || '',
+          userId: assignedToId,
+        },
+        select: { id: true },
+      });
+      actualAssignedToId = assignedUserOrg ? assignedUserOrg.id : assignedToId;
+    }
+
+    // Auto-inherit location from asset if not explicitly provided
+    let resolvedLocationId = locationId || undefined;
+    if (!resolvedLocationId && restDto.assetId) {
+      const linkedAsset = await this.prisma.asset.findUnique({
+        where: { id: restDto.assetId },
+        select: { locationId: true },
+      });
+      if (linkedAsset?.locationId) {
+        resolvedLocationId = linkedAsset.locationId;
+      }
+    }
 
     return this.prisma.meter.create({
-      data,
+      data: {
+        ...restDto,
+        locationId: resolvedLocationId,
+        categoryId: categoryId || undefined,
+        imageUrl: imageUrl || undefined,
+        assignedToId: actualAssignedToId,
+        organizationId: TenancyContext.organizationId || '',
+      },
+      include: {
+        asset: { include: { location: true } },
+        location: true,
+        category: true,
+        assignedTo: { include: { user: true } },
+      },
     });
   }
 
@@ -33,11 +69,11 @@ export class MetersService {
         organizationId,
         deletedAt: archived ? { not: null } : null,
       },
-      include: { 
+      include: {
         asset: { include: { location: true } },
         location: true,
         category: true,
-        assignedTo: { include: { user: true } }
+        assignedTo: { include: { user: true } },
       },
     });
   }
@@ -50,38 +86,100 @@ export class MetersService {
         organizationId,
         showArchived: includeArchived ? true : undefined,
       } as any,
-      include: { asset: true, readings: true },
+      include: {
+        asset: { include: { location: true } },
+        location: true,
+        category: true,
+        assignedTo: { include: { user: true } },
+        readings: {
+          orderBy: { createdAt: 'desc' },
+        },
+      },
     });
     if (!meter) {
       throw new NotFoundException(`Meter with ID ${id} not found`);
     }
+
+    if (meter.readings && meter.readings.length > 0) {
+      const userOrgIds = meter.readings
+        .map((r) => r.recordedById)
+        .filter(Boolean) as string[];
+      const userOrgs =
+        userOrgIds.length > 0
+          ? await this.prisma.userOrganization.findMany({
+              where: { id: { in: userOrgIds } },
+              include: { user: true },
+            })
+          : [];
+      const userOrgMap = new Map(userOrgs.map((uo) => [uo.id, uo]));
+      (meter as any).readings = meter.readings.map((r) => {
+        const uo = r.recordedById ? userOrgMap.get(r.recordedById) : null;
+        return {
+          ...r,
+          user: uo
+            ? {
+                name: uo.user.name,
+                email: uo.user.email,
+              }
+            : { name: 'System User' },
+        };
+      });
+    }
+
     return meter;
   }
 
   async update(id: string, updateMeterDto: UpdateMeterDto) {
     await this.findOne(id);
+    const { assignedToId, ...rest } = updateMeterDto;
+
+    let actualAssignedToId: string | undefined = assignedToId;
+    if (assignedToId && assignedToId !== '') {
+      const assignedUserOrg = await this.prisma.userOrganization.findFirst({
+        where: {
+          organizationId: TenancyContext.organizationId || '',
+          userId: assignedToId,
+        },
+        select: { id: true },
+      });
+      if (assignedUserOrg) actualAssignedToId = assignedUserOrg.id;
+    } else if (assignedToId === '') {
+      actualAssignedToId = null as any;
+    }
+
     return this.prisma.meter.update({
       where: { id },
-      data: updateMeterDto,
+      data: {
+        ...rest,
+        assignedToId: actualAssignedToId,
+      } as any,
+      include: {
+        asset: { include: { location: true } },
+        location: true,
+        category: true,
+        assignedTo: { include: { user: true } },
+      },
     });
   }
 
   async remove(id: string) {
     const meter = await this.findOne(id, true);
-    
+
     if (meter.deletedAt !== null) {
-      await this.prisma.$transaction([
-        this.prisma.meterReading.deleteMany({
-          where: { meterId: id },
-        }),
-        this.prisma.pMSchedule.updateMany({
-          where: { meterId: id },
-          data: { meterId: null },
-        }),
-        this.prisma.meter.delete({
-          where: { id },
-        }),
-      ]);
+      // Sequential deleteMany/updateMany calls: inside a batch $transaction the
+      // tenancy/soft-delete extension runs its own queries outside the
+      // transaction and the request hangs. forceHardDelete makes the meter row
+      // really go (a plain delete would only soft-delete it again).
+      await this.prisma.pMSchedule.updateMany({
+        where: { meterId: id },
+        data: { meterId: null },
+      });
+      await this.prisma.meterReading.deleteMany({
+        where: { meterId: id },
+      });
+      await this.prisma.meter.deleteMany({
+        where: { id, showArchived: true, forceHardDelete: true } as any,
+      });
       return { message: 'Meter permanently deleted successfully' };
     } else {
       await this.prisma.$transaction([
@@ -98,6 +196,20 @@ export class MetersService {
     }
   }
 
+  async bulkRemove(ids: string[]) {
+    const results = { successful: 0, failed: 0, errors: [] as any[] };
+    for (const id of ids) {
+      try {
+        await this.remove(id);
+        results.successful++;
+      } catch (error: any) {
+        results.failed++;
+        results.errors.push({ id, message: error.message });
+      }
+    }
+    return results;
+  }
+
   async getReadings(meterId: string) {
     await this.findOne(meterId);
     const readings = await this.prisma.meterReading.findMany({
@@ -106,7 +218,9 @@ export class MetersService {
     });
 
     // Fetch user details for each reading if recordedById is set
-    const userOrgIds = readings.map((r) => r.recordedById).filter(Boolean) as string[];
+    const userOrgIds = readings
+      .map((r) => r.recordedById)
+      .filter(Boolean) as string[];
     const userOrgs =
       userOrgIds.length > 0
         ? await this.prisma.userOrganization.findMany({
@@ -132,20 +246,51 @@ export class MetersService {
   }
 
   async addReading(createMeterReadingDto: any, userOrgId?: string) {
-    await this.findOne(createMeterReadingDto.meterId);
+    const meter = await this.findOne(createMeterReadingDto.meterId);
+
+    // Validate sequential logic (prevent readings lower than current value)
+    if (
+      meter.currentValue !== null &&
+      createMeterReadingDto.value < Number(meter.currentValue)
+    ) {
+      throw new BadRequestException(
+        `New reading (${createMeterReadingDto.value}) cannot be lower than the current reading (${meter.currentValue}).`,
+      );
+    }
+
+    const organizationId = TenancyContext.organizationId || meter.organizationId;
+
     const reading = await this.prisma.meterReading.create({
       data: {
-        ...createMeterReadingDto,
+        value: createMeterReadingDto.value,
+        meterId: createMeterReadingDto.meterId,
         recordedById: userOrgId || null,
+        notes: createMeterReadingDto.notes || null,
+        organizationId,
       },
     });
 
     // --- Preventive Maintenance Trigger Check ---
-    // Log the event to pmQueue (which is mocked), then actually generate WOs synchronously
-    const triggeredPMs = await this.pmService.checkMeterTriggers(
-      createMeterReadingDto.meterId,
-      createMeterReadingDto.value,
-    );
+    // Meter PMs on this meter whose trigger the new reading reaches
+    // ("falls below" triggers fire when the reading drops to the limit).
+    const meterPMs = await this.prisma.pMSchedule.findMany({
+      where: {
+        meterId: createMeterReadingDto.meterId,
+        organizationId,
+        deletedAt: null,
+        isActive: true,
+        status: 'ACTIVE',
+        frequencyType: { in: ['METER', 'HYBRID'] },
+        nextMeterReading: { not: null },
+      },
+    });
+    const newValue = Number(createMeterReadingDto.value);
+    const triggeredPMs = meterPMs.filter((s) => {
+      const limit = Number(s.nextMeterReading);
+      return String(s.meterTriggerType || '').includes('FALLS_BELOW')
+        ? newValue <= limit
+        : newValue >= limit;
+    });
 
     // Update current value on the meter record
     await this.prisma.meter.update({
@@ -166,10 +311,58 @@ export class MetersService {
           locationIds: [],
           permissions: [],
         },
-        () => this.preventiveMaintenanceService.processSchedules(),
-      ).catch(e => console.error("Error processing PM schedules", e));
+        () => this.preventiveMaintenanceService.processMeterSchedules(),
+      ).catch((e) => console.error('Error processing PM schedules', e));
     }
 
     return { ...reading, triggeredPMs };
+  }
+
+  async deleteReading(meterId: string, readingId: string) {
+    const reading = await this.prisma.meterReading.findFirst({
+      where: { id: readingId, meterId },
+    });
+    if (!reading) {
+      throw new NotFoundException(`Meter reading ${readingId} not found`);
+    }
+
+    await this.prisma.meterReading.delete({
+      where: { id: readingId },
+    });
+
+    // Re-sync meter's currentValue to the most recent remaining reading (if any)
+    const latest = await this.prisma.meterReading.findFirst({
+      where: { meterId },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    await this.prisma.meter.update({
+      where: { id: meterId },
+      data: { currentValue: latest ? latest.value : 0 },
+    });
+
+    return { success: true };
+  }
+
+  async bulkDeleteReadings(meterId: string, readingIds: string[]) {
+    await this.prisma.meterReading.deleteMany({
+      where: {
+        meterId,
+        id: { in: readingIds },
+      },
+    });
+
+    // Re-sync meter's currentValue to the most recent remaining reading (if any)
+    const latest = await this.prisma.meterReading.findFirst({
+      where: { meterId },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    await this.prisma.meter.update({
+      where: { id: meterId },
+      data: { currentValue: latest ? latest.value : 0 },
+    });
+
+    return { success: true, count: readingIds.length };
   }
 }

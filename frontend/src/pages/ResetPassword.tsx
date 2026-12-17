@@ -59,9 +59,9 @@ export const ResetPasswordPage = () => {
                         <Shield className="w-8 h-8 text-primary" />
                     </div>
                     <h1 className="text-3xl font-black italic tracking-tighter text-white mb-1 uppercase">
-                        SET NEW PASSPHRASE
+                        SET NEW PASSWORD
                     </h1>
-                    <p className="text-muted-foreground text-sm font-medium">Enter your new secure passphrase below</p>
+                    <p className="text-muted-foreground text-sm font-medium">Enter your new secure password below</p>
                 </div>
 
                 <div className="bg-white/5 border border-white/10 p-6 sm:p-8 rounded-3xl backdrop-blur-xl shadow-2xl relative overflow-hidden">
@@ -96,7 +96,7 @@ export const ResetPasswordPage = () => {
                         <div className="space-y-4">
                             <div className="space-y-1.5">
                                 <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">
-                                    New Passphrase
+                                    New Password
                                 </label>
                                 <div className="relative group">
                                     <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-white/40 group-focus-within:text-primary transition-colors">
@@ -115,7 +115,7 @@ export const ResetPasswordPage = () => {
 
                             <div className="space-y-1.5">
                                 <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">
-                                    Confirm Passphrase
+                                    Confirm Password
                                 </label>
                                 <div className="relative group">
                                     <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-white/40 group-focus-within:text-primary transition-colors">
@@ -142,7 +142,7 @@ export const ResetPasswordPage = () => {
                                 <Loader2 className="w-4 h-4 animate-spin" />
                             ) : (
                                 <>
-                                    UPDATE PASSPHRASE
+                                    UPDATE PASSWORD
                                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                                 </>
                             )}

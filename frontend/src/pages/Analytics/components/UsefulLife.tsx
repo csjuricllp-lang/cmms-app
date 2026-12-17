@@ -6,7 +6,7 @@ export const UsefulLife = ({ data }: { data: AnalyticsData }) => {
     const now = new Date();
 
     // Calculate Useful Life Metrics
-    const usefulLifeData = assets.map((asset: any) => {
+    const usefulLifeData = (assets || []).map((asset: any) => {
         const startDate = asset.placedInServiceDate ? new Date(asset.placedInServiceDate) : 
                          asset.purchaseDate ? new Date(asset.purchaseDate) : 
                          new Date(asset.createdAt);
@@ -30,16 +30,16 @@ export const UsefulLife = ({ data }: { data: AnalyticsData }) => {
         };
     }).sort((a: any, b: any) => b.percentThrough - a.percentThrough);
 
-    const over90Percent = usefulLifeData.filter((a: any) => a.percentThrough > 90).length;
+    const over90Percent = (usefulLifeData || []).filter((a: any) => a.percentThrough > 90).length;
     
     // Warranty Data
-    const warrantyData = assets.filter((a: any) => a.warrantyExpiry).map((asset: any) => ({
+    const warrantyData = (assets || []).filter((a: any) => a.warrantyExpiry).map((asset: any) => ({
         ...asset,
         expiryDate: new Date(asset.warrantyExpiry).toISOString().split('T')[0],
         placedInService: asset.placedInServiceDate ? new Date(asset.placedInServiceDate).toISOString().split('T')[0] : 'N/A'
     })).sort((a: any, b: any) => new Date(a.warrantyExpiry).getTime() - new Date(b.warrantyExpiry).getTime());
 
-    const expiringWarranties = warrantyData.filter((a: any) => {
+    const expiringWarranties = (warrantyData || []).filter((a: any) => {
         const expiry = new Date(a.warrantyExpiry);
         const diffDays = (expiry.getTime() - now.getTime()) / (1000 * 60 * 60 * 24);
         return diffDays > 0 && diffDays < 90;
@@ -74,7 +74,7 @@ export const UsefulLife = ({ data }: { data: AnalyticsData }) => {
                             </tr>
                         </thead>
                         <tbody>
-                            {usefulLifeData.slice(0, 10).map((asset: any, idx: number) => (
+                            {(usefulLifeData || []).slice(0, 10).map((asset: any, idx: number) => (
                                 <tr key={asset.id} className={cn("border-b border-slate-50 hover:bg-transparent/50 transition-colors", idx % 2 === 1 && "bg-transparent/30")}>
                                     <td className="px-6 py-4">
                                         <div className="flex items-center gap-3">
@@ -142,7 +142,7 @@ export const UsefulLife = ({ data }: { data: AnalyticsData }) => {
                                 </tr>
                             </thead>
                             <tbody>
-                                {warrantyData.slice(0, 5).map((asset: any, idx: number) => (
+                                {(warrantyData || []).slice(0, 5).map((asset: any, idx: number) => (
                                     <tr key={asset.id} className={cn("border-b border-slate-50 hover:bg-transparent/50 transition-colors", idx % 2 === 1 && "bg-transparent/30")}>
                                         <td className="px-6 py-4 flex items-center gap-3">
                                             <span className="text-[12px] text-slate-400 w-4">{idx + 1}</span>

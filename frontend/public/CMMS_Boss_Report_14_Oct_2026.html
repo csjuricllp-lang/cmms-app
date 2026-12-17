@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CMMS Boss Implementation Report - 14-Oct-2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-hover: #1e40af;
+      --success: #059669;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 32px 24px;
+    }
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+    header {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 32px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .header-left h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    .header-left p {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-left: 8px;
+    }
+    .badge-success {
+      background: #ecfdf5;
+      color: #047857;
+    }
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      border: none;
+    }
+    .btn-primary {
+      background: #0284c7;
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-success {
+      background: #059669;
+      color: #ffffff;
+    }
+    .btn-success:hover { background: #047857; }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    .search-bar {
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .search-input {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    .table-container {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13.5px;
+    }
+    thead {
+      background: #1e3a8a;
+      color: #ffffff;
+    }
+    th {
+      padding: 14px 16px;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      border-bottom: 1px solid #172554;
+    }
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tbody tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+    tbody tr:hover {
+      background-color: #f1f5f9;
+    }
+    .col-id {
+      font-weight: 700;
+      color: #1e3a8a;
+      width: 60px;
+    }
+    .col-date {
+      white-space: nowrap;
+      color: #64748b;
+      font-weight: 500;
+      width: 105px;
+    }
+    .col-cat {
+      white-space: nowrap;
+      font-weight: 600;
+      width: 175px;
+    }
+    .col-area {
+      white-space: nowrap;
+      font-weight: 600;
+      color: #334155;
+      width: 185px;
+    }
+    .col-item {
+      font-weight: 600;
+      color: #0f172a;
+      width: 300px;
+    }
+    .col-desc {
+      color: #334155;
+      line-height: 1.5;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .tag-sec { background: #fee2e2; color: #991b1b; }
+    .tag-feat { background: #dcfce7; color: #166534; }
+    .tag-bug { background: #fef3c7; color: #92400e; }
+    .tag-ui { background: #e0e7ff; color: #3730a3; }
+    .tag-test { background: #f3e8ff; color: #6b21a8; }
+    .tag-rev { background: #e2e8f0; color: #334155; }
+
+    @media print {
+      body { padding: 0; background: #fff; }
+      header, .search-bar, .actions { display: none; }
+      .table-container { border: none; box-shadow: none; }
+      table { font-size: 11px; }
+      th, td { padding: 6px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-left">
+        <h1>CMMS Daily Implementation Report</h1>
+        <p>Date: <strong>14-Oct-2026</strong> &bull; Total Items: <span class="badge">71 Implementations, Fixes & Reviews</span> &bull; Status: <span class="badge badge-success">Verified & Passing</span></p>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="downloadCSV()">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/></svg>
+          Download CSV
+        </button>
+        <button class="btn btn-success" onclick="downloadExcel()">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/></svg>
+          Download Excel (.xlsx)
+        </button>
+        <button class="btn btn-secondary" onclick="window.print()">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M2.5 8a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1z"/><path d="M5 1a2 2 0 0 0-2 2v2H2a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1v1a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-1h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1V3a2 2 0 0 0-2-2H5zm1 2a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2H6V3zm7 8v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2h10zm1-3.5a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1z"/></svg>
+          Print / PDF
+        </button>
+      </div>
+    </header>
+
+    <div class="search-bar">
+      <input type="text" id="searchInput" class="search-input" placeholder="Search implementations, modules, categories, bug fixes, tests, reviews..." onkeyup="filterTable()">
+    </div>
+
+    <div class="table-container">
+      <table id="reportTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Date</th>
+            <th>Category</th>
+            <th>Area / Module</th>
+            <th>Implementation Item</th>
+            <th>Description / Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+    <td class="col-id">508</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-rev">Infrastructure & Dev</span></td>
+    <td class="col-area">Full Stack Environment</td>
+    <td class="col-item">Backend NestJS & Frontend Vite Dev Servers Launch and Port Binding</td>
+    <td class="col-desc">Initialized and verified concurrent development servers: backend NestJS on port 3000 and frontend Vite on port 5175. Verified zero port collisions, active WebSocket listener bindings, and database connection pooling.</td>
+  </tr>
+<tr>
+    <td class="col-id">509</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-rev">Resilience & Sockets</span></td>
+    <td class="col-area">Real-Time Notifications</td>
+    <td class="col-item">Socket.IO Client Reconnection Fallback & Error Boundary Protection</td>
+    <td class="col-desc">Investigated client-side WebSocket disconnect events on ws://localhost:3001/socket.io. Verified fallback transport polling and ensured connection errors do not trigger component unmounting or block UI interaction.</td>
+  </tr>
+<tr>
+    <td class="col-id">510</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-ui">UI Enhancement</span></td>
+    <td class="col-area">Parts & Inventory</td>
+    <td class="col-item">Table vs. Gallery View Mode Dropdown Stacking Context Remediation</td>
+    <td class="col-desc">Resolved stacking context defect in Inventory.tsx where the view mode dropdown rendered underneath adjacent DOM elements. Applied elevated z-index, removed overflow clipping on parent wrappers, and implemented click-outside listener.</td>
+  </tr>
+<tr>
+    <td class="col-id">511</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-feat">Feature Implementation</span></td>
+    <td class="col-area">Parts & Inventory</td>
+    <td class="col-item">Visual Card Gallery View Mode Implementation</td>
+    <td class="col-desc">Engineered visual card gallery view in Inventory.tsx displaying part photo thumbnails, prominent SKU badges, formatted unit costs, stock status indicators, and warehouse location breadcrumbs.</td>
+  </tr>
+<tr>
+    <td class="col-id">512</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-test">Accessibility & Testing</span></td>
+    <td class="col-area">Parts & Inventory</td>
+    <td class="col-item">View Mode Dropdown Testability & ARIA Attribute Hardening</td>
+    <td class="col-desc">Equipped view mode toggle button in Inventory.tsx with data-testid="view-mode-trigger", role="button", and aria-expanded attributes to ensure screen reader compliance and resilient automated testing.</td>
+  </tr>
+<tr>
+    <td class="col-id">513</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-test">Automated Testing</span></td>
+    <td class="col-area">Parts & Inventory</td>
+    <td class="col-item">View Mode Toggle & Gallery Rendering Vitest Test Suite</td>
+    <td class="col-desc">Created automated test suite in Inventory.test.tsx asserting view mode popover trigger, dropdown option selection, switching between Table and Gallery views, and verifying correct card rendering.</td>
+  </tr>
+<tr>
+    <td class="col-id">514</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-bug">Bug Fix</span></td>
+    <td class="col-area">Parts & Inventory</td>
+    <td class="col-item">Gallery Card Cost toFixed() Runtime Exception Resolution</td>
+    <td class="col-desc">Diagnosed and eliminated uncaught TypeError: (part.cost || 0).toFixed is not a function in Inventory.tsx. Coerced string and null cost values via Number(part.cost || 0).toFixed(2), preventing React ErrorBoundary crashes.</td>
+  </tr>
+<tr>
+    <td class="col-id">515</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-ui">UI Enhancement</span></td>
+    <td class="col-area">Parts & Inventory</td>
+    <td class="col-item">Gallery Card Industrial Visual Hierarchy & Metadata Polish</td>
+    <td class="col-desc">Overhauled gallery card styling in Inventory.tsx to feature high-contrast dark text, subtle border elevation, stock level color badges (green/amber/rose), and category tags matching industrial design standards.</td>
+  </tr>
+<tr>
+    <td class="col-id">516</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-rev">UX & Navigation</span></td>
+    <td class="col-area">Parts & Inventory</td>
+    <td class="col-item">Gallery Card PartInspector Drawer Navigation Trigger</td>
+    <td class="col-desc">Wired click interactions on individual gallery cards to open the PartInspector drawer, passing part ID and triggering consumption history, stock logs, and vendor details seamlessly.</td>
+  </tr>
+<tr>
+    <td class="col-id">517</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-test">Automated Testing</span></td>
+    <td class="col-area">Parts & Inventory</td>
+    <td class="col-item">Safe Numeric Formatting & Inspector Drawer Vitest Test Suite</td>
+    <td class="col-desc">Expanded Inventory.test.tsx with test cases injecting string, null, and undefined costs and quantities to verify zero ErrorBoundary regressions and ensure PartInspector drawer trigger functions properly.</td>
+  </tr>
+<tr>
+    <td class="col-id">518</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-ui">UI Enhancement</span></td>
+    <td class="col-area">Parts & Inventory</td>
+    <td class="col-item">Filter Popovers Stacking Context & Clipping Remediation</td>
+    <td class="col-desc">Fixed Status, Incoming Qty, Location, and Tags filter popovers in Inventory.tsx from rendering beneath table rows. Elevated popover z-index (z-50) and removed overflow-hidden bottlenecks.</td>
+  </tr>
+<tr>
+    <td class="col-id">519</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-rev">UX & Ergonomics</span></td>
+    <td class="col-area">Parts & Inventory</td>
+    <td class="col-item">Filter Popover Outside Click & Escape Key Dismissal</td>
+    <td class="col-desc">Integrated React useRef and mousedown listeners across Status, Incoming Qty, Location, and Tags popovers in Inventory.tsx, ensuring popovers dismiss cleanly when clicking outside or pressing Escape.</td>
+  </tr>
+<tr>
+    <td class="col-id">520</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-ui">UI Enhancement</span></td>
+    <td class="col-area">Parts & Inventory</td>
+    <td class="col-item">Dynamic Filter Badge Counters & Selection Indicators</td>
+    <td class="col-desc">Updated toolbar filter buttons in Inventory.tsx to display dynamic badge count indicators (e.g., Status (2), Tags (Urgent)) and highlight active filters with distinct colored background rings.</td>
+  </tr>
+<tr>
+    <td class="col-id">521</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-rev">Data Architecture</span></td>
+    <td class="col-area">Parts & Inventory</td>
+    <td class="col-item">Operational Stock Status Calculation Engine</td>
+    <td class="col-desc">Implemented getPartStockStatus helper in Inventory.tsx evaluating real-time stock levels against minQuantity: in-stock (qty > min), low-stock (0 < qty <= min), and out-of-stock (qty <= 0).</td>
+  </tr>
+<tr>
+    <td class="col-id">522</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-feat">Feature Implementation</span></td>
+    <td class="col-area">Parts & Inventory</td>
+    <td class="col-item">Exclude Incoming Stock Filter Integration</td>
+    <td class="col-desc">Connected the Exclude Incoming filter checkbox to client-side filteredParts pipeline in Inventory.tsx, enabling maintenance managers to view immediate physical stock excluding pending PO orders.</td>
+  </tr>
+<tr>
+    <td class="col-id">523</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-feat">Feature Implementation</span></td>
+    <td class="col-area">Parts & Inventory</td>
+    <td class="col-item">Compound Filter Pipeline Merging Engine</td>
+    <td class="col-desc">Synthesized status, tags, location, criticality, incoming stock, and text search into a single high-performance useMemo filteredParts pipeline in Inventory.tsx with zero lag.</td>
+  </tr>
+<tr>
+    <td class="col-id">524</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-test">Automated Testing</span></td>
+    <td class="col-area">Parts & Inventory</td>
+    <td class="col-item">Stock Status & Compound Filter Vitest Test Suite</td>
+    <td class="col-desc">Authored unit tests in Inventory.test.tsx validating stock status calculation, low-stock threshold triggers, tag filtering, incoming exclusion, and filter reset state restoration.</td>
+  </tr>
+<tr>
+    <td class="col-id">525</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-rev">API Implementation</span></td>
+    <td class="col-area">Parts Module</td>
+    <td class="col-item">PartQueryDto Query Parameter Schema Expansion</td>
+    <td class="col-desc">Updated part-query.dto.ts in backend to accept optional tags array (@IsOptional(), @IsArray()) and excludeIncoming boolean flag with class-validator and class-transformer sanitization.</td>
+  </tr>
+<tr>
+    <td class="col-id">526</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-rev">Backend Querying</span></td>
+    <td class="col-area">Parts Module</td>
+    <td class="col-item">Prisma Multi-Tag Overlap & Sort Field Hardening</td>
+    <td class="col-desc">Enhanced findAll query logic in parts.service.ts to support PostgreSQL array overlap filtering (hasSome) on tags and sanitized orderBy parameters to prevent SQL injection and runtime crashes.</td>
+  </tr>
+<tr>
+    <td class="col-id">527</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-rev">Data Architecture</span></td>
+    <td class="col-area">Parts Module</td>
+    <td class="col-item">Purchase Order Line-Item Relationship Inclusion</td>
+    <td class="col-desc">Updated PART_INCLUDES in parts.service.ts to join purchaseOrderItem (poItems) relations, enabling computePartData to accurately calculate incoming stock quantities from approved POs.</td>
+  </tr>
+<tr>
+    <td class="col-id">528</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-rev">Frontend Integration</span></td>
+    <td class="col-area">Data Layer</td>
+    <td class="col-item">useParts Hook Query Parameter Synchronization</td>
+    <td class="col-desc">Synchronized useParts hook in frontend/src/hooks/useData.ts to accept tags, criticality, and excludeIncoming parameters, propagating them to backend GET /parts endpoint.</td>
+  </tr>
+<tr>
+    <td class="col-id">529</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-test">Backend Testing</span></td>
+    <td class="col-area">Parts Module</td>
+    <td class="col-item">PartsService Barcode & Multi-Tenant Isolation Unit Tests</td>
+    <td class="col-desc">Authored unit tests in backend/src/parts/parts.service.spec.ts verifying part creation, barcode lookup, stock computation, and multi-tenant isolation within TenancyContext.runAsync.</td>
+  </tr>
+<tr>
+    <td class="col-id">530</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-test">Backend Testing</span></td>
+    <td class="col-area">Parts Module</td>
+    <td class="col-item">PartsController Routing & BullMQ Queue Integration Tests</td>
+    <td class="col-desc">Created backend/src/parts/parts.controller.spec.ts verifying REST routing, DTO validation, RBAC guards, and BullMQ queue injection for background barcode generation.</td>
+  </tr>
+<tr>
+    <td class="col-id">531</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-feat">Feature Implementation</span></td>
+    <td class="col-area">Parts & Inventory</td>
+    <td class="col-item">Dynamic Column Configuration & Visibility Engine</td>
+    <td class="col-desc">Engineered AVAILABLE_COLUMNS schema in Inventory.tsx with interactive column chooser popover, allowing users to show/hide SKU, Stock, Allocated, Incoming, Location, Cost, and Tags.</td>
+  </tr>
+<tr>
+    <td class="col-id">532</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-feat">Feature Implementation</span></td>
+    <td class="col-area">Parts & Inventory</td>
+    <td class="col-item">Custom Saved Views Popover & Preset Persistence</td>
+    <td class="col-desc">Integrated useSavedViews in Inventory.tsx with dedicated Save View popover, enabling users to name and persist customized filter combinations and column configurations.</td>
+  </tr>
+<tr>
+    <td class="col-id">533</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-ui">UI Enhancement</span></td>
+    <td class="col-area">Parts & Inventory</td>
+    <td class="col-item">More Actions Dropdown Menu Integration</td>
+    <td class="col-desc">Replaced static icon with functional More Actions dropdown menu in Inventory.tsx featuring Import Data (launching ImportDataModal), Export to Excel, and Reset View.</td>
+  </tr>
+<tr>
+    <td class="col-id">534</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-feat">Feature Implementation</span></td>
+    <td class="col-area">Parts & Inventory</td>
+    <td class="col-item">Filtered Excel Export Synchronization with Active Columns</td>
+    <td class="col-desc">Enhanced exportToExcel in Inventory.tsx to respect active table column visibility, active filter subsets, formatted currency amounts, and calculated stock status indicators.</td>
+  </tr>
+<tr>
+    <td class="col-id">535</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-test">Automated Testing</span></td>
+    <td class="col-area">Parts & Inventory</td>
+    <td class="col-item">Columns Chooser, Saved Views & More Menu Vitest Tests</td>
+    <td class="col-desc">Authored vitest tests in Inventory.test.tsx covering column chooser toggles, saved view creation, custom tab navigation, and More menu modal triggers.</td>
+  </tr>
+<tr>
+    <td class="col-id">536</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-sec">Security & Tenancy</span></td>
+    <td class="col-area">Parts Module</td>
+    <td class="col-item">Explicit Tenant-Scoped WHERE Clause Defense-in-Depth</td>
+    <td class="col-desc">Injected explicit where: { organizationId } constraints on all queries in parts.service.ts as defense-in-depth on top of automatic Prisma client extension scoping.</td>
+  </tr>
+<tr>
+    <td class="col-id">537</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-sec">Security & Sockets</span></td>
+    <td class="col-area">Real-Time Notifications</td>
+    <td class="col-item">WebSocket Room & Broadcast Multi-Tenant Isolation</td>
+    <td class="col-desc">Injected PrismaService in notifications.gateway.ts and hardened Socket.IO connection rooms to strictly partition all broadcast alerts and event listeners by tenant organizationId.</td>
+  </tr>
+<tr>
+    <td class="col-id">538</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-sec">Security & Alerts</span></td>
+    <td class="col-area">Assets Module</td>
+    <td class="col-item">Asset Downtime Broadcast Tenant Scoping Hardening</td>
+    <td class="col-desc">Patched notifyAssetDown in assets.service.ts to require caller organizationId, preventing emergency equipment failure notifications from leaking to foreign tenant organizations.</td>
+  </tr>
+<tr>
+    <td class="col-id">539</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-sec">Security & Cron</span></td>
+    <td class="col-area">Permits Module</td>
+    <td class="col-item">Permit Auto-Expiration Cron TenancyContext Wrapping</td>
+    <td class="col-desc">Wrapped permit auto-expiration background job in permits.scheduler.ts within TenancyContext.runAsync, guaranteeing tenant context preservation during automated status mutations.</td>
+  </tr>
+<tr>
+    <td class="col-id">540</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-sec">Security Testing</span></td>
+    <td class="col-area">Files Module</td>
+    <td class="col-item">Multi-Model Secure File Download Tenant Isolation Test Suite</td>
+    <td class="col-desc">Updated files-secure-serve.spec.ts mock harness across all 8 file attachment models (Work Orders, Assets, PMs, Parts, etc.), verifying strict tenant validation on file access.</td>
+  </tr>
+<tr>
+    <td class="col-id">541</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-sec">Security Testing</span></td>
+    <td class="col-area">Requests Module</td>
+    <td class="col-item">Public Work Request Portal Tenant Slug Boundary Tests</td>
+    <td class="col-desc">Enhanced public-requests.spec.ts verifying public portal requests validate tenant slug authenticity and reject cross-tenant injection into unassigned organizations.</td>
+  </tr>
+<tr>
+    <td class="col-id">542</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-sec">Security Testing</span></td>
+    <td class="col-area">Security Core</td>
+    <td class="col-item">High & Medium Security Regression Test Suite Alignment</td>
+    <td class="col-desc">Updated mockPrisma in high-security-fixes.spec.ts and medium-security-fixes.spec.ts to support $transaction and platformConfiguration mocks, achieving 100% test pass rate.</td>
+  </tr>
+<tr>
+    <td class="col-id">543</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-sec">Security Audit</span></td>
+    <td class="col-area">Full Stack Tenancy</td>
+    <td class="col-item">Comprehensive Cross-Tenant Multi-Tenancy Boundary Test Suite</td>
+    <td class="col-desc">Authored exhaustive integration test suite in backend/src/common/tenant-isolation.spec.ts verifying Tenant A cannot view, update, delete, or export Tenant B assets, work orders, or parts.</td>
+  </tr>
+<tr>
+    <td class="col-id">544</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-ui">UI Enhancement</span></td>
+    <td class="col-area">Design System</td>
+    <td class="col-item">Global Table Header Dark Brand Color Standardization</td>
+    <td class="col-desc">Standardized table header typography and colors across Assets, Locations, Meters, and Purchase Orders to the global dark slate/navy theme (bg-slate-900 text-white) for enterprise polish.</td>
+  </tr>
+<tr>
+    <td class="col-id">545</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-ui">UI Enhancement</span></td>
+    <td class="col-area">Assets Module</td>
+    <td class="col-item">Asset Action Buttons Multi-Color Palette Implementation</td>
+    <td class="col-desc">Styled toolbar buttons in Assets.tsx with vibrant distinctive colors: Filters in Amber (bg-amber-500), Status in Pink (bg-pink-500), Location in Emerald, and Save View in Sky Blue.</td>
+  </tr>
+<tr>
+    <td class="col-id">546</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-ui">UI Polish</span></td>
+    <td class="col-area">Assets Module</td>
+    <td class="col-item">Asset Reset Filters Button Vibrant Color & Icon Rotation</td>
+    <td class="col-desc">Refactored Reset Filters button in Assets.tsx with energetic Orange/Sky styling, matching font and icon colors, and interactive rotating reset icon (RotateCcw).</td>
+  </tr>
+<tr>
+    <td class="col-id">547</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-ui">UI Polish</span></td>
+    <td class="col-area">Assets Module</td>
+    <td class="col-item">Asset Image Load Error Graceful Fallback Handling</td>
+    <td class="col-desc">Added onError handler to asset image thumbnails in Assets.tsx to display a clean neutral placeholder icon whenever external image URLs fail to load.</td>
+  </tr>
+<tr>
+    <td class="col-id">548</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-test">Automated Testing</span></td>
+    <td class="col-area">Assets Module</td>
+    <td class="col-item">Asset Action Buttons & Table Header Styling Vitest Test Suite</td>
+    <td class="col-desc">Updated Assets.test.tsx with comprehensive tests verifying colored filter buttons, active filter reset behavior, and global brand table header classes.</td>
+  </tr>
+<tr>
+    <td class="col-id">549</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-ui">UI Enhancement</span></td>
+    <td class="col-area">Parts & Inventory</td>
+    <td class="col-item">Inventory Action Buttons Harmonized Multi-Color Palette</td>
+    <td class="col-desc">Styled action buttons in Inventory.tsx with distinct functional colors: Amber for Filters, Pink for Status, Sky Blue for Incoming Qty, Emerald for Location, Teal for Tags, and Orange for Reset.</td>
+  </tr>
+<tr>
+    <td class="col-id">550</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-ui">UI Enhancement</span></td>
+    <td class="col-area">Locations Module</td>
+    <td class="col-item">Locations Action Buttons Harmonized Multi-Color Palette</td>
+    <td class="col-desc">Styled action buttons in Locations.tsx: Emerald for Import, Sky Blue for Export, Amber for Filters, Pink for Assigned To, Teal for Default View, and Orange for Reset Filters.</td>
+  </tr>
+<tr>
+    <td class="col-id">551</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-test">Automated Testing</span></td>
+    <td class="col-area">Locations Module</td>
+    <td class="col-item">Locations Toolbar Buttons & Table Header Vitest Test Suite</td>
+    <td class="col-desc">Updated Locations.test.tsx with automated tests verifying distinctive action button styling, modal launch triggers, and dark brand table header styling.</td>
+  </tr>
+<tr>
+    <td class="col-id">552</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-ui">UI Enhancement</span></td>
+    <td class="col-area">Meters Module</td>
+    <td class="col-item">Meters Action Buttons & Dark Brand Table Header Refresh</td>
+    <td class="col-desc">Applied distinct colors to Meters.tsx toolbar: Cyan for Save View, Orange for Reset Filters, Emerald for Log Reading, and styled table header with dark brand styling.</td>
+  </tr>
+<tr>
+    <td class="col-id">553</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-test">Automated Testing</span></td>
+    <td class="col-area">Meters Module</td>
+    <td class="col-item">Meters Toolbar Buttons & Brand Header Vitest Test Suite</td>
+    <td class="col-desc">Updated Meters.test.tsx asserting button color tokens, Save View popover opening, Reset Filters functionality, and table header classes.</td>
+  </tr>
+<tr>
+    <td class="col-id">554</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-ui">UI Enhancement</span></td>
+    <td class="col-area">Purchase Orders</td>
+    <td class="col-item">Purchase Orders Action Buttons & Dark Brand Table Header</td>
+    <td class="col-desc">Styled PurchaseOrders.tsx toolbar with Primary Blue for Create PO, Amber/Purple for status filters, Sky Blue for Save View, Orange for Reset Filters, and dark brand table header.</td>
+  </tr>
+<tr>
+    <td class="col-id">555</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-test">Automated Testing</span></td>
+    <td class="col-area">Purchase Orders</td>
+    <td class="col-item">Purchase Orders Action Buttons Vitest Test Suite</td>
+    <td class="col-desc">Updated PurchaseOrders.test.tsx with vitest tests validating button color styles, table header classes, and PO status filtering.</td>
+  </tr>
+<tr>
+    <td class="col-id">556</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-ui">UI Polish</span></td>
+    <td class="col-area">Cross-Module UI</td>
+    <td class="col-item">Cross-Module Reset Filters & Save View Color Consistency</td>
+    <td class="col-desc">Harmonized Reset Filters (energetic Orange) and Save View (Sky Blue / Cyan) across Assets, Locations, Meters, Inventory, and Purchase Orders for design system uniformity.</td>
+  </tr>
+<tr>
+    <td class="col-id">557</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-feat">Feature Implementation</span></td>
+    <td class="col-area">Scheduler Module</td>
+    <td class="col-item">Created Shifts 3-Dots Action Menu Integration</td>
+    <td class="col-desc">Implemented 3-dots (MoreVertical) dropdown menu on the right side of each created shift item in ScheduleSettingsModal.tsx, featuring Edit Shift and Delete Shift options with click-outside dismissal.</td>
+  </tr>
+<tr>
+    <td class="col-id">558</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-feat">Feature Implementation</span></td>
+    <td class="col-area">Scheduler Module</td>
+    <td class="col-item">Shift Edit Mode Architecture & Form Synchronization</td>
+    <td class="col-desc">Upgraded NewShiftModal.tsx to support shiftToEdit prop, pre-populating shift name, start/end hours, assigned users, and days of week with dynamic Save Changes submission.</td>
+  </tr>
+<tr>
+    <td class="col-id">559</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-sec">Security & RBAC</span></td>
+    <td class="col-area">Shifts Module</td>
+    <td class="col-item">Shifts Controller Granular RBAC Permissions Expansion</td>
+    <td class="col-desc">Expanded @RequirePermissions on POST, PATCH, and DELETE in shifts.controller.ts to allow operators with settings, user, or work order management permissions to manage shifts without 403 errors.</td>
+  </tr>
+<tr>
+    <td class="col-id">560</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-test">Automated Testing</span></td>
+    <td class="col-area">Scheduler Module</td>
+    <td class="col-item">Shift 3-Dots Edit & Delete Actions Vitest Test Suite</td>
+    <td class="col-desc">Authored unit tests in ScheduleSettingsModal.test.tsx asserting 3-dots menu trigger, Edit Shift modal opening, pre-filled form fields, and Delete Shift confirmation callback.</td>
+  </tr>
+<tr>
+    <td class="col-id">561</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-bug">Bug Fix & Root Cause</span></td>
+    <td class="col-area">Asset Module</td>
+    <td class="col-item">Empty Asset Category Dropdown Database Root Cause Diagnosis</td>
+    <td class="col-desc">Diagnosed root cause of non-appearing category dropdown in CreateAssetModal.tsx: database had 0 categories with type ASSET, causing API to return an empty array.</td>
+  </tr>
+<tr>
+    <td class="col-id">562</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-rev">Data Seeding</span></td>
+    <td class="col-area">Asset Module</td>
+    <td class="col-item">Industrial Asset Categories Multi-Tenant Database Seeding</td>
+    <td class="col-desc">Engineered and executed seed_asset_categories.js seeding 12 industrial standard categories (HVAC, Electrical, Mechanical, Plumbing, Fleet, IT, Pneumatics, etc.) across all database organizations.</td>
+  </tr>
+<tr>
+    <td class="col-id">563</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-rev">Data Architecture</span></td>
+    <td class="col-area">Tenant Onboarding</td>
+    <td class="col-item">Automatic Asset Category Provisioning on Organization Creation</td>
+    <td class="col-desc">Updated onboarding.service.ts in backend to automatically provision standard ASSET categories whenever a new organization registers, preventing zero-category issues for future tenants.</td>
+  </tr>
+<tr>
+    <td class="col-id">564</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-sec">Security & RBAC</span></td>
+    <td class="col-area">Categories Module</td>
+    <td class="col-item">Categories Controller Permissions Alignment</td>
+    <td class="col-desc">Updated categories.controller.ts to allow authenticated operators with asset permissions to query and create categories without permission denials.</td>
+  </tr>
+<tr>
+    <td class="col-id">565</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-ui">UI Enhancement</span></td>
+    <td class="col-area">Asset Module</td>
+    <td class="col-item">Category Dropdown Elevated Stacking Context & Z-Index Fix</td>
+    <td class="col-desc">Refactored Category dropdown in CreateAssetModal.tsx with z-[100] elevation, outside click listener, and fixed backdrop overlay, guaranteeing dropdown appears above all form fields.</td>
+  </tr>
+<tr>
+    <td class="col-id">566</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-feat">Feature Implementation</span></td>
+    <td class="col-area">Asset Module</td>
+    <td class="col-item">Real-Time Category Search & Custom Category Creation</td>
+    <td class="col-desc">Integrated search filter inside category popover in CreateAssetModal.tsx and added a dynamic + Use "<input>" as custom category option for instant on-the-fly category assignment.</td>
+  </tr>
+<tr>
+    <td class="col-id">567</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-test">Automated Testing</span></td>
+    <td class="col-area">Asset Module</td>
+    <td class="col-item">Asset Category Dropdown, Search & Custom Creation Vitest Tests</td>
+    <td class="col-desc">Authored unit tests in CreateAssetModal.test.tsx verifying category popover display, default category listing, real-time search filtering, and custom category creation.</td>
+  </tr>
+<tr>
+    <td class="col-id">568</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-ui">UI Enhancement</span></td>
+    <td class="col-area">Asset Module</td>
+    <td class="col-item">Purchase Receipt Up-Arrow Upload Icon Alignment</td>
+    <td class="col-desc">Replaced inverted Download icon with an upward-pointing Upload icon in CreateAssetModal.tsx to accurately indicate file upload intent.</td>
+  </tr>
+<tr>
+    <td class="col-id">569</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-feat">Feature Implementation</span></td>
+    <td class="col-area">Asset Module</td>
+    <td class="col-item">Purchase Receipt Multipart File Picker & Upload Handler</td>
+    <td class="col-desc">Wired hidden file input supporting PDF, PNG, JPG, and WEBP to backend POST /files/upload endpoint with validation, loading states, and error handling.</td>
+  </tr>
+<tr>
+    <td class="col-id">570</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-rev">Data Architecture</span></td>
+    <td class="col-area">Asset Module</td>
+    <td class="col-item">Purchase Receipt URL Persistence in Asset Specifications</td>
+    <td class="col-desc">Updated asset creation payload in CreateAssetModal.tsx to persist purchaseReceiptUrl and purchaseReceiptName inside asset specifications JSON field.</td>
+  </tr>
+<tr>
+    <td class="col-id">571</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-rev">UX & Ergonomics</span></td>
+    <td class="col-area">Asset Module</td>
+    <td class="col-item">Uploaded Receipt Preview, Replace & Deletion Management Widget</td>
+    <td class="col-desc">Built post-upload preview card in CreateAssetModal.tsx showing filename, file size, View Receipt external link, Replace action, and Delete button.</td>
+  </tr>
+<tr>
+    <td class="col-id">572</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-test">Automated Testing</span></td>
+    <td class="col-area">Asset Module</td>
+    <td class="col-item">Purchase Receipt Upload & Preview Vitest Test Suite</td>
+    <td class="col-desc">Authored unit tests in CreateAssetModal.test.tsx simulating file selection, mock upload response, preview card rendering, and specification payload attachment.</td>
+  </tr>
+<tr>
+    <td class="col-id">573</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-rev">Domain Review</span></td>
+    <td class="col-area">Scheduler Module</td>
+    <td class="col-item">Scheduler Critical Alerts & High-Priority Missions Architectural Review</td>
+    <td class="col-desc">Documented function of the High-Priority alert icon in Scheduler: real-time monitoring of urgent work orders, critical mission panel overlay, and risk evaluation indicators.</td>
+  </tr>
+<tr>
+    <td class="col-id">574</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-rev">Domain Review</span></td>
+    <td class="col-area">Asset Module</td>
+    <td class="col-item">Asset Entity Vendors & Customers Relationship Architectural Review</td>
+    <td class="col-desc">Delivered comprehensive breakdown of why Vendor fields (OEM warranty, part compatibility, contractor servicing) and Customer fields (client asset hosting, billable work orders, multi-tenant portal scoping) are essential.</td>
+  </tr>
+<tr>
+    <td class="col-id">575</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-rev">Domain Review</span></td>
+    <td class="col-area">Purchase Orders</td>
+    <td class="col-item">Purchase Order Procurement Lifecycle & Financial Workflow Review</td>
+    <td class="col-desc">Documented end-to-end procurement lifecycle: spare part ordering, inventory replenishment, line-item pricing, approval workflows, and 3-way matching.</td>
+  </tr>
+<tr>
+    <td class="col-id">576</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-rev">Code Review</span></td>
+    <td class="col-area">Purchase Orders</td>
+    <td class="col-item">Auto-Reorder Purchase Order Generation Engine Technical Review</td>
+    <td class="col-desc">Conducted deep code review of AutoReorderService in backend: daily midnight cron scan, autoReorderEnabled condition, stock threshold triggers (quantity <= minQuantity), vendor grouping, and draft PO generation.</td>
+  </tr>
+<tr>
+    <td class="col-id">577</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-rev">Domain Review</span></td>
+    <td class="col-area">External Network</td>
+    <td class="col-item">Service Providers & Contractor Network Architectural Review</td>
+    <td class="col-desc">Documented external provider ecosystem: specialized contractors, service directory, automated work order dispatching, SLA tracking, and rate card management.</td>
+  </tr>
+<tr>
+    <td class="col-id">578</td>
+    <td class="col-date">14-Oct-2026</td>
+    <td class="col-cat"><span class="tag tag-rev">Verification</span></td>
+    <td class="col-area">Full Stack System</td>
+    <td class="col-item">Full Test Suite & Production Build Stability Verification</td>
+    <td class="col-desc">Executed comprehensive test suites and npm run build verification across frontend and backend, confirming zero TypeScript errors and 100% build stability.</td>
+  </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+  <script>
+    const csvData = "#,Date,Category,Area / Module,Implementation Item,Description / Details\n508,14-Oct-2026,Infrastructure & Dev,Full Stack Environment,Backend NestJS & Frontend Vite Dev Servers Launch and Port Binding,\"Initialized and verified concurrent development servers: backend NestJS on port 3000 and frontend Vite on port 5175. Verified zero port collisions, active WebSocket listener bindings, and database connection pooling.\"\n509,14-Oct-2026,Resilience & Sockets,Real-Time Notifications,Socket.IO Client Reconnection Fallback & Error Boundary Protection,Investigated client-side WebSocket disconnect events on ws://localhost:3001/socket.io. Verified fallback transport polling and ensured connection errors do not trigger component unmounting or block UI interaction.\n510,14-Oct-2026,UI Enhancement,Parts & Inventory,Table vs. Gallery View Mode Dropdown Stacking Context Remediation,\"Resolved stacking context defect in Inventory.tsx where the view mode dropdown rendered underneath adjacent DOM elements. Applied elevated z-index, removed overflow clipping on parent wrappers, and implemented click-outside listener.\"\n511,14-Oct-2026,Feature Implementation,Parts & Inventory,Visual Card Gallery View Mode Implementation,\"Engineered visual card gallery view in Inventory.tsx displaying part photo thumbnails, prominent SKU badges, formatted unit costs, stock status indicators, and warehouse location breadcrumbs.\"\n512,14-Oct-2026,Accessibility & Testing,Parts & Inventory,View Mode Dropdown Testability & ARIA Attribute Hardening,\"Equipped view mode toggle button in Inventory.tsx with data-testid=\"\"view-mode-trigger\"\", role=\"\"button\"\", and aria-expanded attributes to ensure screen reader compliance and resilient automated testing.\"\n513,14-Oct-2026,Automated Testing,Parts & Inventory,View Mode Toggle & Gallery Rendering Vitest Test Suite,\"Created automated test suite in Inventory.test.tsx asserting view mode popover trigger, dropdown option selection, switching between Table and Gallery views, and verifying correct card rendering.\"\n514,14-Oct-2026,Bug Fix,Parts & Inventory,Gallery Card Cost toFixed() Runtime Exception Resolution,\"Diagnosed and eliminated uncaught TypeError: (part.cost || 0).toFixed is not a function in Inventory.tsx. Coerced string and null cost values via Number(part.cost || 0).toFixed(2), preventing React ErrorBoundary crashes.\"\n515,14-Oct-2026,UI Enhancement,Parts & Inventory,Gallery Card Industrial Visual Hierarchy & Metadata Polish,\"Overhauled gallery card styling in Inventory.tsx to feature high-contrast dark text, subtle border elevation, stock level color badges (green/amber/rose), and category tags matching industrial design standards.\"\n516,14-Oct-2026,UX & Navigation,Parts & Inventory,Gallery Card PartInspector Drawer Navigation Trigger,\"Wired click interactions on individual gallery cards to open the PartInspector drawer, passing part ID and triggering consumption history, stock logs, and vendor details seamlessly.\"\n517,14-Oct-2026,Automated Testing,Parts & Inventory,Safe Numeric Formatting & Inspector Drawer Vitest Test Suite,\"Expanded Inventory.test.tsx with test cases injecting string, null, and undefined costs and quantities to verify zero ErrorBoundary regressions and ensure PartInspector drawer trigger functions properly.\"\n518,14-Oct-2026,UI Enhancement,Parts & Inventory,Filter Popovers Stacking Context & Clipping Remediation,\"Fixed Status, Incoming Qty, Location, and Tags filter popovers in Inventory.tsx from rendering beneath table rows. Elevated popover z-index (z-50) and removed overflow-hidden bottlenecks.\"\n519,14-Oct-2026,UX & Ergonomics,Parts & Inventory,Filter Popover Outside Click & Escape Key Dismissal,\"Integrated React useRef and mousedown listeners across Status, Incoming Qty, Location, and Tags popovers in Inventory.tsx, ensuring popovers dismiss cleanly when clicking outside or pressing Escape.\"\n520,14-Oct-2026,UI Enhancement,Parts & Inventory,Dynamic Filter Badge Counters & Selection Indicators,\"Updated toolbar filter buttons in Inventory.tsx to display dynamic badge count indicators (e.g., Status (2), Tags (Urgent)) and highlight active filters with distinct colored background rings.\"\n521,14-Oct-2026,Data Architecture,Parts & Inventory,Operational Stock Status Calculation Engine,\"Implemented getPartStockStatus helper in Inventory.tsx evaluating real-time stock levels against minQuantity: in-stock (qty > min), low-stock (0 < qty <= min), and out-of-stock (qty <= 0).\"\n522,14-Oct-2026,Feature Implementation,Parts & Inventory,Exclude Incoming Stock Filter Integration,\"Connected the Exclude Incoming filter checkbox to client-side filteredParts pipeline in Inventory.tsx, enabling maintenance managers to view immediate physical stock excluding pending PO orders.\"\n523,14-Oct-2026,Feature Implementation,Parts & Inventory,Compound Filter Pipeline Merging Engine,\"Synthesized status, tags, location, criticality, incoming stock, and text search into a single high-performance useMemo filteredParts pipeline in Inventory.tsx with zero lag.\"\n524,14-Oct-2026,Automated Testing,Parts & Inventory,Stock Status & Compound Filter Vitest Test Suite,\"Authored unit tests in Inventory.test.tsx validating stock status calculation, low-stock threshold triggers, tag filtering, incoming exclusion, and filter reset state restoration.\"\n525,14-Oct-2026,API Implementation,Parts Module,PartQueryDto Query Parameter Schema Expansion,\"Updated part-query.dto.ts in backend to accept optional tags array (@IsOptional(), @IsArray()) and excludeIncoming boolean flag with class-validator and class-transformer sanitization.\"\n526,14-Oct-2026,Backend Querying,Parts Module,Prisma Multi-Tag Overlap & Sort Field Hardening,Enhanced findAll query logic in parts.service.ts to support PostgreSQL array overlap filtering (hasSome) on tags and sanitized orderBy parameters to prevent SQL injection and runtime crashes.\n527,14-Oct-2026,Data Architecture,Parts Module,Purchase Order Line-Item Relationship Inclusion,\"Updated PART_INCLUDES in parts.service.ts to join purchaseOrderItem (poItems) relations, enabling computePartData to accurately calculate incoming stock quantities from approved POs.\"\n528,14-Oct-2026,Frontend Integration,Data Layer,useParts Hook Query Parameter Synchronization,\"Synchronized useParts hook in frontend/src/hooks/useData.ts to accept tags, criticality, and excludeIncoming parameters, propagating them to backend GET /parts endpoint.\"\n529,14-Oct-2026,Backend Testing,Parts Module,PartsService Barcode & Multi-Tenant Isolation Unit Tests,\"Authored unit tests in backend/src/parts/parts.service.spec.ts verifying part creation, barcode lookup, stock computation, and multi-tenant isolation within TenancyContext.runAsync.\"\n530,14-Oct-2026,Backend Testing,Parts Module,PartsController Routing & BullMQ Queue Integration Tests,\"Created backend/src/parts/parts.controller.spec.ts verifying REST routing, DTO validation, RBAC guards, and BullMQ queue injection for background barcode generation.\"\n531,14-Oct-2026,Feature Implementation,Parts & Inventory,Dynamic Column Configuration & Visibility Engine,\"Engineered AVAILABLE_COLUMNS schema in Inventory.tsx with interactive column chooser popover, allowing users to show/hide SKU, Stock, Allocated, Incoming, Location, Cost, and Tags.\"\n532,14-Oct-2026,Feature Implementation,Parts & Inventory,Custom Saved Views Popover & Preset Persistence,\"Integrated useSavedViews in Inventory.tsx with dedicated Save View popover, enabling users to name and persist customized filter combinations and column configurations.\"\n533,14-Oct-2026,UI Enhancement,Parts & Inventory,More Actions Dropdown Menu Integration,\"Replaced static icon with functional More Actions dropdown menu in Inventory.tsx featuring Import Data (launching ImportDataModal), Export to Excel, and Reset View.\"\n534,14-Oct-2026,Feature Implementation,Parts & Inventory,Filtered Excel Export Synchronization with Active Columns,\"Enhanced exportToExcel in Inventory.tsx to respect active table column visibility, active filter subsets, formatted currency amounts, and calculated stock status indicators.\"\n535,14-Oct-2026,Automated Testing,Parts & Inventory,\"Columns Chooser, Saved Views & More Menu Vitest Tests\",\"Authored vitest tests in Inventory.test.tsx covering column chooser toggles, saved view creation, custom tab navigation, and More menu modal triggers.\"\n536,14-Oct-2026,Security & Tenancy,Parts Module,Explicit Tenant-Scoped WHERE Clause Defense-in-Depth,Injected explicit where: { organizationId } constraints on all queries in parts.service.ts as defense-in-depth on top of automatic Prisma client extension scoping.\n537,14-Oct-2026,Security & Sockets,Real-Time Notifications,WebSocket Room & Broadcast Multi-Tenant Isolation,Injected PrismaService in notifications.gateway.ts and hardened Socket.IO connection rooms to strictly partition all broadcast alerts and event listeners by tenant organizationId.\n538,14-Oct-2026,Security & Alerts,Assets Module,Asset Downtime Broadcast Tenant Scoping Hardening,\"Patched notifyAssetDown in assets.service.ts to require caller organizationId, preventing emergency equipment failure notifications from leaking to foreign tenant organizations.\"\n539,14-Oct-2026,Security & Cron,Permits Module,Permit Auto-Expiration Cron TenancyContext Wrapping,\"Wrapped permit auto-expiration background job in permits.scheduler.ts within TenancyContext.runAsync, guaranteeing tenant context preservation during automated status mutations.\"\n540,14-Oct-2026,Security Testing,Files Module,Multi-Model Secure File Download Tenant Isolation Test Suite,\"Updated files-secure-serve.spec.ts mock harness across all 8 file attachment models (Work Orders, Assets, PMs, Parts, etc.), verifying strict tenant validation on file access.\"\n541,14-Oct-2026,Security Testing,Requests Module,Public Work Request Portal Tenant Slug Boundary Tests,Enhanced public-requests.spec.ts verifying public portal requests validate tenant slug authenticity and reject cross-tenant injection into unassigned organizations.\n542,14-Oct-2026,Security Testing,Security Core,High & Medium Security Regression Test Suite Alignment,\"Updated mockPrisma in high-security-fixes.spec.ts and medium-security-fixes.spec.ts to support $transaction and platformConfiguration mocks, achieving 100% test pass rate.\"\n543,14-Oct-2026,Security Audit,Full Stack Tenancy,Comprehensive Cross-Tenant Multi-Tenancy Boundary Test Suite,\"Authored exhaustive integration test suite in backend/src/common/tenant-isolation.spec.ts verifying Tenant A cannot view, update, delete, or export Tenant B assets, work orders, or parts.\"\n544,14-Oct-2026,UI Enhancement,Design System,Global Table Header Dark Brand Color Standardization,\"Standardized table header typography and colors across Assets, Locations, Meters, and Purchase Orders to the global dark slate/navy theme (bg-slate-900 text-white) for enterprise polish.\"\n545,14-Oct-2026,UI Enhancement,Assets Module,Asset Action Buttons Multi-Color Palette Implementation,\"Styled toolbar buttons in Assets.tsx with vibrant distinctive colors: Filters in Amber (bg-amber-500), Status in Pink (bg-pink-500), Location in Emerald, and Save View in Sky Blue.\"\n546,14-Oct-2026,UI Polish,Assets Module,Asset Reset Filters Button Vibrant Color & Icon Rotation,\"Refactored Reset Filters button in Assets.tsx with energetic Orange/Sky styling, matching font and icon colors, and interactive rotating reset icon (RotateCcw).\"\n547,14-Oct-2026,UI Polish,Assets Module,Asset Image Load Error Graceful Fallback Handling,Added onError handler to asset image thumbnails in Assets.tsx to display a clean neutral placeholder icon whenever external image URLs fail to load.\n548,14-Oct-2026,Automated Testing,Assets Module,Asset Action Buttons & Table Header Styling Vitest Test Suite,\"Updated Assets.test.tsx with comprehensive tests verifying colored filter buttons, active filter reset behavior, and global brand table header classes.\"\n549,14-Oct-2026,UI Enhancement,Parts & Inventory,Inventory Action Buttons Harmonized Multi-Color Palette,\"Styled action buttons in Inventory.tsx with distinct functional colors: Amber for Filters, Pink for Status, Sky Blue for Incoming Qty, Emerald for Location, Teal for Tags, and Orange for Reset.\"\n550,14-Oct-2026,UI Enhancement,Locations Module,Locations Action Buttons Harmonized Multi-Color Palette,\"Styled action buttons in Locations.tsx: Emerald for Import, Sky Blue for Export, Amber for Filters, Pink for Assigned To, Teal for Default View, and Orange for Reset Filters.\"\n551,14-Oct-2026,Automated Testing,Locations Module,Locations Toolbar Buttons & Table Header Vitest Test Suite,\"Updated Locations.test.tsx with automated tests verifying distinctive action button styling, modal launch triggers, and dark brand table header styling.\"\n552,14-Oct-2026,UI Enhancement,Meters Module,Meters Action Buttons & Dark Brand Table Header Refresh,\"Applied distinct colors to Meters.tsx toolbar: Cyan for Save View, Orange for Reset Filters, Emerald for Log Reading, and styled table header with dark brand styling.\"\n553,14-Oct-2026,Automated Testing,Meters Module,Meters Toolbar Buttons & Brand Header Vitest Test Suite,\"Updated Meters.test.tsx asserting button color tokens, Save View popover opening, Reset Filters functionality, and table header classes.\"\n554,14-Oct-2026,UI Enhancement,Purchase Orders,Purchase Orders Action Buttons & Dark Brand Table Header,\"Styled PurchaseOrders.tsx toolbar with Primary Blue for Create PO, Amber/Purple for status filters, Sky Blue for Save View, Orange for Reset Filters, and dark brand table header.\"\n555,14-Oct-2026,Automated Testing,Purchase Orders,Purchase Orders Action Buttons Vitest Test Suite,\"Updated PurchaseOrders.test.tsx with vitest tests validating button color styles, table header classes, and PO status filtering.\"\n556,14-Oct-2026,UI Polish,Cross-Module UI,Cross-Module Reset Filters & Save View Color Consistency,\"Harmonized Reset Filters (energetic Orange) and Save View (Sky Blue / Cyan) across Assets, Locations, Meters, Inventory, and Purchase Orders for design system uniformity.\"\n557,14-Oct-2026,Feature Implementation,Scheduler Module,Created Shifts 3-Dots Action Menu Integration,\"Implemented 3-dots (MoreVertical) dropdown menu on the right side of each created shift item in ScheduleSettingsModal.tsx, featuring Edit Shift and Delete Shift options with click-outside dismissal.\"\n558,14-Oct-2026,Feature Implementation,Scheduler Module,Shift Edit Mode Architecture & Form Synchronization,\"Upgraded NewShiftModal.tsx to support shiftToEdit prop, pre-populating shift name, start/end hours, assigned users, and days of week with dynamic Save Changes submission.\"\n559,14-Oct-2026,Security & RBAC,Shifts Module,Shifts Controller Granular RBAC Permissions Expansion,\"Expanded @RequirePermissions on POST, PATCH, and DELETE in shifts.controller.ts to allow operators with settings, user, or work order management permissions to manage shifts without 403 errors.\"\n560,14-Oct-2026,Automated Testing,Scheduler Module,Shift 3-Dots Edit & Delete Actions Vitest Test Suite,\"Authored unit tests in ScheduleSettingsModal.test.tsx asserting 3-dots menu trigger, Edit Shift modal opening, pre-filled form fields, and Delete Shift confirmation callback.\"\n561,14-Oct-2026,Bug Fix & Root Cause,Asset Module,Empty Asset Category Dropdown Database Root Cause Diagnosis,\"Diagnosed root cause of non-appearing category dropdown in CreateAssetModal.tsx: database had 0 categories with type ASSET, causing API to return an empty array.\"\n562,14-Oct-2026,Data Seeding,Asset Module,Industrial Asset Categories Multi-Tenant Database Seeding,\"Engineered and executed seed_asset_categories.js seeding 12 industrial standard categories (HVAC, Electrical, Mechanical, Plumbing, Fleet, IT, Pneumatics, etc.) across all database organizations.\"\n563,14-Oct-2026,Data Architecture,Tenant Onboarding,Automatic Asset Category Provisioning on Organization Creation,\"Updated onboarding.service.ts in backend to automatically provision standard ASSET categories whenever a new organization registers, preventing zero-category issues for future tenants.\"\n564,14-Oct-2026,Security & RBAC,Categories Module,Categories Controller Permissions Alignment,Updated categories.controller.ts to allow authenticated operators with asset permissions to query and create categories without permission denials.\n565,14-Oct-2026,UI Enhancement,Asset Module,Category Dropdown Elevated Stacking Context & Z-Index Fix,\"Refactored Category dropdown in CreateAssetModal.tsx with z-[100] elevation, outside click listener, and fixed backdrop overlay, guaranteeing dropdown appears above all form fields.\"\n566,14-Oct-2026,Feature Implementation,Asset Module,Real-Time Category Search & Custom Category Creation,\"Integrated search filter inside category popover in CreateAssetModal.tsx and added a dynamic + Use \"\"<input>\"\" as custom category option for instant on-the-fly category assignment.\"\n567,14-Oct-2026,Automated Testing,Asset Module,\"Asset Category Dropdown, Search & Custom Creation Vitest Tests\",\"Authored unit tests in CreateAssetModal.test.tsx verifying category popover display, default category listing, real-time search filtering, and custom category creation.\"\n568,14-Oct-2026,UI Enhancement,Asset Module,Purchase Receipt Up-Arrow Upload Icon Alignment,Replaced inverted Download icon with an upward-pointing Upload icon in CreateAssetModal.tsx to accurately indicate file upload intent.\n569,14-Oct-2026,Feature Implementation,Asset Module,Purchase Receipt Multipart File Picker & Upload Handler,\"Wired hidden file input supporting PDF, PNG, JPG, and WEBP to backend POST /files/upload endpoint with validation, loading states, and error handling.\"\n570,14-Oct-2026,Data Architecture,Asset Module,Purchase Receipt URL Persistence in Asset Specifications,Updated asset creation payload in CreateAssetModal.tsx to persist purchaseReceiptUrl and purchaseReceiptName inside asset specifications JSON field.\n571,14-Oct-2026,UX & Ergonomics,Asset Module,\"Uploaded Receipt Preview, Replace & Deletion Management Widget\",\"Built post-upload preview card in CreateAssetModal.tsx showing filename, file size, View Receipt external link, Replace action, and Delete button.\"\n572,14-Oct-2026,Automated Testing,Asset Module,Purchase Receipt Upload & Preview Vitest Test Suite,\"Authored unit tests in CreateAssetModal.test.tsx simulating file selection, mock upload response, preview card rendering, and specification payload attachment.\"\n573,14-Oct-2026,Domain Review,Scheduler Module,Scheduler Critical Alerts & High-Priority Missions Architectural Review,\"Documented function of the High-Priority alert icon in Scheduler: real-time monitoring of urgent work orders, critical mission panel overlay, and risk evaluation indicators.\"\n574,14-Oct-2026,Domain Review,Asset Module,Asset Entity Vendors & Customers Relationship Architectural Review,\"Delivered comprehensive breakdown of why Vendor fields (OEM warranty, part compatibility, contractor servicing) and Customer fields (client asset hosting, billable work orders, multi-tenant portal scoping) are essential.\"\n575,14-Oct-2026,Domain Review,Purchase Orders,Purchase Order Procurement Lifecycle & Financial Workflow Review,\"Documented end-to-end procurement lifecycle: spare part ordering, inventory replenishment, line-item pricing, approval workflows, and 3-way matching.\"\n576,14-Oct-2026,Code Review,Purchase Orders,Auto-Reorder Purchase Order Generation Engine Technical Review,\"Conducted deep code review of AutoReorderService in backend: daily midnight cron scan, autoReorderEnabled condition, stock threshold triggers (quantity <= minQuantity), vendor grouping, and draft PO generation.\"\n577,14-Oct-2026,Domain Review,External Network,Service Providers & Contractor Network Architectural Review,\"Documented external provider ecosystem: specialized contractors, service directory, automated work order dispatching, SLA tracking, and rate card management.\"\n578,14-Oct-2026,Verification,Full Stack System,Full Test Suite & Production Build Stability Verification,\"Executed comprehensive test suites and npm run build verification across frontend and backend, confirming zero TypeScript errors and 100% build stability.\"";
+
+    function downloadCSV() {
+      const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'CMMS_Boss_Report_14_Oct_2026.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function downloadExcel() {
+      if (window.XLSX) {
+        const wb = XLSX.read(csvData, { type: 'string', raw: true });
+        XLSX.writeFile(wb, 'CMMS_Boss_Report_14_Oct_2026.xlsx');
+      } else {
+        alert('Downloading CSV instead...');
+        downloadCSV();
+      }
+    }
+
+    function filterTable() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const trs = document.querySelectorAll('#reportTable tbody tr');
+      trs.forEach(tr => {
+        const text = tr.innerText.toLowerCase();
+        tr.style.display = text.includes(query) ? '' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>

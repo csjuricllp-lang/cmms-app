@@ -1,25 +1,20 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { 
-    ChevronLeft, 
-    FileText, 
-    Settings,
+import {
+    ChevronLeft,
+    ChevronRight,
+    FileText,
     AlertCircle,
     MoreHorizontal,
-    ActivitySquare,
-    History,
-    MapPin,
-    LayoutGrid,
-    Plus,
     Trash2,
     Download,
-    ChevronRight,
-    BarChart3,
-    Upload
+    Pencil,
+    Unlink,
+    Box,
+    Layers,
 } from 'lucide-react';
-import { useLocationDetail, useLocationBreadcrumbs } from '../hooks/useData';
+import { useLocationDetail, useLocationBreadcrumbs, useDeleteLocation, useUpdateLocation } from '../hooks/useData';
 import { cn } from '../lib/utils';
-import { motion, AnimatePresence } from 'framer-motion';
 import { format } from 'date-fns';
 import { PriorityBadge } from '../components/PriorityBadge';
 import { useQueryClient, useMutation, useQuery } from '@tanstack/react-query';
@@ -29,38 +24,97 @@ import { CreateLocationModal } from '../components/CreateLocationModal';
 import { CreateAssetModal } from '../components/CreateAssetModal';
 import { CreateWorkOrderModal } from '../components/CreateWorkOrderModal';
 import { useUserRole } from '../hooks/useUserRole';
+import { locationTypeLabel } from '../constants/locationTypes';
+import { useCurrency } from '../lib/currency';
+import { StatusBadge, Badge, Card, Empty, LinkButton, AddButton, DetailRow, NotSet, StatTile, Tabs } from '../components/DetailPage';
+import { upper, humanize, isOpenJob, th, td, outlineButton, primaryButton } from '../lib/detailPage';
 import React from 'react';
 
+type TabId = 'overview' | 'work-orders' | 'assets' | 'files' | 'parts';
+
+/** Asset statuses that mean the machine is not running. */
+const DOWN_ASSET_STATUSES = ['DOWN', 'MAINTENANCE', 'EMERGENCY_STOP'];
+/** How many rows the overview shows before pointing to the full tab. */
+const OVERVIEW_ROWS = 6;
 
 export const LocationDetailPage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const { canManageData } = useUserRole();
-    const [activeTab, setActiveTab] = useState<'details' | 'work-orders' | 'assets' | 'files' | 'parts' | 'floorplans'>('details');
+    const { formatCurrency } = useCurrency();
+    const [now] = useState(() => Date.now());
+    const [activeTab, setActiveTab] = useState<TabId>('overview');
     const [isDragging, setIsDragging] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isCreateAssetModalOpen, setIsCreateAssetModalOpen] = useState(false);
     const [isCreateWorkOrderModalOpen, setIsCreateWorkOrderModalOpen] = useState(false);
+    const [isCreateSubLocationModalOpen, setIsCreateSubLocationModalOpen] = useState(false);
+    const [isActionMenuOpen, setIsActionMenuOpen] = useState(false);
     const queryClient = useQueryClient();
+    const deleteLocation = useDeleteLocation();
+    const updateLocation = useUpdateLocation();
+
+    const { data: location, isLoading } = useLocationDetail(id);
+    const { data: breadcrumbs } = useLocationBreadcrumbs(id);
+    const { data: metrics } = useQuery({
+        queryKey: ['location-metrics', id],
+        queryFn: async () => (await api.get(`/locations/${id}/metrics`)).data,
+        enabled: !!id,
+    });
+
+    const handleDeleteLocation = async () => {
+        if (!id) return;
+        const assetCount = location?.assets?.length ?? 0;
+        const childCount = location?.children?.length ?? 0;
+        let msg = 'Are you sure you want to delete this location?';
+        if (assetCount > 0 || childCount > 0) {
+            msg += `\n\nThis location has ${assetCount} asset(s) and ${childCount} sub-location(s). Deleting it will affect them and their job cards.`;
+        }
+        if (window.confirm(msg)) {
+            try {
+                await deleteLocation.mutateAsync(id);
+                navigate('/locations');
+            } catch {
+                // the hook already shows the error
+            }
+        }
+    };
+
+    const handleUnassignLocation = async () => {
+        if (!id || !location) return;
+        const parentName = location.parent?.name || 'parent';
+        if (window.confirm(`Remove "${location.name}" from "${parentName}"? It will become a top-level location.`)) {
+            try {
+                await updateLocation.mutateAsync({ id, data: { parentId: null } });
+                toast.success(`"${location.name}" is no longer under "${parentName}"`);
+                queryClient.invalidateQueries({ queryKey: ['locations'] });
+                queryClient.invalidateQueries({ queryKey: ['location', id] });
+                queryClient.invalidateQueries({ queryKey: ['location-breadcrumbs', id] });
+            } catch (err: any) {
+                toast.error(err?.response?.data?.message || 'Failed to remove from parent');
+            }
+        }
+    };
 
     const uploadFileMutation = useMutation({
         mutationFn: async (file: File) => {
+            if (file.size > 20 * 1024 * 1024) {
+                throw new Error('File exceeds maximum allowed size of 20MB');
+            }
             const formData = new FormData();
             formData.append('file', file);
             const response = await api.post(`/locations/${id}/files`, formData, {
-                headers: {
-                    'Content-Type': 'multipart/form-data',
-                },
+                headers: { 'Content-Type': 'multipart/form-data' },
             });
             return response.data;
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['location', id] });
-            toast.success('File uploaded successfully!');
+            toast.success('File uploaded');
         },
         onError: (err: any) => {
-            toast.error(err.response?.data?.message || 'Failed to upload file');
-        }
+            toast.error(err.response?.data?.message || err.message || 'Failed to upload file');
+        },
     });
 
     const deleteFileMutation = useMutation({
@@ -69,330 +123,461 @@ export const LocationDetailPage = () => {
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['location', id] });
-            toast.success('File removed successfully!');
+            toast.success('File removed');
         },
         onError: (err: any) => {
             toast.error(err.response?.data?.message || 'Failed to delete file');
-        }
-    });
-
-    const formatBytes = (bytes: number, decimals = 2) => {
-        if (!bytes) return '0 Bytes';
-        const k = 1024;
-        const dm = decimals < 0 ? 0 : decimals;
-        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-        const i = Math.floor(Math.log(bytes) / Math.log(k));
-        return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
-    };
-    
-    // Fetch Data
-    const { data: location, isLoading } = useLocationDetail(id);
-    const { data: breadcrumbs } = useLocationBreadcrumbs(id);
-    const { data: metrics } = useQuery({
-        queryKey: ['location-metrics', id],
-        queryFn: async () => {
-            const res = await api.get(`/locations/${id}/metrics`);
-            return res.data;
         },
-        enabled: !!id,
     });
 
-    const tabs = [
-        { id: 'details', label: 'Details', icon: FileText },
-        { id: 'work-orders', label: 'Work Orders', icon: ActivitySquare },
-        { id: 'assets', label: 'Assets', icon: LayoutGrid },
-        { id: 'files', label: 'Files', icon: History },
-        { id: 'parts', label: 'Parts', icon: Settings },
-        { id: 'floorplans', label: 'Floorplans', icon: MapPin },
-    ];
+    const getFileUrl = (url?: string) => {
+        if (!url) return '';
+        if (/^(https?:|blob:|data:)/.test(url)) return url;
+        const base = (api.defaults.baseURL || '').replace(/\/+$/, '');
+        return `${base}${url.startsWith('/') ? url : `/${url}`}`;
+    };
+
+    const formatBytes = (bytes: number) => {
+        if (!bytes || isNaN(bytes) || bytes <= 0) return '0 B';
+        const sizes = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), sizes.length - 1);
+        return `${parseFloat((bytes / Math.pow(1024, i)).toFixed(1))} ${sizes[i]}`;
+    };
+
+    const formatDate = (dateVal: any, formatStr = 'MMM d, yyyy') => {
+        if (!dateVal) return '-';
+        const d = new Date(dateVal);
+        return isNaN(d.getTime()) ? '-' : format(d, formatStr);
+    };
+
+    // Everything at this location and inside its sub-locations.
+    const directAssets = location?.assets || [];
+    const allAssets: any[] = location?.allAssets?.length ? location.allAssets : directAssets;
+    const directWorkOrders = location?.workOrders || [];
+    const allWorkOrders: any[] = location?.allWorkOrders?.length ? location.allWorkOrders : directWorkOrders;
+    const openWorkOrders = allWorkOrders.filter(wo => isOpenJob(wo.status));
+    const totalWorkOrders: number = (location as any)?.workOrderCounts?.total ?? allWorkOrders.length;
+    const isOverdue = (wo: any) => Boolean(wo.dueDate) && new Date(wo.dueDate).getTime() < now;
+    const overdueCount = openWorkOrders.filter(isOverdue).length;
+    const downAssets = allAssets.filter(a => DOWN_ASSET_STATUSES.includes(upper(a.status)));
+    const children: any[] = location?.children || [];
+    const subLocationCount: number = metrics?.descendantLocationCount ?? children.length;
+    const files: any[] = location?.files || [];
+    const parts: any[] = location?.parts || [];
+    const elsewhere = (item: any) => item.location && item.location.id !== location?.id ? item.location : null;
+
+    // Where this location sits: its parents, itself and the locations directly inside it.
+    const hierarchy = useMemo(() => {
+        if (!location) return [];
+        const ancestors: any[] = (location as any).ancestors || [];
+        return [
+            ...ancestors.map((a, depth) => ({ id: a.id, name: a.name, type: a.type, depth, isCurrent: false })),
+            { id: location.id, name: location.name, type: location.type, depth: ancestors.length, isCurrent: true },
+            ...(location.children || []).map((c: any) => ({ id: c.id, name: c.name, type: c.type, depth: ancestors.length + 1, isCurrent: false })),
+        ];
+    }, [location]);
+
+    const workerNames: string[] = (location?.workers || []).map((w: any) => w.user?.name || w.name || w.user?.email).filter(Boolean);
+    const teamNames: string[] = (location?.teams || []).map((t: any) => t.name).filter(Boolean);
+    const vendorNames: string[] = (location?.vendors || []).map((v: any) => v.name).filter(Boolean);
 
     if (isLoading) {
         return (
-            <div className="h-full flex flex-col items-center justify-center gap-4 bg-transparent">
-                <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-                <span className="text-[11px] font-black uppercase tracking-widest text-slate-400">Loading Location Data...</span>
+            <div className="h-full flex items-center justify-center">
+                <div className="w-8 h-8 border-2 border-primary/20 border-t-primary rounded-full animate-spin" />
             </div>
         );
     }
 
     if (!location) {
         return (
-            <div className="h-full flex flex-col items-center justify-center gap-4 bg-transparent">
-                <AlertCircle className="w-12 h-12 text-slate-300" />
-                <span className="text-muted-foreground font-bold">Location Not Found</span>
-                <button onClick={() => navigate('/locations')} className="text-primary font-black uppercase text-[12px]">Back to Registry</button>
+            <div className="h-full flex flex-col items-center justify-center gap-3">
+                <AlertCircle className="w-10 h-10 text-muted-foreground/50" />
+                <p className="text-[14px] text-muted-foreground">Location not found</p>
+                <button onClick={() => navigate('/locations')} className="text-[13px] font-medium text-primary hover:underline">
+                    Back to locations
+                </button>
             </div>
         );
     }
 
+    const tabs: { id: TabId; label: string }[] = [
+        { id: 'overview', label: 'Overview' },
+        { id: 'work-orders', label: `Job Cards (${totalWorkOrders})` },
+        { id: 'assets', label: `Assets (${allAssets.length})` },
+        { id: 'files', label: `Files (${files.length})` },
+        { id: 'parts', label: `Parts (${parts.length})` },
+    ];
+
+    const stats = [
+        {
+            label: 'Assets',
+            value: metrics?.totalAssets ?? allAssets.length,
+            note: allAssets.length === 0 ? 'None added yet' : downAssets.length > 0 ? `${downAssets.length} down or in maintenance` : 'All running',
+            alert: downAssets.length > 0,
+            onClick: () => setActiveTab('assets'),
+        },
+        {
+            label: 'Open job cards',
+            value: metrics?.openWorkOrders ?? openWorkOrders.length,
+            note: overdueCount > 0 ? `${overdueCount} overdue` : 'None overdue',
+            alert: overdueCount > 0,
+            onClick: () => setActiveTab('work-orders'),
+        },
+        {
+            label: 'Sub-locations',
+            value: subLocationCount,
+            note: `${children.length} directly inside`,
+            alert: false,
+            onClick: () => document.getElementById('sub-locations')?.scrollIntoView({ behavior: 'smooth' }),
+        },
+        {
+            label: 'Files',
+            value: files.length,
+            note: files.length === 0 ? 'None uploaded' : 'Drawings and documents',
+            alert: false,
+            onClick: () => setActiveTab('files'),
+        },
+    ];
+
+    const workOrderTable = (rows: any[]) => {
+        const showLocation = rows.some(elsewhere);
+        return (
+            <div className="overflow-x-auto">
+                <table className="w-full border-collapse">
+                    <thead>
+                        <tr className="border-b border-border">
+                            <th className={th}>Job #</th>
+                            <th className={th}>Title</th>
+                            {showLocation && <th className={th}>Location</th>}
+                            <th className={th}>Status</th>
+                            <th className={th}>Priority</th>
+                            <th className={cn(th, 'text-right')}>Due</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                        {rows.map(wo => {
+                            const late = isOpenJob(wo.status) && isOverdue(wo);
+                            return (
+                                <tr key={wo.id} onClick={() => navigate(`/work-orders?id=${wo.id}`)} className="hover:bg-muted/30 cursor-pointer">
+                                    <td className={cn(td, 'font-medium text-primary whitespace-nowrap')}>#{wo.workOrderNo || wo.woNumber || wo.id.slice(0, 8)}</td>
+                                    <td className={cn(td, 'text-foreground')}>{wo.title}</td>
+                                    {showLocation && <td className={cn(td, 'text-muted-foreground')}>{elsewhere(wo)?.name || location.name}</td>}
+                                    <td className={td}><StatusBadge status={wo.status} /></td>
+                                    <td className={td}>{wo.priority ? <PriorityBadge priority={wo.priority} size="xs" /> : <span className="text-muted-foreground">-</span>}</td>
+                                    <td className={cn(td, 'text-right whitespace-nowrap', late ? 'text-rose-600 font-medium' : 'text-muted-foreground')}>
+                                        {formatDate(wo.dueDate)}
+                                    </td>
+                                </tr>
+                            );
+                        })}
+                    </tbody>
+                </table>
+            </div>
+        );
+    };
+
+    const assetTable = (rows: any[]) => (
+        <div className="overflow-x-auto">
+            <table className="w-full border-collapse">
+                <thead>
+                    <tr className="border-b border-border">
+                        <th className={th}>Asset</th>
+                        <th className={th}>Status</th>
+                        <th className={th}>Criticality</th>
+                    </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                    {rows.map(asset => (
+                        <tr key={asset.id} onClick={() => navigate(`/assets/${asset.id}`)} className="hover:bg-muted/30 cursor-pointer">
+                            <td className={td}>
+                                <div className="flex items-center gap-3 min-w-0">
+                                    <div className="w-8 h-8 rounded-md bg-muted border border-border flex items-center justify-center overflow-hidden shrink-0">
+                                        {asset.imageUrl
+                                            ? <img src={asset.imageUrl} alt="" className="w-full h-full object-cover" />
+                                            : <Box className="w-4 h-4 text-muted-foreground" />}
+                                    </div>
+                                    <div className="min-w-0">
+                                        <p className="font-medium text-foreground truncate">{asset.name}</p>
+                                        {elsewhere(asset) && <p className="text-[12px] text-muted-foreground truncate">in {elsewhere(asset).name}</p>}
+                                    </div>
+                                </div>
+                            </td>
+                            <td className={td}><StatusBadge status={asset.status || 'OPERATIONAL'} /></td>
+                            <td className={cn(td, 'text-muted-foreground')}>{humanize(asset.criticality) || '-'}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    );
+
+    const nameList = (names: string[]) =>
+        names.length > 0 ? names.join(', ') : <NotSet>None</NotSet>;
+
     return (
         <div className="h-full flex flex-col bg-card">
-            {/* Header */}
-            <div className="bg-card border-b border-border px-8 pt-6">
-                <div className="flex items-center justify-between mb-6">
-                    <div className="flex items-center gap-4">
-                        <button 
+            {/* Header: name, where it is, and every action for this location */}
+            <div className="border-b border-border px-6 pt-5">
+                <div className="flex items-start justify-between gap-4 mb-4">
+                    <div className="flex items-start gap-3 min-w-0">
+                        <button
                             onClick={() => navigate('/locations')}
-                            className="p-2 hover:bg-muted rounded-md transition-colors group"
+                            className="p-1.5 mt-0.5 hover:bg-muted rounded-md text-muted-foreground hover:text-foreground"
+                            title="Back to locations"
                         >
-                            <ChevronLeft className="w-5 h-5 text-slate-400 group-hover:text-slate-600" />
+                            <ChevronLeft className="w-5 h-5" />
                         </button>
-                        <div className="h-8 w-px bg-slate-200" />
-                        <div>
-                            <div className="flex items-center gap-2 mb-1">
-                                <h1 className="text-xl font-semibold text-foreground tracking-tight">{location.name}</h1>
+                        <div className="min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                                <h1 className="text-xl font-semibold text-foreground truncate">{location.name}</h1>
+                                <Badge>{locationTypeLabel(location.type)}</Badge>
+                                <StatusBadge status={location.status || 'OPERATIONAL'} />
                             </div>
-                            {breadcrumbs && breadcrumbs.length > 1 && (
-                                <div className="flex items-center gap-1.5 text-[13px] font-medium text-slate-500">
-                                    {breadcrumbs.map((crumb, index) => (
+                            {Array.isArray(breadcrumbs) && breadcrumbs.length > 1 && (
+                                <nav className="flex items-center gap-1 text-[13px] text-muted-foreground mt-1 flex-wrap">
+                                    {breadcrumbs.map((crumb: any, index: number) => (
                                         <React.Fragment key={crumb.id}>
-                                            <button onClick={() => navigate(`/locations/${crumb.id}`)} className="hover:text-primary transition-colors">
-                                                {crumb.name}
-                                            </button>
+                                            {index < breadcrumbs.length - 1 ? (
+                                                <button onClick={() => navigate(`/locations/${crumb.id}`)} className="hover:text-primary">
+                                                    {crumb.name}
+                                                </button>
+                                            ) : (
+                                                <span className="text-foreground">{crumb.name}</span>
+                                            )}
                                             {index < breadcrumbs.length - 1 && <ChevronRight className="w-3.5 h-3.5" />}
                                         </React.Fragment>
                                     ))}
-                                </div>
+                                </nav>
                             )}
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2 shrink-0">
                         {canManageData && (
-                            <button 
+                            <button
                                 onClick={() => setIsEditModalOpen(true)}
-                                className="px-4 py-1.5 bg-card border border-border rounded-md text-[13px] font-medium text-foreground/90 hover:bg-transparent transition-all shadow-sm active:scale-95"
+                                className={outlineButton}
                             >
                                 Edit
                             </button>
                         )}
-                        <button 
+                        <button
                             onClick={() => setIsCreateWorkOrderModalOpen(true)}
-                            className="px-4 py-1.5 bg-primary text-white rounded-md text-[13px] font-medium hover:bg-primary/95 transition-all shadow-sm active:scale-95"
+                            className={primaryButton}
                         >
-                            Create Work Order
+                            Create Job Card
                         </button>
-                        <button className="p-2 text-slate-400 hover:text-slate-600 transition-colors">
-                            <MoreHorizontal className="w-5 h-5" />
-                        </button>
+                        {canManageData && (
+                            <div className="relative">
+                                <button
+                                    onClick={() => setIsActionMenuOpen(prev => !prev)}
+                                    className="p-2 text-muted-foreground hover:text-foreground rounded-md hover:bg-muted"
+                                    title="More actions"
+                                >
+                                    <MoreHorizontal className="w-5 h-5" />
+                                </button>
+                                {isActionMenuOpen && (
+                                    <>
+                                        <div className="fixed inset-0 z-40" onClick={() => setIsActionMenuOpen(false)} />
+                                        <div className="absolute right-0 top-full mt-1 w-52 bg-card border border-border rounded-lg shadow-lg py-1 z-50">
+                                            {[
+                                                { label: 'Add asset', icon: Box, onClick: () => setIsCreateAssetModalOpen(true) },
+                                                { label: 'Add sub-location', icon: Layers, onClick: () => setIsCreateSubLocationModalOpen(true) },
+                                                { label: 'Edit location', icon: Pencil, onClick: () => setIsEditModalOpen(true) },
+                                                ...(location.parentId ? [{ label: 'Remove from parent', icon: Unlink, onClick: handleUnassignLocation }] : []),
+                                            ].map(item => (
+                                                <button
+                                                    key={item.label}
+                                                    onClick={() => { setIsActionMenuOpen(false); item.onClick(); }}
+                                                    className="w-full text-left px-3 py-2 text-[13px] text-foreground hover:bg-muted/50 flex items-center gap-2"
+                                                >
+                                                    <item.icon className="w-4 h-4 text-muted-foreground" />
+                                                    {item.label}
+                                                </button>
+                                            ))}
+                                            <div className="my-1 border-t border-border" />
+                                            <button
+                                                onClick={() => { setIsActionMenuOpen(false); handleDeleteLocation(); }}
+                                                className="w-full text-left px-3 py-2 text-[13px] text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center gap-2"
+                                            >
+                                                <Trash2 className="w-4 h-4" />
+                                                Delete location
+                                            </button>
+                                        </div>
+                                    </>
+                                )}
+                            </div>
+                        )}
                     </div>
                 </div>
 
-                {/* Tabs Navigation */}
-                <div className="flex items-center gap-8">
-                    {tabs.map(tab => (
-                        <button
-                            key={tab.id}
-                            onClick={() => setActiveTab(tab.id as any)}
-                            className={cn(
-                                "pb-4 text-sm font-medium transition-all relative",
-                                activeTab === tab.id ? "text-slate-950 font-semibold" : "text-muted-foreground hover:text-slate-800"
-                            )}
-                        >
-                            {tab.label}
-                            {activeTab === tab.id && (
-                                <motion.div 
-                                    layoutId="activeTabLocation"
-                                    className="absolute bottom-0 left-0 right-0 h-[2px] bg-primary"
-                                />
-                            )}
-                        </button>
-                    ))}
-                </div>
+                <Tabs tabs={tabs} active={activeTab} onChange={setActiveTab} />
             </div>
 
-            {/* Main Content Area */}
-            <div className="flex-1 overflow-auto p-8 bg-card custom-scrollbar">
-                <AnimatePresence mode="wait">
-                    {activeTab === 'details' && (
-                        <motion.div
-                            key="details"
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -10 }}
-                            className="space-y-6"
-                        >
-                            {/* Rollup Metrics Card */}
-                            {metrics && (
-                                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                                    {[
-                                        { label: 'Total Assets', value: metrics.totalAssets, icon: LayoutGrid, color: 'text-blue-500', bg: 'bg-blue-50' },
-                                        { label: 'Total Work Orders', value: metrics.totalWorkOrders, icon: ActivitySquare, color: 'text-violet-500', bg: 'bg-violet-50' },
-                                        { label: 'Open Work Orders', value: metrics.openWorkOrders, icon: BarChart3, color: 'text-amber-500', bg: 'bg-amber-50' },
-                                        { label: 'Sub-Locations', value: metrics.descendantLocationCount, icon: MapPin, color: 'text-emerald-500', bg: 'bg-emerald-50' },
-                                    ].map((stat) => (
-                                        <div key={stat.label} className="bg-card rounded-2xl border border-border p-5 flex items-center gap-4 shadow-sm">
-                                            <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0', stat.bg)}>
-                                                <stat.icon className={cn('w-5 h-5', stat.color)} />
-                                            </div>
-                                            <div>
-                                                <p className="text-[22px] font-black text-foreground leading-none">{stat.value ?? '—'}</p>
-                                                <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mt-1">{stat.label}</p>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
+            <div className="flex-1 overflow-auto p-6 bg-muted/20">
+                {activeTab === 'overview' && (
+                    <div className="space-y-5">
+                        {/* Key numbers: everything here and in its sub-locations */}
+                        <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+                            {stats.map(s => <StatTile key={s.label} {...s} />)}
+                        </div>
 
-                            {/* Details Card */}
-                            <div className="bg-card rounded-3xl border border-border shadow-sm overflow-hidden">
-                                <div className="p-8 space-y-6">
-                                    <div className="flex items-center justify-between">
-                                        <h3 className="text-[14px] font-black text-foreground uppercase tracking-widest italic">Details</h3>
-                                    </div>
-                                    <div className="border-t border-slate-50 pt-6 space-y-4">
-                                        <div className="grid grid-cols-[200px,1fr] items-center group">
-                                            <span className="text-[14px] text-muted-foreground">Name</span>
-                                            <span className="text-[14px] font-medium text-foreground">{location.name}</span>
-                                        </div>
-                                        <div className="grid grid-cols-[200px,1fr] items-center group">
-                                            <span className="text-[14px] text-muted-foreground">Address</span>
-                                            <span className="text-[14px] font-medium text-primary hover:underline cursor-pointer">{location.address || 'Not specified'}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                        <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
+                            <div className="xl:col-span-2 space-y-5 min-w-0">
+                                <Card
+                                    title="Open job cards"
+                                    count={openWorkOrders.length}
+                                    action={totalWorkOrders > 0 && <LinkButton onClick={() => setActiveTab('work-orders')}>View all</LinkButton>}
+                                >
+                                    {openWorkOrders.length > 0
+                                        ? workOrderTable(openWorkOrders.slice(0, OVERVIEW_ROWS))
+                                        : <Empty>No open job cards here or in its sub-locations.</Empty>}
+                                </Card>
 
-                            {/* More Information Card */}
-                            <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
-                                <div className="p-8 space-y-6">
-                                    <div className="flex items-center justify-between">
-                                        <h3 className="text-[15px] font-bold text-foreground">More Information</h3>
-                                    </div>
-                                    <div className="border-t border-slate-100 pt-6 space-y-4">
-                                        {[
-                                            { label: 'Workers', value: location.workers?.map(w => w.name).join(', ') || 'None' },
-                                            { label: 'Teams', value: location.teams?.map(t => t.name).join(', ') || 'None' },
-                                            { label: 'Vendors', value: location.vendors?.map(v => v.name).join(', ') || 'None' },
-                                            { label: 'Customers', value: location.customers?.map(c => c.name).join(', ') || 'None' },
-                                            { label: 'Hierarchy', value: location.parent?.name || location.name },
-                                        ].map((item, i) => (
-                                            <div key={i} className="grid grid-cols-[200px,1fr] items-center group py-2 border-b border-slate-50 last:border-0">
-                                                <span className="text-[14px] text-muted-foreground">{item.label}</span>
-                                                <span className="text-[14px] font-medium text-foreground">{item.value}</span>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                        </motion.div>
-                    )}
-
-                    {activeTab === 'work-orders' && (
-                        <motion.div
-                            key="work-orders"
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -10 }}
-                            className="bg-card rounded-3xl border border-border shadow-sm overflow-hidden"
-                        >
-                            <div className="p-8 space-y-6">
-                                <h3 className="text-[14px] font-black text-foreground uppercase tracking-widest italic">Work Orders</h3>
-                                {location.workOrders && location.workOrders.length > 0 ? (
-                                    <div className="overflow-x-auto custom-scrollbar">
-                                        <table className="w-full text-left border-collapse">
-                                            <thead>
-                                                <tr className="border-b border-slate-100">
-                                                    <th className="py-4 text-[11px] font-black text-slate-400 uppercase tracking-widest">WO #</th>
-                                                    <th className="py-4 text-[11px] font-black text-slate-400 uppercase tracking-widest">Title</th>
-                                                    <th className="py-4 text-[11px] font-black text-slate-400 uppercase tracking-widest">Status</th>
-                                                    <th className="py-4 text-[11px] font-black text-slate-400 uppercase tracking-widest">Priority</th>
-                                                    <th className="py-4 text-[11px] font-black text-slate-400 uppercase tracking-widest text-right">Due Date</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-slate-50">
-                                                {location.workOrders.map(wo => (
-                                                    <tr key={wo.id} className="group hover:bg-transparent transition-colors cursor-pointer" onClick={() => navigate(`/work-orders?id=${wo.id}`)}>
-                                                        <td className="py-4 text-[13px] font-black text-primary">#{wo.woNumber}</td>
-                                                        <td className="py-4 text-[13px] font-bold text-foreground">{wo.title}</td>
-                                                        <td className="py-4">
-                                                            <span className={cn("px-2 py-0.5 rounded text-[11px] font-black uppercase", wo.status === 'Completed' ? "bg-emerald-50 text-emerald-600" : "bg-blue-50 text-primary")}>
-                                                                {wo.status}
-                                                            </span>
-                                                        </td>
-                                                        <td className="py-4">
-                                                            <PriorityBadge priority={wo.priority} />
-                                                        </td>
-                                                        <td className="py-4 text-[13px] text-muted-foreground text-right">{wo.dueDate ? format(new Date(wo.dueDate), 'MMM d, yyyy') : '-'}</td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                ) : (
-                                    <div className="py-20 text-center opacity-20 flex flex-col items-center gap-4">
-                                        <ActivitySquare className="w-16 h-16" />
-                                        <p className="text-[14px] font-black uppercase tracking-widest">No Work Orders Found</p>
-                                    </div>
-                                )}
-                            </div>
-                        </motion.div>
-                    )}
-
-                    {activeTab === 'assets' && (
-                        <motion.div
-                            key="assets"
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -10 }}
-                            className="bg-card rounded-3xl border border-border shadow-sm overflow-hidden"
-                        >
-                            <div className="p-8 space-y-6">
-                                <div className="flex items-center justify-between">
-                                    <h3 className="text-[14px] font-black text-foreground uppercase tracking-widest italic">Linked Assets</h3>
-                                    <button 
-                                        onClick={() => setIsCreateAssetModalOpen(true)}
-                                        className="flex items-center gap-2 px-4 py-2 border border-border rounded-xl text-[12px] font-black text-slate-600 hover:bg-transparent transition-all active:scale-95"
+                                <section id="sub-locations">
+                                    <Card
+                                        title="Sub-locations"
+                                        count={children.length}
+                                        action={canManageData && <AddButton onClick={() => setIsCreateSubLocationModalOpen(true)}>Add</AddButton>}
                                     >
-                                        <Plus className="w-4 h-4" /> Add Asset
-                                    </button>
-                                </div>
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-4">
-                                    {location.assets?.map(asset => (
-                                        <div key={asset.id} className="border border-slate-100 rounded-2xl p-5 hover:border-primary/20 hover:bg-primary/[0.02] transition-all group cursor-pointer" onClick={() => navigate(`/assets/${asset.id}`)}>
-                                            <div className="flex items-center gap-4">
-                                                <div className="w-12 h-12 bg-transparent rounded-xl border border-slate-100 flex items-center justify-center group-hover:bg-card transition-colors overflow-hidden">
-                                                    {asset.imageUrl ? <img src={asset.imageUrl} className="w-full h-full object-cover" /> : <LayoutGrid className="w-6 h-6 text-slate-200" />}
-                                                </div>
-                                                <div>
-                                                    <p className="text-[14px] font-black text-foreground group-hover:text-primary transition-colors">{asset.name}</p>
-                                                    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">{asset.status}</p>
-                                                </div>
-                                            </div>
+                                        {children.length > 0 ? (
+                                            <ul className="divide-y divide-border">
+                                                {children.map((child: any) => (
+                                                    <li key={child.id}>
+                                                        <button
+                                                            onClick={() => navigate(`/locations/${child.id}`)}
+                                                            className="w-full flex items-center justify-between gap-4 px-5 py-2.5 hover:bg-muted/30 text-left"
+                                                        >
+                                                            <div className="min-w-0">
+                                                                <p className="text-[13px] font-medium text-foreground truncate">{child.name}</p>
+                                                                <p className="text-[12px] text-muted-foreground">
+                                                                    {locationTypeLabel(child.type)}
+                                                                    {typeof child._count?.assets === 'number' && ` · ${child._count.assets} asset${child._count.assets === 1 ? '' : 's'}`}
+                                                                    {Boolean(child._count?.children) && ` · ${child._count.children} sub-location${child._count.children === 1 ? '' : 's'}`}
+                                                                </p>
+                                                            </div>
+                                                            <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+                                                        </button>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        ) : (
+                                            <Empty>No sub-locations inside {location.name}.</Empty>
+                                        )}
+                                    </Card>
+                                </section>
+
+                                <Card
+                                    title="Assets"
+                                    count={allAssets.length}
+                                    action={
+                                        <div className="flex items-center gap-3">
+                                            {allAssets.length > OVERVIEW_ROWS && <LinkButton onClick={() => setActiveTab('assets')}>View all</LinkButton>}
+                                            {canManageData && <AddButton onClick={() => setIsCreateAssetModalOpen(true)}>Add</AddButton>}
                                         </div>
-                                    ))}
-                                    {(!location.assets || location.assets.length === 0) && (
-                                        <div className="col-span-full py-20 text-center opacity-20 flex flex-col items-center gap-4">
-                                            <LayoutGrid className="w-16 h-16" />
-                                            <p className="text-[14px] font-black uppercase tracking-widest">No Assets Found</p>
+                                    }
+                                >
+                                    {allAssets.length > 0
+                                        ? assetTable(allAssets.slice(0, OVERVIEW_ROWS))
+                                        : <Empty>No assets at {location.name} yet.</Empty>}
+                                </Card>
+                            </div>
+
+                            <div className="space-y-5 min-w-0">
+                                <Card title="Details">
+                                    <dl className="px-5 py-2 divide-y divide-border">
+                                        <DetailRow label="Type">{locationTypeLabel(location.type)}</DetailRow>
+                                        <DetailRow label="Status"><StatusBadge status={location.status || 'OPERATIONAL'} /></DetailRow>
+                                        <DetailRow label="Priority">
+                                            {location.priority ? <PriorityBadge priority={location.priority} size="xs" /> : <NotSet />}
+                                        </DetailRow>
+                                        <DetailRow label="Inside">
+                                            {location.parent
+                                                ? <button onClick={() => navigate(`/locations/${location.parent!.id}`)} className="text-primary hover:underline">{location.parent.name}</button>
+                                                : <NotSet>Top level</NotSet>}
+                                        </DetailRow>
+                                        <DetailRow label="Address">{location.address || <NotSet />}</DetailRow>
+                                        {location.latitude != null && location.longitude != null && (
+                                            <DetailRow label="Coordinates">{Number(location.latitude).toFixed(5)}, {Number(location.longitude).toFixed(5)}</DetailRow>
+                                        )}
+                                        {location.timezone && <DetailRow label="Time zone">{location.timezone}</DetailRow>}
+                                        <DetailRow label="Created">{formatDate(location.createdAt)}</DetailRow>
+                                        <DetailRow label="Last updated">{formatDate(location.updatedAt)}</DetailRow>
+                                    </dl>
+                                    {location.description && (
+                                        <div className="px-5 py-3 border-t border-border">
+                                            <p className="text-[12px] text-muted-foreground mb-1">Description</p>
+                                            <p className="text-[13px] text-foreground whitespace-pre-line">{location.description}</p>
                                         </div>
                                     )}
-                                </div>
-                            </div>
-                        </motion.div>
-                    )}
+                                </Card>
 
-                    {activeTab === 'files' && (
-                        <motion.div
-                            key="files"
-                            initial={{ opacity: 0, y: 5 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -5 }}
-                            className="space-y-6"
-                        >
-                            <div className="flex items-center justify-between">
-                                <span className="text-[15px] font-medium text-foreground">
-                                    {(location.files || []).length} File{((location.files || []).length !== 1) ? 's' : ''}
-                                </span>
-                                <button 
-                                    onClick={() => toast.success('Saved files drawer opened!')}
-                                    className="px-4 py-1.5 bg-card border border-border rounded-md text-[13px] font-semibold text-foreground/90 hover:bg-transparent transition-all shadow-sm active:scale-95"
-                                >
-                                    Add from Saved Files
-                                </button>
-                            </div>
+                                <Card title="Hierarchy">
+                                    <ul className="px-3 py-2">
+                                        {hierarchy.map(node => (
+                                            <li key={node.id} style={{ paddingLeft: `${node.depth * 16}px` }}>
+                                                <button
+                                                    onClick={() => !node.isCurrent && navigate(`/locations/${node.id}`)}
+                                                    disabled={node.isCurrent}
+                                                    className={cn(
+                                                        'w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-md text-left',
+                                                        node.isCurrent ? 'bg-primary/10' : 'hover:bg-muted/50'
+                                                    )}
+                                                >
+                                                    <span className={cn('text-[13px] truncate', node.isCurrent ? 'font-semibold text-foreground' : 'text-foreground')}>
+                                                        {node.name}
+                                                    </span>
+                                                    <span className="text-[11px] text-muted-foreground shrink-0">{locationTypeLabel(node.type)}</span>
+                                                </button>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </Card>
 
-                            <div 
+                                <Card title="People">
+                                    <dl className="px-5 py-2 divide-y divide-border">
+                                        <DetailRow label="Workers">{nameList(workerNames)}</DetailRow>
+                                        <DetailRow label="Teams">{nameList(teamNames)}</DetailRow>
+                                        <DetailRow label="Vendors">{nameList(vendorNames)}</DetailRow>
+                                    </dl>
+                                </Card>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {activeTab === 'work-orders' && (
+                    <Card title="Job cards" count={totalWorkOrders}>
+                        {allWorkOrders.length > 0 ? (
+                            <>
+                                {workOrderTable(allWorkOrders)}
+                                {totalWorkOrders > allWorkOrders.length && (
+                                    <p className="px-5 py-3 border-t border-border text-[12px] text-muted-foreground">
+                                        Showing every open job card and the {allWorkOrders.length - openWorkOrders.length} most recent finished ones.
+                                    </p>
+                                )}
+                            </>
+                        ) : (
+                            <Empty>No job cards here or in its sub-locations.</Empty>
+                        )}
+                    </Card>
+                )}
+
+                {activeTab === 'assets' && (
+                    <Card
+                        title="Assets"
+                        count={allAssets.length}
+                        action={canManageData && <AddButton onClick={() => setIsCreateAssetModalOpen(true)}>Add asset</AddButton>}
+                    >
+                        {allAssets.length > 0 ? assetTable(allAssets) : <Empty>No assets at {location.name} yet.</Empty>}
+                    </Card>
+                )}
+
+                {activeTab === 'files' && (
+                    <Card title="Files" count={files.length}>
+                        <div className="p-5 space-y-4">
+                            <div
                                 onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
                                 onDragLeave={() => setIsDragging(false)}
                                 onDrop={(e) => {
@@ -402,180 +587,148 @@ export const LocationDetailPage = () => {
                                     if (file) uploadFileMutation.mutate(file);
                                 }}
                                 className={cn(
-                                    "border border-dashed rounded-lg p-8 flex items-center justify-center text-center transition-all bg-card",
-                                    isDragging ? "border-primary bg-primary/[0.01]" : "border-slate-300 hover:border-slate-400"
+                                    'border border-dashed rounded-lg px-6 py-6 flex flex-col items-center gap-2 text-center',
+                                    isDragging ? 'border-primary bg-primary/5' : 'border-border'
                                 )}
                             >
-                                <input 
-                                    type="file" 
-                                    id="location-file-input" 
-                                    className="hidden" 
+                                <input
+                                    type="file"
+                                    id="location-file-input"
+                                    className="hidden"
                                     onChange={(e) => {
                                         const file = e.target.files?.[0];
                                         if (file) uploadFileMutation.mutate(file);
+                                        e.target.value = '';
                                     }}
                                 />
-                                <div className="flex items-center gap-2">
-                                    <button 
-                                        onClick={() => document.getElementById('location-file-input')?.click()}
-                                        disabled={uploadFileMutation.isPending}
-                                        className="px-4 py-1.5 bg-card border border-border rounded-md text-[13px] font-semibold text-slate-800 hover:bg-transparent transition-all shadow-sm active:scale-95"
-                                    >
-                                        {uploadFileMutation.isPending ? 'Uploading...' : 'Upload'}
-                                    </button>
-                                    <span className="text-[13px] text-muted-foreground font-medium">or Drop Files</span>
-                                </div>
+                                <button
+                                    onClick={() => document.getElementById('location-file-input')?.click()}
+                                    disabled={uploadFileMutation.isPending}
+                                    className="px-4 py-1.5 bg-card border border-border rounded-md text-[13px] font-medium text-foreground hover:bg-muted/50"
+                                >
+                                    {uploadFileMutation.isPending ? 'Uploading...' : 'Upload file'}
+                                </button>
+                                <p className="text-[12px] text-muted-foreground">or drop a file here. Up to 20 MB.</p>
                             </div>
-                            <p className="text-[12px] text-muted-foreground font-medium mt-1">Max: 200MB · Videos up to 150MB</p>
 
-                            <div className="border-t border-border mt-6 pt-12">
-                                {(location.files && location.files.length > 0) ? (
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                        {location.files.map((file: any) => {
-                                            const isImage = file.mimeType?.startsWith('image/');
-                                            return (
-                                                <div key={file.id} className="relative group/file p-4 bg-card border border-border rounded-2xl hover:border-primary/40 transition-all shadow-sm flex flex-col justify-between">
-                                                    <div className="aspect-[4/3] rounded-xl bg-transparent border border-slate-100 overflow-hidden mb-4 relative flex items-center justify-center">
-                                                        {isImage ? (
-                                                            <img src={file.url} alt={file.filename} className="w-full h-full object-cover" />
-                                                        ) : (
-                                                            <FileText className="w-12 h-12 text-slate-300" />
-                                                        )}
-                                                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/file:opacity-100 transition-all flex items-center justify-center gap-3">
-                                                            <a 
-                                                                href={file.url} 
-                                                                target="_blank" 
-                                                                rel="noreferrer"
-                                                                download
-                                                                className="w-10 h-10 bg-card rounded-xl flex items-center justify-center text-slate-600 hover:text-primary transition-all active:scale-95"
-                                                            >
-                                                                <Download className="w-5 h-5" />
-                                                            </a>
-                                                            <button 
-                                                                onClick={() => deleteFileMutation.mutate(file.id)}
-                                                                disabled={deleteFileMutation.isPending}
-                                                                className="w-10 h-10 bg-rose-500 rounded-xl flex items-center justify-center text-white hover:bg-rose-600 transition-all active:scale-95"
-                                                            >
-                                                                <Trash2 className="w-5 h-5" />
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                    <div className="space-y-1">
-                                                        <p className="text-[13px] font-semibold text-slate-800 truncate text-left" title={file.filename}>
-                                                            {file.filename}
-                                                        </p>
-                                                        <div className="flex justify-between items-center text-[11px] font-medium text-slate-400">
-                                                            <span>{formatBytes(file.size)}</span>
-                                                            <span>{format(new Date(file.createdAt), 'MMM d, yyyy')}</span>
-                                                        </div>
-                                                    </div>
+                            {files.length > 0 ? (
+                                <ul className="divide-y divide-border border border-border rounded-lg">
+                                    {files.map((file: any) => {
+                                        const fileUrl = getFileUrl(file.url);
+                                        const isImage = file.mimeType?.startsWith('image/');
+                                        return (
+                                            <li key={file.id} className="flex items-center gap-3 px-4 py-2.5">
+                                                <div className="w-9 h-9 rounded-md bg-muted border border-border flex items-center justify-center overflow-hidden shrink-0">
+                                                    {isImage ? <img src={fileUrl} alt="" className="w-full h-full object-cover" /> : <FileText className="w-4 h-4 text-muted-foreground" />}
                                                 </div>
-                                            );
-                                        })}
-                                    </div>
-                                ) : (
-                                    <div className="py-20 flex items-center justify-center text-center">
-                                        <span className="text-[15px] font-semibold text-[#8C8C8C]">No files added yet</span>
-                                    </div>
-                                )}
-                            </div>
-                        </motion.div>
-                    )}
+                                                <div className="min-w-0 flex-1">
+                                                    <p className="text-[13px] font-medium text-foreground truncate" title={file.filename}>{file.filename}</p>
+                                                    <p className="text-[12px] text-muted-foreground">{formatBytes(file.size)} · {formatDate(file.createdAt)}</p>
+                                                </div>
+                                                <a
+                                                    href={fileUrl}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    download
+                                                    className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md"
+                                                    title="Download"
+                                                >
+                                                    <Download className="w-4 h-4" />
+                                                </a>
+                                                {canManageData && (
+                                                    <button
+                                                        onClick={() => window.confirm(`Delete "${file.filename}"?`) && deleteFileMutation.mutate(file.id)}
+                                                        disabled={deleteFileMutation.isPending}
+                                                        className="p-1.5 text-muted-foreground hover:text-rose-600 hover:bg-rose-50 rounded-md"
+                                                        title="Delete"
+                                                    >
+                                                        <Trash2 className="w-4 h-4" />
+                                                    </button>
+                                                )}
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            ) : (
+                                <p className="text-center text-[13px] text-muted-foreground py-4">No files uploaded yet.</p>
+                            )}
+                        </div>
+                    </Card>
+                )}
 
-                    {activeTab === 'parts' && (
-                        <motion.div
-                            key="parts"
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -10 }}
-                            className="bg-card rounded-3xl border border-border shadow-sm overflow-hidden"
-                        >
-                            <div className="p-8 space-y-6">
-                                <h3 className="text-[14px] font-black text-foreground uppercase tracking-widest italic">Spare Parts</h3>
-                                {(location.parts && location.parts.length > 0) ? (
-                                    <div className="overflow-x-auto custom-scrollbar">
-                                        <table className="w-full text-left border-collapse">
-                                            <thead>
-                                                <tr className="border-b border-slate-100">
-                                                    <th className="py-4 text-[11px] font-black text-slate-400 uppercase tracking-widest">Part Name</th>
-                                                    <th className="py-4 text-[11px] font-black text-slate-400 uppercase tracking-widest">Part Number</th>
-                                                    <th className="py-4 text-[11px] font-black text-slate-400 uppercase tracking-widest">Quantity</th>
-                                                    <th className="py-4 text-[11px] font-black text-slate-400 uppercase tracking-widest">Cost</th>
-                                                    <th className="py-4 text-[11px] font-black text-slate-400 uppercase tracking-widest text-right">Status</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-slate-50">
-                                                {location.parts.map((part: any) => (
-                                                    <tr key={part.id} className="group hover:bg-transparent transition-colors cursor-pointer" onClick={() => navigate(`/inventory?id=${part.id}`)}>
-                                                        <td className="py-4 text-[13px] font-bold text-foreground">{part.name}</td>
-                                                        <td className="py-4 text-[13px] font-black text-slate-400">{part.partNumber || '-'}</td>
-                                                        <td className="py-4 text-[13px] font-black text-slate-800">{part.quantity}</td>
-                                                        <td className="py-4 text-[13px] font-bold text-foreground/90">${Number(part.cost || 0).toFixed(2)}</td>
-                                                        <td className="py-4 text-[11px] font-black text-right">
-                                                            <span className={cn(
-                                                                "px-2 py-0.5 rounded uppercase",
-                                                                part.status === 'In stock' ? "bg-emerald-50 text-emerald-600" : "bg-amber-50 text-amber-600"
-                                                            )}>
-                                                                {part.status}
-                                                            </span>
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                ) : (
-                                    <div className="py-20 text-center opacity-20 flex flex-col items-center gap-4">
-                                        <Settings className="w-16 h-16 animate-spin-slow" />
-                                        <p className="text-[14px] font-black uppercase tracking-widest">No Parts Associated</p>
-                                    </div>
-                                )}
+                {activeTab === 'parts' && (
+                    <Card title="Spare parts stored here" count={parts.length}>
+                        {parts.length > 0 ? (
+                            <div className="overflow-x-auto">
+                                <table className="w-full border-collapse">
+                                    <thead>
+                                        <tr className="border-b border-border">
+                                            <th className={th}>Part</th>
+                                            <th className={th}>Part number</th>
+                                            <th className={cn(th, 'text-right')}>Quantity</th>
+                                            <th className={cn(th, 'text-right')}>Unit cost</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-border">
+                                        {parts.map((part: any) => (
+                                            <tr key={part.id} onClick={() => navigate(`/inventory?id=${part.id}`)} className="hover:bg-muted/30 cursor-pointer">
+                                                <td className={cn(td, 'font-medium text-foreground')}>{part.name}</td>
+                                                <td className={cn(td, 'text-muted-foreground')}>{part.partNumber || '-'}</td>
+                                                <td className={cn(td, 'text-right text-foreground')}>{part.quantity ?? 0}</td>
+                                                <td className={cn(td, 'text-right text-foreground')}>{formatCurrency(part.cost)}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
                             </div>
-                        </motion.div>
-                    )}
-
-                    {activeTab === 'floorplans' && (
-                        <motion.div
-                            key="floorplans"
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -10 }}
-                            className="bg-card rounded-3xl border border-border shadow-sm overflow-hidden"
-                        >
-                            <div className="p-8 space-y-6">
-                                <h3 className="text-[14px] font-black text-foreground uppercase tracking-widest italic">Floorplans & Layouts</h3>
-                                <div className="py-20 text-center opacity-20 flex flex-col items-center gap-4">
-                                    <MapPin className="w-16 h-16" />
-                                    <p className="text-[14px] font-black uppercase tracking-widest">No floorplans uploaded yet</p>
-                                    <p className="text-[12px] max-w-sm">Upload layout blueprints in the Files tab to manage site floorplans.</p>
-                                </div>
-                            </div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
+                        ) : (
+                            <Empty>No spare parts are stored at this location.</Empty>
+                        )}
+                    </Card>
+                )}
             </div>
 
-            {/* Modals */}
-            <CreateLocationModal 
-                isOpen={isEditModalOpen} 
+            <CreateLocationModal
+                isOpen={isEditModalOpen}
                 onClose={() => {
                     setIsEditModalOpen(false);
                     queryClient.invalidateQueries({ queryKey: ['location', id] });
-                }} 
-                location={location} 
+                    queryClient.invalidateQueries({ queryKey: ['locations'] });
+                    queryClient.invalidateQueries({ queryKey: ['locations-paginated'] });
+                    queryClient.invalidateQueries({ queryKey: ['location-breadcrumbs', id] });
+                    queryClient.invalidateQueries({ queryKey: ['location-metrics', id] });
+                }}
+                location={location}
             />
-            <CreateAssetModal 
-                isOpen={isCreateAssetModalOpen} 
+            <CreateAssetModal
+                isOpen={isCreateAssetModalOpen}
                 onClose={() => {
                     setIsCreateAssetModalOpen(false);
                     queryClient.invalidateQueries({ queryKey: ['location', id] });
-                }} 
-                defaultLocationId={id} 
+                    queryClient.invalidateQueries({ queryKey: ['location-metrics', id] });
+                }}
+                defaultLocationId={id}
             />
-            <CreateWorkOrderModal 
-                isOpen={isCreateWorkOrderModalOpen} 
-                onClose={() => setIsCreateWorkOrderModalOpen(false)} 
-                defaultLocationId={id} 
+            <CreateWorkOrderModal
+                isOpen={isCreateWorkOrderModalOpen}
+                onClose={() => {
+                    setIsCreateWorkOrderModalOpen(false);
+                    queryClient.invalidateQueries({ queryKey: ['location', id] });
+                    queryClient.invalidateQueries({ queryKey: ['location-metrics', id] });
+                }}
+                defaultLocationId={id}
+            />
+            <CreateLocationModal
+                isOpen={isCreateSubLocationModalOpen}
+                onClose={() => {
+                    setIsCreateSubLocationModalOpen(false);
+                    queryClient.invalidateQueries({ queryKey: ['location', id] });
+                    queryClient.invalidateQueries({ queryKey: ['locations'] });
+                    queryClient.invalidateQueries({ queryKey: ['locations-paginated'] });
+                    queryClient.invalidateQueries({ queryKey: ['location-breadcrumbs', id] });
+                    queryClient.invalidateQueries({ queryKey: ['location-metrics', id] });
+                }}
+                initialParentId={id}
             />
         </div>
     );

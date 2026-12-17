@@ -19,7 +19,7 @@ export class S3StorageProvider extends StorageProvider {
     super();
     this.region = this.configService.get<string>('AWS_REGION') || 'us-east-1';
     this.bucket = this.configService.get<string>('AWS_S3_BUCKET') || '';
-    
+
     const endpoint = this.configService.get<string>('AWS_ENDPOINT');
 
     const s3Config: any = {

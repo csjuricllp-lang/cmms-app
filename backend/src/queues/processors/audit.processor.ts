@@ -29,7 +29,10 @@ export class AuditQueueProcessor extends WorkerHost {
           },
         });
       } catch (err) {
-        this.logger.error(`Failed to persist queued audit log: ${err.message}`, err.stack);
+        this.logger.error(
+          `Failed to persist queued audit log: ${err.message}`,
+          err.stack,
+        );
       }
     }
 

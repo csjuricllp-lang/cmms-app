@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { X, ChevronDown, Check, Info } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect, useMemo } from 'react';
+import { X, RotateCcw, Lock } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { cn } from '../lib/utils';
 
 import { useRoles, type Role } from '../hooks/useRoles';
+import { getDesignations } from '../constants/roles';
 import { toast } from 'react-hot-toast';
 
 interface CreateRoleModalProps {
@@ -12,392 +13,404 @@ interface CreateRoleModalProps {
     roleToEdit?: Role | null;
 }
 
-interface PermissionCategory {
+interface PermissionGroup {
     id: string;
     label: string;
-    actions: { id: string; key: string; label: string; hasInfo?: boolean }[];
+    actions: { key: string; label: string; hint?: string }[];
 }
 
-const permissionCategories: PermissionCategory[] = [
+/** Every permission the app checks, grouped as an admin thinks of them. */
+const PERMISSION_GROUPS: PermissionGroup[] = [
+    { id: 'dashboard', label: 'Dashboard', actions: [{ key: 'dashboard.access', label: 'Open dashboard' }] },
     {
-        id: 'categories',
-        label: 'Categories',
-        actions: [
-            { id: 'cat_create', key: 'categories.create', label: 'Create', hasInfo: true },
-            { id: 'cat_read', key: 'categories.read', label: 'View' },
-            { id: 'cat_update', key: 'categories.update', label: 'Edit', hasInfo: true },
-            { id: 'cat_delete', key: 'categories.delete', label: 'Delete' }
-        ]
+        id: 'work-orders', label: 'Work Orders', actions: [
+            { key: 'work-orders.read', label: 'View', hint: 'Their own and assigned work orders' },
+            { key: 'work-orders.read-all', label: 'View all', hint: 'Every work order, not only their own' },
+            { key: 'work-orders.create', label: 'Create' },
+            { key: 'work-orders.update', label: 'Edit' },
+            { key: 'work-orders.assign', label: 'Assign' },
+            { key: 'work-orders.complete', label: 'Complete' },
+            { key: 'work-orders.manage-costs', label: 'Edit costs' },
+            { key: 'work-orders.delete', label: 'Delete' },
+        ],
     },
     {
-        id: 'locations',
-        label: 'Locations',
-        actions: [
-            { id: 'loc_create', key: 'locations.create', label: 'Create' },
-            { id: 'loc_read', key: 'locations.read', label: 'View' },
-            { id: 'loc_update', key: 'locations.update', label: 'Edit' },
-            { id: 'loc_delete', key: 'locations.delete', label: 'Delete' }
-        ]
+        id: 'requests', label: 'Maintenance Requests', actions: [
+            { key: 'requests.read', label: 'View' },
+            { key: 'requests.create', label: 'Create' },
+            { key: 'requests.update', label: 'Edit' },
+            { key: 'requests.delete', label: 'Delete' },
+        ],
     },
     {
-        id: 'assets',
-        label: 'Assets',
-        actions: [
-            { id: 'asset_create', key: 'assets.create', label: 'Create' },
-            { id: 'asset_read', key: 'assets.read', label: 'View' },
-            { id: 'asset_update', key: 'assets.update', label: 'Edit' },
-            { id: 'asset_delete', key: 'assets.delete', label: 'Delete' }
-        ]
+        id: 'pm', label: 'Preventive Maintenance', actions: [
+            { key: 'pm.read', label: 'View' },
+            { key: 'pm.create', label: 'Create' },
+            { key: 'pm.update', label: 'Edit' },
+            { key: 'pm.delete', label: 'Delete' },
+        ],
     },
     {
-        id: 'parts',
-        label: 'Parts & Inventory',
-        actions: [
-            { id: 'part_create', key: 'parts.create', label: 'Create' },
-            { id: 'part_read', key: 'parts.read', label: 'View' },
-            { id: 'part_update', key: 'parts.update', label: 'Edit' },
-            { id: 'part_delete', key: 'parts.delete', label: 'Delete' }
-        ]
+        id: 'assets', label: 'Assets', actions: [
+            { key: 'assets.read', label: 'View' },
+            { key: 'assets.create', label: 'Create' },
+            { key: 'assets.update', label: 'Edit' },
+            { key: 'assets.delete', label: 'Delete' },
+        ],
     },
     {
-        id: 'work_orders',
-        label: 'Work Orders',
-        actions: [
-            { id: 'wo_create', key: 'work-orders.create', label: 'Create' },
-            { id: 'wo_read', key: 'work-orders.read', label: 'View' },
-            { id: 'wo_update', key: 'work-orders.update', label: 'Edit' },
-            { id: 'wo_delete', key: 'work-orders.delete', label: 'Delete' }
-        ]
+        id: 'locations', label: 'Locations', actions: [
+            { key: 'locations.read', label: 'View' },
+            { key: 'locations.create', label: 'Create' },
+            { key: 'locations.update', label: 'Edit' },
+            { key: 'locations.delete', label: 'Delete' },
+        ],
     },
     {
-        id: 'requests',
-        label: 'Work Requests',
-        actions: [
-            { id: 'req_create', key: 'requests.create', label: 'Create' },
-            { id: 'req_read', key: 'requests.read', label: 'View' },
-            { id: 'req_update', key: 'requests.update', label: 'Edit' },
-            { id: 'req_delete', key: 'requests.delete', label: 'Delete' }
-        ]
+        id: 'parts', label: 'Parts & Inventory', actions: [
+            { key: 'parts.read', label: 'View' },
+            { key: 'parts.create', label: 'Create' },
+            { key: 'parts.update', label: 'Edit' },
+            { key: 'parts.issue', label: 'Issue to work orders' },
+            { key: 'parts.delete', label: 'Delete' },
+        ],
     },
     {
-        id: 'po',
-        label: 'Purchase Orders',
-        actions: [
-            { id: 'po_create', key: 'po.create', label: 'Create' },
-            { id: 'po_read', key: 'po.read', label: 'View' },
-            { id: 'po_update', key: 'po.update', label: 'Edit' },
-            { id: 'po_delete', key: 'po.delete', label: 'Delete' }
-        ]
+        id: 'po', label: 'Purchase Orders', actions: [
+            { key: 'po.read', label: 'View' },
+            { key: 'po.create', label: 'Create' },
+            { key: 'po.update', label: 'Edit / approve' },
+            { key: 'po.delete', label: 'Delete' },
+        ],
     },
     {
-        id: 'analytics',
-        label: 'Analytics Dashboard',
-        actions: [
-            { id: 'an_read', key: 'analytics.read', label: 'Read' },
-            { id: 'an_view', key: 'analytics.view', label: 'View' }
-        ]
-    }
+        id: 'vendors', label: 'Vendors', actions: [
+            { key: 'vendors.read', label: 'View' },
+            { key: 'vendors.create', label: 'Create' },
+            { key: 'vendors.update', label: 'Edit' },
+            { key: 'vendors.delete', label: 'Delete' },
+        ],
+    },
+    {
+        id: 'customers', label: 'Customers', actions: [
+            { key: 'customers.read', label: 'View' },
+            { key: 'customers.create', label: 'Create' },
+            { key: 'customers.update', label: 'Edit' },
+            { key: 'customers.delete', label: 'Delete' },
+        ],
+    },
+    {
+        id: 'checklists', label: 'Checklists', actions: [
+            { key: 'checklists.read', label: 'View' },
+            { key: 'checklists.create', label: 'Create' },
+            { key: 'checklists.update', label: 'Edit' },
+            { key: 'checklists.delete', label: 'Delete' },
+        ],
+    },
+    {
+        id: 'analytics', label: 'Analytics & Reports', actions: [
+            { key: 'analytics.view', label: 'Open analytics' },
+            { key: 'analytics.read', label: 'Read analytics data' },
+            { key: 'reports.view', label: 'View reports' },
+        ],
+    },
+    { id: 'workflows', label: 'Workflows', actions: [{ key: 'workflows.read', label: 'View' }] },
 ];
 
+/** System setup: given only through the Admin flag on a person, never through a role. */
+const ADMIN_GROUP: PermissionGroup = {
+    id: 'admin', label: 'System setup (Admin flag only)', actions: [
+        { key: 'settings.manage', label: 'Settings' },
+        { key: 'users.manage', label: 'People' },
+        { key: 'roles.manage', label: 'Roles' },
+        { key: 'data.manage', label: 'Data' },
+        { key: 'data.import-export', label: 'Import / export' },
+        { key: 'workflows.manage', label: 'Manage workflows' },
+    ],
+};
+const ADMIN_KEYS = ADMIN_GROUP.actions.map(a => a.key);
+
+/** The same right stored under two names: kept in step when one is toggled. */
+const ALIASES: Record<string, string> = {
+    'po.read': 'purchase-orders.read',
+    'po.create': 'purchase-orders.create',
+    'po.update': 'purchase-orders.update',
+    'po.delete': 'purchase-orders.delete',
+};
+
 export const CreateRoleModal: React.FC<CreateRoleModalProps> = ({ isOpen, onClose, roleToEdit }) => {
-    const userStr = localStorage.getItem('user');
-    const user = userStr ? JSON.parse(userStr) : null;
-    
-    const getTenantCompany = () => {
-        try {
-            const orgStr = localStorage.getItem('organization');
-            if (orgStr) {
-                const org = JSON.parse(orgStr);
-                if (org && org.name) return org.name;
-            }
-            if (user && user.organizations && user.organizations.length > 0) {
-                return user.organizations[0].name;
-            }
-        } catch (e) {
-            console.error("Error reading tenant organization", e);
-        }
-        return 'Juric';
-    };
-    const companyName = getTenantCompany();
-    const isReadOnly = !!roleToEdit?.isSystem;
+    const { permissions: dbPermissions, createRole, updateRole } = useRoles();
+
+    const isFullAccess = Boolean(roleToEdit?.isFullAccess);
+    const isBuiltIn = Boolean(roleToEdit?.hasDefault) || isFullAccess;
+    const defaults = useMemo(() => new Set(roleToEdit?.defaultPermissions || []), [roleToEdit]);
 
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
     const [externalId, setExternalId] = useState('');
-    const [selectedPermissions, setSelectedPermissions] = useState<Record<string, string[]>>({});
-    const [expandedCategories, setExpandedCategories] = useState<string[]>(permissionCategories.map(c => c.id));
-    
-    const { permissions: dbPermissions, createRole, updateRole } = useRoles();
+    const [selected, setSelected] = useState<Set<string>>(new Set());
 
     useEffect(() => {
-        if (isOpen) {
-            if (roleToEdit) {
-                setName(roleToEdit.name || '');
-                setDescription(roleToEdit.description || '');
-                setExternalId((roleToEdit as any).externalId || '');
-                
-                const permissionsObj: Record<string, string[]> = {};
-                permissionCategories.forEach(cat => {
-                    const catKeys = cat.actions.map(act => act.key);
-                    const matched = roleToEdit.permissions
-                        .map(p => p.key)
-                        .filter(key => catKeys.includes(key));
-                    permissionsObj[cat.id] = matched;
-                });
-                setSelectedPermissions(permissionsObj);
-            } else {
-                setName('');
-                setDescription('');
-                setExternalId('');
-                setSelectedPermissions({});
-            }
-        }
+        if (!isOpen) return;
+        setName(roleToEdit?.name || '');
+        setDescription(roleToEdit?.description || '');
+        setExternalId(roleToEdit?.externalId || '');
+        setSelected(new Set((roleToEdit?.permissions || []).map(p => p.key)));
     }, [isOpen, roleToEdit]);
 
-    const isFormValid = name.length <= 50 && description.length <= 150 && externalId.length <= 50;
+    // Groups limited to permissions that exist, plus any key the app has that is not listed above.
+    const groups = useMemo(() => {
+        const known = new Set(dbPermissions.map(p => p.key));
+        const listed = new Set([...PERMISSION_GROUPS, ADMIN_GROUP].flatMap(g => g.actions.map(a => a.key)));
+        Object.values(ALIASES).forEach(k => listed.add(k));
+        const result = PERMISSION_GROUPS
+            .map(g => ({ ...g, actions: g.actions.filter(a => known.size === 0 || known.has(a.key)) }))
+            .filter(g => g.actions.length > 0);
+        const others = dbPermissions.filter(p => !listed.has(p.key));
+        if (others.length > 0) {
+            result.push({ id: 'other', label: 'Other', actions: others.map(p => ({ key: p.key, label: p.name || p.key })) });
+        }
+        return result;
+    }, [dbPermissions]);
+
+    const editableKeys = groups.flatMap(g => g.actions.map(a => a.key));
+    const differsFromDefault = isBuiltIn && !isFullAccess && roleToEdit?.hasDefault
+        && editableKeys.some(k => selected.has(k) !== defaults.has(k));
+
+    const isFormValid = name.trim().length > 0 && name.length <= 50 && description.length <= 150 && externalId.length <= 50;
+    const readOnly = isFullAccess;
+
+    const toggle = (key: string, on?: boolean) => {
+        setSelected(prev => {
+            const next = new Set(prev);
+            const value = on ?? !next.has(key);
+            [key, ALIASES[key]].filter(Boolean).forEach(k => (value ? next.add(k) : next.delete(k)));
+            return next;
+        });
+    };
+
+    const useDefault = () => {
+        setSelected(prev => new Set([
+            ...[...defaults].filter(k => !ADMIN_KEYS.includes(k)),
+            ...[...prev].filter(k => ADMIN_KEYS.includes(k)),
+        ]));
+    };
 
     const handleSave = async () => {
         if (!isFormValid) return;
-
-        // Collect all selected keys
-        const selectedKeys = Object.values(selectedPermissions).flat();
-        
-        // Map keys to DB IDs
-        const permissionIds = dbPermissions
-            .filter(p => selectedKeys.includes(p.key))
-            .map(p => p.id);
-
+        const permissionKeys = [...selected].filter(k => !ADMIN_KEYS.includes(k));
         try {
             if (roleToEdit) {
                 await updateRole.mutateAsync({
                     id: roleToEdit.id,
-                    name,
+                    ...(isBuiltIn ? {} : { name: name.trim() }),
                     description,
                     externalId,
-                    permissionIds
+                    permissionKeys,
                 });
-                toast.success('Role updated successfully');
+                toast.success('Role saved');
             } else {
-                await createRole.mutateAsync({
-                    name,
-                    description,
-                    externalId,
-                    permissionIds
-                });
-                toast.success('Role created successfully');
+                await createRole.mutateAsync({ name: name.trim(), description, externalId, permissionKeys });
+                toast.success('Role created');
             }
             onClose();
-        } catch (error) {
-            toast.error(roleToEdit ? 'Failed to update role' : 'Failed to create role');
+        } catch (error: any) {
+            const msg = error?.response?.data?.message;
+            toast.error(typeof msg === 'string' ? msg : roleToEdit ? 'Failed to save role' : 'Failed to create role');
         }
     };
 
-    const togglePermission = (categoryId: string, key: string) => {
-        setSelectedPermissions(prev => {
-            const current = prev[categoryId] || [];
-            if (current.includes(key)) {
-                return { ...prev, [categoryId]: current.filter(id => id !== key) };
-            } else {
-                return { ...prev, [categoryId]: [...current, key] };
-            }
-        });
-    };
-
-    const toggleCategory = (categoryId: string) => {
-        setExpandedCategories(prev => 
-            prev.includes(categoryId) ? prev.filter(id => id !== categoryId) : [...prev, categoryId]
-        );
-    };
-
-    const toggleSelectAll = (categoryId: string, allKeys: string[]) => {
-        setSelectedPermissions(prev => {
-            const current = prev[categoryId] || [];
-            if (current.length === allKeys.length) {
-                return { ...prev, [categoryId]: [] };
-            } else {
-                return { ...prev, [categoryId]: allKeys };
-            }
-        });
-    };
-
     if (!isOpen) return null;
+    const saving = createRole.isPending || updateRole.isPending;
+    const inputCls = "w-full h-9 px-3 bg-card border border-border rounded-lg text-[13px] focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none disabled:bg-muted/50 disabled:text-muted-foreground";
 
     return (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-6">
-            <motion.div 
+            <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="absolute inset-0 bg-[#000000]/40 backdrop-blur-[2px]" 
-                onClick={onClose} 
+                className="absolute inset-0 bg-[#000000]/40 backdrop-blur-[2px]"
+                onClick={onClose}
             />
-            <motion.div 
-                initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            <motion.div
+                initial={{ opacity: 0, scale: 0.97, y: 12 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                className="relative w-full max-w-[850px] max-h-[90vh] bg-card rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+                exit={{ opacity: 0, scale: 0.97, y: 12 }}
+                className="relative w-full max-w-[820px] max-h-[90vh] bg-card rounded-xl shadow-2xl flex flex-col overflow-hidden"
             >
                 {/* Header */}
-                <div className="p-8 border-b border-gray-100 flex items-center justify-between shrink-0">
-                    <h2 className="text-[20px] font-bold text-slate-800 tracking-tight">
-                        {isReadOnly ? 'View Role' : roleToEdit ? 'Edit Role' : 'Create Role'}
-                    </h2>
-                    <button onClick={onClose} className="p-2 hover:bg-muted/50 rounded-full transition-colors">
-                        <X className="w-5 h-5 text-gray-400" />
+                <div className="px-6 py-4 border-b border-border flex items-center justify-between shrink-0">
+                    <div className="flex items-center gap-2">
+                        <h2 className="text-[16px] font-semibold text-foreground">
+                            {readOnly ? 'View Role' : roleToEdit ? 'Edit Role' : 'Create Role'}
+                        </h2>
+                        {roleToEdit?.hasDefault && (
+                            <span className={cn(
+                                "px-2 py-0.5 rounded-md text-[11px] font-medium border",
+                                differsFromDefault ? "bg-amber-50 text-amber-700 border-amber-200" : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                            )}>
+                                {differsFromDefault ? 'Customized' : 'Default'}
+                            </span>
+                        )}
+                    </div>
+                    <button onClick={onClose} className="p-1.5 hover:bg-muted/50 rounded-md transition-colors" aria-label="Close">
+                        <X className="w-4 h-4 text-muted-foreground" />
                     </button>
                 </div>
 
                 {/* Content */}
-                <div className="flex-1 overflow-y-auto p-10 space-y-12">
-                    {/* Basic Info */}
-                    <div className="space-y-8">
-                        <div className="space-y-3">
-                            <label className="text-[14px] font-bold text-foreground/90">Name</label>
-                            <input 
+                <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-1">
+                            <label className="text-[12px] font-medium text-foreground/80">Name</label>
+                            <input
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
-                                disabled={isReadOnly}
+                                disabled={isBuiltIn}
                                 placeholder="Name"
-                                className="w-full px-5 py-3.5 bg-card border border-border rounded-xl text-[15px] font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all placeholder:text-slate-300 disabled:bg-muted/50 disabled:text-muted-foreground"
+                                className={inputCls}
                             />
-                            <p className="text-[12px] text-slate-400 font-medium">Name must be 50 characters or less.</p>
+                            <p className="text-[11px] text-muted-foreground">
+                                {isBuiltIn ? 'Built-in role names cannot be changed.' : 'Up to 50 characters.'}
+                            </p>
                         </div>
-
-                        <div className="space-y-3">
-                            <label className="text-[14px] font-bold text-foreground/90">Description</label>
-                            <textarea 
-                                value={description}
-                                onChange={(e) => setDescription(e.target.value)}
-                                disabled={isReadOnly}
-                                placeholder="Description"
-                                rows={3}
-                                className="w-full px-5 py-3.5 bg-card border border-border rounded-xl text-[15px] font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all placeholder:text-slate-300 resize-none disabled:bg-muted/50 disabled:text-muted-foreground"
-                            />
-                            <p className="text-[12px] text-slate-400 font-medium">Description must be 150 characters or less.</p>
-                        </div>
-
-                        <div className="space-y-3">
-                            <label className="text-[14px] font-bold text-foreground/90">External ID</label>
-                            <input 
+                        <div className="space-y-1">
+                            <label className="text-[12px] font-medium text-foreground/80">External ID</label>
+                            <input
                                 value={externalId}
                                 onChange={(e) => setExternalId(e.target.value)}
-                                disabled={isReadOnly}
+                                disabled={readOnly}
                                 placeholder="External ID"
-                                className="w-full px-5 py-3.5 bg-card border border-border rounded-xl text-[15px] font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all placeholder:text-slate-300 font-mono disabled:bg-muted/50 disabled:text-muted-foreground"
+                                className={cn(inputCls, "font-mono")}
                             />
-                            <div className="space-y-1">
-                                <p className="text-[12px] text-slate-400 font-medium leading-relaxed">
-                                    This is unique to each role and will show up on import/export (can only contain lower case letters and underscores).
-                                </p>
-                                <p className="text-[12px] text-slate-400 font-medium leading-relaxed">
-                                    External ID must be 50 characters or less, can only have letters and underscores and cannot start or end with an underscore.
-                                </p>
-                            </div>
+                            <p className="text-[11px] text-muted-foreground">Optional code used in import / export.</p>
+                        </div>
+                        <div className="space-y-1 md:col-span-2">
+                            <label className="text-[12px] font-medium text-foreground/80">Description</label>
+                            <textarea
+                                value={description}
+                                onChange={(e) => setDescription(e.target.value)}
+                                disabled={readOnly}
+                                placeholder="Description"
+                                rows={2}
+                                className="w-full px-3 py-2 bg-card border border-border rounded-lg text-[13px] focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none resize-none disabled:bg-muted/50 disabled:text-muted-foreground"
+                            />
+                            {getDesignations(roleToEdit?.name) && (
+                                <p className="text-[11px] text-muted-foreground">For: {getDesignations(roleToEdit?.name)}</p>
+                            )}
                         </div>
                     </div>
 
-                    {/* Permissions Section */}
-                    <div className="space-y-6">
-                        <div className="space-y-2 pb-6 border-b border-gray-50">
-                            <h3 className="text-[20px] font-black text-slate-800 tracking-tight">Permissions</h3>
-                            <p className="text-[14px] text-muted-foreground font-medium leading-relaxed">
-                                This role can do everything an Administrator can do in {companyName}, but you can customize some important permissions below.
-                            </p>
+                    {/* Permissions */}
+                    <div className="space-y-3">
+                        <div className="flex items-start justify-between gap-4 border-b border-border pb-2">
+                            <div>
+                                <h3 className="text-[14px] font-semibold text-foreground">Permissions</h3>
+                                <p className="text-[12px] text-muted-foreground">
+                                    {readOnly
+                                        ? `${roleToEdit?.name} always has full access to everything.`
+                                        : roleToEdit?.hasDefault
+                                            ? 'Ticked boxes are what this role can do. Changes from the default are marked.'
+                                            : 'Tick what people with this role can do.'}
+                                </p>
+                            </div>
+                            {roleToEdit?.hasDefault && !readOnly && (
+                                <button
+                                    type="button"
+                                    onClick={useDefault}
+                                    disabled={!differsFromDefault}
+                                    className="shrink-0 h-8 px-3 flex items-center gap-1.5 border border-border rounded-lg text-[12px] font-medium text-foreground hover:bg-muted/50 disabled:opacity-40 disabled:cursor-not-allowed"
+                                >
+                                    <RotateCcw className="w-3.5 h-3.5" /> Use default
+                                </button>
+                            )}
                         </div>
 
-                        {/* Accordion Categories */}
-                        <div className="space-y-6 pt-4">
-                            {permissionCategories.map((category) => {
-                                const isExpanded = expandedCategories.includes(category.id);
-                                const selected = selectedPermissions[category.id] || [];
-                                const allIds = category.actions.map(a => a.id);
-                                const isAllSelected = selected.length === allIds.length;
-
-                                return (
-                                    <div key={category.id} className="space-y-4">
-                                        <div className="flex items-center justify-between group cursor-pointer" onClick={() => toggleCategory(category.id)}>
-                                            <div className="flex items-center gap-3">
-                                                <h4 className="text-[16px] font-black text-slate-800 group-hover:text-primary transition-colors uppercase tracking-tight">{category.label}</h4>
-                                            </div>
-                                            <div className="flex items-center gap-6" onClick={(e) => e.stopPropagation()}>
-                                                <div className="flex items-center gap-2">
-                                                    <span className="text-[13px] font-bold text-slate-400">Select All</span>
-                                                    <button 
-                                                        onClick={() => toggleSelectAll(category.id, category.actions.map(a => a.key))}
-                                                        disabled={isReadOnly}
-                                                        className={cn(
-                                                            "w-5 h-5 rounded border-2 flex items-center justify-center transition-all",
-                                                            isAllSelected ? "bg-slate-400 border-slate-400" : "border-slate-300",
-                                                            isReadOnly && "opacity-50 cursor-not-allowed"
-                                                        )}
-                                                    >
-                                                        {isAllSelected && <Check className="w-3.5 h-3.5 text-white stroke-[4px]" />}
-                                                    </button>
-                                                </div>
-                                                <ChevronDown className={cn("w-5 h-5 text-slate-400 transition-transform duration-300", isExpanded && "rotate-180")} />
-                                            </div>
-                                        </div>
-
-                                        <AnimatePresence>
-                                            {isExpanded && (
-                                                <motion.div 
-                                                    initial={{ height: 0, opacity: 0 }}
-                                                    animate={{ height: 'auto', opacity: 1 }}
-                                                    exit={{ height: 0, opacity: 0 }}
-                                                    className="overflow-hidden"
-                                                >
-                                                    <div className="p-8 bg-card border border-gray-100 rounded-2xl grid grid-cols-2 gap-x-12 gap-y-6">
-                                                        {category.actions.map((action) => (
-                                                            <div 
-                                                                key={action.id} 
-                                                                className={cn("flex items-center gap-3 group", !isReadOnly && "cursor-pointer")} 
-                                                                onClick={() => !isReadOnly && togglePermission(category.id, action.key)}
-                                                            >
-                                                                <button 
-                                                                    disabled={isReadOnly}
-                                                                    className={cn(
-                                                                        "w-5 h-5 rounded border-2 flex items-center justify-center transition-all shrink-0",
-                                                                        selected.includes(action.key) ? "bg-primary border-primary shadow-sm" : "border-border group-hover:border-primary/80",
-                                                                        isReadOnly && "opacity-50 cursor-not-allowed"
-                                                                    )}
-                                                                >
-                                                                    {selected.includes(action.key) && <Check className="w-3.5 h-3.5 text-white stroke-[4px]" />}
-                                                                </button>
-                                                                <span className={cn("text-[14px] font-bold transition-colors", isReadOnly ? "text-muted-foreground" : "text-slate-600 group-hover:text-foreground")}>{action.label}</span>
-                                                                {action.hasInfo && <Info className="w-3.5 h-3.5 text-slate-300" />}
-                                                            </div>
-                                                        ))}
-                                                    </div>
-                                                </motion.div>
-                                            )}
-                                        </AnimatePresence>
+                        {!readOnly && groups.map(group => {
+                            const keys = group.actions.map(a => a.key);
+                            const all = keys.every(k => selected.has(k));
+                            return (
+                                <div key={group.id} className="border border-border rounded-lg">
+                                    <div className="flex items-center justify-between px-3 py-2 bg-muted/30 border-b border-border">
+                                        <span className="text-[13px] font-semibold text-foreground">{group.label}</span>
+                                        <label className="flex items-center gap-1.5 text-[12px] text-muted-foreground cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                className="w-3.5 h-3.5"
+                                                checked={all}
+                                                onChange={() => keys.forEach(k => toggle(k, !all))}
+                                            />
+                                            Select all
+                                        </label>
                                     </div>
-                                );
-                            })}
-                        </div>
+                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-2 px-3 py-2.5">
+                                        {group.actions.map(action => {
+                                            const on = selected.has(action.key);
+                                            const changed = Boolean(roleToEdit?.hasDefault) && on !== defaults.has(action.key);
+                                            return (
+                                                <label
+                                                    key={action.key}
+                                                    title={action.hint || action.key}
+                                                    className={cn(
+                                                        "flex items-center gap-2 text-[13px] cursor-pointer rounded px-1 -mx-1",
+                                                        changed && "bg-amber-50"
+                                                    )}
+                                                >
+                                                    <input
+                                                        type="checkbox"
+                                                        className="w-3.5 h-3.5"
+                                                        checked={on}
+                                                        onChange={() => toggle(action.key)}
+                                                    />
+                                                    <span className="text-foreground/90">{action.label}</span>
+                                                    {changed && (
+                                                        <span className="text-[10px] font-medium text-amber-700">
+                                                            {on ? 'added' : 'removed'}
+                                                        </span>
+                                                    )}
+                                                </label>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            );
+                        })}
+
+                        {!readOnly && (
+                            <div className="border border-dashed border-border rounded-lg px-3 py-2.5">
+                                <div className="flex items-center gap-1.5 text-[13px] font-semibold text-foreground">
+                                    <Lock className="w-3.5 h-3.5 text-muted-foreground" /> {ADMIN_GROUP.label}
+                                </div>
+                                <p className="text-[12px] text-muted-foreground mt-0.5">
+                                    {ADMIN_GROUP.actions.map(a => a.label).join(', ')}. These are given to a person with the
+                                    Admin flag (Management or Maintenance Manager) in People &amp; Teams, not through a role.
+                                </p>
+                            </div>
+                        )}
                     </div>
                 </div>
 
                 {/* Footer */}
-                <div className="p-8 border-t border-gray-100 bg-slate-50/30 flex items-center justify-end gap-4 shrink-0">
-                    <button 
+                <div className="px-6 py-3 border-t border-border bg-muted/20 flex items-center justify-end gap-2 shrink-0">
+                    <button
                         onClick={onClose}
-                        className="px-8 py-2.5 bg-card border border-border text-slate-600 text-[14px] font-bold rounded-xl hover:bg-muted/50 transition-all shadow-sm"
+                        className="h-9 px-5 bg-card border border-border text-foreground/80 text-[13px] font-medium rounded-lg hover:bg-muted/50"
                     >
-                        {isReadOnly ? 'Close' : 'Cancel'}
+                        {readOnly ? 'Close' : 'Cancel'}
                     </button>
-                    {!isReadOnly && (
-                        <button 
+                    {!readOnly && (
+                        <button
                             onClick={handleSave}
-                            disabled={!isFormValid || createRole.isPending || updateRole.isPending}
+                            disabled={!isFormValid || saving}
                             className={cn(
-                                "px-10 py-2.5 text-[14px] font-bold rounded-xl transition-all",
-                                isFormValid && !createRole.isPending && !updateRole.isPending
-                                    ? "bg-primary text-white shadow-lg shadow-primary/20 hover:bg-primary/90" 
-                                    : "bg-muted text-gray-400 cursor-not-allowed"
+                                "h-9 px-6 text-[13px] font-medium rounded-lg",
+                                isFormValid && !saving
+                                    ? "bg-primary text-white hover:bg-primary/90"
+                                    : "bg-muted text-muted-foreground cursor-not-allowed"
                             )}
                         >
-                            {createRole.isPending || updateRole.isPending ? 'Submitting...' : roleToEdit ? 'Save' : 'Submit'}
+                            {saving ? 'Saving...' : roleToEdit ? 'Save' : 'Create'}
                         </button>
                     )}
                 </div>

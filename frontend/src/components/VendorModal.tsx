@@ -3,263 +3,206 @@ import { X, Loader2 } from 'lucide-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import toast from 'react-hot-toast';
+import { cn } from '../lib/utils';
+import { outlineButton, primaryButton } from '../lib/detailPage';
+import { PROVIDER_TYPES } from '../lib/vendors';
+import { useCurrency } from '../lib/currency';
 
 interface VendorModalProps {
     onClose: () => void;
     vendor?: any;
+    onSaved?: (vendor: any) => void;
 }
 
-export const VendorModal = ({ onClose, vendor }: VendorModalProps) => {
+const inputClass = 'w-full h-9 px-3 bg-card border border-border rounded-md text-[13px] text-foreground focus:outline-none focus:ring-1 focus:ring-primary placeholder:text-muted-foreground/60';
+const labelClass = 'text-[12px] font-medium text-muted-foreground';
+
+const listToText = (v: unknown) => (Array.isArray(v) ? v.join(', ') : '');
+const textToList = (v: string) => v.split(',').map(s => s.trim()).filter(Boolean);
+const numOrNull = (v: string) => (v.trim() === '' ? null : Number(v));
+
+export const VendorModal = ({ onClose, vendor, onSaved }: VendorModalProps) => {
     const queryClient = useQueryClient();
-    const [formData, setFormData] = useState({
+    const { symbol } = useCurrency();
+    const isEdit = Boolean(vendor?.id);
+    const [form, setForm] = useState({
         name: vendor?.name || '',
-        address: vendor?.address || '',
-        phone: vendor?.phone || '',
-        website: vendor?.website || '',
+        type: vendor?.type || '',
         contactName: vendor?.contactName || '',
         email: vendor?.email || '',
-        type: vendor?.type || '',
+        phone: vendor?.phone || '',
+        website: vendor?.website || '',
+        address: vendor?.address || '',
         description: vendor?.description || '',
-        hourlyRate: vendor?.hourlyRate ? vendor.hourlyRate.toString() : '',
-        isLocationBased: vendor?.isLocationBased || false,
+        specialties: listToText(vendor?.specialties),
+        services: listToText(vendor?.services),
+        hourlyRate: vendor?.hourlyRate != null ? String(vendor.hourlyRate) : '',
+        slaResponseHours: vendor?.slaResponseHours != null ? String(vendor.slaResponseHours) : '',
+        slaResolutionHours: vendor?.slaResolutionHours != null ? String(vendor.slaResolutionHours) : '',
+        serviceRadius: vendor?.serviceRadius != null ? String(vendor.serviceRadius) : '',
         verificationStatus: vendor?.verificationStatus || 'Unverified',
-        serviceRadius: vendor?.serviceRadius || 25,
-        specialties: vendor?.specialties ? vendor.specialties.join(', ') : '',
-        services: vendor?.services ? vendor.services.join(', ') : '',
     });
+    const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+        setForm(prev => ({ ...prev, [key]: e.target.value }));
+
+    const emailInvalid = form.email.trim() !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
+    const numberFields = ['hourlyRate', 'slaResponseHours', 'slaResolutionHours', 'serviceRadius'] as const;
+    const badNumber = numberFields.find(k => form[k].trim() !== '' && (isNaN(Number(form[k])) || Number(form[k]) < 0));
 
     const saveMutation = useMutation({
-        mutationFn: async (data: typeof formData) => {
-            const payload = {
-                ...data,
-                email: data.email || undefined,
-                phone: data.phone || undefined,
-                website: data.website || undefined,
-                address: data.address || undefined,
-                contactName: data.contactName || undefined,
-                description: data.description || undefined,
-                type: data.type || undefined,
-                hourlyRate: data.hourlyRate ? parseFloat(data.hourlyRate) : undefined,
-                serviceRadius: data.serviceRadius ? parseInt(String(data.serviceRadius), 10) : 25,
-                specialties: data.specialties ? data.specialties.split(',').map((s: string) => s.trim()).filter(Boolean) : [],
-                services: data.services ? data.services.split(',').map((s: string) => s.trim()).filter(Boolean) : [],
+        mutationFn: async () => {
+            // Blank text is sent as '' so the server clears the field.
+            const payload: Record<string, unknown> = {
+                name: form.name.trim(),
+                type: form.type,
+                contactName: form.contactName.trim(),
+                email: form.email.trim(),
+                phone: form.phone.trim(),
+                website: form.website.trim(),
+                address: form.address.trim(),
+                description: form.description.trim(),
+                specialties: textToList(form.specialties),
+                services: textToList(form.services),
+                hourlyRate: numOrNull(form.hourlyRate),
+                slaResponseHours: form.slaResponseHours.trim() === '' ? null : Math.round(Number(form.slaResponseHours)),
+                slaResolutionHours: form.slaResolutionHours.trim() === '' ? null : Math.round(Number(form.slaResolutionHours)),
+                verificationStatus: form.verificationStatus,
             };
-            if (vendor?.id) {
-                return api.patch(`/vendors/${vendor.id}`, payload);
+            if (form.serviceRadius.trim() !== '') payload.serviceRadius = Math.round(Number(form.serviceRadius));
+            if (!isEdit) {
+                // Nothing to clear on a new record.
+                for (const key of Object.keys(payload)) if (payload[key] === '' || payload[key] === null) delete payload[key];
             }
-            return api.post('/vendors', payload);
+            const res = isEdit ? await api.patch(`/vendors/${vendor.id}`, payload) : await api.post('/vendors', payload);
+            return res.data;
         },
-        onSuccess: () => {
-            toast.success(vendor?.id ? 'Provider updated successfully' : 'Provider created successfully');
+        onSuccess: (saved) => {
+            toast.success(isEdit ? 'Provider updated' : 'Provider added');
             queryClient.invalidateQueries({ queryKey: ['vendors'] });
-            if (vendor?.id) {
-                queryClient.invalidateQueries({ queryKey: ['vendor', vendor.id] });
-            }
+            if (isEdit) queryClient.invalidateQueries({ queryKey: ['vendor', vendor.id] });
+            onSaved?.(saved);
             onClose();
         },
         onError: (error: any) => {
             const msg = error?.response?.data?.message || error.message || 'Failed to save provider';
             toast.error(Array.isArray(msg) ? msg[0] : msg);
-            console.error('Provider save error:', error);
-        }
+        },
     });
 
+    const canSave = form.name.trim() !== '' && !emailInvalid && !badNumber && !saveMutation.isPending;
+
     return (
-        <div className="fixed inset-0 z-[100] flex flex-col bg-card animate-in fade-in duration-200 font-outfit overflow-hidden">
-            {/* Header */}
-            <div className="h-16 px-6 border-b border-gray-100 flex items-center justify-between bg-card sticky top-0 z-10">
-                <div className="flex items-center gap-4">
-                    <button onClick={onClose} className="p-1 hover:bg-muted rounded-md transition-colors text-gray-400">
-                        <X className="w-5 h-5" />
-                    </button>
-                    <h2 className="text-[18px] font-semibold text-foreground">
-                        {vendor?.id ? 'Edit Provider' : 'Create Provider'}
-                    </h2>
-                </div>
-                
-                <div className="flex items-center gap-2">
-                    <button 
-                        onClick={onClose}
-                        className="h-9 px-4 text-[14px] font-medium text-gray-600 border border-border rounded-md hover:bg-muted/50 transition-colors"
-                    >
-                        Cancel
-                    </button>
-                    <button
-                        onClick={() => saveMutation.mutate(formData)}
-                        disabled={saveMutation.isPending || !formData.name}
-                        className="h-9 px-4 bg-primary text-white rounded-md text-[14px] font-medium hover:bg-primary/90 transition-colors flex items-center gap-2 disabled:opacity-50"
-                    >
-                        {saveMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
-                        {vendor?.id ? 'Save Changes' : 'Create Provider'}
+        <div className="fixed inset-0 z-[1000] bg-black/40 flex items-center justify-center p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+            <form
+                onSubmit={(e) => { e.preventDefault(); if (canSave) saveMutation.mutate(); }}
+                className="bg-card rounded-xl border border-border shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col"
+            >
+                <div className="px-5 py-4 border-b border-border flex items-center justify-between gap-3">
+                    <h2 className="text-[16px] font-semibold text-foreground">{isEdit ? 'Edit provider' : 'Add provider'}</h2>
+                    <button type="button" onClick={onClose} className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted" title="Close">
+                        <X className="w-4 h-4" />
                     </button>
                 </div>
-            </div>
 
-            {/* Content Area */}
-            <div className="flex-1 overflow-y-auto pt-12 pb-24">
-                <div className="max-w-[600px] mx-auto px-4">
-                    <h3 className="text-[18px] font-bold text-foreground mb-6">Details</h3>
-                    
-                    <div className="space-y-5">
-                        <div className="space-y-2">
-                            <label className="text-[13px] font-semibold text-foreground/90">
-                                Company Name <span className="text-red-500">*</span>
-                            </label>
-                            <input
-                                type="text"
-                                className="w-full h-10 px-3 bg-card border border-border rounded-md text-[14px] focus:outline-none focus:border-primary/80 transition-colors placeholder:text-gray-300"
-                                value={formData.name}
-                                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                            />
-                        </div>
-
-                        <div className="space-y-2">
-                            <label className="text-[13px] font-semibold text-foreground/90">Address</label>
-                            <input
-                                type="text"
-                                className="w-full h-10 px-3 bg-card border border-border rounded-md text-[14px] focus:outline-none focus:border-primary/80 transition-colors"
-                                value={formData.address}
-                                onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                            />
-                        </div>
-
-                        <div className="space-y-2">
-                            <label className="text-[13px] font-semibold text-foreground/90">Phone Number</label>
-                            <input
-                                type="text"
-                                className="w-full h-10 px-3 bg-card border border-border rounded-md text-[14px] focus:outline-none focus:border-primary/80 transition-colors"
-                                value={formData.phone}
-                                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                            />
-                        </div>
-
-                        <div className="space-y-2">
-                            <label className="text-[13px] font-semibold text-foreground/90">Website</label>
-                            <input
-                                type="text"
-                                className="w-full h-10 px-3 bg-card border border-border rounded-md text-[14px] focus:outline-none focus:border-primary/80 transition-colors"
-                                value={formData.website}
-                                onChange={(e) => setFormData({ ...formData, website: e.target.value })}
-                            />
-                        </div>
-
-                        <div className="space-y-2">
-                            <label className="text-[13px] font-semibold text-foreground/90">Contact Name</label>
-                            <input
-                                type="text"
-                                className="w-full h-10 px-3 bg-card border border-border rounded-md text-[14px] focus:outline-none focus:border-primary/80 transition-colors"
-                                value={formData.contactName}
-                                onChange={(e) => setFormData({ ...formData, contactName: e.target.value })}
-                            />
-                        </div>
-
-                        <div className="space-y-2">
-                            <label className="text-[13px] font-semibold text-foreground/90">Email</label>
-                            <input
-                                type="email"
-                                className="w-full h-10 px-3 bg-card border border-border rounded-md text-[14px] focus:outline-none focus:border-primary/80 transition-colors"
-                                value={formData.email}
-                                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                            />
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <label className="text-[13px] font-semibold text-foreground/90">Type</label>
-                                <select
-                                    className="w-full h-10 px-3 bg-card border border-border rounded-md text-[14px] focus:outline-none focus:border-primary/80 transition-colors"
-                                    value={formData.type}
-                                    onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                                >
-                                    <option value="">Select type...</option>
-                                    <option value="Vendor">Vendor</option>
-                                    <option value="Contractor">Contractor</option>
-                                    <option value="Supplier">Supplier</option>
+                <div className="flex-1 overflow-y-auto px-5 py-4 space-y-6">
+                    <section className="space-y-3">
+                        <h3 className="text-[13px] font-semibold text-foreground">Company</h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div className="sm:col-span-2 space-y-1">
+                                <label className={labelClass}>Name <span className="text-rose-600">*</span></label>
+                                <input autoFocus value={form.name} onChange={set('name')} className={inputClass} placeholder="Company name" maxLength={200} />
+                            </div>
+                            <div className="space-y-1">
+                                <label className={labelClass}>Type</label>
+                                <select value={form.type} onChange={set('type')} className={inputClass}>
+                                    <option value="">Not set</option>
+                                    {PROVIDER_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+                                    {form.type && !PROVIDER_TYPES.includes(form.type) && <option value={form.type}>{form.type}</option>}
                                 </select>
                             </div>
-                            <div className="space-y-2">
-                                <label className="text-[13px] font-semibold text-foreground/90">Verification Status</label>
-                                <select
-                                    className="w-full h-10 px-3 bg-card border border-border rounded-md text-[14px] focus:outline-none focus:border-primary/80 transition-colors"
-                                    value={formData.verificationStatus}
-                                    onChange={(e) => setFormData({ ...formData, verificationStatus: e.target.value })}
-                                >
+                            <div className="space-y-1">
+                                <label className={labelClass}>Verification</label>
+                                <select value={form.verificationStatus} onChange={set('verificationStatus')} className={inputClass}>
                                     <option value="Unverified">Unverified</option>
                                     <option value="Verified">Verified</option>
                                 </select>
                             </div>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <label className="text-[13px] font-semibold text-foreground/90">Hourly Rate</label>
-                                <div className="relative">
-                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[14px]">$</span>
-                                    <input
-                                        type="text"
-                                        className="w-full h-10 pl-7 pr-3 bg-card border border-border rounded-md text-[14px] focus:outline-none focus:border-primary/80 transition-colors"
-                                        value={formData.hourlyRate}
-                                        onChange={(e) => setFormData({ ...formData, hourlyRate: e.target.value })}
-                                    />
-                                </div>
-                            </div>
-                            <div className="space-y-2">
-                                <label className="text-[13px] font-semibold text-foreground/90">Service Radius (miles)</label>
-                                <input
-                                    type="number"
-                                    className="w-full h-10 px-3 bg-card border border-border rounded-md text-[14px] focus:outline-none focus:border-primary/80 transition-colors"
-                                    value={formData.serviceRadius}
-                                    onChange={(e) => setFormData({ ...formData, serviceRadius: parseInt(e.target.value, 10) || 25 })}
-                                />
+                            <div className="sm:col-span-2 space-y-1">
+                                <label className={labelClass}>About</label>
+                                <textarea value={form.description} onChange={set('description')} rows={2} className={cn(inputClass, 'h-auto py-2 resize-none')} placeholder="What they do for you" />
                             </div>
                         </div>
+                    </section>
 
-                        <div className="space-y-2">
-                            <label className="text-[13px] font-semibold text-foreground/90">Specialties (comma-separated)</label>
-                            <input
-                                type="text"
-                                placeholder="HVAC, Plumbing, Electrical"
-                                className="w-full h-10 px-3 bg-card border border-border rounded-md text-[14px] focus:outline-none focus:border-primary/80 transition-colors"
-                                value={formData.specialties}
-                                onChange={(e) => setFormData({ ...formData, specialties: e.target.value })}
-                            />
-                        </div>
-
-                        <div className="space-y-2">
-                            <label className="text-[13px] font-semibold text-foreground/90">Services (comma-separated)</label>
-                            <input
-                                type="text"
-                                placeholder="AC Repair, Pipe Fitting, Wiring"
-                                className="w-full h-10 px-3 bg-card border border-border rounded-md text-[14px] focus:outline-none focus:border-primary/80 transition-colors"
-                                value={formData.services}
-                                onChange={(e) => setFormData({ ...formData, services: e.target.value })}
-                            />
-                        </div>
-
-                        <div className="space-y-2">
-                            <label className="text-[13px] font-semibold text-foreground/90">Description</label>
-                            <textarea
-                                rows={4}
-                                className="w-full px-3 py-2 bg-card border border-border rounded-md text-[14px] focus:outline-none focus:border-primary/80 transition-colors resize-none"
-                                value={formData.description}
-                                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                            />
-                        </div>
-
-                        <div className="flex items-center gap-3 pt-2">
-                            <div 
-                                onClick={() => setFormData({ ...formData, isLocationBased: !formData.isLocationBased })}
-                                className={`w-9 h-5 rounded-full transition-colors relative cursor-pointer ${formData.isLocationBased ? 'bg-primary' : 'bg-gray-200'}`}
-                            >
-                                <div 
-                                    className={`absolute top-1 w-3 h-3 rounded-full bg-card shadow-sm transition-all ${formData.isLocationBased ? 'left-5' : 'left-1'}`}
-                                />
+                    <section className="space-y-3">
+                        <h3 className="text-[13px] font-semibold text-foreground">Contact</h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div className="space-y-1">
+                                <label className={labelClass}>Contact person</label>
+                                <input value={form.contactName} onChange={set('contactName')} className={inputClass} />
                             </div>
-                            <span className="text-[13px] font-medium text-foreground/90">Is Location Based</span>
+                            <div className="space-y-1">
+                                <label className={labelClass}>Phone</label>
+                                <input value={form.phone} onChange={set('phone')} className={inputClass} type="tel" />
+                            </div>
+                            <div className="space-y-1">
+                                <label className={labelClass}>Email</label>
+                                <input value={form.email} onChange={set('email')} className={cn(inputClass, emailInvalid && 'border-rose-400')} type="email" />
+                                {emailInvalid && <p className="text-[12px] text-rose-600">Enter a valid email address.</p>}
+                            </div>
+                            <div className="space-y-1">
+                                <label className={labelClass}>Website</label>
+                                <input value={form.website} onChange={set('website')} className={inputClass} placeholder="https://" />
+                            </div>
+                            <div className="sm:col-span-2 space-y-1">
+                                <label className={labelClass}>Address</label>
+                                <input value={form.address} onChange={set('address')} className={inputClass} />
+                            </div>
                         </div>
-                    </div>
+                    </section>
+
+                    <section className="space-y-3">
+                        <h3 className="text-[13px] font-semibold text-foreground">Work and terms</h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div className="space-y-1">
+                                <label className={labelClass}>Trades</label>
+                                <input value={form.specialties} onChange={set('specialties')} className={inputClass} placeholder="e.g. HVAC, Electrical" />
+                                <p className="text-[11px] text-muted-foreground">Separate with commas</p>
+                            </div>
+                            <div className="space-y-1">
+                                <label className={labelClass}>Services</label>
+                                <input value={form.services} onChange={set('services')} className={inputClass} placeholder="e.g. AC repair, Rewiring" />
+                                <p className="text-[11px] text-muted-foreground">Separate with commas</p>
+                            </div>
+                            <div className="space-y-1">
+                                <label className={labelClass}>Hourly rate ({symbol})</label>
+                                <input value={form.hourlyRate} onChange={set('hourlyRate')} className={inputClass} inputMode="decimal" />
+                            </div>
+                            <div className="space-y-1">
+                                <label className={labelClass}>Service radius (miles)</label>
+                                <input value={form.serviceRadius} onChange={set('serviceRadius')} className={inputClass} inputMode="numeric" />
+                            </div>
+                            <div className="space-y-1">
+                                <label className={labelClass}>Responds within (hours)</label>
+                                <input value={form.slaResponseHours} onChange={set('slaResponseHours')} className={inputClass} inputMode="numeric" />
+                            </div>
+                            <div className="space-y-1">
+                                <label className={labelClass}>Fixes within (hours)</label>
+                                <input value={form.slaResolutionHours} onChange={set('slaResolutionHours')} className={inputClass} inputMode="numeric" />
+                            </div>
+                        </div>
+                        {badNumber && <p className="text-[12px] text-rose-600">Rates, hours and radius must be numbers of 0 or more.</p>}
+                    </section>
                 </div>
-            </div>
+
+                <div className="px-5 py-3 border-t border-border flex items-center justify-end gap-2">
+                    <button type="button" onClick={onClose} className={outlineButton}>Cancel</button>
+                    <button type="submit" disabled={!canSave} className={cn(primaryButton, 'flex items-center gap-1.5 disabled:opacity-50')}>
+                        {saveMutation.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                        {isEdit ? 'Save changes' : 'Add provider'}
+                    </button>
+                </div>
+            </form>
         </div>
     );
 };

@@ -7,7 +7,12 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { SettingsModule } from '../settings/settings.module';
 
 @Module({
-  imports: [PrismaModule, QueuesModule, ScheduleModule.forRoot(), SettingsModule],
+  imports: [
+    PrismaModule,
+    QueuesModule,
+    ScheduleModule.forRoot(),
+    SettingsModule,
+  ],
   providers: [SLAService, SLAScheduler],
   exports: [SLAService],
 })

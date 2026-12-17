@@ -253,29 +253,35 @@ export class ReportingService {
   @Cron('0 8 * * 1') // Every Monday at 8:00 AM
   async handleWeeklyAutomation() {
     this.logger.log('Starting Automated Weekly Reliability Report Dispatch...');
-    
+
     // 1. Fetch all active weekly reports
     const reports = await this.prisma.scheduledReport.findMany({
-      where: { 
+      where: {
         frequency: 'WEEKLY',
         isActive: true,
-      }
+      },
     });
 
     for (const report of reports) {
       try {
-        this.logger.log(`Generating report "${report.name}" for organization ${report.organizationId}`);
-        
+        this.logger.log(
+          `Generating report "${report.name}" for organization ${report.organizationId}`,
+        );
+
         // In a real system, we would generate the PDF and email it here.
         // For now, we update the lastRun timestamp.
         await this.prisma.scheduledReport.update({
           where: { id: report.id },
-          data: { lastSentAt: new Date() }
+          data: { lastSentAt: new Date() },
         });
 
-        this.logger.log(`Successfully dispatched report to: ${report.recipients.join(', ')}`);
+        this.logger.log(
+          `Successfully dispatched report to: ${report.recipients.join(', ')}`,
+        );
       } catch (err) {
-        this.logger.error(`Failed to dispatch report ${report.id}: ${err.message}`);
+        this.logger.error(
+          `Failed to dispatch report ${report.id}: ${err.message}`,
+        );
       }
     }
   }

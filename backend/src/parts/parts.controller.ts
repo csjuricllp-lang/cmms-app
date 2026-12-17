@@ -11,12 +11,12 @@ import {
 } from '@nestjs/common';
 import { PartQueryDto } from './dto/part-query.dto';
 import { PartsService } from './parts.service';
-import { 
-  CreatePartDto, 
-  UpdatePartDto, 
-  AdjustStockDto, 
-  AddInventoryLineDto, 
-  UpdateInventoryLineDto 
+import {
+  CreatePartDto,
+  UpdatePartDto,
+  AdjustStockDto,
+  AddInventoryLineDto,
+  UpdateInventoryLineDto,
 } from './dto/part.dto';
 import { AuthGuard } from '@nestjs/passport';
 import { PermissionsGuard } from '../auth/guards/permissions.guard';
@@ -26,8 +26,11 @@ import { FilesService } from '../files/files.service';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { UseInterceptors, UploadedFile } from '@nestjs/common';
 import { TenancyContext } from '../common/tenancy.context';
+import { ModuleAccessGuard } from '../auth/guards/module-access.guard';
+import { RequireModule } from '../auth/decorators/require-module.decorator';
 
-@UseGuards(AuthGuard('jwt'), PermissionsGuard)
+@UseGuards(AuthGuard('jwt'), PermissionsGuard, ModuleAccessGuard)
+@RequireModule('inventory')
 @Controller('parts')
 export class PartsController {
   constructor(
@@ -66,6 +69,15 @@ export class PartsController {
   }
 
   @RequirePermissions(Permission.DELETE_PART)
+  @Post('bulk-delete')
+  async bulkDelete(@Body('ids') ids: string[]) {
+    if (!ids || !Array.isArray(ids)) {
+      return { success: false, message: 'Invalid payload' };
+    }
+    return this.partsService.bulkRemove(ids);
+  }
+
+  @RequirePermissions(Permission.DELETE_PART)
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.partsService.remove(id);
@@ -79,16 +91,15 @@ export class PartsController {
 
   @RequirePermissions(Permission.UPDATE_PART)
   @Post(':id/adjust')
-  adjustStock(
-    @Param('id') id: string,
-    @Body() body: AdjustStockDto,
-  ) {
+  adjustStock(@Param('id') id: string, @Body() body: AdjustStockDto) {
+    const qty = body.quantity !== undefined ? body.quantity : (body.delta ?? 0);
+    const notes = body.notes || body.reason;
     return this.partsService.adjustStock(
       id,
-      body.quantity,
+      qty,
       body.type,
       body.referenceId,
-      body.notes,
+      notes,
     );
   }
 
@@ -100,7 +111,10 @@ export class PartsController {
 
   @RequirePermissions(Permission.UPDATE_PART)
   @Patch('inventory-lines/:lineId')
-  updateInventoryLine(@Param('lineId') id: string, @Body() body: UpdateInventoryLineDto) {
+  updateInventoryLine(
+    @Param('lineId') id: string,
+    @Body() body: UpdateInventoryLineDto,
+  ) {
     return this.partsService.updateInventoryLine(id, body);
   }
 
@@ -114,9 +128,18 @@ export class PartsController {
   @Post(':id/assets')
   linkAsset(
     @Param('id') id: string,
-    @Body() body: { assetId: string; inventoryLineId?: string },
+    @Body() body: { assetId: string; inventoryLineId?: string; quantityNeeded?: number },
   ) {
-    return this.partsService.linkAsset(id, body.assetId, body.inventoryLineId);
+    return this.partsService.linkAsset(id, body.assetId, body.inventoryLineId, body.quantityNeeded);
+  }
+
+  @RequirePermissions(Permission.UPDATE_PART)
+  @Patch('assets/:linkId')
+  updateAssetLink(
+    @Param('linkId') linkId: string,
+    @Body() body: { quantityNeeded: number },
+  ) {
+    return this.partsService.updateAssetLink(linkId, body.quantityNeeded);
   }
 
   @RequirePermissions(Permission.UPDATE_PART)

@@ -1,4 +1,5 @@
-import { Module } from '@nestjs/common';
+import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
+import { UploadLimitMiddleware } from './common/middlewares/upload-limit.middleware';
 import { SuperAdminModule } from './super-admin/super-admin.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { APP_INTERCEPTOR, APP_GUARD, APP_FILTER } from '@nestjs/core';
@@ -21,7 +22,7 @@ import { PartsModule } from './parts/parts.module';
 import { PurchaseOrdersModule } from './purchase-orders/purchase-orders.module';
 import { ChecklistsModule } from './checklists/checklists.module';
 import { WorkOrdersModule } from './work-orders/work-orders.module';
-import { PMModule } from './pm/pm.module';
+import { WorkOrderTemplatesModule } from './work-order-templates/work-order-templates.module';
 import { RequestsModule } from './requests/requests.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { DocumentsModule } from './documents/documents.module';
@@ -47,12 +48,15 @@ import { SavedViewsModule } from './saved-views/saved-views.module';
 import { CustomStatusesModule } from './custom-statuses/custom-statuses.module';
 import { ImportModule } from './import/import.module';
 import { SearchModule } from './search/search.module';
+import { SystemLogsModule } from './system-logs/system-logs.module';
 import { CommonModule } from './common/common.module';
 import { ShiftsModule } from './shifts/shifts.module';
 import { SsoModule } from './sso/sso.module';
 import { ApprovalChainsModule } from './approval-chains/approval-chains.module';
 import { PermitsModule } from './permits/permits.module';
 import { ScheduledReportsModule } from './scheduled-reports/scheduled-reports.module';
+import { TagsModule } from './tags/tags.module';
+import { DepartmentsModule } from './departments/departments.module';
 import { ThrottlerModule } from '@nestjs/throttler';
 
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
@@ -64,7 +68,7 @@ import { PermissionsGuard } from './auth/guards/permissions.guard';
     ThrottlerModule.forRoot([
       {
         ttl: parseInt(process.env.THROTTLER_TTL || '60000', 10),
-        limit: parseInt(process.env.THROTTLER_LIMIT || '10', 10),
+        limit: parseInt(process.env.THROTTLER_LIMIT || '1000', 10),
       },
     ]),
     PrismaModule,
@@ -82,7 +86,7 @@ import { PermissionsGuard } from './auth/guards/permissions.guard';
     PurchaseOrdersModule,
     ChecklistsModule,
     WorkOrdersModule,
-    PMModule,
+    WorkOrderTemplatesModule,
     RequestsModule,
     AnalyticsModule,
     DocumentsModule,
@@ -108,12 +112,15 @@ import { PermissionsGuard } from './auth/guards/permissions.guard';
     CustomStatusesModule,
     ImportModule,
     SearchModule,
+    SystemLogsModule,
     CommonModule,
     ShiftsModule,
     ApprovalChainsModule,
     SsoModule,
     PermitsModule,
     ScheduledReportsModule,
+    TagsModule,
+    DepartmentsModule,
   ],
   controllers: [AppController],
   providers: [
@@ -140,4 +147,8 @@ import { PermissionsGuard } from './auth/guards/permissions.guard';
     },
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(UploadLimitMiddleware).forRoutes('*');
+  }
+}

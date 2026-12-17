@@ -14,10 +14,21 @@ export class AnalyticsController {
   @Get('dashboard')
   async getDashboardStats(@Req() req: any, @Query() filters: any) {
     const organizationId = req.user.organizationId;
-    console.log(`[AnalyticsController] GET /dashboard - User: ${req.user.userId}, Org: ${organizationId}`);
-    console.log(`[AnalyticsController] Filters: ${JSON.stringify(filters)}`);
+    this.logger.log(
+      `GET /dashboard - User: ${req.user.userId}, Org: ${organizationId}`,
+    );
 
-    const stats = await this.analyticsService.getDashboardStats(organizationId, filters, { userId: req.user.userId, role: req.user.role });
+    const stats = await this.analyticsService.getDashboardStats(
+      organizationId,
+      filters,
+      {
+        userId: req.user.userId,
+        role: req.user.role,
+        userOrgId: req.user.userOrgId,
+        permissions: req.user.permissions,
+        systemRole: req.user.systemRole,
+      },
+    );
 
     return {
       status: 'success',
@@ -37,14 +48,30 @@ export class AnalyticsController {
   @Get('build-report')
   async buildReport(@Req() req: any, @Query() query: any) {
     const organizationId = req.user.organizationId;
-    const { dataSource, dimension, metric } = query;
-    
+    const { dataSource, dimension, metric, dateRange } = query;
+
     if (!dataSource || !dimension || !metric) {
-      return { status: 'error', message: 'Missing required parameters' };
+      return { status: 'error', message: 'Missing required parameters: dataSource, dimension, metric' };
     }
 
-    const data = await this.analyticsService.buildReport(organizationId, dataSource, dimension, metric);
-    
+    this.logger.log(
+      `GET /build-report - User: ${req.user.userId}, Org: ${organizationId}, DataSource: ${dataSource}, Dimension: ${dimension}, Metric: ${metric}, DateRange: ${dateRange || 'All Time'}`,
+    );
+
+    const data = await this.analyticsService.buildReport(
+      organizationId,
+      dataSource,
+      dimension,
+      metric,
+      {
+        userId: req.user.userId,
+        role: req.user.role,
+        userOrgId: req.user.userOrgId,
+        permissions: req.user.permissions,
+      },
+      dateRange,
+    );
+
     return {
       status: 'success',
       data,

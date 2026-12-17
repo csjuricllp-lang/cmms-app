@@ -47,7 +47,7 @@ export const MetersAnalysis = ({ data }: { data: AnalyticsData }) => {
                         </thead>
                         <tbody>
                             {meterReadings.length > 0 ? (
-                                meterReadings.slice(0, 15).map((reading: any, idx: number) => (
+                                (meterReadings || []).slice(0, 15).map((reading: any, idx: number) => (
                                     <tr key={reading.id} className={cn("border-b border-slate-50 hover:bg-transparent/50 transition-colors", idx % 2 === 1 && "bg-transparent/30")}>
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-3">

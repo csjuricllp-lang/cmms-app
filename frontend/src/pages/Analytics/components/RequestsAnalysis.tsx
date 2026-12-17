@@ -112,7 +112,7 @@ export const RequestsAnalysis = ({ data }: { data: AnalyticsData }) => {
                             </PieChart>
                         </ResponsiveContainer>
                         <div className="flex items-center justify-center gap-8 mt-4">
-                            {byPriority.length > 0 ? byPriority.map((item: any, idx: number) => (
+                            {byPriority.length > 0 ? (byPriority || []).map((item: any, idx: number) => (
                                 <div key={item.name} className="flex items-center gap-2">
                                     <div className="w-3 h-3 rounded-full" style={{ backgroundColor: COLORS[idx % COLORS.length] }} />
                                     <span className="text-[12px] font-black text-muted-foreground uppercase tracking-tighter italic">{item.name} {((item.value / byPriority.reduce((a: any, b: any) => a + b.value, 0)) * 100).toFixed(1)}%</span>

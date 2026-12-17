@@ -14,6 +14,9 @@ describe('Medium Security Findings Fixes Verification (M1 - M5)', () => {
         deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
         create: jest.fn(),
       },
+      platformConfiguration: {
+        findUnique: jest.fn().mockResolvedValue(null),
+      },
     };
 
     const mockJwt = {
@@ -34,7 +37,10 @@ describe('Medium Security Findings Fixes Verification (M1 - M5)', () => {
     });
 
     it('logout with valid refreshToken should revoke ONLY target device token (jti)', async () => {
-      mockJwt.verify.mockReturnValue({ sub: 'user-123', jti: 'token-uuid-999' });
+      mockJwt.verify.mockReturnValue({
+        sub: 'user-123',
+        jti: 'token-uuid-999',
+      });
 
       await authService.logout('user-123', 'mock.refresh.jwt');
 
@@ -56,18 +62,26 @@ describe('Medium Security Findings Fixes Verification (M1 - M5)', () => {
           },
         ],
       };
-      (authService as any).usersService = { findOne: jest.fn().mockResolvedValue(mockUser) };
+      (authService as any).usersService = {
+        findOne: jest.fn().mockResolvedValue(mockUser),
+      };
       mockJwt.verify.mockReturnValue({ sub: 'usr-1', jti: 'old-token-jti' });
       mockJwt.sign = jest.fn().mockReturnValue('mocked-jwt-token');
       mockPrisma.refreshToken.create = jest.fn().mockResolvedValue({});
       mockPrisma.refreshToken.delete = jest.fn().mockResolvedValue({});
 
-      const result = await authService.switchOrganization('usr-1', 'org-target', 'old-refresh-token');
+      const result = await authService.switchOrganization(
+        'usr-1',
+        'org-target',
+        'old-refresh-token',
+      );
 
       expect(result.access_token).toBe('mocked-jwt-token');
       expect(result.refresh_token).toBe('mocked-jwt-token');
       expect(result.refresh_token).not.toBeUndefined();
-      expect(mockPrisma.refreshToken.delete).toHaveBeenCalledWith({ where: { id: 'old-token-jti' } });
+      expect(mockPrisma.refreshToken.delete).toHaveBeenCalledWith({
+        where: { id: 'old-token-jti' },
+      });
       expect(mockPrisma.refreshToken.create).toHaveBeenCalled();
     });
   });
@@ -87,7 +101,11 @@ describe('Medium Security Findings Fixes Verification (M1 - M5)', () => {
     };
 
     beforeEach(() => {
-      guard = new PermissionsGuard(mockReflector as any, mockPrisma as any, mockAuditQueue as any);
+      guard = new PermissionsGuard(
+        mockReflector as any,
+        mockPrisma as any,
+        mockAuditQueue as any,
+      );
       jest.clearAllMocks();
     });
 
@@ -108,10 +126,13 @@ describe('Medium Security Findings Fixes Verification (M1 - M5)', () => {
 
       const allowed = await guard.canActivate(mockContext);
       expect(allowed).toBe(false);
-      expect(mockAuditQueue.add).toHaveBeenCalledWith('access-denied-audit', expect.objectContaining({
-        action: 'ACCESS_DENIED',
-        entityId: 'PERMISSIONS_GUARD',
-      }));
+      expect(mockAuditQueue.add).toHaveBeenCalledWith(
+        'access-denied-audit',
+        expect.objectContaining({
+          action: 'ACCESS_DENIED',
+          entityId: 'PERMISSIONS_GUARD',
+        }),
+      );
     });
   });
 
@@ -129,7 +150,7 @@ describe('Medium Security Findings Fixes Verification (M1 - M5)', () => {
     };
 
     beforeEach(() => {
-      poService = new PurchaseOrdersService(mockPrisma as any, {} as any);
+      poService = new PurchaseOrdersService(mockPrisma, {} as any);
       jest.clearAllMocks();
     });
 

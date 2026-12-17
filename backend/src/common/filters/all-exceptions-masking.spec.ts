@@ -24,7 +24,9 @@ describe('Production Exception Masking Verification', () => {
     const originalEnv = process.env.NODE_ENV;
     process.env.NODE_ENV = 'production';
 
-    const dbException = new Error('PrismaClientKnownRequestError: Table `users` does not exist');
+    const dbException = new Error(
+      'PrismaClientKnownRequestError: Table `users` does not exist',
+    );
     const mockHost = {
       switchToHttp: () => ({
         getRequest: () => ({}),
@@ -50,7 +52,10 @@ describe('Production Exception Masking Verification', () => {
     const originalEnv = process.env.NODE_ENV;
     process.env.NODE_ENV = 'production';
 
-    const httpException = new HttpException('Invalid email or password', HttpStatus.BAD_REQUEST);
+    const httpException = new HttpException(
+      'Invalid email or password',
+      HttpStatus.BAD_REQUEST,
+    );
     const mockHost = {
       switchToHttp: () => ({
         getRequest: () => ({}),

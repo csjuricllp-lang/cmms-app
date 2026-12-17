@@ -30,8 +30,8 @@ export const SsoCallbackPage = () => {
                 localStorage.setItem('user', JSON.stringify(response.data));
                 
                 // Enforce default branding accent and workspace mood for the organization
-                useThemeStore.getState().setTheme('light-peach');
-                useThemeStore.getState().setAccentColor('346.8 77.2% 49.8%');
+                useThemeStore.getState().setTheme('light');
+                useThemeStore.getState().setAccentColor('226 84% 58%');
                 useThemeStore.setState({ sidebarCollapsed: false });
                 toast.success('Successfully signed in with SSO');
                 navigate('/');

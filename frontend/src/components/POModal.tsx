@@ -1,16 +1,38 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
     Plus,
     Package,
     Trash2,
     ChevronDown,
-    Upload
+    Upload,
+    FileSpreadsheet,
+    FileText,
+    File
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { api } from '../lib/api';
 import { cn } from '../lib/utils';
+
+const formatFileSize = (bytes?: number) => {
+    if (!bytes || bytes === 0) return '0 B';
+    const k = 1024;
+    const sizes = ['B', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+};
+
+const getFileIcon = (fileName: string, mimeType?: string) => {
+    const lower = (fileName || '').toLowerCase();
+    if (lower.endsWith('.xlsx') || lower.endsWith('.xls') || lower.endsWith('.csv') || mimeType?.includes('spreadsheet') || mimeType?.includes('excel')) {
+        return <FileSpreadsheet className="w-5 h-5 text-emerald-600" />;
+    }
+    if (lower.endsWith('.pdf') || mimeType?.includes('pdf')) {
+        return <FileText className="w-5 h-5 text-rose-500" />;
+    }
+    return <File className="w-5 h-5 text-sky-500" />;
+};
 
 interface POModalProps {
     onClose: () => void;
@@ -77,7 +99,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
         includeTaxOnPdf: initialData?.includeTaxOnPdf || false,
         shippingCost: initialData?.shippingCost || 0,
         taxAmount: initialData?.taxAmount || 0,
-        invoiceNumber: initialData?.invoiceNumber || '',
+        requisitioner: initialData?.requisitioner || '',
         items: initialData?.items ? initialData.items.map((item: any) => ({
             id: item.id,
             partId: item.partId,
@@ -87,6 +109,8 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
     });
 
     const [newTagInput, setNewTagInput] = useState('');
+    const [stagedFiles, setStagedFiles] = useState<File[]>([]);
+    const [isDragging, setIsDragging] = useState(false);
 
     const { data: vendors } = useQuery({
         queryKey: ['vendors'],
@@ -104,10 +128,36 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
         }
     });
 
+    const { data: companyProfile } = useQuery({
+        queryKey: ['company-profile'],
+        queryFn: async () => {
+            const response = await api.get('/settings/company/profile');
+            return response.data;
+        }
+    });
+
+    useEffect(() => {
+        if (!initialData && companyProfile?.defaultCurrency) {
+            setFormData(prev => ({
+                ...prev,
+                currency: prev.currency || companyProfile.defaultCurrency
+            }));
+        }
+    }, [companyProfile, initialData]);
+
     const saveMutation = useMutation({
         mutationFn: async (data: any) => {
             // Sanitize data
             const payload = { ...data };
+
+            if (payload.billingAddressType === 'COMPANY_PROFILE' && companyProfile) {
+                payload.billingCompanyName = companyProfile.displayName || companyProfile.legalName || payload.company;
+                payload.billingAddress = companyProfile.billingAddress || '';
+                payload.billingCity = companyProfile.billingCity || '';
+                payload.billingState = companyProfile.billingState || '';
+                payload.billingZip = companyProfile.billingZip || '';
+                payload.billingPhone = companyProfile.billingPhone || '';
+            }
             
             // Remove non-whitelisted item fields (like id) and convert unitCost to actual number
             payload.items = payload.items
@@ -134,7 +184,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
             if (!payload.fob) delete payload.fob;
             if (!payload.notes) delete payload.notes;
             if (!payload.shippingUserName) delete payload.shippingUserName;
-            if (!payload.invoiceNumber) delete payload.invoiceNumber;
+            if (!payload.requisitioner) delete payload.requisitioner;
             
             if (!payload.billingCompanyName) delete payload.billingCompanyName;
             if (!payload.billingAddress) delete payload.billingAddress;
@@ -151,11 +201,27 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
             if (!payload.shippingPhone) delete payload.shippingPhone;
             if (!payload.shippingFax) delete payload.shippingFax;
 
+            let res;
             if (initialData?.id) {
-                return api.patch(`/purchase-orders/${initialData.id}`, payload);
+                res = await api.patch(`/purchase-orders/${initialData.id}`, payload);
             } else {
-                return api.post('/purchase-orders', payload);
+                res = await api.post('/purchase-orders', payload);
             }
+            const savedPo = res.data;
+            const targetPoId = initialData?.id || savedPo?.id;
+
+            // Upload any staged files
+            if (targetPoId && stagedFiles.length > 0) {
+                for (const file of stagedFiles) {
+                    const uploadData = new FormData();
+                    uploadData.append('file', file);
+                    await api.post(`/purchase-orders/${targetPoId}/files`, uploadData, {
+                        headers: { 'Content-Type': 'multipart/form-data' }
+                    });
+                }
+            }
+
+            return savedPo;
         },
         onSuccess: () => {
             toast.success(initialData?.id ? 'Purchase Order Updated Successfully' : 'Purchase Order Created');
@@ -191,12 +257,24 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
     };
 
     const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (file) {
-            toast.info("Please create the Purchase Order first. You can attach files from the PO Dashboard.");
-            console.log("Staging file for upload:", file.name);
+        if (e.target.files && e.target.files.length > 0) {
+            const files = Array.from(e.target.files);
+            setStagedFiles(prev => [...prev, ...files]);
+            toast.success(`${files.length} file(s) attached`);
+        }
+        e.target.value = '';
+    };
+
+    const handleDrop = (e: React.DragEvent) => {
+        e.preventDefault();
+        setIsDragging(false);
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            const files = Array.from(e.dataTransfer.files);
+            setStagedFiles(prev => [...prev, ...files]);
+            toast.success(`${files.length} file(s) attached`);
         }
     };
+
 
     const subtotal = formData.items.reduce((acc: number, item: any) => acc + (item.quantity * item.unitCost), 0);
     const total = subtotal + Number(formData.shippingCost) + Number(formData.taxAmount);
@@ -448,25 +526,74 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
 
                     {/* Files Section */}
                     <section className="space-y-6">
-                        <h3 className="text-[12px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-50 pb-2">Files</h3>
-                        <input type="file" id="po-file-upload" className="hidden" onChange={handleFileUpload} />
-                        <label htmlFor="po-file-upload" className="border-2 border-dashed border-slate-100 rounded-2xl p-10 flex flex-col items-center justify-center gap-4 hover:border-primary/20 hover:bg-muted/50 transition-all cursor-pointer group">
-                            <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform"><Upload className="w-6 h-6 text-primary/80" /></div>
+                        <div className="flex items-center justify-between border-b border-slate-50 pb-2">
+                            <h3 className="text-[12px] font-black text-slate-400 uppercase tracking-widest">Files & Attachments</h3>
+                            {stagedFiles.length > 0 && (
+                                <span className="text-[11px] font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full">
+                                    {stagedFiles.length} file{stagedFiles.length > 1 ? 's' : ''} staged
+                                </span>
+                            )}
+                        </div>
+                        <input
+                            type="file"
+                            id="po-file-upload"
+                            className="hidden"
+                            multiple
+                            accept=".pdf,.xlsx,.xls,.csv,.doc,.docx,image/*"
+                            onChange={handleFileUpload}
+                        />
+                        <label
+                            htmlFor="po-file-upload"
+                            onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+                            onDragLeave={() => setIsDragging(false)}
+                            onDrop={handleDrop}
+                            className={cn(
+                                "border-2 border-dashed rounded-2xl p-8 flex flex-col items-center justify-center gap-3 transition-all cursor-pointer group",
+                                isDragging
+                                    ? "border-primary bg-primary/5"
+                                    : "border-border hover:border-primary/40 hover:bg-muted/40"
+                            )}
+                        >
+                            <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <Upload className="w-6 h-6 text-primary" />
+                            </div>
                             <div className="text-center">
-                                <p className="text-[14px] font-bold text-foreground/90">Upload or drag and drop</p>
-                                <p className="text-[11px] text-slate-400 mt-1 font-medium italic">PDF, Images, Excel accepted • Max 50MB</p>
+                                <p className="text-[14px] font-bold text-foreground">Click to upload or drag & drop order files</p>
+                                <p className="text-[11px] text-muted-foreground mt-1 font-medium">Excel (.xlsx, .xls), PDF, Images, Word documents • Max 50MB</p>
                             </div>
                         </label>
-                        <div className="flex justify-end mt-2">
-                            <button
-                                type="button"
-                                className="text-[13px] font-bold text-primary hover:text-indigo-800 hover:underline flex items-center gap-1"
-                                onClick={() => toast.info("Please create the Purchase Order first. You can attach saved files from the PO Dashboard.")}
-                            >
-                                Add from External Link
-                            </button>
-                        </div>
+
+                        {/* Staged Files List */}
+                        {stagedFiles.length > 0 && (
+                            <div className="space-y-2 pt-1">
+                                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Ready to upload on save:</span>
+                                <div className="space-y-2">
+                                    {stagedFiles.map((file, idx) => (
+                                        <div key={idx} className="flex items-center justify-between p-3 bg-muted/40 border border-border rounded-xl hover:bg-muted/60 transition-colors">
+                                            <div className="flex items-center gap-3 min-w-0">
+                                                <div className="p-2 bg-background border border-border/60 rounded-lg shrink-0">
+                                                    {getFileIcon(file.name, file.type)}
+                                                </div>
+                                                <div className="min-w-0">
+                                                    <p className="text-[13px] font-bold text-foreground truncate max-w-[420px]">{file.name}</p>
+                                                    <p className="text-[11px] text-muted-foreground">{formatFileSize(file.size)}</p>
+                                                </div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => setStagedFiles(prev => prev.filter((_, i) => i !== idx))}
+                                                className="p-1.5 text-muted-foreground hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0"
+                                                title="Remove file"
+                                            >
+                                                <Trash2 className="w-4 h-4" />
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
                     </section>
+
 
                     {/* Billing Address */}
                     <section className="space-y-6">
@@ -486,6 +613,24 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                     <span className={cn("text-[14px] font-bold", formData.billingAddressType === opt.id ? "text-slate-800" : "text-muted-foreground")}>{opt.label}</span>
                                 </label>
                             ))}
+                            {formData.billingAddressType === 'COMPANY_PROFILE' && (
+                                <div className="p-3.5 bg-slate-50/80 border border-slate-200/80 rounded-xl text-[12px] space-y-1">
+                                    <div className="flex items-center gap-2">
+                                        <span className="font-bold text-slate-800">{companyProfile?.displayName || companyProfile?.legalName || companyName}</span>
+                                        <span className="text-[10px] bg-primary/10 text-primary font-bold px-1.5 py-0.5 rounded">From Settings</span>
+                                    </div>
+                                    <p className="text-slate-600">
+                                        {companyProfile?.billingAddress 
+                                            ? `${companyProfile.billingAddress}${companyProfile.billingAddressLine2 ? `, ${companyProfile.billingAddressLine2}` : ''}, ${companyProfile.billingCity || ''} ${companyProfile.billingState || ''} ${companyProfile.billingZip || ''} ${companyProfile.billingCountry || ''}`.trim()
+                                            : 'No address configured yet. You can set this in Settings → Company Profile.'}
+                                    </p>
+                                    {(companyProfile?.billingPhone || companyProfile?.billingEmail) && (
+                                        <p className="text-slate-400 text-[11px]">
+                                            {[companyProfile?.billingPhone, companyProfile?.billingEmail].filter(Boolean).join(' • ')}
+                                        </p>
+                                    )}
+                                </div>
+                            )}
                             <AnimatePresence>
                                 {formData.billingAddressType === 'DIFFERENT' && (
                                     <motion.div 
@@ -760,13 +905,13 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[11px] font-black text-muted-foreground uppercase">Invoice Number</label>
+                                <label className="text-[11px] font-black text-muted-foreground uppercase">Requisitioner</label>
                                 <input
                                     type="text"
                                     className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] outline-none"
-                                    placeholder="Invoice Number"
-                                    value={formData.invoiceNumber}
-                                    onChange={(e) => setFormData({ ...formData, invoiceNumber: e.target.value })}
+                                    placeholder="Enter requisitioner name"
+                                    value={formData.requisitioner}
+                                    onChange={(e) => setFormData({ ...formData, requisitioner: e.target.value })}
                                 />
                             </div>
                         </div>

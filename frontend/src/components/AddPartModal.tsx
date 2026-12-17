@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { X, Search, Check, ChevronDown, AlertCircle, Info } from 'lucide-react';
+import { X, Search, Check, ChevronDown, AlertCircle, Info, QrCode } from 'lucide-react';
 import { useParts } from '../hooks/useData';
 import { useWorkOrders } from '../hooks/useWorkOrders';
 import { cn } from '../lib/utils';
 import toast from 'react-hot-toast';
+import { QRScannerModal } from './QRScannerModal';
+import { api } from '../lib/api';
 
 interface AddPartModalProps {
     isOpen: boolean;
@@ -16,10 +18,48 @@ const AddPartModal: React.FC<AddPartModalProps> = ({ isOpen, onClose, workOrderI
     const [searchTerm, setSearchTerm] = useState('');
     const [activeTab, setActiveTab] = useState<'Parts' | 'Sets'>('Parts');
     const [selectedParts, setSelectedParts] = useState<Record<string, number>>({});
+    const [isScannerOpen, setIsScannerOpen] = useState(false);
     
     const { data: partsData, isLoading } = useParts({ search: searchTerm });
     const parts = (Array.isArray(partsData) ? partsData : (partsData as any)?.items || []) as any[];
     const { consumeParts } = useWorkOrders({ enabled: false });
+
+    const handleScan = async (scannedCode: string) => {
+        const cleanCode = scannedCode.trim();
+        if (!cleanCode) return;
+
+        // 1. Check locally loaded parts list
+        const localMatch = parts.find((p: any) => 
+            (p.barcode && p.barcode.toLowerCase() === cleanCode.toLowerCase()) ||
+            (p.partNumber && p.partNumber.toLowerCase() === cleanCode.toLowerCase()) ||
+            p.id === cleanCode
+        );
+        if (localMatch) {
+            setSelectedParts(prev => ({
+                ...prev,
+                [localMatch.id]: (prev[localMatch.id] || 0) + 1
+            }));
+            toast.success(`Selected part: ${localMatch.name}`);
+            return;
+        }
+
+        // 2. Query backend barcode endpoint
+        try {
+            const res = await api.get(`/parts/barcode/${encodeURIComponent(cleanCode)}`);
+            if (res.data?.id) {
+                setSelectedParts(prev => ({
+                    ...prev,
+                    [res.data.id]: (prev[res.data.id] || 0) + 1
+                }));
+                toast.success(`Selected part: ${res.data.name}`);
+                return;
+            }
+        } catch {
+            // Not directly found, filter by search term
+        }
+        setSearchTerm(cleanCode);
+        toast.success(`Filtering parts by: ${cleanCode}`);
+    };
 
 
     if (!isOpen) return null;
@@ -101,11 +141,19 @@ const AddPartModal: React.FC<AddPartModalProps> = ({ isOpen, onClose, workOrderI
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                         <input 
                             type="text"
-                            placeholder="Search"
+                            placeholder="Search parts by name, barcode, or SKU..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full pl-11 pr-4 py-2.5 bg-[#f5f5f5] border-none rounded-lg text-[14px] font-bold text-slate-600 placeholder:text-slate-400 outline-none"
+                            className="w-full pl-11 pr-11 py-2.5 bg-[#f5f5f5] border-none rounded-lg text-[14px] font-bold text-slate-600 placeholder:text-slate-400 outline-none"
                         />
+                        <button
+                            type="button"
+                            onClick={() => setIsScannerOpen(true)}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-primary hover:bg-primary/10 rounded-lg transition-colors cursor-pointer"
+                            title="Scan Part Barcode / Bin"
+                        >
+                            <QrCode className="w-4 h-4" />
+                        </button>
                     </div>
                 </div>
 
@@ -127,7 +175,7 @@ const AddPartModal: React.FC<AddPartModalProps> = ({ isOpen, onClose, workOrderI
                                     <th className="p-5 text-left text-[12px] font-black text-foreground/90 uppercase tracking-tight">ID</th>
                                     <th className="p-5 text-left text-[12px] font-black text-foreground/90 uppercase tracking-tight">Location</th>
                                     <th className="p-5 text-left text-[12px] font-black text-foreground/90 uppercase tracking-tight">Area</th>
-                                    <th className="p-5 text-left text-[12px] font-black text-foreground/90 uppercase tracking-tight">Cost</th>
+                                    <th className="p-5 text-left text-[12px] font-black text-foreground/90 uppercase tracking-tight">Cost (₹)</th>
                                     <th className="p-5 text-left text-[12px] font-black text-foreground/90 uppercase tracking-tight">Available Qty</th>
                                     <th className="p-5 text-left text-[12px] font-black text-foreground/90 uppercase tracking-tight">Maximum Qty</th>
                                     <th className="p-5 text-left text-[12px] font-black text-foreground/90 uppercase tracking-tight">Status</th>
@@ -190,7 +238,7 @@ const AddPartModal: React.FC<AddPartModalProps> = ({ isOpen, onClose, workOrderI
                                                 <span className="text-[14px] font-bold text-slate-600">{part.binLocation || 'Maintenance'}</span>
                                             </td>
                                             <td className="p-5">
-                                                <span className="text-[14px] font-bold text-foreground/90">{part.cost?.toLocaleString() || '1.55'}</span>
+                                                <span className="text-[14px] font-bold text-foreground/90">₹{part.cost?.toLocaleString() || '0.00'}</span>
                                             </td>
                                             <td className="p-5">
                                                 <span className="text-[14px] font-bold text-foreground/90">{Number(part.quantity || 0).toFixed(2)}</span>
@@ -261,6 +309,11 @@ const AddPartModal: React.FC<AddPartModalProps> = ({ isOpen, onClose, workOrderI
                     </div>
                 </div>
             </div>
+            <QRScannerModal
+                isOpen={isScannerOpen}
+                onClose={() => setIsScannerOpen(false)}
+                onScan={handleScan}
+            />
         </div>
     );
 };

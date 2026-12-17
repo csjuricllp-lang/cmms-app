@@ -14,13 +14,16 @@ export interface User {
     teams?: { teamId: string }[];
     activeWoCount?: number;
     compliance?: number;
+    shift?: any;
+    isActive?: boolean;
+    status?: string;
 }
 
-export const useUsers = () => {
+export const useUsers = (params?: { status?: string }) => {
     return useQuery<User[]>({
-        queryKey: ['users'],
+        queryKey: ['users', params],
         queryFn: async () => {
-            const response = await api.get('/users');
+            const response = await api.get('/users', { params });
             return response.data;
         },
     });

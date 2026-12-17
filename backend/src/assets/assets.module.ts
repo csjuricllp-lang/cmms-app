@@ -7,7 +7,11 @@ import { AssetSchedulesController } from './asset-schedules.controller';
 import { AssetSchedulesService } from './asset-schedules.service';
 
 @Module({
-  controllers: [AssetsController, AssetFieldsController, AssetSchedulesController],
+  controllers: [
+    AssetsController,
+    AssetFieldsController,
+    AssetSchedulesController,
+  ],
   providers: [AssetsService, AssetFieldsService, AssetSchedulesService],
   exports: [AssetsService, AssetFieldsService, AssetSchedulesService],
 })

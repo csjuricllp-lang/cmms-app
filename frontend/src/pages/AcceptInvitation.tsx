@@ -23,8 +23,8 @@ export const AcceptInvitationPage = () => {
 
     // Force the global organization theme on the invitation page
     useEffect(() => {
-        useThemeStore.getState().setTheme('light-peach');
-        useThemeStore.getState().setAccentColor('346.8 77.2% 49.8%');
+        useThemeStore.getState().setTheme('light');
+        useThemeStore.getState().setAccentColor('226 84% 58%');
     }, []);
 
     useEffect(() => {
@@ -32,6 +32,13 @@ export const AcceptInvitationPage = () => {
             try {
                 const response = await api.get(`/invitations/validate/${token}`);
                 setInvitation(response.data);
+                // Auto-read name entered when sending the invitation
+                if (response.data?.name && typeof response.data.name === 'string' && response.data.name.trim() !== '') {
+                    setFormData(prev => ({
+                        ...prev,
+                        name: response.data.name.trim(),
+                    }));
+                }
             } catch (err: any) {
                 setError(err.response?.data?.message || 'Invalid or expired invitation link.');
             } finally {
@@ -152,6 +159,12 @@ export const AcceptInvitationPage = () => {
                         <p className="text-muted-foreground mt-1 text-sm">
                             You've been invited by <span className="text-primary font-bold">{invitation.organization.name}</span> to manage critical infrastructure.
                         </p>
+                        {invitation.email && (
+                            <p className="text-xs text-muted-foreground mt-1.5 flex items-center gap-1.5">
+                                <span>Activating account for</span>
+                                <strong className="text-white font-medium">{invitation.email}</strong>
+                            </p>
+                        )}
                     </div>
 
                     <form onSubmit={handleAccept} className="space-y-6" autoComplete="off">
@@ -163,11 +176,11 @@ export const AcceptInvitationPage = () => {
                             <input
                                 type="text"
                                 required
-                                autoComplete="off"
+                                autoComplete="name"
                                 value={formData.name}
                                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                                 className="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-sm focus:ring-2 focus:ring-primary/20 outline-none transition-all focus:bg-white/[0.08]"
-                                placeholder="Technician Name"
+                                placeholder="Your Full Name"
                             />
                         </div>
 

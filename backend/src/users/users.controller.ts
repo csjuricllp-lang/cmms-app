@@ -12,6 +12,8 @@ import {
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { UpdateLocationAccessDto } from './dto/update-location-access.dto';
+import { HandoverUserDto } from './dto/handover-user.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../auth/guards/permissions.guard';
 import { RequirePermissions } from '../auth/decorators/permissions.decorator';
@@ -29,10 +31,27 @@ export class UsersController {
     return this.usersService.create(createUserDto);
   }
 
-  @RequirePermissions(Permission.READ_WORK_ORDER, Permission.READ_REQUEST)
+  @RequirePermissions(
+    Permission.READ_WORK_ORDER,
+    Permission.READ_REQUEST,
+    Permission.MANAGE_USERS,
+    Permission.MANAGE_SETTINGS,
+  )
   @Get()
   findAll(@Query('status') status?: string) {
     return this.usersService.findAll(status);
+  }
+
+  @RequirePermissions(Permission.MANAGE_USERS)
+  @Get(':id/operational-summary')
+  getOperationalSummary(@Param('id') id: string) {
+    return this.usersService.getOperationalSummary(id);
+  }
+
+  @RequirePermissions(Permission.MANAGE_USERS)
+  @Post(':id/handover')
+  handover(@Param('id') id: string, @Body() dto: HandoverUserDto) {
+    return this.usersService.handover(id, dto);
   }
 
   @RequirePermissions(Permission.READ_WORK_ORDER, Permission.READ_REQUEST)
@@ -51,13 +70,13 @@ export class UsersController {
   @Post(':id/locations')
   updateLocationAccess(
     @Param('id') userId: string,
-    @Body('locationIds') locationIds: string[],
+    @Body() dto: UpdateLocationAccessDto,
   ) {
     const organizationId = TenancyContext.organizationId;
     return this.usersService.updateLocationAccess(
       userId,
       organizationId,
-      locationIds,
+      dto.locationIds,
     );
   }
 
@@ -65,5 +84,11 @@ export class UsersController {
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.usersService.remove(id);
+  }
+
+  @RequirePermissions(Permission.MANAGE_USERS)
+  @Post('bulk-delete')
+  bulkRemove(@Body('ids') ids: string[]) {
+    return this.usersService.bulkRemove(ids);
   }
 }

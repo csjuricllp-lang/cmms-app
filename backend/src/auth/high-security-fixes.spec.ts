@@ -27,9 +27,9 @@ describe('High Security Findings Fixes Verification (H1 - H6)', () => {
     });
 
     it('should throw error on path traversal fileKey', async () => {
-      await expect(storageProvider.deleteFile('../../etc/passwd')).rejects.toThrow(
-        'Path traversal attempt detected',
-      );
+      await expect(
+        storageProvider.deleteFile('../../etc/passwd'),
+      ).rejects.toThrow('Path traversal attempt detected');
     });
   });
 
@@ -49,19 +49,29 @@ describe('High Security Findings Fixes Verification (H1 - H6)', () => {
       expect(exchangedToken).toBe(mockToken);
 
       // Re-using code must fail
-      await expect(ssoService.exchangeSsoCode(code)).rejects.toThrow(BadRequestException);
+      await expect(ssoService.exchangeSsoCode(code)).rejects.toThrow(
+        BadRequestException,
+      );
     });
   });
 
   describe('H4: Invitation Acceptance Password Check for Existing Users', () => {
     let invitationsService: InvitationsService;
 
-    const mockPrisma = {
+    const mockPrisma: any = {
+      $transaction: jest.fn(async (cb: any) => cb(mockPrisma)),
+      $queryRaw: jest.fn().mockResolvedValue([]),
       invitation: {
         findUnique: jest.fn(),
       },
       user: {
         findUnique: jest.fn(),
+      },
+      organization: {
+        findUnique: jest.fn().mockResolvedValue({ plan: 'FREE' }),
+      },
+      userOrganization: {
+        count: jest.fn().mockResolvedValue(1),
       },
     };
 

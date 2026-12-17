@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { ADMIN_PERMISSIONS, canBeAdmin } from '../constants/roles';
 
 export const useUserRole = () => {
     const userStr = localStorage.getItem('user');
@@ -10,6 +11,7 @@ export const useUserRole = () => {
     }
 
     let permissions: string[] = [];
+    let verifierClasses: string[] = [];
 
     // 1. Try to get permissions from JWT (most reliable)
     const token = localStorage.getItem('token');
@@ -18,6 +20,7 @@ export const useUserRole = () => {
             const payloadStr = atob(token.split('.')[1]);
             const payload = JSON.parse(payloadStr);
             permissions = payload.permissions || [];
+            verifierClasses = payload.verifierClasses || [];
             if (!role && payload.role) {
                 role = payload.role.toUpperCase();
             }
@@ -33,12 +36,17 @@ export const useUserRole = () => {
 
     const hasPermission = (permission: string) => {
         const normalizedRole = role.toUpperCase();
+        // System setup depends on the Admin flag, which the server puts in the permissions
+        if (canBeAdmin(normalizedRole) && ADMIN_PERMISSIONS.includes(permission)) {
+            return permissions.includes('ALL') || permissions.includes(permission);
+        }
         if (permissions.includes('ALL') || normalizedRole === 'OWNER' || normalizedRole === 'ADMIN' || normalizedRole === 'ADMINISTRATOR' || normalizedRole === 'MAINTENANCE MANAGER') {
             return true;
         }
         return permissions.includes(permission);
     };
 
+    const isOwner = role.toUpperCase() === 'OWNER';
     const isLimitedTechnician = role === 'LIMITED TECHNICIAN';
     const isTechnician = role === 'TECHNICIAN';
     
@@ -49,7 +57,9 @@ export const useUserRole = () => {
     
     return {
         role,
+        isOwner,
         permissions,
+        verifierClasses,
         hasPermission,
         isLimitedTechnician,
         isTechnician,

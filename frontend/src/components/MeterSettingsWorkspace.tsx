@@ -3,10 +3,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { MoreHorizontal, X, Edit2, Trash2 } from 'lucide-react';
 import { useCategoriesByType } from '../hooks/useData';
 import { toast } from 'react-hot-toast';
+import { ConfirmationModal } from './ConfirmationModal';
 
 export const MeterSettingsWorkspace: React.FC = () => {
     const [isAddModalOpen, setIsAddModalOpen] = React.useState(false);
     const [editingCategory, setEditingCategory] = React.useState<any>(null);
+    const [categoryToDelete, setCategoryToDelete] = React.useState<any | null>(null);
     const [newName, setNewName] = React.useState('');
     const [activeMenu, setActiveMenu] = React.useState<string | null>(null);
 
@@ -58,19 +60,19 @@ export const MeterSettingsWorkspace: React.FC = () => {
             </div>
 
             {/* Table Container */}
-            <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-[0_2px_12px_rgba(0,0,0,0.03)] mt-8">
+            <div className="bg-card border border-border rounded-2xl overflow-visible shadow-[0_2px_12px_rgba(0,0,0,0.03)] mt-8 pb-8">
                 <table className="w-full text-left border-collapse">
                     <thead>
                         <tr className="bg-card border-b border-gray-100">
                             <th className="px-10 py-5 text-[14px] font-bold text-slate-800">Name</th>
                             <th className="px-10 py-5 text-[14px] font-bold text-slate-800 text-center">Date Created</th>
-                            <th className="px-10 py-5 text-[14px] font-bold text-slate-800 w-[100px]"></th>
+                            <th className="px-10 py-5 text-[14px] font-bold text-slate-800 w-[140px] text-right">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {categories && categories.length > 0 ? (
-                            categories.map((cat: any) => (
-                                <tr key={cat.id} className="border-b border-gray-50 last:border-b-0 hover:bg-slate-50/30 transition-all group">
+                        {Array.isArray(categories) && categories.length > 0 ? (
+                            categories.map((cat: any, idx: number) => (
+                                <tr key={cat?.id || `cat-${idx}`} className="border-b border-gray-50 last:border-b-0 hover:bg-slate-50/30 transition-all group">
                                     <td className="px-10 py-6 text-[15px] font-medium text-slate-600 italic">
                                         {cat.name}
                                     </td>
@@ -78,51 +80,54 @@ export const MeterSettingsWorkspace: React.FC = () => {
                                         {new Date(cat.createdAt).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit' })}
                                     </td>
                                     <td className="px-10 py-6 text-right relative">
-                                        <button 
-                                            onClick={() => setActiveMenu(activeMenu === cat.id ? null : cat.id)}
-                                            className="p-2 hover:bg-card rounded-lg transition-all"
-                                        >
-                                            <MoreHorizontal className="w-6 h-6 text-slate-400" />
-                                        </button>
-                                        
-                                        <AnimatePresence>
-                                            {activeMenu === cat.id && (
-                                                <>
-                                                    <div className="fixed inset-0 z-10" onClick={() => setActiveMenu(null)} />
-                                                    <motion.div 
-                                                        initial={{ opacity: 0, scale: 0.95, y: -10 }}
-                                                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                                                        exit={{ opacity: 0, scale: 0.95, y: -10 }}
-                                                        className="absolute right-10 top-14 w-40 bg-card border border-slate-100 rounded-2xl shadow-2xl z-20 overflow-hidden"
-                                                    >
-                                                        <button 
-                                                            onClick={() => {
-                                                                setEditingCategory(cat);
-                                                                setNewName(cat.name);
-                                                                setIsAddModalOpen(true);
-                                                                setActiveMenu(null);
-                                                            }}
-                                                            className="w-full px-5 py-4 text-left text-[14px] font-bold text-slate-600 hover:bg-muted/50 flex items-center gap-3 transition-all border-b border-slate-50"
-                                                        >
-                                                            <Edit2 className="w-4 h-4" />
-                                                            Edit
-                                                        </button>
-                                                        <button 
-                                                            onClick={() => deleteCategory.mutate(cat.id, {
-                                                                onSuccess: () => {
-                                                                    toast.success('Category deleted');
-                                                                    setActiveMenu(null);
-                                                                }
-                                                            })}
-                                                            className="w-full px-5 py-4 text-left text-[14px] font-bold text-rose-500 hover:bg-rose-50 flex items-center gap-3 transition-all"
-                                                        >
-                                                            <Trash2 className="w-4 h-4" />
-                                                            Delete
-                                                        </button>
-                                                    </motion.div>
-                                                </>
-                                            )}
-                                        </AnimatePresence>
+                                        <div className="flex items-center justify-end">
+                                            <div className="relative">
+                                                <button 
+                                                    onClick={() => setActiveMenu(activeMenu === cat.id ? null : cat.id)}
+                                                    className="p-2 hover:bg-muted/60 rounded-lg transition-all cursor-pointer"
+                                                    title="More actions"
+                                                >
+                                                    <MoreHorizontal className="w-5 h-5 text-slate-400 hover:text-slate-600" />
+                                                </button>
+                                                
+                                                <AnimatePresence>
+                                                    {activeMenu === cat.id && (
+                                                        <>
+                                                            <div className="fixed inset-0 z-40" onClick={() => setActiveMenu(null)} />
+                                                            <motion.div 
+                                                                initial={{ opacity: 0, scale: 0.95, y: -6 }}
+                                                                animate={{ opacity: 1, scale: 1, y: 0 }}
+                                                                exit={{ opacity: 0, scale: 0.95, y: -6 }}
+                                                                className="absolute right-0 top-11 w-44 bg-card border border-border rounded-xl shadow-2xl z-50 py-1.5 overflow-hidden"
+                                                            >
+                                                                <button 
+                                                                    onClick={() => {
+                                                                        setEditingCategory(cat);
+                                                                        setNewName(cat.name);
+                                                                        setIsAddModalOpen(true);
+                                                                        setActiveMenu(null);
+                                                                    }}
+                                                                    className="w-full px-4 py-2.5 text-left text-[13px] font-bold text-foreground/90 hover:bg-muted/60 flex items-center gap-2.5 transition-colors cursor-pointer"
+                                                                >
+                                                                    <Edit2 className="w-4 h-4 text-primary" />
+                                                                    <span>Edit</span>
+                                                                </button>
+                                                                <button 
+                                                                    onClick={() => {
+                                                                        setCategoryToDelete(cat);
+                                                                        setActiveMenu(null);
+                                                                    }}
+                                                                    className="w-full px-4 py-2.5 text-left text-[13px] font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center gap-2.5 transition-colors cursor-pointer border-t border-border/50"
+                                                                >
+                                                                    <Trash2 className="w-4 h-4 text-rose-500" />
+                                                                    <span>Delete</span>
+                                                                </button>
+                                                            </motion.div>
+                                                        </>
+                                                    )}
+                                                </AnimatePresence>
+                                            </div>
+                                        </div>
                                     </td>
                                 </tr>
                             ))
@@ -177,16 +182,16 @@ export const MeterSettingsWorkspace: React.FC = () => {
                                 <div className="flex items-center justify-end gap-3 pt-4">
                                     <button 
                                         onClick={() => setIsAddModalOpen(false)}
-                                        className="px-6 py-2.5 border border-border text-slate-600 text-[14px] font-bold rounded-lg hover:bg-muted/50"
+                                        className="px-6 py-2.5 border border-border text-slate-600 text-[14px] font-bold rounded-lg hover:bg-muted/50 cursor-pointer"
                                     >
                                         Cancel
                                     </button>
                                     <button 
                                         onClick={handleConfirm}
-                                        disabled={!newName.trim()}
-                                        className="px-8 py-2.5 bg-muted text-slate-400 text-[14px] font-bold rounded-lg hover:bg-primary hover:text-white transition-all disabled:opacity-50"
+                                        disabled={createCategory.isPending || updateCategory.isPending}
+                                        className="px-8 py-2.5 bg-primary text-white text-[14px] font-bold rounded-lg hover:bg-primary/90 transition-all shadow-md shadow-primary/20 cursor-pointer disabled:opacity-60 flex items-center justify-center gap-2"
                                     >
-                                        Confirm
+                                        {(createCategory.isPending || updateCategory.isPending) ? 'Saving...' : (editingCategory ? 'Save Changes' : 'Confirm')}
                                     </button>
                                 </div>
                             </div>
@@ -194,6 +199,31 @@ export const MeterSettingsWorkspace: React.FC = () => {
                     </div>
                 )}
             </AnimatePresence>
+
+            {/* Delete Confirmation Modal */}
+            <ConfirmationModal
+                isOpen={!!categoryToDelete}
+                onClose={() => setCategoryToDelete(null)}
+                onConfirm={() => {
+                    if (!categoryToDelete) return;
+                    deleteCategory.mutate(categoryToDelete.id, {
+                        onSuccess: () => {
+                            toast.success(`Category "${categoryToDelete.name}" deleted`);
+                            setCategoryToDelete(null);
+                        },
+                        onError: (err: any) => {
+                            toast.error(err?.response?.data?.message || 'Failed to delete category');
+                            setCategoryToDelete(null);
+                        }
+                    });
+                }}
+                title="Delete Category"
+                message={`Are you sure you want to delete category "${categoryToDelete?.name}"? This action cannot be undone.`}
+                confirmText="Delete"
+                cancelText="Cancel"
+                variant="danger"
+                isLoading={deleteCategory.isPending}
+            />
         </div>
     );
 };

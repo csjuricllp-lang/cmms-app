@@ -1,3 +1,4 @@
+import { PrismaService } from '../prisma/prisma.service';
 import {
   Injectable,
   NestInterceptor,
@@ -6,30 +7,70 @@ import {
 } from '@nestjs/common';
 import { Observable, from, firstValueFrom } from 'rxjs';
 import { TenancyContext } from './tenancy.context';
+import { resolveMemberAccess } from '../auth/constants/app-roles';
 
 @Injectable()
 export class TenancyInterceptor implements NestInterceptor {
+  constructor(private prisma: PrismaService) {}
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     const request = context.switchToHttp().getRequest();
     const user = request.user || request.apiKey;
 
     if (user && user.organizationId) {
       return from(
-        TenancyContext.runAsync(
-          {
-            organizationId: user.organizationId,
-            userId: user.userId || user.sub || 'SYSTEM_API',
-            userOrgId: user.userOrgId || 'SYSTEM_API',
-            role: user.role || 'API_CLIENT',
-            roleName: user.roleName || user.role || 'API_CLIENT',
-            teamIds: user.teamIds || [],
-            locationIds: user.locationIds || [],
-            permissions: user.permissions || [],
-          },
-          async () => {
-            return await firstValueFrom(next.handle());
-          },
-        ),
+        (async () => {
+          let permissions = user.permissions || [];
+          let assignedOnly = Boolean(user.assignedOnly);
+          let verifierClasses: string[] = user.verifierClasses || [];
+          let role = user.role || 'API_CLIENT';
+          let roleName = user.roleName || user.role || 'API_CLIENT';
+
+          // Refresh permissions from DB to prevent mid-session revocation leaks
+          if (user.userOrgId) {
+            const userOrg = await this.prisma.userOrganization.findUnique({
+              where: { id: user.userOrgId },
+              include: {
+                role: { include: { permissions: true } },
+                customPermissions: true,
+              },
+            });
+            if (userOrg) {
+              role = userOrg.role?.name || role;
+              roleName = userOrg.role?.name || roleName;
+              const rolePerms =
+                userOrg.role?.permissions?.map((p) => p.key) || [];
+              const customPerms =
+                userOrg.customPermissions?.map((p) => p.key) || [];
+              ({ permissions, assignedOnly, verifierClasses } =
+                resolveMemberAccess(role, userOrg, [
+                  ...new Set([...rolePerms, ...customPerms]),
+                ]));
+
+              // Re-sync onto the request so other legacy middleware doesn't see stale data
+              request.user.permissions = permissions;
+              request.user.role = role;
+              request.user.roleName = roleName;
+            }
+          }
+
+          return await TenancyContext.runAsync(
+            {
+              organizationId: user.organizationId,
+              userId: user.userId || user.sub || 'SYSTEM_API',
+              userOrgId: user.userOrgId || 'SYSTEM_API',
+              role,
+              roleName,
+              teamIds: user.teamIds || [],
+              locationIds: user.locationIds || [],
+              permissions,
+              assignedOnly,
+              verifierClasses,
+            },
+            async () => {
+              return await firstValueFrom(next.handle());
+            },
+          );
+        })(),
       );
     }
 

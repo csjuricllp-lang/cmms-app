@@ -8,15 +8,27 @@ export class FeatureFlagService {
 
   /**
    * Check if a feature is enabled for the current organization
-   * 1. Check FeatureFlag table (Higher priority)
-   * 2. Fallback to organization.featureFlags (Legacy/JSON field)
+   * 1. Check GlobalFeatureFlag table (If ON, it's enabled for everyone)
+   * 2. Check FeatureFlag table for explicit tenant overrides (Beta testing)
+   * 3. Fallback to organization.featureFlags (Legacy/JSON field)
    */
   async isEnabled(key: string, organizationId?: string): Promise<boolean> {
     const orgId = organizationId || TenancyContext.organizationId;
+
+    // 1. Check Global Status
+    const globalFlag = await this.prisma.globalFeatureFlag.findUnique({
+      where: { key },
+    });
+
+    // If it's globally turned ON, everyone gets it immediately.
+    if (globalFlag?.status === 'ON') {
+      return true;
+    }
+
     if (!orgId) return false;
 
-    // 1. Check FeatureFlag table
-    const flag = await this.prisma.featureFlag.findUnique({
+    // 2. Check explicit Tenant Override
+    const tenantOverride = await this.prisma.featureFlag.findUnique({
       where: {
         organizationId_key: {
           organizationId: orgId,
@@ -25,11 +37,12 @@ export class FeatureFlagService {
       },
     });
 
-    if (flag !== null) {
-      return flag.enabled;
+    // If an explicit override exists, respect it (true or false)
+    if (tenantOverride !== null) {
+      return tenantOverride.enabled;
     }
 
-    // 2. Fallback to organization.featureFlags (JSON)
+    // 3. Fallback to Legacy JSON
     const organization = await this.prisma.organization.findUnique({
       where: { id: orgId },
       select: { featureFlags: true },

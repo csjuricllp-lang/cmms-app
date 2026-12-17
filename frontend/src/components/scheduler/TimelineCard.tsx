@@ -12,25 +12,53 @@ interface TimelineCardProps {
     tagConfig: TagConfig[];
     hasConflict?: boolean;
     activeView?: string;
+    slotIndex?: number;
+    slotTotal?: number;
+    locationName?: string;
+    stepMinutes?: number;
 }
 
-export const TimelineCard = ({ wo, onClick, onEdit, tagConfig, hasConflict, activeView }: TimelineCardProps) => {
+const safeParseDate = (dateVal: any): Date | null => {
+    if (!dateVal) return null;
+    try {
+        const d = typeof dateVal === 'string' ? parseISO(dateVal) : new Date(dateVal);
+        return isNaN(d.getTime()) ? null : d;
+    } catch {
+        return null;
+    }
+};
+
+export const TimelineCard = ({ 
+    wo, 
+    onClick, 
+    onEdit, 
+    tagConfig, 
+    hasConflict, 
+    activeView,
+    slotIndex = 0,
+    slotTotal = 1,
+    locationName,
+    stepMinutes = 60,
+}: TimelineCardProps) => {
     const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
         id: `scheduled-${wo.id}`,
         data: { wo }
     });
+
+    const total = slotTotal || 1;
+    const index = slotIndex || 0;
 
     let dynamicStyle: React.CSSProperties = transform ? {
         transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
         zIndex: 1000
     } : {};
 
+    const startDate = safeParseDate(wo.startDate) || new Date();
     if (activeView === 'Day') {
-        const startDate = wo.startDate ? parseISO(wo.startDate) : new Date();
         const minutes = startDate.getMinutes();
-        const leftPercent = (minutes / 60) * 100;
-        const durationHours = Number(wo.estimatedHours) || 1;
-        const widthPercent = durationHours * 100;
+        const leftPercent = ((minutes % stepMinutes) / stepMinutes) * 100;
+        const durationHours = Math.max(Number(wo.estimatedHours) || 1, 0.25);
+        const widthPercent = ((durationHours * 60) / stepMinutes) * 100;
         
         dynamicStyle = {
             ...dynamicStyle,
@@ -38,6 +66,24 @@ export const TimelineCard = ({ wo, onClick, onEdit, tagConfig, hasConflict, acti
             width: `calc(${widthPercent}% - 8px)`,
         };
     }
+
+    // When multiple work orders share the same time slot, allocate discrete vertical lanes
+    if (total > 1) {
+        const heightPercent = 100 / total;
+        dynamicStyle = {
+            ...dynamicStyle,
+            top: `calc(${index * heightPercent}% + 2px)`,
+            height: `calc(${heightPercent}% - 4px)`,
+            bottom: 'auto',
+        };
+    }
+
+    const woNumberStr = String(wo.woNumber ?? '').padStart(3, '0');
+    const resolvedLoc = locationName || (wo as any).locationName || (wo as any).location?.name || (wo.locationId && wo.locationId.length <= 15 ? wo.locationId : (wo.locationId ? 'Assigned Location' : ''));
+    const resolvedAsset = (wo as any).assetName || (wo as any).asset?.name;
+
+    const parsedStart = safeParseDate(wo.startDate);
+    const parsedEnd = parsedStart && wo.estimatedHours ? new Date(parsedStart.getTime() + (Number(wo.estimatedHours) || 1) * 3600000) : null;
 
     return (
         <div 
@@ -47,47 +93,79 @@ export const TimelineCard = ({ wo, onClick, onEdit, tagConfig, hasConflict, acti
             {...attributes}
             onClick={onClick}
             className={cn(
-                "absolute inset-y-1 bg-card border-l-4 border-primary shadow-sm rounded-lg p-3 flex flex-col justify-center cursor-grab active:cursor-grabbing hover:shadow-md transition-all z-10 overflow-hidden",
+                "absolute bg-card border-l-4 border-primary shadow-sm rounded-lg flex flex-col justify-center cursor-grab active:cursor-grabbing hover:shadow-md transition-all z-10 overflow-hidden",
+                total > 1 ? "p-2" : "inset-y-1 p-3",
                 activeView !== 'Day' && "inset-x-1", // For week/month view, take up full width
-                hasConflict && "border border-amber-200 bg-amber-50/60 border-l-4 border-l-amber-500 shadow-sm shadow-amber-50",
+                hasConflict && "border border-amber-300 bg-amber-50/90 border-l-4 border-l-amber-500 shadow-sm shadow-amber-100",
                 isDragging && "opacity-50"
             )}
         >
-            <div className="flex items-center gap-1 text-[11px] font-black text-slate-800 truncate leading-tight">
+            {/* Header: WO Number & Title */}
+            <div className="flex items-center gap-1.5 text-[11px] font-black text-slate-800 truncate leading-tight pr-5">
                 {hasConflict && (
                     <span title="Scheduling Conflict: Overlapping assignments">
                         <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                     </span>
                 )}
-                <span className="truncate">#{wo.woNumber?.padStart(3, '0')}: {wo.title}</span>
+                <span className="truncate">#{woNumberStr || '---'}: {wo.title || 'Untitled'}</span>
             </div>
-            <div className="flex flex-col gap-0.5 mt-1">
-                {wo.startDate && (
-                    <div className="text-[9px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-1 mb-0.5">
-                        <Clock className="w-2.5 h-2.5" />
-                        {format(parseISO(wo.startDate), 'h:mm a')}
-                        {wo.estimatedHours ? ` - ${format(new Date(parseISO(wo.startDate).getTime() + Number(wo.estimatedHours) * 60 * 60 * 1000), 'h:mm a')}` : ''}
-                    </div>
-                )}
-                {tagConfig?.filter(t => t.visible).map(tag => {
-                    if (tag.id === 'asset' && wo.assetName) {
-                        return <div key={tag.id} className="text-[9px] font-bold text-gray-400 uppercase tracking-widest truncate">{wo.assetName}</div>;
-                    }
-                    if (tag.id === 'status' && wo.status) {
-                        return <div key={tag.id} className="text-[9px] font-bold text-slate-400 uppercase tracking-widest truncate">{wo.status}</div>;
-                    }
-                    if (tag.id === 'location' && wo.locationId) {
-                        return <div key={tag.id} className="text-[9px] font-bold text-teal-400 uppercase tracking-widest truncate">{wo.locationId}</div>;
-                    }
-                    if (tag.id === 'category' && wo.category) {
-                        return <div key={tag.id} className="text-[9px] font-bold text-purple-400 uppercase tracking-widest truncate">{wo.category}</div>;
-                    }
-                    return null;
-                })}
-            </div>
+
+            {/* Compact meta row for multi-card view */}
+            {total > 1 ? (
+                <div className="flex items-center gap-1.5 text-[9px] font-bold text-slate-500 uppercase tracking-wider truncate mt-0.5">
+                    {parsedStart && (
+                        <span className="flex items-center gap-1 shrink-0">
+                            <Clock className="w-2.5 h-2.5 text-slate-400" />
+                            {format(parsedStart, 'h:mm a')}{parsedEnd ? ` - ${format(parsedEnd, 'h:mm a')}` : ''}
+                        </span>
+                    )}
+                    {wo.status && (
+                        <span className="text-slate-600 dark:text-slate-400 font-extrabold truncate">
+                            • {wo.status}
+                        </span>
+                    )}
+                    {resolvedLoc && (
+                        <span className="text-teal-600 dark:text-teal-400 font-extrabold truncate">
+                            • {resolvedLoc}
+                        </span>
+                    )}
+                    {wo.category && (
+                        <span className="text-purple-600 dark:text-purple-400 font-extrabold truncate">
+                            • {wo.category}
+                        </span>
+                    )}
+                </div>
+            ) : (
+                /* Full meta section for single-card view */
+                <div className="flex flex-col gap-0.5 mt-1">
+                    {parsedStart && (
+                        <div className="text-[9px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-1 mb-0.5">
+                            <Clock className="w-2.5 h-2.5" />
+                            {format(parsedStart, 'h:mm a')}
+                            {parsedEnd ? ` - ${format(parsedEnd, 'h:mm a')}` : ''}
+                        </div>
+                    )}
+                    {(tagConfig || []).filter(t => t?.visible).map(tag => {
+                        if (tag.id === 'asset' && resolvedAsset) {
+                            return <div key={tag.id} className="text-[9px] font-bold text-slate-500 uppercase tracking-widest truncate">{resolvedAsset}</div>;
+                        }
+                        if (tag.id === 'status' && wo.status) {
+                            return <div key={tag.id} className="text-[9px] font-bold text-slate-500 uppercase tracking-widest truncate">{wo.status}</div>;
+                        }
+                        if (tag.id === 'location' && resolvedLoc) {
+                            return <div key={tag.id} className="text-[9px] font-bold text-teal-600 dark:text-teal-400 uppercase tracking-widest truncate">{resolvedLoc}</div>;
+                        }
+                        if (tag.id === 'category' && wo.category) {
+                            return <div key={tag.id} className="text-[9px] font-bold text-purple-600 dark:text-purple-400 uppercase tracking-widest truncate">{wo.category}</div>;
+                        }
+                        return null;
+                    })}
+                </div>
+            )}
+
             <button 
                 onClick={(e) => { e.stopPropagation(); onEdit(); }}
-                className="absolute top-1 right-1 p-1 hover:bg-blue-50 rounded text-primary transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 bg-card shadow-sm border border-blue-100"
+                className="absolute top-1 right-1 p-1 hover:bg-blue-50 rounded text-primary transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 bg-card shadow-sm border border-blue-100 cursor-pointer"
             >
                 <Edit3 className="w-2.5 h-2.5" />
             </button>

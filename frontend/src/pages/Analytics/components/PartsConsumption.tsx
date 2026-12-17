@@ -86,7 +86,7 @@ export const PartsConsumption = ({ data }: { data: AnalyticsData }) => {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-50">
-                                    {consumptionItems.map((item: any) => (
+                                    {(consumptionItems || []).map((item: any) => (
                                         <tr key={item.id} className="hover:bg-transparent/50 transition-colors group">
                                             <td className="px-8 py-5">
                                                 <div className="flex items-center gap-3">

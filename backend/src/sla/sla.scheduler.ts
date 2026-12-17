@@ -1,6 +1,9 @@
 import { Injectable, Logger, Inject } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { PrismaService } from '../prisma/prisma.service';
+import { CronHealthService } from '../super-admin/services/cron-health.service';
+
+const JOB_KEY = 'sla-escalation';
 
 @Injectable()
 export class SLAScheduler {
@@ -9,51 +12,88 @@ export class SLAScheduler {
   constructor(
     private prisma: PrismaService,
     @Inject('BullQueue_notifications') private notifyQueue: any,
-  ) {}
+    private cronHealth: CronHealthService,
+  ) {
+    this.cronHealth.register(JOB_KEY, 'SLA Escalation Engine', 'Every hour');
+  }
 
   @Cron(CronExpression.EVERY_HOUR)
   async checkSLAEscalations() {
+    this.cronHealth.markRunning(JOB_KEY);
     this.logger.log('SLA Engine: Processing overdue work orders...');
     const now = new Date();
 
-    // 1. Find Work Orders approaching or past resolutionTimeTarget that are not yet COMPLETED/CLOSED
-    const overdueWO = await this.prisma.workOrder.findMany({
-      where: {
-        status: { notIn: ['COMPLETED', 'CLOSED'] },
-        resolutionTimeTarget: { lte: now },
-        isEscalated: false,
-        deletedAt: null,
-      },
-      include: {
-        organization: true,
-        assignedTo: { include: { user: true } },
-      },
-    });
+    try {
+      const slaSettingsRows = await this.prisma.setting.findMany({
+        where: {
+          key: {
+            in: ['sla_escalation_enabled', 'sla_breach_notifications_enabled'],
+          },
+        },
+        select: { organizationId: true, key: true, value: true },
+      });
+      const orgFlags = new Map<string, { escalation: boolean; notify: boolean }>();
+      const getFlags = (orgId: string) => {
+        if (!orgFlags.has(orgId)) {
+          const rows = slaSettingsRows.filter((r) => r.organizationId === orgId);
+          const escRow = rows.find((r) => r.key === 'sla_escalation_enabled');
+          const notifRow = rows.find((r) => r.key === 'sla_breach_notifications_enabled');
+          orgFlags.set(orgId, {
+            escalation: escRow ? escRow.value !== 'false' : true,
+            notify: notifRow ? notifRow.value !== 'false' : true,
+          });
+        }
+        return orgFlags.get(orgId)!;
+      };
 
-    for (const wo of overdueWO) {
-      await this.escalateWorkOrder(wo);
-    }
+      const overdueWO = await this.prisma.workOrder.findMany({
+        where: {
+          status: { notIn: ['COMPLETED', 'CLOSED'] },
+          resolutionTimeTarget: { lte: now },
+          isEscalated: false,
+          deletedAt: null,
+        },
+        include: {
+          organization: true,
+          assignedTo: { include: { user: true } },
+        },
+      });
 
-    // 2. Find Work Orders past responseTimeTarget that are still OPEN
-    const delayedResponseWO = await this.prisma.workOrder.findMany({
-      where: {
-        status: 'OPEN',
-        responseTimeTarget: { lte: now },
-        isEscalated: false,
-        deletedAt: null,
-      },
-      include: {
-        organization: true,
-        assignedTo: { include: { user: true } },
-      },
-    });
+      for (const wo of overdueWO) {
+        const flags = getFlags(wo.organizationId);
+        if (flags.escalation) {
+          await this.escalateWorkOrder(wo, flags.notify);
+        }
+      }
 
-    for (const wo of delayedResponseWO) {
-      await this.notifyManagementDelayedResponse(wo);
+      const delayedResponseWO = await this.prisma.workOrder.findMany({
+        where: {
+          status: 'OPEN',
+          responseTimeTarget: { lte: now },
+          isEscalated: false,
+          deletedAt: null,
+        },
+        include: {
+          organization: true,
+          assignedTo: { include: { user: true } },
+        },
+      });
+
+      for (const wo of delayedResponseWO) {
+        const flags = getFlags(wo.organizationId);
+        if (flags.notify) {
+          await this.notifyManagementDelayedResponse(wo);
+        }
+      }
+
+      this.cronHealth.markSuccess(JOB_KEY);
+    } catch (err: any) {
+      this.cronHealth.markFailed(JOB_KEY, err?.message || 'Unknown error');
+      this.logger.error('SLA Escalation job failed', err);
     }
   }
 
-  private async escalateWorkOrder(wo: any) {
+  private async escalateWorkOrder(wo: any, sendNotifications = true) {
     this.logger.warn(`Escalating Work Order #${wo.id} due to SLA breach.`);
 
     await this.prisma.workOrder.update({
@@ -61,9 +101,11 @@ export class SLAScheduler {
       data: {
         isEscalated: true,
         escalatedAt: new Date(),
-        priority: 'CRITICAL', // Example escalation: bump priority
+        priority: 'HIGH', // Escalate to HIGH priority
       },
     });
+
+    if (!sendNotifications) return;
 
     // Queue notifications for manager
     await this.notifyQueue.add('sla-escalation', {
@@ -75,7 +117,7 @@ export class SLAScheduler {
     });
 
     // Create an in-app Notification for the assigned user (Reminder)
-    if (wo.assignedToId) {
+    if (wo.assignedToId && wo.assignedTo?.user?.id) {
       await this.prisma.notification.create({
         data: {
           type: 'REMINDER',

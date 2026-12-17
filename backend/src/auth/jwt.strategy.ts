@@ -1,11 +1,16 @@
+import { resolveMemberAccess } from './constants/app-roles';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { UsersService } from '../users/users.service';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor(private usersService: UsersService) {
+  constructor(
+    private usersService: UsersService,
+    private prisma: PrismaService,
+  ) {
     const secret = process.env.JWT_SECRET;
     if (!secret) {
       throw new Error(
@@ -13,71 +18,170 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       );
     }
     super({
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      jwtFromRequest: ExtractJwt.fromExtractors([
+        ExtractJwt.fromAuthHeaderAsBearerToken(),
+        ExtractJwt.fromUrlQueryParameter('token'),
+        (req: any) => req?.cookies?.token || req?.cookies?.jwt || req?.cookies?.accessToken || null,
+      ]),
       ignoreExpiration: false,
       secretOrKey: secret,
     });
   }
 
-  async validate(payload: {
-    sub: string;
-    email: string;
-    organizationId: string;
-  }) {
+  async validate(payload: any) {
+    if (payload.isImpersonation) {
+      const session = await this.prisma.impersonationSession.findUnique({
+        where: { id: payload.sessionId },
+      });
+
+      if (!session || session.endedAt) {
+        throw new UnauthorizedException(
+          'Impersonation session has ended or is invalid.',
+        );
+      }
+
+      return {
+        id: payload.sub,
+        userId: payload.sub,
+        email: payload.email || 'impersonator@system',
+        userOrgId: 'impersonation-dummy-org-id',
+        role: 'OWNER',
+        permissions: ['ALL'],
+        teamIds: [],
+        organizationId: payload.organizationId,
+        locationIds: [],
+        isImpersonation: true,
+      };
+    }
+
     const result = await this.usersService.findWithOrganization(
       payload.sub,
       payload.organizationId,
     );
-
     if (!result) {
       throw new UnauthorizedException(
-        'User does not exist or does not belong to the requested organization',
+        'User not found or does not belong to organization.',
       );
     }
 
-    if (!result.isActive || result.deletedAt) {
-      throw new UnauthorizedException(
-        'User account is deactivated or deleted',
-      );
+    const user = result;
+    const userOrg = result.userOrg;
+
+    if (user.tokenVersion !== payload.tokenVersion) {
+      throw new UnauthorizedException('Session has been revoked.');
     }
 
-    const { userOrg } = result;
-    const rolePermissions = userOrg.role?.permissions?.map((p: any) => p.key || p) || [];
+    if (user.lockedUntil && user.lockedUntil > new Date()) {
+      throw new UnauthorizedException('Account is locked.');
+    }
+
+    if (!user.isActive || user.deletedAt) {
+      throw new UnauthorizedException('User account is deactivated or deleted');
+    }
+
+    const rolePermissions =
+      userOrg.role?.permissions?.map((p: any) => p.key || p) || [];
     const customPermissions = userOrg.customPermissions || [];
-    let permissions = Array.from(new Set([...rolePermissions, ...customPermissions]));
-
     const roleName = (userOrg.role?.name || '').toUpperCase();
+    const access = resolveMemberAccess(
+      roleName,
+      userOrg,
+      Array.from(new Set([...rolePermissions, ...customPermissions])),
+    );
+    const permissions: any[] = access.permissions;
+
+    // Ensure Owner and Super Admin roles always have ALL permissions
+    if (
+      result.systemRole === 'SUPER_ADMIN' ||
+      roleName === 'OWNER' ||
+      roleName === 'ADMIN' ||
+      roleName === 'ADMINISTRATOR' ||
+      roleName === 'SUPER_ADMIN' ||
+      roleName === 'SYSTEM_ADMIN' ||
+      roleName === 'SYSTEM_ADMIN_ROLE'
+    ) {
+      if (!permissions.includes('ALL')) {
+        permissions.push('ALL');
+      }
+    }
 
     // Default system role permission mappings if DB role permissions are unseeded or empty
     if (permissions.length === 0) {
-      if (roleName === 'OWNER' || roleName === 'ADMIN' || roleName === 'ADMINISTRATOR' || roleName === 'MAINTENANCE MANAGER') {
+      if (
+        roleName === 'MAINTENANCE MANAGER' && userOrg.isAdmin
+      ) {
         permissions.push('ALL');
       } else if (roleName === 'CUSTOMER DEPARTMENT MANAGER') {
-        permissions.push('requests.create', 'requests.read', 'assets.read', 'locations.read', 'dashboard.access');
+        permissions.push(
+          'requests.create',
+          'requests.read',
+          'assets.read',
+          'locations.read',
+          'dashboard.access',
+        );
       } else if (roleName === 'MANAGER') {
         permissions.push(
-          'assets.read', 'assets.create', 'assets.update',
-          'locations.read', 'locations.create', 'locations.update',
-          'work-orders.read', 'work-orders.create', 'work-orders.update',
-          'pm.read', 'pm.create', 'pm.update',
-          'parts.read', 'parts.create', 'parts.update',
-          'po.read', 'po.create', 'po.update',
-          'vendors.read', 'vendors.create',
-          'customers.read', 'customers.create',
-          'checklists.read', 'checklists.create',
-          'requests.read', 'requests.create',
-          'analytics.view'
+          'assets.read',
+          'assets.create',
+          'assets.update',
+          'locations.read',
+          'locations.create',
+          'locations.update',
+          'work-orders.read',
+          'work-orders.create',
+          'work-orders.update',
+          'pm.read',
+          'pm.create',
+          'pm.update',
+          'parts.read',
+          'parts.create',
+          'parts.update',
+          'po.read',
+          'po.create',
+          'po.update',
+          'vendors.read',
+          'vendors.create',
+          'customers.read',
+          'customers.create',
+          'checklists.read',
+          'checklists.create',
+          'requests.read',
+          'requests.create',
+          'analytics.view',
         );
-      } else if (roleName === 'TECHNICIAN' || roleName === 'LIMITED TECHNICIAN' || !roleName) {
+      } else if (
+        roleName === 'TECHNICIAN' ||
+        roleName === 'LIMITED TECHNICIAN'
+      ) {
         permissions.push(
           'assets.read',
           'locations.read',
-          'work-orders.read', 'work-orders.create', 'work-orders.update',
+          'work-orders.read',
+          'work-orders.create',
+          'work-orders.update',
           'pm.read',
           'parts.read',
           'checklists.read',
-          'requests.read', 'requests.create'
+          'requests.read',
+          'requests.create',
         );
+      } else if (roleName === 'REQUESTER') {
+        permissions.push(
+          'requests.create',
+          'requests.read',
+          'assets.read',
+          'locations.read',
+          'dashboard.access',
+        );
+      }
+    }
+
+    if (roleName === 'REQUESTER') {
+      const essential = ['requests.create', 'requests.read', 'assets.read', 'locations.read', 'dashboard.access'];
+      for (const p of essential) {
+        if (!permissions.includes(p)) {
+          permissions.push(p);
+        }
       }
     }
 
@@ -85,12 +189,16 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       id: result.id,
       userId: result.id,
       email: result.email,
+      name: result.name,
       userOrgId: userOrg.id,
       role: userOrg.role?.name,
       permissions: permissions,
+      assignedOnly: access.assignedOnly,
+      verifierClasses: access.verifierClasses,
+      systemRole: result.systemRole,
       teamIds: userOrg.teams?.map((t) => t.teamId) || [],
       organizationId: userOrg.organizationId,
-      locationIds: userOrg.assignedLocationIds || [],
+      locationIds: (userOrg as any).locationRefs?.map((l: any) => l.id) || [],
     };
   }
 }

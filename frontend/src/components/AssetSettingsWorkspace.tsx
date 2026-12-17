@@ -7,8 +7,11 @@ import { CreateScheduleView } from './CreateScheduleView';
 import { useAssetSettings } from '../hooks/useAssetSettings';
 import { useCategoriesByType } from '../hooks/useData';
 import { AddCategoryModal } from './AddCategoryModal';
+import { useAssetSegments } from '../hooks/useAssetSegments';
+import { CreateCustomSegmentModal } from './CreateCustomSegmentModal';
+import { ShieldCheck, Plus as PlusIcon, Lock, Pencil, Tag as TagIcon } from 'lucide-react';
 
-type TabId = 'fields' | 'hours' | 'status' | 'checkin';
+type TabId = 'segments' | 'fields' | 'hours' | 'checkin';
 
 interface AssetField {
     id: string;
@@ -39,12 +42,17 @@ const defaultFields: AssetField[] = [
 ];
 
 export const AssetSettingsWorkspace: React.FC = () => {
-    const [activeTab, setActiveTab] = useState<TabId>('fields');
+    const [activeTab, setActiveTab] = useState<TabId>('segments');
     const [searchQuery, setSearchQuery] = useState('');
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [selectedFieldType, setSelectedFieldType] = useState('Single Line Text');
     const [showCreateSchedule, setShowCreateSchedule] = useState(false);
+
+    // Machine Segments State & Hook
+    const { standardSegments, customSegments, addSegment, updateSegment, deleteSegment } = useAssetSegments();
+    const [isSegmentModalOpen, setIsSegmentModalOpen] = useState(false);
+    const [segmentToEdit, setSegmentToEdit] = useState<any | null>(null);
 
     const [isAddCategoryModalOpen, setIsAddCategoryModalOpen] = useState(false);
     const [editingCategory, setEditingCategory] = useState<any | null>(null);
@@ -53,9 +61,9 @@ export const AssetSettingsWorkspace: React.FC = () => {
     const { fields, schedules, settings, updateSetting, deleteField } = useAssetSettings();
 
     const tabs = [
+        { id: 'segments', label: 'Machine Segments' },
         { id: 'fields', label: 'Fields' },
         { id: 'hours', label: 'Operating Hours' },
-        { id: 'categories', label: 'Categories' },
         { id: 'checkin', label: 'Check In/Out' }
     ];
 
@@ -264,83 +272,171 @@ export const AssetSettingsWorkspace: React.FC = () => {
                     </div>
                 )
             )}
-            {activeTab === 'categories' && (
-                <div className="space-y-6">
-                    <div className="flex justify-end">
+            {activeTab === 'segments' && (
+                <div className="space-y-8">
+                    {/* Header + Add Custom Segment Action */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
+                        <div>
+                            <h2 className="text-[17px] font-black text-foreground/90 tracking-tight">Machine Segments & Classification</h2>
+                            <p className="text-[13px] text-slate-500 font-medium mt-0.5">
+                                Define and manage standard machine segments (S1–S6) and customized segments for asset categorization.
+                            </p>
+                        </div>
                         <button 
                             onClick={() => {
-                                setEditingCategory(null);
-                                setIsAddCategoryModalOpen(true);
+                                setSegmentToEdit(null);
+                                setIsSegmentModalOpen(true);
                             }}
-                            className="px-6 py-2.5 bg-primary text-white text-[13px] font-black rounded-xl shadow-xl shadow-primary/20 hover:bg-primary/90 transition-all font-bold"
+                            className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-white text-[13px] font-bold rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all shrink-0 cursor-pointer"
                         >
-                            Add Category
+                            <PlusIcon className="w-4 h-4" />
+                            <span>Add Custom Segment</span>
                         </button>
                     </div>
 
-                    {assetCategories.length === 0 ? (
-                        <div className="w-full py-32 flex flex-col items-center justify-center gap-6 bg-card border border-gray-100 rounded-2xl">
-                            <div className="space-y-2 text-center">
-                                <h3 className="text-[16px] font-bold text-foreground/90">You don't have any categories yet</h3>
-                                <p className="text-[14px] text-slate-400 font-medium font-bold">Create a new category to get started</p>
-                            </div>
-                            <button 
-                                onClick={() => {
-                                    setEditingCategory(null);
-                                    setIsAddCategoryModalOpen(true);
-                                }}
-                                className="px-8 py-3 bg-card border border-border text-slate-600 text-[14px] font-bold rounded-lg hover:bg-muted/50 transition-all shadow-sm"
-                            >
-                                Add Category
-                            </button>
+                    {/* Standard System Segments (S1 - S6) */}
+                    <div className="space-y-3">
+                        <div className="flex items-center gap-2">
+                            <span className="text-[11px] font-black uppercase tracking-widest text-slate-500">System Standard Segments (S1–S6)</span>
+                            <span className="text-[11px] text-slate-400 font-bold bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">Predefined</span>
                         </div>
-                    ) : (
-                        <div className="bg-card rounded-2xl border border-gray-100 overflow-x-auto max-h-[500px] overflow-y-auto shadow-sm">
+                        <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
                             <table className="w-full border-collapse">
                                 <thead>
-                                    <tr className="border-b border-gray-50 bg-slate-50/30 sticky top-0 z-10">
-                                        <th className="px-8 py-4 text-left text-[11px] font-black uppercase tracking-widest text-slate-400 sticky top-0 bg-muted/50 z-10">Category Name</th>
-                                        <th className="px-8 py-4 text-left text-[11px] font-black uppercase tracking-widest text-slate-400 sticky top-0 bg-muted/50 z-10">Parent Category</th>
-                                        <th className="px-8 py-4 text-right text-[11px] font-black uppercase tracking-widest text-slate-400 sticky top-0 bg-muted/50 z-10">Actions</th>
+                                    <tr className="border-b border-border/60 bg-muted/40">
+                                        <th className="px-6 py-3.5 text-left text-[11px] font-black uppercase tracking-wider text-slate-500">Code & Badge</th>
+                                        <th className="px-6 py-3.5 text-left text-[11px] font-black uppercase tracking-wider text-slate-500">Classification Name</th>
+                                        <th className="px-6 py-3.5 text-left text-[11px] font-black uppercase tracking-wider text-slate-500">Equipment Examples / Scope</th>
+                                        <th className="px-6 py-3.5 text-right text-[11px] font-black uppercase tracking-wider text-slate-500">Status</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-gray-50">
-                                    {assetCategories.map((cat: any) => {
-                                        const parentCat = assetCategories.find((p: any) => p.id === cat.parentId);
-                                        return (
-                                            <tr key={cat.id} className="hover:bg-slate-50/30 transition-colors group">
-                                                <td className="px-8 py-5 text-[14px] font-bold text-foreground/90">{cat.name}</td>
-                                                <td className="px-8 py-5 text-[13px] font-medium text-slate-400">{parentCat ? parentCat.name : '—'}</td>
-                                                <td className="px-8 py-5 text-right">
-                                                    <div className="flex items-center justify-end gap-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <tbody className="divide-y divide-border/50 text-[13px]">
+                                    {standardSegments.map((seg) => (
+                                        <tr key={seg.code} className="hover:bg-muted/30 transition-colors">
+                                            <td className="px-6 py-4 whitespace-nowrap">
+                                                <span 
+                                                    className={cn(
+                                                        "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-black tracking-wider border shadow-2xs",
+                                                        seg.badgeColor
+                                                    )}
+                                                >
+                                                    <TagIcon className="w-3 h-3" />
+                                                    {seg.code}
+                                                </span>
+                                            </td>
+                                            <td className="px-6 py-4 font-bold text-foreground/90 whitespace-nowrap">
+                                                {seg.name}
+                                            </td>
+                                            <td className="px-6 py-4 text-slate-500 font-medium max-w-md">
+                                                {seg.description}
+                                            </td>
+                                            <td className="px-6 py-4 text-right whitespace-nowrap">
+                                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full">
+                                                    <Lock className="w-3 h-3" />
+                                                    Standard
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    {/* Custom Segments Section */}
+                    <div className="space-y-3 pt-2">
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                                <span className="text-[11px] font-black uppercase tracking-widest text-slate-500">Customized Segments</span>
+                                <span className="text-[11px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">{customSegments.length} Configured</span>
+                            </div>
+                        </div>
+
+                        {customSegments.length === 0 ? (
+                            <div className="w-full py-12 px-6 border-2 border-dashed border-border rounded-2xl flex flex-col items-center justify-center text-center gap-3 bg-muted/10">
+                                <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
+                                    <TagIcon className="w-6 h-6" />
+                                </div>
+                                <div className="space-y-1">
+                                    <p className="text-[14px] font-bold text-foreground">No custom segments created yet</p>
+                                    <p className="text-[12px] text-slate-500 max-w-md">
+                                        Need specialized classification beyond S1–S6 (e.g. S7 for Cleanroom or S8 for Mobile Robotics)? Click below to add one.
+                                    </p>
+                                </div>
+                                <button 
+                                    onClick={() => {
+                                        setSegmentToEdit(null);
+                                        setIsSegmentModalOpen(true);
+                                    }}
+                                    className="mt-2 inline-flex items-center gap-2 px-4 py-2 bg-card border border-border text-[13px] font-bold rounded-xl hover:bg-muted transition-all shadow-sm cursor-pointer text-foreground"
+                                >
+                                    <PlusIcon className="w-4 h-4 text-primary" />
+                                    <span>Add First Custom Segment</span>
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
+                                <table className="w-full border-collapse">
+                                    <thead>
+                                        <tr className="border-b border-border/60 bg-muted/40">
+                                            <th className="px-6 py-3.5 text-left text-[11px] font-black uppercase tracking-wider text-slate-500">Code & Badge</th>
+                                            <th className="px-6 py-3.5 text-left text-[11px] font-black uppercase tracking-wider text-slate-500">Classification Name</th>
+                                            <th className="px-6 py-3.5 text-left text-[11px] font-black uppercase tracking-wider text-slate-500">Equipment Examples / Scope</th>
+                                            <th className="px-6 py-3.5 text-right text-[11px] font-black uppercase tracking-wider text-slate-500">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-border/50 text-[13px]">
+                                        {customSegments.map((seg) => (
+                                            <tr key={seg.code} className="hover:bg-muted/30 transition-colors group">
+                                                <td className="px-6 py-4 whitespace-nowrap">
+                                                    <span 
+                                                        className={cn(
+                                                            "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-black tracking-wider border shadow-2xs",
+                                                            seg.badgeColor
+                                                        )}
+                                                    >
+                                                        <TagIcon className="w-3 h-3" />
+                                                        {seg.code}
+                                                    </span>
+                                                </td>
+                                                <td className="px-6 py-4 font-bold text-foreground/90 whitespace-nowrap">
+                                                    {seg.name}
+                                                </td>
+                                                <td className="px-6 py-4 text-slate-500 font-medium max-w-md">
+                                                    {seg.description || '—'}
+                                                </td>
+                                                <td className="px-6 py-4 text-right whitespace-nowrap">
+                                                    <div className="flex items-center justify-end gap-2">
                                                         <button 
                                                             onClick={() => {
-                                                                setEditingCategory(cat);
-                                                                setIsAddCategoryModalOpen(true);
+                                                                setSegmentToEdit(seg);
+                                                                setIsSegmentModalOpen(true);
                                                             }}
-                                                            className="text-[12px] font-bold text-primary hover:text-primary/90"
+                                                            className="p-1.5 rounded-lg text-slate-500 hover:text-primary hover:bg-primary/10 transition-colors cursor-pointer"
+                                                            title="Edit Segment"
                                                         >
-                                                            Edit
+                                                            <Pencil className="w-4 h-4" />
                                                         </button>
                                                         <button 
                                                             onClick={() => {
-                                                                if (confirm('Are you sure you want to delete this category?')) {
-                                                                    deleteCategory.mutate(cat.id);
+                                                                if (window.confirm(`Delete custom segment ${seg.code} (${seg.name})? Existing assets categorized under this code will keep their text value.`)) {
+                                                                    deleteSegment(seg.code);
                                                                 }
                                                             }}
-                                                            className="text-[12px] font-bold text-rose-600 hover:text-rose-700"
+                                                            className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
+                                                            title="Delete Segment"
                                                         >
-                                                            Delete
+                                                            <Trash2 className="w-4 h-4" />
                                                         </button>
                                                     </div>
                                                 </td>
                                             </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                    </div>
                 </div>
             )}
             {activeTab === 'checkin' && (
@@ -379,6 +475,25 @@ export const AssetSettingsWorkspace: React.FC = () => {
                     </div>
                 </div>
             )}
+            <AnimatePresence>
+                {isSegmentModalOpen && (
+                    <CreateCustomSegmentModal
+                        isOpen={isSegmentModalOpen}
+                        onClose={() => {
+                            setIsSegmentModalOpen(false);
+                            setSegmentToEdit(null);
+                        }}
+                        segmentToEdit={segmentToEdit}
+                        onSave={async (seg) => {
+                            if (segmentToEdit) {
+                                await updateSegment(segmentToEdit.id || segmentToEdit.code, seg);
+                            } else {
+                                await addSegment(seg);
+                            }
+                        }}
+                    />
+                )}
+            </AnimatePresence>
             <AnimatePresence>
                 {isAddCategoryModalOpen && (
                     <AddCategoryModal 

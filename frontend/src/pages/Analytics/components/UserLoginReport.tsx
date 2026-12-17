@@ -76,7 +76,7 @@ export const UserLoginReport = ({ data, showFilters }: UserLoginReportProps) => 
                                             exit={{ opacity: 0, y: 5 }}
                                             className="absolute top-full left-0 mt-2 w-[280px] bg-card border border-border rounded-lg shadow-xl z-[100] py-3 px-4 space-y-2"
                                         >
-                                            {accountTypes.map(type => (
+                                            {(accountTypes || []).map(type => (
                                                 <button 
                                                     key={type}
                                                     onClick={() => toggleAccountType(type)}
@@ -133,7 +133,7 @@ export const UserLoginReport = ({ data, showFilters }: UserLoginReportProps) => 
                     <table className="w-full text-left border-collapse">
                         <thead className="text-white/90 bg-primary">
                             <tr className="border-b border-primary/20">
-                                {columns.map((col, idx) => (
+                                {(columns || []).map((col, idx) => (
                                     <th key={idx} className="px-8 py-4 text-[12px] font-black text-white/90 uppercase tracking-widest border-b border-slate-100 whitespace-nowrap">
                                         <div className="flex items-center gap-2">
                                             {col}
@@ -145,7 +145,7 @@ export const UserLoginReport = ({ data, showFilters }: UserLoginReportProps) => 
                         </thead>
                         <tbody>
                             {reportData.length > 0 ? (
-                                reportData.map((row: any, idx: number) => (
+                                (reportData || []).map((row: any, idx: number) => (
                                     <tr key={idx} className="hover:bg-transparent/50 transition-colors group">
                                         <td className="px-8 py-4 text-[13px] text-muted-foreground border-b border-slate-50">{row.name}</td>
                                         <td className="px-8 py-4 text-[13px] text-muted-foreground border-b border-slate-50">{row.email}</td>

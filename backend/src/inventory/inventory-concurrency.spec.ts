@@ -57,7 +57,7 @@ describe('Inventory TOCTOU Concurrency Guard (C3 Audit Fix)', () => {
 
   it('should successfully decrement stock when sufficient quantity is available', async () => {
     const result = await service.adjustStock('part-123', -3, 'CONSUME');
-    expect(result.quantity).toBe(2);
+    expect(result.updatedPart.quantity).toBe(2);
     expect(mockPrisma.part.updateMany).toHaveBeenCalledWith({
       where: {
         id: 'part-123',
@@ -72,9 +72,9 @@ describe('Inventory TOCTOU Concurrency Guard (C3 Audit Fix)', () => {
 
   it('should REJECT decrement and prevent negative stock when requested amount exceeds available stock', async () => {
     currentStock = 2;
-    await expect(service.adjustStock('part-123', -5, 'CONSUME')).rejects.toThrow(
-      BadRequestException,
-    );
+    await expect(
+      service.adjustStock('part-123', -5, 'CONSUME'),
+    ).rejects.toThrow(BadRequestException);
     expect(currentStock).toBe(2); // Stock remains unchanged at 2
   });
 

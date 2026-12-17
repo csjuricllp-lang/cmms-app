@@ -1,8 +1,18 @@
-import { Controller, Get, Post, Delete, Body, Param, UseGuards, Request } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Delete,
+  Body,
+  Param,
+  UseGuards,
+  Request,
+} from '@nestjs/common';
 import { CustomStatusesService } from './custom-statuses.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../auth/guards/permissions.guard';
 import { RequirePermissions } from '../auth/decorators/permissions.decorator';
+import { AllowAnyRole } from '../auth/decorators/allow-any-role.decorator';
 import { Permission } from '../auth/permissions/permission.enum';
 
 @UseGuards(JwtAuthGuard, PermissionsGuard)
@@ -10,7 +20,7 @@ import { Permission } from '../auth/permissions/permission.enum';
 export class CustomStatusesController {
   constructor(private readonly statusesService: CustomStatusesService) {}
 
-  @RequirePermissions(Permission.MANAGE_SETTINGS)
+  @AllowAnyRole()
   @Get()
   findAll(@Request() req) {
     return this.statusesService.findAll(req.user.organizationId);

@@ -1,29 +1,18 @@
 import {
-  IsEmail,
-  IsIn,
+  IsArray,
+  IsEnum,
+  IsNumber,
   IsOptional,
   IsString,
-  MinLength,
+  IsBoolean,
+  ValidateIf,
 } from 'class-validator';
-import { SystemRole } from '../../auth/constants/system-roles';
+import { Criticality } from '@prisma/client';
 
 export class UpdateUserDto {
-  @IsEmail()
-  @IsOptional()
-  email?: string;
-
-  @IsString()
-  @MinLength(6)
-  @IsOptional()
-  password?: string;
-
   @IsString()
   @IsOptional()
   name?: string;
-
-  @IsIn(Object.values(SystemRole))
-  @IsOptional()
-  role?: string;
 
   @IsString()
   @IsOptional()
@@ -33,16 +22,55 @@ export class UpdateUserDto {
   @IsOptional()
   jobTitle?: string;
 
+  @IsString()
+  @IsOptional()
+  roleId?: string;
+
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  categories?: string[];
+
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  skills?: string[];
+
+  @ValidateIf((_, val) => val !== null && val !== undefined)
+  @IsString()
+  @IsOptional()
+  shiftId?: string | null;
+
+  @IsString()
+  @IsOptional()
+  departmentId?: string | null;
+
+  @IsNumber()
   @IsOptional()
   hourlyRate?: number;
 
+  @IsNumber()
   @IsOptional()
   companyRate?: number;
 
+  @IsBoolean()
+  @IsOptional()
+  isExternal?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  isAdmin?: boolean;
+
+  @IsArray()
+  @IsEnum(Criticality, { each: true })
+  @IsOptional()
+  verifierClasses?: Criticality[];
+
+  @IsBoolean()
   @IsOptional()
   isActive?: boolean;
 
-  @IsOptional()
   @IsString()
+  @IsOptional()
   deactivationReason?: string;
 }

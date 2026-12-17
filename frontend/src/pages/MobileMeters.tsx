@@ -56,7 +56,7 @@ export const MobileMeters = ({
       (meter.unit || '').toLowerCase().includes(debouncedSearch.toLowerCase());
 
     // Status filter
-    const isOverdue = Number(meter.currentValue ?? 0) > Number(meter.threshold ?? 100);
+    const isOverdue = meter.threshold != null && Number(meter.currentValue ?? 0) > Number(meter.threshold);
 
     if (activeFilter === 'OVERDUE') return matchesSearch && isOverdue;
     if (activeFilter === 'OK') return matchesSearch && !isOverdue;
@@ -133,7 +133,7 @@ export const MobileMeters = ({
         ) : (
           <div className="space-y-3">
             {filteredMeters.map((meter) => {
-              const isOverdue = Number(meter.currentValue ?? 0) > Number(meter.threshold ?? 100);
+              const isOverdue = meter.threshold != null && Number(meter.currentValue ?? 0) > Number(meter.threshold);
               const locName = meter.location?.name || meter.asset?.location?.name || 'Unassigned Location';
 
               return (

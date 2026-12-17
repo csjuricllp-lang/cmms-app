@@ -35,11 +35,7 @@ export class WorkflowService {
         this.logger.log(
           `Workflow rule "${rule.name}" matched for ${entity} #${data.id}`,
         );
-        await this.executeActions(
-          rule.actions as any[],
-          entity,
-          data,
-        );
+        await this.executeActions(rule.actions as any[], entity, data);
       }
     }
   }
@@ -80,7 +76,8 @@ export class WorkflowService {
       try {
         switch (action.type) {
           case 'UPDATE_FIELD': {
-            const modelKey = (entity.charAt(0).toLowerCase() + entity.slice(1)) as keyof PrismaService;
+            const modelKey = (entity.charAt(0).toLowerCase() +
+              entity.slice(1)) as keyof PrismaService;
             const model = this.prisma[modelKey] as any;
             if (model && typeof model.update === 'function') {
               await model.update({

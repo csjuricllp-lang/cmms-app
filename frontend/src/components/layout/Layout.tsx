@@ -3,8 +3,9 @@ import { motion } from 'framer-motion';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { BottomNavbar } from './BottomNavbar';
-import { GlobalAlerts } from '../GlobalAlerts';
+import { GlobalBanner } from './GlobalBanner';
 import { SyncStatus } from '../SyncStatus';
+import { OfflineIssues } from '../OfflineIssues';
 import { Outlet } from 'react-router-dom';
 import { useThemeStore } from '../../store/useThemeStore';
 import { cn } from '../../lib/utils';
@@ -62,9 +63,10 @@ export const Layout = () => {
                 "flex-1 flex flex-col h-screen overflow-hidden relative transition-all duration-300",
                 sidebarCollapsed ? "ml-0" : "ml-0 md:ml-60"
             )}>
+                <GlobalBanner />
                 <Header />
 
-                <div className="flex-1 overflow-auto pb-16 md:pb-0">
+                <div className="flex-1 min-h-0 flex flex-col overflow-auto pb-16 md:pb-0">
                     <Outlet />
                 </div>
             </main>
@@ -73,8 +75,8 @@ export const Layout = () => {
                 <BottomNavbar />
             </div>
 
-            <GlobalAlerts />
             <SyncStatus />
+            <OfflineIssues />
         </div>
     );
 };

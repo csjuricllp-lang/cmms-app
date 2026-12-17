@@ -16,7 +16,14 @@ export class WorkOrderFinanceService {
     private inventoryService: InventoryService,
   ) {}
 
-  async addTimeLog(workOrderId: string, dto: AddTimeLogDto, currentLaborCost: any, currentActualHours: any, currentPartsCost: any, currentAdditionalCost: any) {
+  async addTimeLog(
+    workOrderId: string,
+    dto: AddTimeLogDto,
+    currentLaborCost: any,
+    currentActualHours: any,
+    currentPartsCost: any,
+    currentAdditionalCost: any,
+  ) {
     const userOrgId = dto.userId || TenancyContext.userOrgId;
 
     let hourlyRate: Prisma.Decimal = new Prisma.Decimal(dto.hourlyRate ?? 0);
@@ -26,13 +33,14 @@ export class WorkOrderFinanceService {
       });
       hourlyRate = new Prisma.Decimal(userOrg?.hourlyRate ?? 0);
     }
-    
+
     const hoursLogged = new Prisma.Decimal(dto.hoursLogged);
     const totalCostLine = hoursLogged.mul(hourlyRate);
 
     return this.prisma.$transaction(async (tx: any) => {
       const timeLog = await tx.workOrderTimeLog.create({
         data: {
+          organizationId: TenancyContext.organizationId || '',
           workOrderId,
           userId: userOrgId,
           category: dto.category || null,
@@ -45,18 +53,22 @@ export class WorkOrderFinanceService {
         },
       });
 
-      const laborCost = new Prisma.Decimal(currentLaborCost || 0).plus(totalCostLine);
-      const actualHours = new Prisma.Decimal(currentActualHours || 0).plus(hoursLogged);
+      const laborCost = new Prisma.Decimal(currentLaborCost || 0).plus(
+        totalCostLine,
+      );
+      const actualHours = new Prisma.Decimal(currentActualHours || 0).plus(
+        hoursLogged,
+      );
       const totalCost = laborCost
         .plus(new Prisma.Decimal(currentPartsCost || 0))
         .plus(new Prisma.Decimal(currentAdditionalCost || 0));
 
       await tx.workOrder.update({
         where: { id: workOrderId },
-        data: { 
-          laborCost, 
-          actualHours, 
-          totalCost 
+        data: {
+          laborCost,
+          actualHours,
+          totalCost,
         },
       });
 
@@ -64,13 +76,19 @@ export class WorkOrderFinanceService {
     });
   }
 
-  async addExpense(workOrderId: string, dto: AddExpenseDto, currentLaborCost: any, currentPartsCost: any) {
+  async addExpense(
+    workOrderId: string,
+    dto: AddExpenseDto,
+    currentLaborCost: any,
+    currentPartsCost: any,
+  ) {
     const userOrgId = dto.userId || TenancyContext.userOrgId;
     const expenseCost = new Prisma.Decimal(dto.cost);
 
     return this.prisma.$transaction(async (tx: any) => {
       const expense = await tx.workOrderExpense.create({
         data: {
+          organizationId: TenancyContext.organizationId || '',
           workOrderId,
           description: dto.description,
           category: dto.category,
@@ -84,10 +102,10 @@ export class WorkOrderFinanceService {
         where: { workOrderId },
         select: { cost: true },
       });
-      
+
       const totalAdditional = allExpenses.reduce(
-        (sum: Prisma.Decimal, e: any) => sum.plus(new Prisma.Decimal(e.cost)), 
-        new Prisma.Decimal(0)
+        (sum: Prisma.Decimal, e: any) => sum.plus(new Prisma.Decimal(e.cost)),
+        new Prisma.Decimal(0),
       );
 
       const labor = new Prisma.Decimal(currentLaborCost || 0);
@@ -96,9 +114,9 @@ export class WorkOrderFinanceService {
 
       await tx.workOrder.update({
         where: { id: workOrderId },
-        data: { 
+        data: {
           additionalCost: totalAdditional,
-          totalCost: total
+          totalCost: total,
         },
       });
 
@@ -109,9 +127,11 @@ export class WorkOrderFinanceService {
   async consumePart(workOrderId: string, dto: AddWorkOrderPartDto) {
     const userOrgId = TenancyContext.userOrgId;
     if (!userOrgId) {
-      this.logger.warn(`No userOrgId in context for consumePart. Fallback to system-level assignment.`);
+      this.logger.warn(
+        `No userOrgId in context for consumePart. Fallback to system-level assignment.`,
+      );
     }
-    
+
     try {
       const part = await this.prisma.part.findUnique({
         where: { id: dto.partId },
@@ -137,7 +157,7 @@ export class WorkOrderFinanceService {
         isAllocated,
       );
 
-      if (isAllocated) {
+      if (planned) {
         const plannedQty = new Prisma.Decimal(planned.quantity);
         if (plannedQty.lte(quantity)) {
           await this.prisma.workOrderPlannedPart.update({
@@ -152,12 +172,13 @@ export class WorkOrderFinanceService {
         }
       }
 
-      const fallbackUser = await this.prisma.userOrganization.findFirst({ 
-        where: { organizationId: TenancyContext.organizationId } 
+      const fallbackUser = await this.prisma.userOrganization.findFirst({
+        where: { organizationId: TenancyContext.organizationId },
       });
 
       const woPart = await this.prisma.workOrderPart.create({
         data: {
+          organizationId: TenancyContext.organizationId || '', // Vulnerability Fix: Prevent DB constraint crash
           workOrderId,
           partId: dto.partId,
           quantity: quantity,
@@ -170,7 +191,10 @@ export class WorkOrderFinanceService {
       await this.inventoryService.recalculateWorkOrderPartsCost(workOrderId);
       return woPart;
     } catch (error) {
-      this.logger.error(`Failed to consume part for WO ${workOrderId}: ${error.message}`, error.stack);
+      this.logger.error(
+        `Failed to consume part for WO ${workOrderId}: ${error.message}`,
+        error.stack,
+      );
       throw error;
     }
   }

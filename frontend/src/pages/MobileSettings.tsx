@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import {
-    Settings2, Box, Package, Bell,
+    Settings2, Box, Package, Bell, Building2,
     UserCircle, Cpu, ClipboardList, ShoppingCart, Gauge, Tag,
-    Code2, Lock, Webhook, Clock, ShieldAlert, Globe, ChevronRight, X
+    Code2, Lock, Webhook, Clock, ShieldAlert, Globe, ChevronRight, X, CreditCard
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '../lib/utils';
+import { CompanyProfileWorkspace } from '../components/CompanyProfileWorkspace';
 import { AssetSettingsWorkspace } from '../components/AssetSettingsWorkspace';
 import { PartsSettingsWorkspace } from '../components/PartsSettingsWorkspace';
 import { PurchaseOrderSettingsWorkspace } from '../components/PurchaseOrderSettingsWorkspace';
@@ -15,9 +16,16 @@ import { SLASettingsWorkspace } from '../components/SLASettingsWorkspace';
 import { ApprovalChainsWorkspace } from '../components/ApprovalChainsWorkspace';
 import { APISettingsWorkspace } from '../components/APISettingsWorkspace';
 import { IntegrationsWorkspace } from '../components/IntegrationsWorkspace';
+import { MeterSettingsWorkspace } from '../components/MeterSettingsWorkspace';
+import { TagSettingsWorkspace } from '../components/TagSettingsWorkspace';
+import { AuthSettingsWorkspace } from '../components/AuthSettingsWorkspace';
+import { AutomationWorkspace } from '../components/AutomationWorkspace';
+import { WebhooksWorkspace } from '../components/WebhooksWorkspace';
+import { BillingWorkspace } from '../components/BillingWorkspace';
+import { RequestsSettingsWorkspace } from '../components/RequestsSettingsWorkspace';
 
 type SettingModule =
-    | 'general' | 'automation' | 'roles'
+    | 'general' | 'automation' | 'roles' | 'billing'
     | 'assets' | 'parts' | 'requests' | 'workorders' | 'purchaseorders' | 'meters' | 'tags'
     | 'api' | 'auth' | 'webhooks' | 'sla' | 'approvals' | 'integrations';
 
@@ -26,7 +34,8 @@ const sections = [
         title: 'Organization',
         emoji: '🏢',
         items: [
-            { id: 'general', label: 'General', icon: Settings2 },
+            { id: 'general', label: 'Company Profile', icon: Building2 },
+            { id: 'billing', label: 'Billing & Subscription', icon: CreditCard },
             { id: 'automation', label: 'Automation', icon: Cpu },
             { id: 'roles', label: 'User Roles', icon: UserCircle },
             { id: 'sla', label: 'SLA Config', icon: Clock },
@@ -58,7 +67,10 @@ const sections = [
     }
 ];
 
-const workspaceModules = ['assets', 'parts', 'workorders', 'roles', 'purchaseorders', 'sla', 'approvals', 'api', 'integrations'];
+const workspaceModules = [
+    'general', 'billing', 'assets', 'parts', 'requests', 'workorders', 'purchaseorders', 
+    'roles', 'sla', 'approvals', 'api', 'integrations', 'meters', 'tags', 'auth', 'automation', 'webhooks'
+];
 
 const getActiveItem = (id: SettingModule) => {
     for (const section of sections) {
@@ -109,6 +121,8 @@ export const MobileSettings = () => {
             {/* Scrollable Workspace Content */}
             <div className="flex-1 overflow-y-auto px-4 py-5 pb-24">
                 <div className="max-w-full mx-auto min-h-full">
+                    {activeModule === 'general' && <CompanyProfileWorkspace />}
+                    {activeModule === 'billing' && <BillingWorkspace />}
                     {activeModule === 'assets' && <AssetSettingsWorkspace />}
                     {activeModule === 'parts' && <PartsSettingsWorkspace />}
                     {activeModule === 'workorders' && <WorkOrderSettingsWorkspace />}
@@ -118,6 +132,12 @@ export const MobileSettings = () => {
                     {activeModule === 'approvals' && <ApprovalChainsWorkspace />}
                     {activeModule === 'api' && <APISettingsWorkspace />}
                     {activeModule === 'integrations' && <IntegrationsWorkspace />}
+                    {activeModule === 'meters' && <MeterSettingsWorkspace />}
+                    {activeModule === 'tags' && <TagSettingsWorkspace />}
+                    {activeModule === 'auth' && <AuthSettingsWorkspace />}
+                    {activeModule === 'automation' && <AutomationWorkspace />}
+                    {activeModule === 'webhooks' && <WebhooksWorkspace />}
+                    {activeModule === 'requests' && <RequestsSettingsWorkspace />}
 
                     {!workspaceModules.includes(activeModule) && (
                         <div className="py-20 flex flex-col items-center justify-center text-center space-y-6">

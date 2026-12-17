@@ -1,3 +1,4 @@
+import { NEW_APP_ROLES } from '../src/auth/constants/app-roles';
 import { PrismaClient, CategoryType, ChecklistItemType } from '@prisma/client';
 
 const prisma = new PrismaClient();
@@ -20,6 +21,7 @@ async function main() {
 
     // 2. Roles and Permissions Mapping
     const rolesPermissionsMap: Record<string, string[]> = {
+        ...Object.fromEntries(NEW_APP_ROLES.map((r) => [r.name, r.permissions])),
         'Administrator': [
             'assets.read', 'assets.create', 'assets.update', 'assets.delete',
             'pm.read', 'pm.create', 'pm.update', 'pm.delete',
@@ -52,7 +54,7 @@ async function main() {
         'Technician': [
             'assets.read', 'locations.read',
             'pm.read',
-            'work-orders.read', 'work-orders.create', 'work-orders.update',
+            'work-orders.read', 'work-orders.create', 'work-orders.update', 'work-orders.complete',
             'requests.read', 'requests.create',
             'parts.read', 'parts.update',
             'po.update',
@@ -61,7 +63,7 @@ async function main() {
         ],
         'Limited Technician': [
             'assets.read', 'locations.read',
-            'work-orders.read', 'work-orders.update',
+            'work-orders.read', 'work-orders.update', 'work-orders.complete',
             'requests.read', 'requests.create',
             'parts.update',
             'dashboard.access', 'checklists.read',
@@ -101,6 +103,7 @@ async function main() {
     };
 
     const defaultRoles = [
+        ...NEW_APP_ROLES.map(({ name, description }) => ({ name, description, isSystem: true })),
         {
             name: 'Administrator',
             description: 'Administrator has full access; including editing, adding, deleting work orders and requests',
@@ -292,7 +295,6 @@ async function main() {
                 userId: demoUser.id,
                 organizationId: orgId,
                 roleId: ownerRole.id,
-                customPermissions: ['ALL'],
             }
         });
     }

@@ -1,4 +1,9 @@
-import { Injectable, ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  ConflictException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateSavedViewDto, UpdateSavedViewDto } from './dto/saved-view.dto';
 import { TenancyContext } from '../common/tenancy.context';
@@ -10,9 +15,13 @@ export class SavedViewsService {
   async create(userId: string, userRole: string, dto: CreateSavedViewDto) {
     const organizationId = TenancyContext.organizationId;
 
-    // Only admins can create shared reports
-    if (dto.isShared && !['ADMIN', 'LIMITED_ADMIN'].includes(userRole)) {
-      throw new ForbiddenException('Only admins can create org-wide shared reports.');
+    // Only admins and owners can create shared reports
+    const elevatedRoles = ['OWNER', 'ADMIN', 'LIMITED_ADMIN', 'SUPER_ADMIN', 'ADMINISTRATOR'];
+    const isAdmin = elevatedRoles.includes(userRole ? String(userRole).toUpperCase() : '');
+    if (dto.isShared && !isAdmin) {
+      throw new ForbiddenException(
+        'Only admins can create org-wide shared reports.',
+      );
     }
 
     try {
@@ -29,7 +38,9 @@ export class SavedViewsService {
       });
     } catch (error) {
       if (error.code === 'P2002') {
-        throw new ConflictException('A view with this name already exists for this entity.');
+        throw new ConflictException(
+          'A view with this name already exists for this entity.',
+        );
       }
       throw error;
     }
@@ -42,10 +53,7 @@ export class SavedViewsService {
       where: {
         organizationId,
         entityType,
-        OR: [
-          { userId },
-          { isShared: true },
-        ],
+        OR: [{ userId }, { isShared: true }],
       },
       orderBy: [
         { isShared: 'desc' }, // shared reports bubble to top
@@ -54,7 +62,12 @@ export class SavedViewsService {
     });
   }
 
-  async update(userId: string, userRole: string, id: string, dto: UpdateSavedViewDto) {
+  async update(
+    userId: string,
+    userRole: string,
+    id: string,
+    dto: UpdateSavedViewDto,
+  ) {
     const organizationId = TenancyContext.organizationId;
 
     const existing = await this.prisma.savedView.findUnique({ where: { id } });
@@ -62,10 +75,13 @@ export class SavedViewsService {
       throw new NotFoundException('Saved view not found.');
     }
 
-    // Only the owner or an admin can update
-    const isAdmin = ['ADMIN', 'LIMITED_ADMIN'].includes(userRole);
+    // Only the author or an admin/owner can update
+    const elevatedRoles = ['OWNER', 'ADMIN', 'LIMITED_ADMIN', 'SUPER_ADMIN', 'ADMINISTRATOR'];
+    const isAdmin = elevatedRoles.includes(userRole ? String(userRole).toUpperCase() : '');
     if (existing.userId !== userId && !isAdmin) {
-      throw new ForbiddenException('You do not have permission to edit this report.');
+      throw new ForbiddenException(
+        'You do not have permission to edit this report.',
+      );
     }
 
     // Only admins can toggle isShared
@@ -79,7 +95,8 @@ export class SavedViewsService {
         ...(dto.name !== undefined && { name: dto.name }),
         ...(dto.description !== undefined && { description: dto.description }),
         ...(dto.config !== undefined && { config: dto.config }),
-        ...(dto.isShared !== undefined && isAdmin && { isShared: dto.isShared }),
+        ...(dto.isShared !== undefined &&
+          isAdmin && { isShared: dto.isShared }),
       },
     });
   }
@@ -92,10 +109,13 @@ export class SavedViewsService {
       throw new NotFoundException('Saved view not found.');
     }
 
-    // Only the owner or an admin can delete
-    const isAdmin = ['ADMIN', 'LIMITED_ADMIN'].includes(userRole);
+    // Only the author or an admin/owner can delete
+    const elevatedRoles = ['OWNER', 'ADMIN', 'LIMITED_ADMIN', 'SUPER_ADMIN', 'ADMINISTRATOR'];
+    const isAdmin = elevatedRoles.includes(userRole ? String(userRole).toUpperCase() : '');
     if (existing.userId !== userId && !isAdmin) {
-      throw new ForbiddenException('You do not have permission to delete this report.');
+      throw new ForbiddenException(
+        'You do not have permission to delete this report.',
+      );
     }
 
     return this.prisma.savedView.delete({ where: { id } });

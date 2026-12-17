@@ -1,11 +1,12 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
     Search, Plus, MoreHorizontal, ChevronRight, 
     Filter, Users, ChevronDown, List, Map as MapIcon,
-    Columns, ArrowUpDown, Settings2, Upload, Download
+    Columns, ArrowUpDown, Settings2, Upload, Download, Trash2,
+    RotateCcw, Bookmark, GitBranch, Building2, Layers, Box, CornerDownRight
 } from 'lucide-react';
-import { usePaginatedLocations, useDeleteLocation, useSavedViews } from '../hooks/useData';
+import { usePaginatedLocations, useLocations, useDeleteLocation, useUpdateLocation, useSavedViews, useBulkDeleteLocation } from '../hooks/useData';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
 import { cn } from '../lib/utils';
@@ -19,6 +20,8 @@ import { RowActionsPopover } from '../components/RowActionsPopover';
 import { SaveViewModal } from '../components/SaveViewModal';
 import { HeaderActionsPopover } from '../components/HeaderActionsPopover';
 import { LocationsMapView } from '../components/LocationsMapView';
+import { LocationsConfigView } from '../components/LocationsConfigView';
+import { LocationQRCodeModal } from '../components/LocationQRCodeModal';
 import { format } from 'date-fns';
 import { TableEmptyState } from '../components/EmptyState';
 import { useMediaQuery } from '../hooks/useMediaQuery';
@@ -36,6 +39,16 @@ const ALL_COLUMNS = [
     { id: 'Vendors', label: 'Vendors' },
     { id: 'Date Created', label: 'Date Created' }
 ];
+
+const formatDateSafe = (dateVal: any, formatStr = 'MM/dd/yy') => {
+    if (!dateVal) return '—';
+    try {
+        const d = new Date(dateVal);
+        return isNaN(d.getTime()) ? '—' : format(d, formatStr);
+    } catch {
+        return '—';
+    }
+};
 
 import { useUserRole } from '../hooks/useUserRole';
 
@@ -67,8 +80,28 @@ export const LocationsPage = () => {
     const [currentRowId, setCurrentRowId] = useState<string | null>(null);
     const [createInitialParentId, setCreateInitialParentId] = useState<string | undefined>();
     const [editingLocation, setEditingLocation] = useState<any>(null);
+    const [selectedLocationForQR, setSelectedLocationForQR] = useState<any | null>(null);
     const deleteLocation = useDeleteLocation();
+    const updateLocation = useUpdateLocation();
+    const bulkDeleteLocation = useBulkDeleteLocation();
     const { createView } = useSavedViews('location');
+
+    const handleUnassignLocation = async (loc: any) => {
+        if (!loc) return;
+        const parentName = loc.parent?.name || 'parent';
+        if (confirm(`Are you sure you want to unassign "${loc.name}" from "${parentName}"? It will become a top-level location.`)) {
+            try {
+                await updateLocation.mutateAsync({
+                    id: loc.id,
+                    data: { parentId: null }
+                });
+                toast.success(`Unassigned "${loc.name}" from parent location!`);
+                queryClient.invalidateQueries({ queryKey: ['locations'] });
+            } catch (err: any) {
+                toast.error(err?.response?.data?.message || 'Failed to unassign location');
+            }
+        }
+    };
 
     const [isSaveViewModalOpen, setIsSaveViewModalOpen] = useState(false);
     const { views: savedViews } = useSavedViews('location');
@@ -78,7 +111,7 @@ export const LocationsPage = () => {
     const [headerActionsAnchorRect, setHeaderActionsAnchorRect] = useState<DOMRect | undefined>();
 
     const [page, setPage] = useState(1);
-    const [activeTab, setActiveTab] = useState<'List' | 'Map'>('List');
+    const [activeTab, setActiveTab] = useState<'List' | 'Map' | 'Configuration'>('List');
     const limit = 20;
 
     const { data, isLoading } = usePaginatedLocations({ 
@@ -95,6 +128,17 @@ export const LocationsPage = () => {
 
     const locations = data?.items;
     const meta = data?.meta;
+
+    // Back to page 1 (and drop the selection) whenever the result set changes;
+    // otherwise a filter could leave you on an empty page 3.
+    const filterKey = JSON.stringify([searchQuery, activeFilters, sortBy, sortOrder]);
+    useEffect(() => {
+        setPage(1);
+        setSelectedRows([]);
+    }, [filterKey]);
+
+    // The map shows every location, not only the 20 on the current list page.
+    const { data: allLocationsForMap } = useLocations();
 
     const handleExport = async () => {
         try {
@@ -118,14 +162,35 @@ export const LocationsPage = () => {
     const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
+
+        const ext = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
+        if (!['.csv', '.xlsx', '.xls'].includes(ext)) {
+            toast.error('Only .csv, .xlsx, or .xls files are supported for import.');
+            e.target.value = '';
+            return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+            toast.error('File size exceeds the 10MB limit.');
+            e.target.value = '';
+            return;
+        }
+
         setIsImporting(true);
         try {
             const formData = new FormData();
             formData.append('file', file);
             const { api } = await import('../lib/api');
             const res = await api.post('/locations/import', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
-            toast.success(res.data?.message || 'Import successful!');
-            queryClient.invalidateQueries({ queryKey: ['locations'] });
+            const failed: { row: number; reason: string }[] = res.data?.errors || [];
+            if (failed.length > 0) {
+                // Nothing is saved when any row has a problem: list the rows to fix.
+                const shown = failed.slice(0, 5).map(e => `Row ${e.row}: ${e.reason}`).join('\n');
+                const more = failed.length > 5 ? `\n…and ${failed.length - 5} more` : '';
+                toast.error(`Nothing was imported. Fix these rows and try again:\n${shown}${more}`, { duration: 12000 });
+            } else {
+                toast.success(res.data?.message || 'Import successful!');
+                queryClient.invalidateQueries({ queryKey: ['locations'] });
+            }
         } catch (err: any) {
             toast.error(err?.response?.data?.message || 'Import failed');
         } finally {
@@ -137,6 +202,20 @@ export const LocationsPage = () => {
 
 
     const [isImportMenuOpen, setIsImportMenuOpen] = useState(false);
+
+
+    const handleDeleteSelected = async () => {
+        if (selectedRows.length === 0) return;
+        if (!window.confirm(`Are you sure you want to permanently delete these ${selectedRows.length} locations?`)) return;
+        
+        try {
+            await bulkDeleteLocation.mutateAsync(selectedRows);
+            setSelectedRows([]);
+        } catch (error) {
+            console.error(error);
+        }
+    };
+
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isFiltersModalOpen, setIsFiltersModalOpen] = useState(false);
     const [isAssignedToModalOpen, setIsAssignedToModalOpen] = useState(false);
@@ -202,7 +281,13 @@ export const LocationsPage = () => {
                         setIsCreateModalOpen(true);
                     }}
                     onDeleteLocation={(id) => {
-                        if (confirm('Are you sure you want to delete this location?')) {
+                        const targetLoc = locations?.find(l => l.id === id);
+                        const assetCount = targetLoc?._count?.assets ?? 0;
+                        let msg = 'Are you sure you want to delete this location?';
+                        if (assetCount > 0) {
+                            msg += `\n\n⚠️ SAFEGUARD: This room currently houses ${assetCount} active machine(s). Deleting it will affect these assets.`;
+                        }
+                        if (confirm(msg)) {
                             deleteLocation.mutate(id);
                         }
                     }}
@@ -210,24 +295,25 @@ export const LocationsPage = () => {
                         setCreateInitialParentId(id);
                         setIsCreateModalOpen(true);
                     }}
+                    onPrintQR={(loc) => setSelectedLocationForQR(loc)}
                     onSaveView={() => setIsSaveViewModalOpen(true)}
                 />
             ) : (
                 <div className="flex flex-col h-full bg-transparent overflow-hidden font-sans">
             {/* Main Header */}
-            <header className="h-[72px] border-b border-slate-100 flex items-center justify-between px-6 shrink-0">
-                <div className="flex items-center gap-4 h-full">
-                    <h1 className="text-[22px] font-semibold text-foreground">Locations</h1>
-                    <div className="relative">
+            <header className="h-10 border-b border-slate-100 flex items-center justify-between px-4 shrink-0 bg-card gap-3">
+                <div className="flex items-center gap-3 h-full min-w-0">
+                    <h1 className="text-[18px] font-semibold text-primary tracking-tight whitespace-nowrap shrink-0">Locations</h1>
+                    <div className="relative shrink-0">
                         <button 
                             onClick={() => {
                                 setIsSavedViewsOpen(!isSavedViewsOpen);
                             }}
-                            className="flex items-center gap-1.5 px-3 py-1.5 bg-transparent border border-border rounded-lg text-[13px] font-semibold text-slate-600 hover:bg-muted transition-all active:scale-95"
+                            className="flex items-center gap-1.5 px-2.5 py-1 bg-teal-50/80 hover:bg-teal-100/90 text-teal-900 border border-teal-200/90 rounded-lg text-xs font-bold transition-all shadow-2xs active:scale-95 whitespace-nowrap"
                         >
-                            <Settings2 className="w-4 h-4 text-slate-400" />
-                            Default View
-                            <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", isSavedViewsOpen && "rotate-180")} />
+                            <Settings2 className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                            <span>Default View</span>
+                            <ChevronDown className={cn("w-3.5 h-3.5 text-teal-600 transition-transform opacity-80 shrink-0", isSavedViewsOpen && "rotate-180")} />
                         </button>
                         
                         <AnimatePresence>
@@ -278,17 +364,19 @@ export const LocationsPage = () => {
                         </AnimatePresence>
                     </div>
                     
-                    <nav className="flex items-center h-full gap-8">
-                        {['List', 'Map'].map((tab) => (
+                    <nav className="flex items-center h-full gap-4 shrink-0">
+                        {['List', 'Map', 'Configuration'].map((tab) => (
                             <button
                                 key={tab}
                                 onClick={() => setActiveTab(tab as any)}
                                 className={cn(
-                                    "relative h-full px-1 text-[14px] font-medium transition-colors flex items-center",
+                                    "relative h-full px-1 text-[13px] font-medium transition-colors flex items-center whitespace-nowrap",
                                     activeTab === tab ? "text-primary" : "text-muted-foreground hover:text-slate-800"
                                 )}
                             >
-                                {tab === 'List' ? <List className="w-4 h-4 mr-2" /> : <MapIcon className="w-4 h-4 mr-2" />}
+                                {tab === 'List' && <List className="w-3.5 h-3.5 mr-1.5 shrink-0" />}
+                                {tab === 'Map' && <MapIcon className="w-3.5 h-3.5 mr-1.5 shrink-0" />}
+                                {tab === 'Configuration' && <Settings2 className="w-3.5 h-3.5 mr-1.5 shrink-0" />}
                                 {tab}
                                 {activeTab === tab && (
                                     <motion.div 
@@ -301,9 +389,9 @@ export const LocationsPage = () => {
                     </nav>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 shrink-0">
                     {canManageData && (
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1.5">
                             {/* Hidden import input */}
                             <input
                                 ref={importInputRef}
@@ -315,36 +403,48 @@ export const LocationsPage = () => {
                             <button
                                 onClick={() => importInputRef.current?.click()}
                                 disabled={isImporting}
-                                className="bg-card border border-border h-10 px-4 rounded-lg flex items-center gap-2 text-[13px] font-semibold text-slate-600 hover:bg-muted transition-all shadow-sm active:scale-95"
+                                className="bg-emerald-50/90 hover:bg-emerald-100 text-emerald-900 border border-emerald-300/80 h-8 px-2.5 rounded-lg flex items-center gap-1.5 text-xs font-bold transition-all shadow-2xs active:scale-95 disabled:opacity-50 whitespace-nowrap"
                             >
-                                <Upload className="w-4 h-4" />
-                                {isImporting ? 'Importing...' : 'Import'}
+                                <Upload className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                <span>{isImporting ? 'Importing...' : 'Import'}</span>
                             </button>
                             <button 
                                 onClick={handleExport}
-                                className="bg-card border border-border h-10 px-4 rounded-lg flex items-center gap-2 text-[13px] font-semibold text-slate-600 hover:bg-muted transition-all shadow-sm active:scale-95"
+                                className="bg-sky-50/90 hover:bg-sky-100 text-sky-900 border border-sky-300/80 h-8 px-2.5 rounded-lg flex items-center gap-1.5 text-xs font-bold transition-all shadow-2xs active:scale-95 whitespace-nowrap"
                             >
-                                <Download className="w-4 h-4" />
-                                Export
+                                <Download className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+                                <span>Export</span>
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('Configuration')}
+                                className={cn(
+                                    "h-8 px-2.5 rounded-lg flex items-center gap-1.5 text-xs font-bold transition-all shadow-2xs active:scale-95 border whitespace-nowrap",
+                                    activeTab === 'Configuration'
+                                        ? "bg-indigo-600 text-white border-indigo-700 shadow-indigo-200"
+                                        : "bg-indigo-50/90 hover:bg-indigo-100 text-indigo-900 border-indigo-300/80"
+                                )}
+                            >
+                                <GitBranch className={cn("w-3.5 h-3.5 shrink-0", activeTab === 'Configuration' ? "text-white" : "text-indigo-600")} />
+                                <span>Configure Location</span>
                             </button>
                             <button 
                                 onClick={() => {
                                     setEditingLocation(null);
                                     setIsCreateModalOpen(true);
                                 }}
-                                className="bg-primary hover:bg-primary/90 text-white px-5 h-10 rounded-lg flex items-center gap-2 text-[14px] font-semibold transition-all shadow-sm active:scale-95"
+                                className="bg-primary hover:bg-primary/90 text-white px-3 h-8 rounded-lg flex items-center gap-1.5 text-xs font-semibold transition-all shadow-sm active:scale-95 whitespace-nowrap"
                             >
-                                <Plus className="w-4 h-4" />
-                                Create Location
+                                <Plus className="w-3.5 h-3.5 shrink-0" />
+                                <span>Create Location</span>
                             </button>
                             <button 
                                 onClick={(e) => {
-                                    setHeaderAnchorRect(e.currentTarget.getBoundingClientRect());
+                                    setHeaderActionsAnchorRect(e.currentTarget.getBoundingClientRect());
                                     setIsHeaderActionsOpen(true);
                                 }}
-                                className="bg-card border border-border h-10 w-10 rounded-lg flex items-center justify-center hover:bg-transparent transition-colors shadow-sm"
+                                className="bg-card border border-border h-8 w-8 rounded-lg flex items-center justify-center hover:bg-muted/50 transition-colors shadow-sm shrink-0"
                             >
-                                <MoreHorizontal className="w-5 h-5 text-muted-foreground" />
+                                <MoreHorizontal className="w-4 h-4 text-muted-foreground" />
                             </button>
                         </div>
                     )}
@@ -352,20 +452,33 @@ export const LocationsPage = () => {
             </header>
 
             {/* Sub-Header / Action Bar */}
-            <div className="h-14 border-b border-slate-100 flex items-center justify-between px-6 shrink-0 bg-card">
-                <div className="text-[13px] font-medium text-muted-foreground">
-                    <span className="text-foreground font-bold">{filteredLocations?.length || 0}</span> Results Returned
+            {activeTab !== 'Configuration' && (
+                <>
+                <div className="h-9 border-b border-slate-100 flex items-center justify-between px-4 shrink-0 bg-card">
+                <div className="flex items-center gap-3">
+                    <div className="text-xs font-medium text-muted-foreground">
+                        <span className="text-foreground font-bold">{meta?.totalItems ?? filteredLocations?.length ?? 0}</span> {(meta?.totalItems ?? filteredLocations?.length ?? 0) === 1 ? 'result' : 'results'}
+                    </div>
+                    {selectedRows.length > 0 && canManageData && (
+                        <button 
+                            onClick={handleDeleteSelected}
+                            className="flex items-center gap-1.5 bg-red-50 text-red-600 px-3 py-1 rounded-lg text-xs font-bold hover:bg-red-100 transition-all border border-red-100 shadow-sm"
+                        >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            Delete ({selectedRows.length})
+                        </button>
+                    )}
                 </div>
 
-                <div className="flex items-center gap-6">
+                <div className="flex items-center gap-4">
                     <button 
                         onClick={(e) => {
                             setSortAnchorRect(e.currentTarget.getBoundingClientRect());
                             setIsSortOpen(true);
                         }}
-                        className="flex items-center gap-2 text-[13px] font-medium text-slate-600 hover:text-foreground transition-colors"
+                        className="flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-foreground transition-colors whitespace-nowrap"
                     >
-                        <ArrowUpDown className="w-4 h-4 text-slate-400" />
+                        <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
                         Sort: {sortBy}
                     </button>
                     <button 
@@ -373,62 +486,90 @@ export const LocationsPage = () => {
                             setColumnAnchorRect(e.currentTarget.getBoundingClientRect());
                             setIsColumnPickerOpen(true);
                         }}
-                        className="flex items-center gap-2 text-[13px] font-medium text-slate-600 hover:text-foreground transition-colors"
+                        className="flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-foreground transition-colors whitespace-nowrap"
                     >
-                        <Columns className="w-4 h-4 text-slate-400" />
+                        <Columns className="w-3.5 h-3.5 text-slate-400" />
                         Columns
                     </button>
                     <DebouncedSearchInput
                         value={searchQuery}
                         onChange={setSearchQuery}
-                        placeholder="Search locations, codes..."
-                        className="w-[280px]"
+                        placeholder="Search name, address, description..."
+                        className="w-[230px]"
                     />
                 </div>
             </div>
 
             {/* Filter Bar */}
-            <div className="h-14 border-b border-slate-100 flex items-center justify-between px-6 shrink-0 bg-card">
-                <div className="flex items-center gap-3">
+            <div className="h-9 border-b border-slate-100 flex items-center justify-between px-4 shrink-0 bg-card">
+                <div className="flex items-center gap-2 flex-wrap">
                     <button 
                         onClick={() => setIsFiltersModalOpen(true)}
-                        className="h-9 px-4 border border-border rounded-lg flex items-center gap-2 text-[13px] font-semibold text-foreground/90 hover:bg-transparent transition-colors"
+                        className={cn(
+                            "h-7 px-3 rounded-lg flex items-center gap-1.5 text-xs font-bold border transition-all shadow-xs active:scale-95",
+                            (activeFilters.name || activeFilters.customerId || activeFilters.vendorIds?.length)
+                                ? "bg-amber-500 hover:bg-amber-600 text-white border-amber-600 shadow-amber-200/50" 
+                                : "bg-amber-50/90 hover:bg-amber-100/90 text-amber-900 border-amber-300/80 shadow-amber-100/40"
+                        )}
                     >
-                        <Filter className="w-4 h-4 text-slate-400" />
-                        Filters
+                        <Filter className={cn("w-3 h-3", (activeFilters.name || activeFilters.customerId || activeFilters.vendorIds?.length) ? "text-white" : "text-amber-600")} />
+                        <span>Filters</span>
+                        {(Boolean(activeFilters.name) || Boolean(activeFilters.customerId) || (activeFilters.vendorIds?.length || 0) > 0) && (
+                            <span className="px-1.5 py-0.2 bg-white text-amber-900 rounded-full text-[10px] font-black leading-none shadow-xs">
+                                {(activeFilters.name ? 1 : 0) + (activeFilters.customerId ? 1 : 0) + (activeFilters.vendorIds?.length || 0)}
+                            </span>
+                        )}
                     </button>
                     <button 
                         onClick={() => setIsAssignedToModalOpen(true)}
-                        className="h-9 px-4 border border-border rounded-lg flex items-center gap-2 text-[13px] font-semibold text-foreground/90 hover:bg-transparent transition-colors"
+                        className={cn(
+                            "h-7 px-3 rounded-lg flex items-center gap-1.5 text-xs font-bold border transition-all shadow-xs active:scale-95",
+                            ((activeFilters.selectedAssignees?.length || 0) + (activeFilters.selectedTeams?.length || 0)) > 0 
+                                ? "bg-pink-600 hover:bg-pink-700 text-white border-pink-700 shadow-pink-200/50" 
+                                : "bg-pink-50/90 hover:bg-pink-100/90 text-pink-900 border-pink-200/90 shadow-pink-100/40"
+                        )}
                     >
-                        <Users className="w-4 h-4 text-slate-400" />
-                        Assigned To
-                        <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                        <Users className={cn("w-3 h-3", ((activeFilters.selectedAssignees?.length || 0) + (activeFilters.selectedTeams?.length || 0)) > 0 ? "text-white" : "text-pink-600")} />
+                        <span>Assigned To</span>
+                        {((activeFilters.selectedAssignees?.length || 0) + (activeFilters.selectedTeams?.length || 0)) > 0 && (
+                            <span className="px-1.5 py-0.2 bg-white text-pink-900 rounded-full text-[10px] font-black leading-none shadow-xs">
+                                {(activeFilters.selectedAssignees?.length || 0) + (activeFilters.selectedTeams?.length || 0)}
+                            </span>
+                        )}
+                        <ChevronDown className={cn("w-3 h-3 transition-transform opacity-80", ((activeFilters.selectedAssignees?.length || 0) + (activeFilters.selectedTeams?.length || 0)) > 0 ? "text-pink-200" : "text-pink-600")} />
                     </button>
                     <button 
                         onClick={handleResetFilters}
-                        className="text-[13px] font-semibold text-primary hover:text-primary/90 ml-2"
+                        className="group h-7 flex items-center gap-1.5 px-2.5 bg-orange-50 hover:bg-orange-100 text-orange-800 hover:text-orange-950 border border-orange-300/80 rounded-lg text-xs font-bold transition-all shadow-xs active:scale-95"
+                        title="Reset all filters"
                     >
-                        Reset Filters
+                        <RotateCcw className="w-3 h-3 text-orange-600 group-hover:text-orange-800 transition-transform group-hover:-rotate-45" />
+                        <span>Reset Filters</span>
                     </button>
                 </div>
 
                 <button 
                     onClick={() => setIsSaveViewModalOpen(true)}
-                    className="text-[13px] font-semibold text-slate-400 hover:text-slate-600"
+                    className="h-7 flex items-center gap-1.5 px-3 bg-sky-50 hover:bg-sky-100 border border-sky-300/80 text-sky-800 hover:text-sky-950 rounded-lg text-xs font-bold transition-all shadow-xs active:scale-95"
                 >
-                    Save View
+                    <Bookmark className="w-3 h-3 text-sky-600" />
+                    <span>Save View</span>
                 </button>
             </div>
+            </>
+            )}
 
             {/* Content Area */}
-            <main className="flex-1 overflow-auto bg-transparent/30">
+            <main className={cn(
+                "flex-1 bg-transparent/30",
+                activeTab === 'List' ? "overflow-auto" : "flex flex-col h-full min-h-[600px] overflow-hidden"
+            )}>
                 {activeTab === 'List' ? (
                     <div className="min-w-full">
                         <table className="w-full border-collapse text-left">
                             <thead className="sticky top-0 bg-primary shadow-sm z-10">
                                 <tr>
-                                    <th className="w-12 px-6 py-4">
+                                    <th className="w-10 px-3 py-2.5">
                                         <input 
                                             type="checkbox" 
                                             checked={locations?.length ? selectedRows.length === locations.length : false}
@@ -436,16 +577,16 @@ export const LocationsPage = () => {
                                             className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary" 
                                         />
                                     </th>
-                                    {visibleColumnIds.includes('Name') && <th className="px-4 py-4 text-[12px] font-bold text-white/90 uppercase tracking-widest">Name</th>}
-                                    {visibleColumnIds.includes('Hierarchy') && <th className="px-4 py-4 text-[12px] font-bold text-white/90 uppercase tracking-widest">Hierarchy</th>}
-                                    {visibleColumnIds.includes('Address') && <th className="px-4 py-4 text-[12px] font-bold text-white/90 uppercase tracking-widest">Address</th>}
-                                    {visibleColumnIds.includes('No. of Children') && <th className="px-4 py-4 text-[12px] font-bold text-white/90 uppercase tracking-widest">No. of Children</th>}
-                                    {visibleColumnIds.includes('Workers') && <th className="px-4 py-4 text-[12px] font-bold text-white/90 uppercase tracking-widest">Workers</th>}
-                                    {visibleColumnIds.includes('Teams') && <th className="px-4 py-4 text-[12px] font-bold text-white/90 uppercase tracking-widest">Teams</th>}
-                                    {visibleColumnIds.includes('Customers') && <th className="px-4 py-4 text-[12px] font-bold text-white/90 uppercase tracking-widest">Customers</th>}
-                                    {visibleColumnIds.includes('Vendors') && <th className="px-4 py-4 text-[12px] font-bold text-white/90 uppercase tracking-widest">Vendors</th>}
-                                    {visibleColumnIds.includes('Date Created') && <th className="px-4 py-4 text-[12px] font-bold text-white/90 uppercase tracking-widest">Date Created</th>}
-                                    <th className="w-12 px-4 py-4"></th>
+                                    {visibleColumnIds.includes('Name') && <th className="px-2.5 py-2.5 text-[11px] font-black text-white/90 uppercase tracking-wider whitespace-nowrap">Name</th>}
+                                    {visibleColumnIds.includes('Hierarchy') && <th className="px-2.5 py-2.5 text-[11px] font-black text-white/90 uppercase tracking-wider whitespace-nowrap">Hierarchy</th>}
+                                    {visibleColumnIds.includes('Address') && <th className="px-2.5 py-2.5 text-[11px] font-black text-white/90 uppercase tracking-wider whitespace-nowrap">Address</th>}
+                                    {visibleColumnIds.includes('No. of Children') && <th className="px-2.5 py-2.5 text-[11px] font-black text-white/90 uppercase tracking-wider whitespace-nowrap">No. of Children</th>}
+                                    {visibleColumnIds.includes('Workers') && <th className="px-2.5 py-2.5 text-[11px] font-black text-white/90 uppercase tracking-wider whitespace-nowrap text-center">Workers</th>}
+                                    {visibleColumnIds.includes('Teams') && <th className="px-2.5 py-2.5 text-[11px] font-black text-white/90 uppercase tracking-wider whitespace-nowrap text-center">Teams</th>}
+                                    {visibleColumnIds.includes('Customers') && <th className="px-2.5 py-2.5 text-[11px] font-black text-white/90 uppercase tracking-wider whitespace-nowrap text-center">Customers</th>}
+                                    {visibleColumnIds.includes('Vendors') && <th className="px-2.5 py-2.5 text-[11px] font-black text-white/90 uppercase tracking-wider whitespace-nowrap text-center">Vendors</th>}
+                                    {visibleColumnIds.includes('Date Created') && <th className="px-2.5 py-2.5 text-[11px] font-black text-white/90 uppercase tracking-wider whitespace-nowrap">Date Created</th>}
+                                    <th className="w-10 px-2.5 py-2.5"></th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 bg-card">
@@ -479,8 +620,9 @@ export const LocationsPage = () => {
                                                 )}
                                                 onClick={() => navigate(`/locations/${location.id}`)}
                                             >
-                                                <td className="px-6 py-3.5 flex items-center gap-3">
-                                                    <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-muted-foreground transition-colors" />
+                                                <td className="px-3 py-2.5">
+                                                    <div className="flex items-center gap-2">
+                                                    <ChevronRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-muted-foreground transition-colors" />
                                                     <input 
                                                         type="checkbox" 
                                                         checked={selectedRows.includes(location.id)}
@@ -488,74 +630,162 @@ export const LocationsPage = () => {
                                                         className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary"
                                                         onClick={(e) => e.stopPropagation()}
                                                     />
+                                                    </div>
                                                 </td>
                                                 {visibleColumnIds.includes('Name') && (
-                                                    <td className="px-4 py-3.5">
-                                                        <span className="text-[14px] font-semibold text-foreground/90 group-hover:text-primary transition-colors">
+                                                    <td className="px-2.5 py-2.5">
+                                                        <span 
+                                                            data-hover-tooltip={`Location: ${location.name}${location.description ? ` • ${location.description}` : ''}${location.hierarchyPath ? ` • Path: ${location.hierarchyPath}` : ''}`}
+                                                            className="text-[13px] font-semibold text-foreground/90 group-hover:text-primary transition-colors truncate max-w-[160px] inline-block cursor-pointer"
+                                                        >
                                                             {location.name}
                                                         </span>
                                                     </td>
                                                 )}
                                                 {visibleColumnIds.includes('Hierarchy') && (
-                                                    <td className="px-4 py-3.5">
-                                                        <span className="text-[14px] text-slate-600">
-                                                            {location.parent?.name || '—'}
-                                                        </span>
+                                                    <td className="px-2.5 py-2.5">
+                                                        {!location.parentId || !location.parent ? (
+                                                            <div className="flex items-center gap-1.5">
+                                                                <span 
+                                                                    data-hover-tooltip="Level 1: Main Parent / Root Facility (Top of hierarchy)"
+                                                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800 shadow-2xs cursor-pointer"
+                                                                >
+                                                                    <Building2 className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                                                                    Level 1 • Main Parent
+                                                                </span>
+                                                            </div>
+                                                        ) : (
+                                                            <div className="flex flex-col gap-0.5 max-w-[240px]">
+                                                                {location.ancestors && location.ancestors.length > 1 && (
+                                                                    <div
+                                                                        title={`Full path: ${location.hierarchyPath} > ${location.name}`}
+                                                                        className="text-[11px] text-muted-foreground truncate"
+                                                                    >
+                                                                        {location.ancestors.slice(0, -1).map((a: any) => a.name).join(' › ')} ›
+                                                                    </div>
+                                                                )}
+                                                                <div className="flex items-center gap-1.5 min-w-0">
+                                                                    <span 
+                                                                        data-hover-tooltip={`Nested Level ${location.level || 'Child'} within ${location.parent?.name || 'facility'}`}
+                                                                        className={cn(
+                                                                            "text-[10px] font-extrabold px-1.5 py-0.2 rounded border shrink-0 tracking-wider uppercase cursor-pointer",
+                                                                            location.level === 2 ? "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/50 dark:text-violet-300 dark:border-violet-800" :
+                                                                            location.level === 3 ? "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800" :
+                                                                            "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800"
+                                                                        )}
+                                                                    >
+                                                                        {location.level ? `Level ${location.level}` : 'Child'}
+                                                                    </span>
+                                                                    <span 
+                                                                        title={`Parent: ${location.parent?.name}`}
+                                                                        className="text-[13px] font-medium text-slate-700 dark:text-slate-200 truncate min-w-0"
+                                                                    >
+                                                                        {location.parent?.name}
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                        )}
                                                     </td>
                                                 )}
                                                 {visibleColumnIds.includes('Address') && (
-                                                    <td className="px-4 py-3.5">
-                                                        <span className="text-[14px] text-slate-600 truncate max-w-[300px] block">
+                                                    <td className="px-2.5 py-2.5">
+                                                        <span 
+                                                            data-hover-tooltip={location.address ? `Address: ${location.address}` : undefined}
+                                                            className="text-[13px] text-slate-600 truncate max-w-[160px] block cursor-pointer"
+                                                        >
                                                             {location.address || '—'}
                                                         </span>
                                                     </td>
                                                 )}
                                                 {visibleColumnIds.includes('No. of Children') && (
-                                                    <td className="px-4 py-3.5">
-                                                        <span className="text-[14px] font-medium text-primary hover:underline">
-                                                            {location._count?.children || 0}
-                                                        </span>
+                                                    <td className="px-2.5 py-2.5 whitespace-nowrap">
+                                                        {(() => {
+                                                            const direct = location.directChildrenCount ?? location._count?.children ?? 0;
+                                                            const total = location.totalChildrenCount ?? direct;
+                                                            if (direct === 0) {
+                                                                return (
+                                                                    <span 
+                                                                        data-hover-tooltip="No child locations nested under this location"
+                                                                        className="text-[13px] text-muted-foreground/50 font-medium cursor-pointer"
+                                                                    >
+                                                                        0 units
+                                                                    </span>
+                                                                );
+                                                            }
+                                                            return (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        setActiveTab('Configuration');
+                                                                    }}
+                                                                    data-hover-tooltip={`Hierarchy Breakdown: ${direct} direct child location${direct === 1 ? '' : 's'} (${total} total nested units across all sub-levels)`}
+                                                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-bold bg-primary/10 text-primary hover:bg-primary/20 border border-primary/20 transition-all cursor-pointer shadow-2xs group-hover:scale-102"
+                                                                >
+                                                                    <span>{direct} {direct === 1 ? 'unit' : 'units'}</span>
+                                                                    {total > direct && (
+                                                                        <span className="text-[10px] text-muted-foreground font-semibold">
+                                                                            ({total} total)
+                                                                        </span>
+                                                                    )}
+                                                                </button>
+                                                            );
+                                                        })()}
                                                     </td>
                                                 )}
                                                 {visibleColumnIds.includes('Workers') && (
-                                                    <td className="px-4 py-3.5">
-                                                        <span className="text-[14px] text-slate-600">
+                                                    <td className="px-2.5 py-2.5 text-center">
+                                                        <span 
+                                                            data-hover-tooltip={`${location._count?.workers || 0} assigned worker${(location._count?.workers || 0) === 1 ? '' : 's'} stationed at ${location.name}`}
+                                                            className="text-[13px] text-slate-600 cursor-pointer inline-block"
+                                                        >
                                                             {location._count?.workers || 0}
                                                         </span>
                                                     </td>
                                                 )}
                                                 {visibleColumnIds.includes('Teams') && (
-                                                    <td className="px-4 py-3.5">
-                                                        <span className="text-[14px] text-slate-600">
+                                                    <td className="px-2.5 py-2.5 text-center">
+                                                        <span 
+                                                            data-hover-tooltip={`${location._count?.teams || 0} maintenance team${(location._count?.teams || 0) === 1 ? '' : 's'} allocated to ${location.name}`}
+                                                            className="text-[13px] text-slate-600 cursor-pointer inline-block"
+                                                        >
                                                             {location._count?.teams || 0}
                                                         </span>
                                                     </td>
                                                 )}
                                                 {visibleColumnIds.includes('Customers') && (
-                                                    <td className="px-4 py-3.5">
-                                                        <span className="text-[14px] text-slate-600">
+                                                    <td className="px-2.5 py-2.5 text-center">
+                                                        <span 
+                                                            data-hover-tooltip={`${location._count?.customers || 0} linked customer${(location._count?.customers || 0) === 1 ? '' : 's'} associated with ${location.name}`}
+                                                            className="text-[13px] text-slate-600 cursor-pointer inline-block"
+                                                        >
                                                             {location._count?.customers || 0}
                                                         </span>
                                                     </td>
                                                 )}
                                                 {visibleColumnIds.includes('Vendors') && (
-                                                    <td className="px-4 py-3.5">
-                                                        <span className="text-[14px] text-slate-600">
+                                                    <td className="px-2.5 py-2.5 text-center">
+                                                        <span 
+                                                            data-hover-tooltip={`${location._count?.vendors || 0} approved external vendor${(location._count?.vendors || 0) === 1 ? '' : 's'} servicing ${location.name}`}
+                                                            className="text-[13px] text-slate-600 cursor-pointer inline-block"
+                                                        >
                                                             {location._count?.vendors || 0}
                                                         </span>
                                                     </td>
                                                 )}
                                                 {visibleColumnIds.includes('Date Created') && (
-                                                    <td className="px-4 py-3.5">
-                                                        <div className="flex items-center gap-2">
-                                                            <span className="text-[14px] text-slate-600">
-                                                                {format(new Date(location.createdAt), 'MM/dd/yy')}
+                                                    <td className="px-2.5 py-2.5 whitespace-nowrap">
+                                                        <div 
+                                                            data-hover-tooltip={`Created on ${formatDateSafe(location.createdAt, 'PPP') || 'N/A'}`}
+                                                            className="flex items-center gap-1.5 cursor-pointer"
+                                                        >
+                                                            <span className="text-[13px] text-slate-600">
+                                                                {formatDateSafe(location.createdAt, 'dd MMM yyyy')}
                                                             </span>
-                                                            <ChevronDown className="w-4 h-4 text-slate-400" />
                                                         </div>
                                                     </td>
                                                 )}
-                                                <td className="px-4 py-3.5 text-right">
+                                                <td className="px-2.5 py-2.5 text-right">
                                                     <button 
                                                         onClick={(e) => {
                                                             e.stopPropagation();
@@ -602,8 +832,20 @@ export const LocationsPage = () => {
                             </div>
                         )}
                     </div>
+                ) : activeTab === 'Map' ? (
+                    <LocationsMapView locations={(allLocationsForMap as any[]) || locations || []} isLoading={isLoading} />
                 ) : (
-                    <LocationsMapView locations={locations || []} isLoading={isLoading} />
+                    <LocationsConfigView 
+                        onOpenCreateModal={(parentId) => {
+                            setEditingLocation(null);
+                            setCreateInitialParentId(parentId);
+                            setIsCreateModalOpen(true);
+                        }}
+                        onEditLocation={(loc) => {
+                            setEditingLocation(loc);
+                            setIsCreateModalOpen(true);
+                        }}
+                    />
                 )}
             </main>
         </div>
@@ -677,12 +919,35 @@ export const LocationsPage = () => {
                         setIsCreateModalOpen(true);
                     }
                 }}
+                onUnassign={(() => {
+                    const loc = filteredLocations?.find(l => l.id === currentRowId);
+                    return loc?.parentId ? () => handleUnassignLocation(loc) : undefined;
+                })()}
+                onPrintQR={() => {
+                    const loc = filteredLocations?.find(l => l.id === currentRowId);
+                    if (loc) {
+                        setSelectedLocationForQR(loc);
+                    }
+                }}
                 onDelete={() => {
-                    if (currentRowId && confirm('Are you sure you want to delete this location?')) {
+                    const loc = filteredLocations?.find(l => l.id === currentRowId);
+                    const assetCount = loc?._count?.assets ?? 0;
+                    const childCount = loc?.totalChildrenCount ?? loc?._count?.children ?? 0;
+                    let confirmMsg = `Are you sure you want to delete "${loc?.name || 'this location'}"?`;
+                    if (assetCount > 0 || childCount > 0) {
+                        confirmMsg += `\n\n⚠️ SAFEGUARD WARNING: This location houses ${assetCount} active machine(s) and ${childCount} sub-area(s). Deleting it will affect these assets and related work orders.`;
+                    }
+                    if (currentRowId && confirm(confirmMsg)) {
                         deleteLocation.mutate(currentRowId);
                     }
                 }}
                 anchorRect={rowAnchorRect}
+            />
+
+            <LocationQRCodeModal
+                isOpen={!!selectedLocationForQR}
+                onClose={() => setSelectedLocationForQR(null)}
+                location={selectedLocationForQR}
             />
 
             <SaveViewModal 
@@ -707,7 +972,7 @@ export const LocationsPage = () => {
             <HeaderActionsPopover 
                 isOpen={isHeaderActionsOpen}
                 onClose={() => setIsHeaderActionsOpen(false)}
-                onImport={() => console.log('Import triggered')}
+                onImport={() => importInputRef.current?.click()}
                 onExport={handleExport}
                 anchorRect={headerActionsAnchorRect}
             />

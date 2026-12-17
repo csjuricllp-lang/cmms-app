@@ -1,4 +1,10 @@
-import { IsString, IsObject, IsNotEmpty, IsOptional, IsBoolean } from 'class-validator';
+import {
+  IsString,
+  IsObject,
+  IsNotEmpty,
+  IsOptional,
+  IsBoolean,
+} from 'class-validator';
 
 export class CreateSavedViewDto {
   @IsString()

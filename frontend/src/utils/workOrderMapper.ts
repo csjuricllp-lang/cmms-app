@@ -22,7 +22,10 @@ export const mapWorkOrder = (wo: any): WorkOrderSync => {
         // Status normalization for industrial UI
         status: wo.status ? (
             wo.status === 'IN_PROGRESS' || wo.status === 'In Progress' ? 'In Progress' :
-            wo.status === 'ON_HOLD' || wo.status === 'On Hold' ? 'On Hold' :
+            (wo.status === 'ON_HOLD' || wo.status === 'On Hold') ? (
+                wo.deferredUntilDate ? 'Deferred' : 'On Hold'
+            ) :
+            wo.status === 'DEFERRED' || wo.status === 'Deferred' ? 'Deferred' :
             wo.status === 'OPEN' || wo.status === 'Open' ? 'Open' :
             wo.status === 'COMPLETE' || wo.status === 'COMPLETED' || wo.status === 'Complete' ? 'Complete' :
             wo.status === 'PENDING_APPROVAL' || wo.status === 'Pending approval' || wo.status === 'Pending Approval' ? 'PENDING_APPROVAL' :
@@ -30,21 +33,28 @@ export const mapWorkOrder = (wo: any): WorkOrderSync => {
         ) : wo.status,
         
         priority: wo.priority ? (wo.priority[0].toUpperCase() + wo.priority.slice(1).toLowerCase()) : wo.priority,
+        progress: wo.progress || (wo.requestId || request?.id ? 'Yet to Attend' : null),
         assignee: (assignedTo?.user?.name) || wo.assignee || 'Unassigned',
         assignedToId: wo.assignedToId,
         isBookmarked: !!wo.isBookmarked,
         isRepeating: !!wo.isRepeating,
 
         // Map checklist items to tasks for the frontend UI
-        tasks: wo.checklist?.items?.map((item: any) => ({
-            id: item.id,
-            text: item.task,
-            type: item.dataType === 'PASS_FAIL' ? 'Inspection' : item.dataType === 'NUMBER' ? 'Number' : 'Text',
-            status: 'Todo', // Initial UI state
-            isRequired: item.isRequired,
-            requirements: { notes: false, photo: false, url: false, signature: false, reading: false, barcode: false },
-            isExpanded: false
-        })) || wo.tasks || [],
+        tasks: wo.checklist?.items?.map((item: any) => {
+            const resp = wo.checklistResponses?.find((r: any) => r.checklistItemId === item.id);
+            return {
+                id: item.id,
+                text: item.task,
+                type: (item.dataType === 'PASS_FAIL' || item.dataType === 'INSPECTION' || item.dataType === 'Inspection') ? 'Inspection' : item.dataType === 'NUMBER' ? 'Number' : 'Text',
+                status: resp ? (resp.passed === false ? 'Failed' : 'Completed') : 'Todo',
+                response: resp?.responseValue || null,
+                notes: resp?.notes || null,
+                photoUrl: resp?.photoUrl || null,
+                isRequired: item.isRequired,
+                requirements: { notes: false, photo: false, url: false, signature: false, reading: false, barcode: false },
+                isExpanded: false
+            };
+        }) || wo.tasks || [],
 
         // Map planned parts
         parts: wo.plannedParts?.map((p: any) => ({

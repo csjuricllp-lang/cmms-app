@@ -1,4 +1,16 @@
-import { Controller, Get, Post, Patch, Body, Param, Delete, Query, UseGuards, Request, UnauthorizedException } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Body,
+  Param,
+  Delete,
+  Query,
+  UseGuards,
+  Request,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { SavedViewsService } from './saved-views.service';
 import { CreateSavedViewDto, UpdateSavedViewDto } from './dto/saved-view.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -14,7 +26,7 @@ export class SavedViewsController {
   @AllowAnyRole()
   @Post()
   create(@Request() req, @Body() createSavedViewDto: CreateSavedViewDto) {
-    const userId = req.user?.id;
+    const userId = req.user?.id || req.user?.userId;
     const userRole = req.user?.role;
     if (!userId) throw new UnauthorizedException('User identity is required.');
     return this.savedViewsService.create(userId, userRole, createSavedViewDto);
@@ -23,15 +35,19 @@ export class SavedViewsController {
   @AllowAnyRole()
   @Get()
   findAll(@Request() req, @Query('entityType') entityType: string) {
-    const userId = req.user?.id;
+    const userId = req.user?.id || req.user?.userId;
     if (!userId) throw new UnauthorizedException('User identity is required.');
     return this.savedViewsService.findAll(userId, entityType);
   }
 
   @AllowAnyRole()
   @Patch(':id')
-  update(@Request() req, @Param('id') id: string, @Body() updateDto: UpdateSavedViewDto) {
-    const userId = req.user?.id;
+  update(
+    @Request() req,
+    @Param('id') id: string,
+    @Body() updateDto: UpdateSavedViewDto,
+  ) {
+    const userId = req.user?.id || req.user?.userId;
     const userRole = req.user?.role;
     if (!userId) throw new UnauthorizedException('User identity is required.');
     return this.savedViewsService.update(userId, userRole, id, updateDto);
@@ -40,7 +56,7 @@ export class SavedViewsController {
   @AllowAnyRole()
   @Delete(':id')
   remove(@Request() req, @Param('id') id: string) {
-    const userId = req.user?.id;
+    const userId = req.user?.id || req.user?.userId;
     const userRole = req.user?.role;
     if (!userId) throw new UnauthorizedException('User identity is required.');
     return this.savedViewsService.remove(userId, userRole, id);

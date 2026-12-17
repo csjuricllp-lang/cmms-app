@@ -26,15 +26,18 @@ export const EditMeterModal = ({ isOpen, onClose, meter }: EditMeterModalProps) 
         locationId: meter?.locationId || '',
         assetId: meter?.assetId || '',
         categoryId: meter?.categoryId || '',
-        threshold: meter?.threshold || 100,
+        threshold: meter?.threshold ?? '',
     });
 
     const editMutation = useMutation({
         mutationFn: async (data: any) => {
-            return api.patch(`/meters/${meter.id}`, data);
+            const payload = { ...data };
+            if (payload.threshold === '') payload.threshold = null;
+            return api.patch(`/meters/${meter.id}`, payload);
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['meters'] });
+            queryClient.invalidateQueries({ queryKey: ['meters', meter.id] });
             toast.success('Meter updated successfully');
             onClose();
         },
@@ -184,7 +187,15 @@ export const EditMeterModal = ({ isOpen, onClose, meter }: EditMeterModalProps) 
                                     <div className="relative">
                                         <select 
                                             value={formData.assetId}
-                                            onChange={e => setFormData({...formData, assetId: e.target.value})}
+                                            onChange={e => {
+                                                const assetId = e.target.value;
+                                                const selectedAsset = assets?.find((a: any) => a.id === assetId);
+                                                setFormData(prev => ({
+                                                    ...prev,
+                                                    assetId,
+                                                    locationId: selectedAsset?.locationId || prev.locationId
+                                                }));
+                                            }}
                                             className="w-full h-11 pl-4 pr-10 bg-card border border-gray-300 rounded-md text-[15px] focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/80 transition-all appearance-none"
                                         >
                                             <option value="">Select Asset</option>

@@ -63,7 +63,10 @@ export class TeamsService {
     return team;
   }
 
-  async update(id: string, updateTeamDto: UpdateTeamDto): Promise<TeamWithMembers> {
+  async update(
+    id: string,
+    updateTeamDto: UpdateTeamDto,
+  ): Promise<TeamWithMembers> {
     await this.findOne(id);
     const { userIds, ...data } = updateTeamDto;
 
@@ -87,7 +90,10 @@ export class TeamsService {
 
   async remove(id: string): Promise<{ message: string }> {
     await this.findOne(id);
-    await this.prisma.team.delete({ where: { id } });
-    return { message: 'Team deleted successfully' };
+    await this.prisma.team.update({
+      where: { id },
+      data: { deletedAt: new Date(), isActive: false },
+    });
+    return { message: 'Team archived successfully' };
   }
 }

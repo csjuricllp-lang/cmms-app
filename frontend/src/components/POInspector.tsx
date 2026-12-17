@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
     X,
     FileText,
@@ -15,7 +15,11 @@ import {
     Printer,
     Edit2,
     Globe,
-    Send
+    Send,
+    FileSpreadsheet,
+    File,
+    Trash2,
+    Download
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -23,6 +27,26 @@ import { api } from '../lib/api';
 import { cn } from '../lib/utils';
 import toast from 'react-hot-toast';
 import { POModal } from './POModal';
+
+const formatFileSize = (bytes?: number) => {
+    if (!bytes || bytes === 0) return '0 B';
+    const k = 1024;
+    const sizes = ['B', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+};
+
+const getFileIcon = (fileName: string, mimeType?: string) => {
+    const lower = (fileName || '').toLowerCase();
+    if (lower.endsWith('.xlsx') || lower.endsWith('.xls') || lower.endsWith('.csv') || mimeType?.includes('spreadsheet') || mimeType?.includes('excel')) {
+        return <FileSpreadsheet className="w-5 h-5 text-emerald-600" />;
+    }
+    if (lower.endsWith('.pdf') || mimeType?.includes('pdf')) {
+        return <FileText className="w-5 h-5 text-rose-500" />;
+    }
+    return <File className="w-5 h-5 text-sky-500" />;
+};
+
 
 const FulfillModal = ({ isOpen, onClose, order, onFulfill, isPending }: any) => {
     const [quantities, setQuantities] = useState<Record<string, number>>({});
@@ -270,6 +294,67 @@ export const POInspector = ({ order: initialOrder, onClose }: POInspectorProps) 
             toast.error(err.response?.data?.message || 'Failed to send Purchase Order to vendor');
         }
     });
+
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [isDraggingFile, setIsDraggingFile] = useState(false);
+
+    const uploadFileMutation = useMutation({
+        mutationFn: async (file: File) => {
+            const formData = new FormData();
+            formData.append('file', file);
+            return api.post(`/purchase-orders/${order.id}/files`, formData, {
+                headers: { 'Content-Type': 'multipart/form-data' }
+            });
+        },
+        onSuccess: () => {
+            toast.success('File attached successfully');
+            queryClient.invalidateQueries({ queryKey: ['purchase-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['purchase-order', order.id] });
+        },
+        onError: (err: any) => {
+            toast.error(err.response?.data?.message || 'Failed to attach file');
+        }
+    });
+
+    const deleteFileMutation = useMutation({
+        mutationFn: async (fileId: string) => {
+            return api.delete(`/purchase-orders/${order.id}/files/${fileId}`);
+        },
+        onSuccess: () => {
+            toast.success('File removed successfully');
+            queryClient.invalidateQueries({ queryKey: ['purchase-orders'] });
+            queryClient.invalidateQueries({ queryKey: ['purchase-order', order.id] });
+        },
+        onError: (err: any) => {
+            toast.error(err.response?.data?.message || 'Failed to remove file');
+        }
+    });
+
+    const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const files = e.target.files;
+        if (files && files.length > 0) {
+            Array.from(files).forEach(f => uploadFileMutation.mutate(f));
+        }
+        e.target.value = '';
+    };
+
+    const handleFileDrop = (e: React.DragEvent) => {
+        e.preventDefault();
+        setIsDraggingFile(false);
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            Array.from(e.dataTransfer.files).forEach(f => uploadFileMutation.mutate(f));
+        }
+    };
+
+    const getFileUrl = (url?: string) => {
+        if (!url) return '#';
+        let cleanUrl = url;
+        if (cleanUrl.startsWith('/files/') && !cleanUrl.startsWith('/files/serve/')) {
+            cleanUrl = cleanUrl.replace('/files/', '/files/serve/');
+        }
+        const token = localStorage.getItem('token') || '';
+        return cleanUrl.startsWith('http') ? cleanUrl : `${api.defaults.baseURL || ''}${cleanUrl}?token=${token}`;
+    };
 
     const formatDate = (dateStr: any) => {
         if (!dateStr) return 'None';
@@ -791,7 +876,7 @@ export const POInspector = ({ order: initialOrder, onClose }: POInspectorProps) 
                                         <div className="space-y-5 text-[14px]">
                                             <div className="space-y-1">
                                                 <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">Requisitioner</span>
-                                                <span className="font-bold text-foreground block">{order.shippingUserName || requisitionerName}</span>
+                                                <span className="font-bold text-foreground block">{order.requisitioner || order.shippingUserName || requisitionerName}</span>
                                             </div>
                                             <div className="space-y-1">
                                                 <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">Company Name</span>
@@ -901,37 +986,113 @@ export const POInspector = ({ order: initialOrder, onClose }: POInspectorProps) 
                                 className="flex-1 overflow-y-auto p-12 bg-background custom-scrollbar space-y-8"
                             >
                                 <div className="max-w-[700px] space-y-6">
-                                    <h3 className="text-[16px] font-bold text-foreground flex items-center gap-2">
-                                        <FileText className="w-5 h-5 text-muted-foreground" />
-                                        Attached Documentation
-                                    </h3>
+                                    <div className="flex items-center justify-between">
+                                        <h3 className="text-[16px] font-bold text-foreground flex items-center gap-2">
+                                            <FileText className="w-5 h-5 text-muted-foreground" />
+                                            Attached Documentation
+                                        </h3>
+                                        {order.files && order.files.length > 0 && (
+                                            <span className="text-[12px] font-bold text-muted-foreground bg-muted px-2.5 py-1 rounded-full">
+                                                {order.files.length} attachment{order.files.length > 1 ? 's' : ''}
+                                            </span>
+                                        )}
+                                    </div>
 
-                                    <div className="border-2 border-dashed border-border hover:border-primary/50 rounded-2xl p-10 flex flex-col items-center justify-center gap-4 bg-muted/20 hover:bg-muted/40 transition-all cursor-pointer group">
+                                    <input
+                                        type="file"
+                                        ref={fileInputRef}
+                                        className="hidden"
+                                        multiple
+                                        accept=".pdf,.xlsx,.xls,.csv,.doc,.docx,image/*"
+                                        onChange={handleFileUpload}
+                                    />
+
+                                    <div
+                                        onClick={() => fileInputRef.current?.click()}
+                                        onDragOver={(e) => { e.preventDefault(); setIsDraggingFile(true); }}
+                                        onDragLeave={() => setIsDraggingFile(false)}
+                                        onDrop={handleFileDrop}
+                                        className={cn(
+                                            "border-2 border-dashed rounded-2xl p-10 flex flex-col items-center justify-center gap-4 transition-all cursor-pointer group",
+                                            isDraggingFile
+                                                ? "border-primary bg-primary/10 scale-[1.01]"
+                                                : "border-border hover:border-primary/50 bg-muted/20 hover:bg-muted/40"
+                                        )}
+                                    >
                                         <div className="w-12 h-12 bg-primary/10 text-primary/80 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
-                                            <Upload className="w-6 h-6" />
+                                            {uploadFileMutation.isPending ? (
+                                                <Loader2 className="w-6 h-6 animate-spin text-primary" />
+                                            ) : (
+                                                <Upload className="w-6 h-6" />
+                                            )}
                                         </div>
                                         <div className="text-center">
-                                            <p className="text-[14px] font-bold text-foreground/80">Upload or drag and drop order files</p>
-                                            <p className="text-[11px] text-muted-foreground mt-1">PDF, Excel, Images accepted • Max 50MB</p>
+                                            <p className="text-[14px] font-bold text-foreground/80">
+                                                {uploadFileMutation.isPending ? 'Uploading file...' : 'Upload or drag and drop order files'}
+                                            </p>
+                                            <p className="text-[11px] text-muted-foreground mt-1">Excel (.xlsx, .xls), PDF, Images, Word documents • Max 50MB</p>
                                         </div>
                                     </div>
 
                                     <div className="space-y-3">
                                         <h4 className="text-[13px] font-bold text-muted-foreground uppercase tracking-wider">File Attachments</h4>
-                                        <div className="p-4 rounded-xl border border-border flex items-center justify-between hover:bg-muted/50 transition-colors">
-                                            <div className="flex items-center gap-3">
-                                                <div className="p-2 bg-rose-50 text-rose-500 rounded-lg">
+                                        {order.files && order.files.length > 0 ? (
+                                            <div className="space-y-2.5">
+                                                {order.files.map((file: any) => (
+                                                    <div key={file.id} className="p-4 rounded-xl border border-border flex items-center justify-between hover:bg-muted/40 transition-colors bg-card">
+                                                        <div className="flex items-center gap-3 min-w-0">
+                                                            <div className="p-2.5 bg-muted/60 rounded-xl shrink-0">
+                                                                {getFileIcon(file.filename, file.mimeType)}
+                                                            </div>
+                                                            <div className="min-w-0">
+                                                                <p className="text-[14px] font-bold text-foreground truncate max-w-[420px]" title={file.filename}>
+                                                                    {file.filename}
+                                                                </p>
+                                                                <p className="text-[11px] text-muted-foreground mt-0.5">
+                                                                    {formatFileSize(file.size)} • Uploaded on {formatDate(file.createdAt)}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                        <div className="flex items-center gap-2 shrink-0">
+                                                            <a
+                                                                href={getFileUrl(file.url)}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                download={file.filename}
+                                                                className="px-3 py-1.5 text-[12px] font-bold text-primary hover:text-primary/80 hover:bg-primary/10 rounded-lg transition-colors flex items-center gap-1.5"
+                                                            >
+                                                                <Download className="w-3.5 h-3.5" />
+                                                                <span>Download</span>
+                                                            </a>
+                                                            <button
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    if (confirm(`Remove attachment "${file.filename}"?`)) {
+                                                                        deleteFileMutation.mutate(file.id);
+                                                                    }
+                                                                }}
+                                                                disabled={deleteFileMutation.isPending}
+                                                                className="p-1.5 text-muted-foreground hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                                                                title="Delete attachment"
+                                                            >
+                                                                <Trash2 className="w-4 h-4" />
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <div className="p-8 rounded-xl border-2 border-dashed border-border/80 flex flex-col items-center justify-center text-center gap-2 bg-muted/10">
+                                                <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
                                                     <FileText className="w-5 h-5" />
                                                 </div>
-                                                <div>
-                                                    <p className="text-[13px] font-bold text-foreground">purchase-order-details.pdf</p>
-                                                    <p className="text-[11px] text-slate-400">1.4 MB • Generated on creation</p>
-                                                </div>
+                                                <p className="text-[13px] font-bold text-foreground">No documents attached yet</p>
+                                                <p className="text-[12px] text-muted-foreground max-w-sm">
+                                                    Upload quotes, invoices, Excel spreadsheets, or specifications using the box above.
+                                                </p>
                                             </div>
-                                            <button className="text-[12px] font-bold text-primary hover:text-indigo-800 hover:underline">
-                                                Download
-                                            </button>
-                                        </div>
+                                        )}
+
                                     </div>
                                 </div>
                             </motion.div>

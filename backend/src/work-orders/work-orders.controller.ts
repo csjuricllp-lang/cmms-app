@@ -12,6 +12,7 @@ import {
   Query,
   BadRequestException,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { WorkOrderQueryDto } from './dto/work-order-query.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
@@ -38,8 +39,14 @@ import { RequirePermissions } from '../auth/decorators/require-permissions.decor
 import { Permissions } from '../auth/permissions/permissions.constants';
 import { FeatureFlagGuard } from '../feature-flags/guards/feature-flag.guard';
 import { Public } from '../auth/decorators/public.decorator';
+import { AssignedWorkOrderGuard } from './guards/assigned-work-order.guard';
 
-@UseGuards(JwtAuthGuard, PermissionsGuard, FeatureFlagGuard)
+@UseGuards(
+  JwtAuthGuard,
+  PermissionsGuard,
+  FeatureFlagGuard,
+  AssignedWorkOrderGuard,
+)
 @Controller('work-orders')
 export class WorkOrdersController {
   constructor(private readonly workOrdersService: WorkOrdersService) {}
@@ -69,12 +76,14 @@ export class WorkOrdersController {
   }
 
   @Public()
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @Get('public/:token')
   findShared(@Param('token') token: string) {
     return this.workOrdersService.findShared(token);
   }
 
   @Public()
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @Patch('public/:token/status')
   updatePublicStatus(
     @Param('token') token: string,
@@ -99,6 +108,15 @@ export class WorkOrdersController {
   }
 
   @RequirePermissions(Permissions.WORK_ORDERS.UPDATE)
+  @Patch(':id/progress')
+  updateProgress(
+    @Param('id') id: string,
+    @Body('progress') progress: string,
+  ) {
+    return this.workOrdersService.updateProgress(id, progress);
+  }
+
+  @RequirePermissions(Permissions.WORK_ORDERS.UPDATE)
   @Post(':id/review')
   reviewWorkOrder(
     @Param('id') id: string,
@@ -111,6 +129,42 @@ export class WorkOrdersController {
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.workOrdersService.remove(id);
+  }
+
+  @RequirePermissions(Permissions.WORK_ORDERS.DELETE)
+  @Post(':id/archive')
+  archive(@Param('id') id: string) {
+    return this.workOrdersService.archive(id);
+  }
+
+  @RequirePermissions(Permissions.WORK_ORDERS.UPDATE)
+  @Post(':id/restore')
+  restore(@Param('id') id: string) {
+    return this.workOrdersService.restore(id);
+  }
+
+  @RequirePermissions(Permissions.WORK_ORDERS.CREATE)
+  @Post(':id/duplicate')
+  duplicate(@Param('id') id: string) {
+    return this.workOrdersService.duplicate(id);
+  }
+
+  @RequirePermissions(Permissions.WORK_ORDERS.CREATE)
+  @Post(':id/convert-to-template')
+  convertToTemplate(@Param('id') id: string) {
+    return this.workOrdersService.convertToTemplate(id);
+  }
+
+  @RequirePermissions(Permissions.WORK_ORDERS.CREATE)
+  @Post(':id/convert-to-pm')
+  convertToPM(@Param('id') id: string) {
+    return this.workOrdersService.convertToPM(id);
+  }
+
+  @RequirePermissions(Permissions.WORK_ORDERS.READ)
+  @Post(':id/invoice')
+  generateInvoice(@Param('id') id: string) {
+    return this.workOrdersService.generateInvoice(id);
   }
 
   // ── ENTERPRISE MODULE ENDPOINTS ─────────────────────────────────────────
@@ -148,16 +202,34 @@ export class WorkOrdersController {
     return this.workOrdersService.addChecklistResponse(id, dto);
   }
 
-  @RequirePermissions(Permissions.WORK_ORDERS.UPDATE)
+  @RequirePermissions(Permissions.WORK_ORDERS.UPDATE, Permissions.PARTS.ISSUE)
   @Post(':id/parts')
   consumePart(@Param('id') id: string, @Body() dto: AddWorkOrderPartDto) {
     return this.workOrdersService.consumePart(id, dto);
   }
 
-  @RequirePermissions(Permissions.WORK_ORDERS.UPDATE)
+  @RequirePermissions(Permissions.WORK_ORDERS.UPDATE, Permissions.PARTS.ISSUE)
   @Post(':id/batch-parts')
   consumeParts(@Param('id') id: string, @Body() dto: AddWorkOrderPartsDto) {
     return this.workOrdersService.consumeParts(id, dto);
+  }
+
+  @RequirePermissions(Permissions.WORK_ORDERS.UPDATE, Permissions.PARTS.ISSUE)
+  @Patch(':id/planned-parts/:plannedPartId/reject')
+  rejectPlannedPart(
+    @Param('id') id: string,
+    @Param('plannedPartId') plannedPartId: string,
+  ) {
+    return this.workOrdersService.rejectPlannedPart(id, plannedPartId);
+  }
+
+  @RequirePermissions(Permissions.WORK_ORDERS.UPDATE)
+  @Delete(':id/planned-parts/:plannedPartId')
+  deletePlannedPart(
+    @Param('id') id: string,
+    @Param('plannedPartId') plannedPartId: string,
+  ) {
+    return this.workOrdersService.deletePlannedPart(id, plannedPartId);
   }
 
   @RequirePermissions(Permissions.WORK_ORDERS.READ)
@@ -181,16 +253,30 @@ export class WorkOrdersController {
       limits: { fileSize: 20 * 1024 * 1024 },
       fileFilter: (req, file, cb) => {
         const allowed = new Set([
-          'image/jpeg', 'image/png', 'image/gif', 'image/webp',
-          'application/pdf', 'application/msword', 
+          'image/jpeg',
+          'image/png',
+          'image/gif',
+          'image/webp',
+          'application/pdf',
+          'application/msword',
           'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-          'application/vnd.ms-excel', 
+          'application/vnd.ms-excel',
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-          'text/plain', 'text/csv',
-          'video/mp4', 'video/webm', 'audio/mpeg', 'audio/webm', 'audio/ogg'
+          'text/plain',
+          'text/csv',
+          'video/mp4',
+          'video/webm',
+          'audio/mpeg',
+          'audio/webm',
+          'audio/ogg',
         ]);
         if (!allowed.has(file.mimetype)) {
-          return cb(new BadRequestException(`File type '${file.mimetype}' is not allowed for security reasons.`), false);
+          return cb(
+            new BadRequestException(
+              `File type '${file.mimetype}' is not allowed for security reasons.`,
+            ),
+            false,
+          );
         }
         cb(null, true);
       },
@@ -202,7 +288,7 @@ export class WorkOrdersController {
 
   @RequirePermissions(Permissions.WORK_ORDERS.UPDATE)
   @Delete(':id/files/:fileId')
-  removeFile(@Param('fileId') fileId: string) {
+  removeFile(@Param('id') id: string, @Param('fileId') fileId: string) {
     return this.workOrdersService.removeFile(fileId);
   }
 
@@ -213,10 +299,7 @@ export class WorkOrdersController {
   }
   @RequirePermissions(Permissions.WORK_ORDERS.UPDATE)
   @Post(':id/approve')
-  approve(
-    @Param('id') id: string,
-    @Body() dto: ProcessApprovalDto,
-  ) {
+  approve(@Param('id') id: string, @Body() dto: ProcessApprovalDto) {
     return this.workOrdersService.processApproval(id, dto.status, dto.notes);
   }
 
@@ -228,17 +311,13 @@ export class WorkOrdersController {
 
   @RequirePermissions(Permissions.WORK_ORDERS.UPDATE)
   @Post('bulk-update')
-  bulkUpdate(
-    @Body() dto: BulkUpdateWorkOrdersDto,
-  ) {
+  bulkUpdate(@Body() dto: BulkUpdateWorkOrdersDto) {
     return this.workOrdersService.bulkUpdate(dto.updates);
   }
 
   @RequirePermissions(Permissions.WORK_ORDERS.UPDATE)
   @Post('bulk-unassign')
-  bulkUnassign(
-    @Body() dto: BulkUnassignDto,
-  ) {
+  bulkUnassign(@Body() dto: BulkUnassignDto) {
     return this.workOrdersService.bulkUnassign(dto.workOrderIds);
   }
 
@@ -262,7 +341,10 @@ export class WorkOrdersController {
 
   @RequirePermissions(Permissions.WORK_ORDERS.UPDATE)
   @Post(':id/apply-template')
-  applyTemplate(@Param('id') id: string, @Body('templateId') templateId: string) {
+  applyTemplate(
+    @Param('id') id: string,
+    @Body('templateId') templateId: string,
+  ) {
     return this.workOrdersService.applyTemplate(id, templateId);
   }
 

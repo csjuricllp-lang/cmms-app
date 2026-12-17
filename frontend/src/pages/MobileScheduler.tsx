@@ -304,15 +304,15 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
 
                     <div className="flex items-center gap-2">
                         <button 
-                            disabled={smartSchedule.isPending}
+                            disabled={Boolean(smartSchedule?.isPending)}
                             onClick={() => {
-                                smartSchedule.mutate(currentDate.toISOString());
+                                smartSchedule?.mutate?.(currentDate.toISOString());
                             }}
                             className={cn(
                                 "flex items-center gap-1.5 px-3 py-1.5 bg-primary text-primary-foreground rounded-xl text-[11px] font-black uppercase tracking-tight shadow-md transition-all active:scale-95 disabled:opacity-50"
                             )}
                         >
-                            {smartSchedule.isPending ? 'Optimizing...' : 'Smart Schedule'}
+                            {smartSchedule?.isPending ? 'Optimizing...' : 'Smart Schedule'}
                         </button>
                         <button 
                             onClick={refetchWorkOrders}
@@ -431,7 +431,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                                 </p>
                             </div>
                         ) : (
-                            users.filter(u => {
+                            (users || []).filter(u => {
                                 // Filter out technicians that don't have tasks assigned to them today unless they have tasks
                                 const hasTasks = (scheduledByTechnician[u.userOrgId || u.id] || []).length > 0;
                                 return hasTasks || true; // Show all to allow scheduling
@@ -704,7 +704,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                                             className="w-full h-10 px-3 bg-muted border border-border rounded-xl text-[12px] font-bold text-foreground focus:outline-none focus:border-primary/40 cursor-pointer"
                                         >
                                             <option value="">Select Assigned To</option>
-                                            {users.map(u => <option key={u.userOrgId || u.id} value={u.userOrgId || u.id}>{u.name}</option>)}
+                                            {(users || []).map(u => <option key={u.userOrgId || u.id} value={u.userOrgId || u.id}>{u.name}</option>)}
                                         </select>
                                     </div>
 
@@ -717,7 +717,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                                             className="w-full h-10 px-3 bg-muted border border-border rounded-xl text-[12px] font-bold text-foreground focus:outline-none focus:border-primary/40 cursor-pointer"
                                         >
                                             <option value="">Select Category</option>
-                                            {categories.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
+                                            {(categories || []).map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
                                         </select>
                                     </div>
 
@@ -730,7 +730,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                                             className="w-full h-10 px-3 bg-muted border border-border rounded-xl text-[12px] font-bold text-foreground focus:outline-none focus:border-primary/40 cursor-pointer"
                                         >
                                             <option value="">Select Asset</option>
-                                            {assets.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+                                            {(assets || []).map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
                                         </select>
                                     </div>
 
@@ -743,7 +743,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                                             className="w-full h-10 px-3 bg-muted border border-border rounded-xl text-[12px] font-bold text-foreground focus:outline-none focus:border-primary/40 cursor-pointer"
                                         >
                                             <option value="">Select Location</option>
-                                            {locations.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
+                                            {(locations || []).map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
                                         </select>
                                     </div>
 
@@ -786,7 +786,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                                             className="w-full h-10 px-3 bg-muted border border-border rounded-xl text-[12px] font-bold text-foreground focus:outline-none focus:border-primary/40 cursor-pointer"
                                         >
                                             <option value="">Select Team</option>
-                                            {teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                                            {(teams || []).map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
                                         </select>
                                     </div>
                                 </div>
@@ -838,7 +838,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                                         className="w-full bg-muted border border-border rounded-xl px-4 py-3 text-[14px] font-bold text-foreground outline-none focus:border-primary/40 cursor-pointer"
                                     >
                                         <option value="">— Select Technician —</option>
-                                        {users.map(u => (
+                                        {(users || []).map(u => (
                                             <option key={u.userOrgId || u.id} value={u.userOrgId || u.id}>
                                                 {u.name}
                                             </option>

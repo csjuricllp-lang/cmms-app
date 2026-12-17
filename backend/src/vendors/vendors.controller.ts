@@ -9,9 +9,17 @@ import {
   UseGuards,
   UseInterceptors,
   UploadedFile,
+  Put,
+  Request,
+  BadRequestException,
 } from '@nestjs/common';
 import { VendorsService } from './vendors.service';
-import { CreateVendorDto, UpdateVendorDto } from './dto/vendor.dto';
+import {
+  ContactVendorDto,
+  CreateVendorDto,
+  SetVendorLocationsDto,
+  UpdateVendorDto,
+} from './dto/vendor.dto';
 import { AuthGuard } from '@nestjs/passport';
 import { PermissionsGuard } from '../auth/guards/permissions.guard';
 import { RequirePermissions } from '../auth/decorators/permissions.decorator';
@@ -20,7 +28,11 @@ import { FilesService } from '../files/files.service';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { MailService } from '../mail/mail.service';
 
-@UseGuards(AuthGuard('jwt'), PermissionsGuard)
+import { ModuleAccessGuard } from '../auth/guards/module-access.guard';
+import { RequireModule } from '../auth/decorators/require-module.decorator';
+
+@RequireModule('vendors')
+@UseGuards(AuthGuard('jwt'), PermissionsGuard, ModuleAccessGuard)
 @Controller('vendors')
 export class VendorsController {
   constructor(
@@ -53,6 +65,21 @@ export class VendorsController {
     return this.vendorsService.update(id, updateVendorDto);
   }
 
+  @RequirePermissions(Permission.UPDATE_VENDOR)
+  @Put(':id/locations')
+  setLocations(@Param('id') id: string, @Body() body: SetVendorLocationsDto) {
+    return this.vendorsService.setLocations(id, body.locationIds);
+  }
+
+  @RequirePermissions(Permission.DELETE_VENDOR)
+  @Post('bulk-delete')
+  async bulkDelete(@Body('ids') ids: string[]) {
+    if (!Array.isArray(ids) || ids.some((id) => typeof id !== 'string')) {
+      throw new BadRequestException('ids must be a list of provider IDs');
+    }
+    return this.vendorsService.bulkRemove(ids);
+  }
+
   @RequirePermissions(Permission.DELETE_VENDOR)
   @Delete(':id')
   remove(@Param('id') id: string) {
@@ -79,16 +106,23 @@ export class VendorsController {
   @RequirePermissions(Permission.READ_VENDOR)
   @Post(':id/contact')
   async contactVendor(
+    @Request() req,
     @Param('id') id: string,
-    @Body() body: { subject: string; message: string }
+    @Body() body: ContactVendorDto,
   ) {
-    const vendor = await this.vendorsService.findOne(id);
-    if (!vendor) {
-      throw new Error('Vendor not found');
+    const vendor = await this.vendorsService.getContact(id);
+    if (!vendor.email) {
+      throw new BadRequestException(
+        'This provider has no email address. Add one before sending a message.',
+      );
     }
-    const email = vendor.email || 'la.sales@mcmaster.com'; // fallback if no email
-    
-    await this.mailService.sendVendorMessage(email, vendor.name, body.subject, body.message);
-    return { success: true, message: 'Email sent successfully' };
+    const delivered = await this.mailService.sendVendorMessage(
+      vendor.email,
+      vendor.name,
+      body.subject,
+      body.message,
+      req.user?.email && req.user.email.includes('@') ? req.user.email : undefined,
+    );
+    return { success: true, delivered, to: vendor.email };
   }
 }

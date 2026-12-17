@@ -6,6 +6,15 @@ const prisma = new PrismaClient();
 export async function seedRoles(organizationId: string) {
   const roles = [
     {
+      name: 'OWNER',
+      description: 'Organization Owner with complete authority and succession management',
+      permissions: Object.values(Permissions).flatMap((group) =>
+        Object.values(group),
+      ),
+      isSystem: true,
+      organizationId,
+    },
+    {
       name: 'ADMIN',
       description: 'Full system access',
       permissions: Object.values(Permissions).flatMap((group) =>
@@ -16,7 +25,8 @@ export async function seedRoles(organizationId: string) {
     },
     {
       name: 'Maintenance Manager',
-      description: 'Maintenance Manager has full access to manage maintenance operations, work orders, assets, and teams',
+      description:
+        'Maintenance Manager has full access to manage maintenance operations, work orders, assets, and teams',
       permissions: Object.values(Permissions).flatMap((group) =>
         Object.values(group),
       ),
@@ -25,7 +35,8 @@ export async function seedRoles(organizationId: string) {
     },
     {
       name: 'Customer Department Manager',
-      description: 'Customer Department Manager can submit work requests and monitor status for their department',
+      description:
+        'Customer Department Manager can submit work requests and monitor status for their department',
       permissions: [
         'requests.create',
         'requests.read',

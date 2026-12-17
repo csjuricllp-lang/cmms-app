@@ -5,6 +5,16 @@ import { PrismaService } from '../prisma/prisma.service';
 import { ConflictResolverService } from './conflict-resolver.service';
 import { ChangeLogService } from './change-log.service';
 import { SyncOperationResult } from './types';
+import {
+  isAdminMember,
+  resolveMemberAccess,
+} from '../auth/constants/app-roles';
+import {
+  SyncActor,
+  getSyncRefusal,
+  pickSyncFields,
+  visibleWorkOrders,
+} from './sync-policy';
 
 @Processor('sync-queue')
 @Injectable()
@@ -19,15 +29,18 @@ export class SyncProcessor extends WorkerHost {
     super();
   }
 
-  async process(job: Job<{ id: string; organizationId: string }>): Promise<SyncOperationResult> {
+  async process(
+    job: Job<{ id: string; organizationId: string }>,
+  ): Promise<SyncOperationResult> {
     const { id, organizationId } = job.data;
 
     // 1. Fetch the operation from queue
-    const op = await this.prisma.syncQueue.findUnique({
-      where: { id },
+    const op = await this.prisma.syncQueue.findFirst({
+      where: { id, organizationId },
     });
 
-    if (!op || op.status !== 'PENDING') return { success: false, error: 'Not pending' };
+    if (!op || op.status !== 'PENDING')
+      return { success: false, error: 'Not pending' };
 
     await this.prisma.syncQueue.update({
       where: { id },
@@ -35,13 +48,20 @@ export class SyncProcessor extends WorkerHost {
     });
 
     try {
-      const modelName = (op.entityType.charAt(0).toLowerCase() + op.entityType.slice(1)) as keyof PrismaService;
-      const model = this.prisma[modelName] as any;
+      // Re-check at apply time: access may have changed since the push, and
+      // items stored before these checks existed were never validated.
+      const actor = await this.loadActor(op.userId, op.organizationId);
+      const refusal = getSyncRefusal(op.entityType, op.operation, actor);
+      if (refusal) throw new Error(refusal);
+
+      const model = this.prisma.workOrder as any;
+      const payload = pickSyncFields(op.operation, op.payload as any, actor);
 
       if (op.operation === 'CREATE') {
         const result = await model.create({
           data: {
-            ...(op.payload as any),
+            ...payload,
+            id: op.entityId,
             organizationId: op.organizationId,
             version: 1,
           },
@@ -55,8 +75,8 @@ export class SyncProcessor extends WorkerHost {
           op.organizationId,
         );
       } else if (op.operation === 'UPDATE') {
-        const serverState = await model.findUnique({
-          where: { id: op.entityId },
+        const serverState = await model.findFirst({
+          where: { id: op.entityId, ...visibleWorkOrders(actor) },
         });
 
         if (!serverState) throw new Error('Entity not found for update');
@@ -65,7 +85,7 @@ export class SyncProcessor extends WorkerHost {
           await this.conflictResolver.resolve(
             op.entityType,
             op.entityId,
-            op.payload as any,
+            payload,
             op.clientVersion,
             serverState,
             op.userId,
@@ -75,34 +95,22 @@ export class SyncProcessor extends WorkerHost {
         const result = await model.update({
           where: { id: op.entityId },
           data: {
-            ...resolvedData,
+            ...Object.fromEntries(
+              Object.keys(payload).map((key) => [key, resolvedData[key]]),
+            ),
             version: { increment: 1 },
             updatedByDeviceId: op.deviceId,
           },
         });
 
-        const newVersion = (result as any).version;
+        const newVersion = result.version;
 
         await this.changeLog.record(
           op.entityType,
           op.entityId,
           'UPDATE',
           newVersion,
-          Object.keys(op.payload as any),
-          op.organizationId,
-        );
-      } else if (op.operation === 'DELETE') {
-        // Soft delete only
-        const result = await model.update({
-          where: { id: op.entityId },
-          data: { deletedAt: new Date(), version: { increment: 1 } },
-        });
-        await this.changeLog.record(
-          op.entityType,
-          op.entityId,
-          'DELETE',
-          (result as any).version,
-          [],
+          Object.keys(payload),
           op.organizationId,
         );
       }
@@ -120,5 +128,36 @@ export class SyncProcessor extends WorkerHost {
     }
 
     return { success: true };
+  }
+
+  private async loadActor(
+    userOrgId: string,
+    organizationId: string,
+  ): Promise<SyncActor> {
+    const member = await this.prisma.userOrganization.findFirst({
+      where: {
+        id: userOrgId,
+        organizationId,
+        deletedAt: null,
+        user: { isActive: true, deletedAt: null },
+      },
+      include: {
+        role: { include: { permissions: true } },
+        customPermissions: true,
+      },
+    });
+    if (!member)
+      throw new Error('The member who made this change is not active.');
+
+    const { permissions } = resolveMemberAccess(member.role.name, member, [
+      ...member.role.permissions.map((p) => p.key),
+      ...member.customPermissions.map((p) => p.key),
+    ]);
+    const isAdmin = isAdminMember(member.role.name);
+    return {
+      userOrgId,
+      organizationId,
+      can: (permission) => isAdmin || permissions.includes(permission),
+    };
   }
 }

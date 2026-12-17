@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { Bell, Clock, ShieldAlert, Workflow, Package, ChevronRight, CircleCheck } from 'lucide-react';
+import { Bell, Clock, ShieldAlert, Workflow, Package, ChevronRight, CircleCheck, Settings } from 'lucide-react';
+import { useAlertStore } from '../store/useAlertStore';
 import { useNotifications } from '../hooks/useNotifications';
 import { api } from '../lib/api';
 import type { AppNotification } from '../types/notification';
@@ -14,6 +15,7 @@ export const NotificationsPopover = () => {
     const [mounted, setMounted] = useState(false);
     const [notifications, setNotifications] = useState<AppNotification[]>([]);
     const { socket } = useNotifications();
+    const { openSettingsModal } = useAlertStore();
     const [unreadCount, setUnreadCount] = useState(0);
 
     const fetchNotifications = async () => {
@@ -28,6 +30,7 @@ export const NotificationsPopover = () => {
 
     useEffect(() => {
         setMounted(true);
+        fetchNotifications();
     }, []);
 
     useEffect(() => {
@@ -44,10 +47,22 @@ export const NotificationsPopover = () => {
             setUnreadCount(prev => prev + 1);
         };
 
+        const handleReconciled = (missed: AppNotification[]) => {
+            if (!Array.isArray(missed) || missed.length === 0) return;
+            setNotifications(prev => {
+                const existingIds = new Set(prev.map(n => n.id));
+                const fresh = missed.filter(n => !existingIds.has(n.id));
+                return [...fresh, ...prev];
+            });
+            setUnreadCount(prev => prev + missed.filter(n => !n.isRead).length);
+        };
+
         socket.on('notification_created', handleNewNotification);
+        socket.on('reconciled_notifications', handleReconciled);
 
         return () => {
             socket.off('notification_created', handleNewNotification);
+            socket.off('reconciled_notifications', handleReconciled);
         };
     }, [socket]);
 
@@ -92,7 +107,7 @@ export const NotificationsPopover = () => {
             >
                 <Bell className={cn("w-5 h-5 transition-all", isOpen && "text-primary scale-110")} />
                 {unreadCount > 0 && (
-                    <span className="absolute top-2.5 right-2.5 w-4 h-4 bg-primary text-white text-[9px] font-black flex items-center justify-center rounded-full border-2 border-background animate-in zoom-in duration-300">
+                    <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-primary text-white text-[10px] font-bold leading-none flex items-center justify-center rounded-full border-2 border-background shadow-sm animate-in zoom-in duration-300 pointer-events-none">
                         {unreadCount > 9 ? '9+' : unreadCount}
                     </span>
                 )}
@@ -111,17 +126,30 @@ export const NotificationsPopover = () => {
                             className="fixed top-24 right-8 w-[400px] bg-background/98 border border-border backdrop-blur-3xl rounded-[32px] shadow-[0_40px_80px_rgba(0,0,0,0.15)] overflow-hidden flex flex-col text-foreground"
                             style={{ maxHeight: 'calc(100vh - 120px)' }}
                         >
-                            <div className="p-8 border-b border-border flex items-center justify-between bg-foreground/[0.02] shrink-0">
+                            <div className="p-6 border-b border-border flex items-center justify-between bg-foreground/[0.02] shrink-0">
                                 <div>
-                                    <h3 className="text-[20px] font-black italic text-foreground uppercase tracking-tight">Intelligence Hub</h3>
-                                    <p className="text-[10px] font-black text-primary uppercase tracking-[0.3em] mt-1">Operational Readiness</p>
+                                    <h3 className="text-[17px] font-bold text-foreground tracking-tight">Notifications</h3>
+                                    <p className="text-[11px] font-medium text-muted-foreground mt-0.5">Work orders, approvals &amp; system alerts</p>
                                 </div>
-                                <button
-                                    onClick={clearAll}
-                                    className="px-4 py-2 hover:bg-foreground/5 rounded-xl text-[10px] font-black text-muted-foreground hover:text-primary uppercase tracking-widest transition-all border border-border hover:border-primary/20"
-                                >
-                                    Clear All
-                                </button>
+                                <div className="flex items-center gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setIsOpen(false);
+                                            openSettingsModal();
+                                        }}
+                                        className="p-2 hover:bg-foreground/5 rounded-xl text-muted-foreground hover:text-primary transition-all border border-border hover:border-primary/20"
+                                        title="Alert Settings"
+                                    >
+                                        <Settings className="w-4 h-4" />
+                                    </button>
+                                    <button
+                                        onClick={clearAll}
+                                        className="px-3.5 py-1.5 hover:bg-foreground/5 rounded-xl text-[10px] font-black text-muted-foreground hover:text-primary uppercase tracking-widest transition-all border border-border hover:border-primary/20"
+                                    >
+                                        Clear All
+                                    </button>
+                                </div>
                             </div>
 
                             <div className="flex-1 overflow-y-auto custom-scrollbar">

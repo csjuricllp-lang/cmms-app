@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Search } from 'lucide-react';
+import { Search, QrCode } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 interface Props {
@@ -8,9 +8,10 @@ interface Props {
     placeholder?: string;
     className?: string;
     delay?: number;
+    onScanClick?: () => void;
 }
 
-export function DebouncedSearchInput({ value, onChange, placeholder = "Search...", className = "", delay = 300 }: Props) {
+export function DebouncedSearchInput({ value, onChange, placeholder = "Search...", className = "", delay = 300, onScanClick }: Props) {
     const [localValue, setLocalValue] = useState(value);
 
     // Sync external value changes to local state
@@ -36,8 +37,21 @@ export function DebouncedSearchInput({ value, onChange, placeholder = "Search...
                 value={localValue}
                 onChange={(e) => setLocalValue(e.target.value)}
                 placeholder={placeholder} 
-                className="w-full h-9 pl-9 pr-4 bg-muted border border-border rounded-xl text-[13px] text-foreground focus:outline-none focus:bg-background focus:border-primary/30 transition-all placeholder:text-muted-foreground"
+                className={cn(
+                    "w-full h-9 pl-9 bg-muted border border-border rounded-xl text-[13px] text-foreground focus:outline-none focus:bg-background focus:border-primary/30 transition-all placeholder:text-muted-foreground",
+                    onScanClick ? "pr-9" : "pr-4"
+                )}
             />
+            {onScanClick && (
+                <button
+                    type="button"
+                    onClick={onScanClick}
+                    title="Scan Barcode / QR Code"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-primary transition-colors cursor-pointer rounded-md hover:bg-card"
+                >
+                    <QrCode className="w-4 h-4" />
+                </button>
+            )}
         </div>
     );
 }

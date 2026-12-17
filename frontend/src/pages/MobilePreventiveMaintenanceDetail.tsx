@@ -15,12 +15,30 @@ import {
     X,
     CircleCheck,
     ArrowUpRight,
-    History
+    History,
+    Paperclip,
+    Download,
+    Eye,
+    Image as ImageIcon
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PriorityBadge } from '../components/PriorityBadge';
+import { api } from '../lib/api';
+
+const getMediaUrl = (url: string) => {
+    if (!url) return '';
+    let cleanUrl = url;
+    if (cleanUrl.startsWith('/files/') && !cleanUrl.startsWith('/files/serve/')) {
+        cleanUrl = cleanUrl.replace('/files/', '/files/serve/');
+    }
+    if (cleanUrl.startsWith('/uploads/')) {
+        cleanUrl = cleanUrl.replace('/uploads/', '/files/serve/');
+    }
+    const token = localStorage.getItem('token') || '';
+    return cleanUrl.startsWith('http') ? cleanUrl : `${api.defaults.baseURL || ''}${cleanUrl}?token=${encodeURIComponent(token)}`;
+};
 
 interface MobilePreventiveMaintenanceDetailProps {
     pm: any;
@@ -101,14 +119,25 @@ export const MobilePreventiveMaintenanceDetail: React.FC<MobilePreventiveMainten
 
     const getWOStatusStyle = (status: string) => {
         switch (status?.toUpperCase()) {
-            case 'COMPLETED': return 'bg-emerald-500/10 border-emerald-500/20 text-emerald-500';
-            case 'IN_PROGRESS': return 'bg-primary/10 border-primary/80/20 text-primary';
-            case 'OPEN': return 'bg-transparent0/10 border-slate-500/20 text-muted-foreground';
-            default: return 'bg-amber-500/10 border-amber-500/20 text-amber-500';
+            case 'COMPLETED':
+            case 'COMPLETE':
+                return 'bg-emerald-500/10 border-emerald-500/20 text-emerald-500';
+            case 'IN_PROGRESS':
+            case 'IN PROGRESS':
+                return 'bg-primary/10 border-primary/20 text-primary';
+            case 'OPEN':
+                return 'bg-transparent0/10 border-slate-500/20 text-muted-foreground';
+            case 'DEFERRED':
+                return 'bg-amber-500/10 border-amber-500/20 text-amber-500';
+            case 'ON_HOLD':
+            case 'ON HOLD':
+                return 'bg-orange-500/10 border-orange-500/20 text-orange-500';
+            default:
+                return 'bg-muted border-border text-muted-foreground';
         }
     };
 
-    const WO_STATUSES = ['ALL', 'OPEN', 'IN_PROGRESS', 'COMPLETED', 'ON_HOLD'];
+    const WO_STATUSES = ['ALL', 'OPEN', 'IN_PROGRESS', 'COMPLETED', 'ON_HOLD', 'DEFERRED'];
 
     return (
         <div className="min-h-screen bg-background text-foreground pb-20">
@@ -258,10 +287,37 @@ export const MobilePreventiveMaintenanceDetail: React.FC<MobilePreventiveMainten
                                             </div>
                                         </div>
                                     )}
-                                    {pm.imageUrl && (
-                                        <div>
-                                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-1">Image</label>
-                                            <img src={pm.imageUrl} alt="PM" className="w-full h-40 object-cover rounded-xl border border-border" />
+                                    {/* Images & Attachments */}
+                                    {((pm.files && pm.files.length > 0) || pm.imageUrl) && (
+                                        <div className="space-y-3 pt-2">
+                                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block">Attachments & Photos</label>
+                                            {pm.imageUrl && (
+                                                <img src={getMediaUrl(pm.imageUrl)} alt="PM" className="w-full h-44 object-cover rounded-xl border border-border" />
+                                            )}
+                                            {pm.files && pm.files.map((file: any) => {
+                                                const isImg = file.mimeType?.startsWith('image/') || /\.(jpg|jpeg|png|gif|webp)$/i.test(file.filename);
+                                                return isImg ? (
+                                                    <div key={file.id} className="relative rounded-xl overflow-hidden border border-border">
+                                                        <img src={getMediaUrl(file.url)} alt={file.filename} className="w-full h-44 object-cover" />
+                                                        <div className="p-2 bg-card/90 border-t border-border flex items-center justify-between">
+                                                            <span className="text-[12px] font-bold text-foreground truncate">{file.filename}</span>
+                                                            <a href={getMediaUrl(file.url)} download={file.filename} target="_blank" rel="noreferrer" className="text-primary p-1">
+                                                                <Download className="w-4 h-4" />
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                ) : (
+                                                    <div key={file.id} className="flex items-center justify-between p-3 rounded-xl bg-muted/40 border border-border">
+                                                        <div className="flex items-center gap-2.5 truncate">
+                                                            <FileText className="w-4 h-4 text-primary shrink-0" />
+                                                            <span className="text-[12px] font-bold text-foreground truncate">{file.filename}</span>
+                                                        </div>
+                                                        <a href={getMediaUrl(file.url)} download={file.filename} target="_blank" rel="noreferrer" className="text-primary p-1">
+                                                            <Download className="w-4 h-4" />
+                                                        </a>
+                                                    </div>
+                                                );
+                                            })}
                                         </div>
                                     )}
                                 </div>
@@ -312,9 +368,19 @@ export const MobilePreventiveMaintenanceDetail: React.FC<MobilePreventiveMainten
                             {filteredAssets.length > 0 ? (
                                 <div className="space-y-3">
                                     {filteredAssets.map((assetItem: any, index: number) => (
-                                        <div key={index} className="bg-card rounded-2xl border border-border p-4 space-y-3">
+                                        <div 
+                                            key={index} 
+                                            onClick={() => {
+                                                if (assetItem.asset?.id) navigate(`/assets/${assetItem.asset.id}`);
+                                                else setActiveTab('details');
+                                            }}
+                                            className="bg-card rounded-2xl border border-border p-4 space-y-3 cursor-pointer active:scale-[0.99] transition-all hover:border-primary/40"
+                                        >
                                             <div className="flex items-center justify-between">
-                                                <span className="text-[14px] font-black text-foreground">{assetItem.asset?.name || 'Global'}</span>
+                                                <span className="text-[14px] font-black text-foreground flex items-center gap-1.5">
+                                                    {assetItem.asset?.name || 'Global'}
+                                                    {assetItem.asset?.id && <ArrowUpRight className="w-3.5 h-3.5 text-primary" />}
+                                                </span>
                                                 {assetItem.isPrimary && (
                                                     <span className="text-[9px] bg-primary/10 text-primary border border-primary/20 font-black uppercase tracking-widest px-2 py-0.5 rounded">
                                                         Primary
@@ -429,8 +495,8 @@ export const MobilePreventiveMaintenanceDetail: React.FC<MobilePreventiveMainten
                                                     <h4 className="text-[14px] font-black text-foreground truncate mt-0.5">{wo.title}</h4>
                                                 </div>
                                                 <div className="flex flex-col items-end gap-1 shrink-0">
-                                                    <span className={cn("text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded border", getWOStatusStyle(wo.status))}>
-                                                        {wo.status?.replace('_', ' ') || 'OPEN'}
+                                                    <span className={cn("text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded border", getWOStatusStyle((wo.deferredUntilDate || wo.status === 'Deferred') ? 'DEFERRED' : wo.status))}>
+                                                        {(wo.deferredUntilDate || wo.status === 'Deferred') ? 'DEFERRED' : (wo.status?.replace('_', ' ') || 'OPEN')}
                                                     </span>
                                                     <ArrowUpRight className="w-3.5 h-3.5 text-muted-foreground" />
                                                 </div>
