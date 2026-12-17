@@ -637,30 +637,33 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
     return (
         <div className="fixed inset-0 z-[500] flex items-center justify-center p-4 md:p-6 animate-in fade-in duration-300">
             <div className="absolute inset-0 bg-background/20 backdrop-blur-[2px]" onClick={onClose} />
-            <div className="relative w-full max-w-4xl h-[85vh] max-h-[900px] bg-card shadow-2xl flex flex-col rounded-2xl animate-in zoom-in-95 duration-300 overflow-hidden ring-1 ring-black/5">
+            <div className="relative w-full max-w-5xl h-[88vh] max-h-[920px] bg-card shadow-xl flex flex-col rounded-xl animate-in fade-in zoom-in-[0.98] duration-200 overflow-hidden border border-border">
                 {/* Header */}
-                <div className="flex items-center justify-between px-8 py-7 border-b border-slate-50 bg-card sticky top-0 z-[60]">
-                    <h2 className="text-[26px] font-[900] text-slate-950 tracking-tight flex items-center gap-4 flex-wrap">
-                        <div className="flex items-center gap-4">
-                            <div className="w-2.5 h-10 bg-primary rounded-full shadow-lg shadow-primary/20" />
-                            <span className="text-foreground">
-                                {formatJobCardCode(displayOrder, departments, locations)}
-                            </span>
-                        </div>
-                    </h2>
-                    <div className="flex items-center gap-2">
+                <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-border bg-card sticky top-0 z-[60]">
+                    <div className="min-w-0">
+                        <h2 className="text-[18px] font-semibold text-foreground leading-tight truncate">
+                            {formatJobCardCode(displayOrder, departments, locations)}
+                        </h2>
+                        {displayOrder.title && (
+                            <p className="text-[13px] text-muted-foreground truncate mt-0.5">{displayOrder.title}</p>
+                        )}
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
                         <button 
                             onClick={() => window.print()}
-                            className="p-2.5 hover:bg-blue-50 hover:text-primary rounded-2xl text-slate-400 transition-all border border-transparent hover:border-blue-100 shadow-sm"
-                            title="Export to PDF"
+                            className="p-2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                            title="Print / save as PDF"
+                            aria-label="Print / save as PDF"
                         >
-                            <Printer className="w-5 h-5" />
+                            <Printer className="w-[18px] h-[18px]" />
                         </button>
                         <button 
                             onClick={onClose}
-                            className="p-2.5 hover:bg-slate-100/50 rounded-2xl text-muted-foreground transition-all hover:text-foreground hover:rotate-90"
+                            className="p-2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                            title="Close"
+                            aria-label="Close"
                         >
-                            <X className="w-6 h-6" />
+                            <X className="w-5 h-5" />
                         </button>
                     </div>
                 </div>
@@ -668,10 +671,10 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                 <div className="flex-1 overflow-y-auto custom-scrollbar bg-card">
                     <div className="sticky top-0 z-[60] bg-card flex flex-col">
                         {isArchived && (
-                            <div className="px-8 py-3 bg-amber-500/10 border-b border-amber-500/20 flex items-center justify-between text-amber-800 dark:text-amber-300">
-                                <div className="flex items-center gap-2.5 text-[13px] font-bold">
+                            <div className="px-6 py-2.5 bg-amber-500/10 border-b border-amber-500/20 flex items-center justify-between text-amber-800 dark:text-amber-300">
+                                <div className="flex items-center gap-2.5 text-[13px] font-medium">
                                     <Archive className="w-4 h-4 text-amber-600 shrink-0" />
-                                    <span>This work order is archived and hidden from active boards.</span>
+                                    <span>This job is archived and hidden from active boards.</span>
                                 </div>
                                 <button
                                     onClick={handleRestore}
@@ -684,14 +687,14 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                             </div>
                         )}
                         {order.status === 'PENDING_APPROVAL' && !isViewOnly && (
-                            <div className="px-8 py-4 bg-amber-50 border-b border-amber-100 flex items-center justify-between">
+                            <div className="px-6 py-3 bg-amber-50 border-b border-amber-100 flex items-center justify-between">
                                 <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center text-amber-600">
+                                    <div className="w-9 h-9 rounded-lg bg-amber-100 flex items-center justify-center text-amber-600">
                                         <AlertTriangle className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <h4 className="text-[14px] font-semibold text-amber-900 tracking-tight">Mission Approval Required</h4>
-                                        <p className="text-[12px] font-bold text-amber-700/70">This work order requires manager sign-off before execution can commence.</p>
+                                        <h4 className="text-[14px] font-semibold text-amber-900">Approval required</h4>
+                                        <p className="text-[12px] text-amber-800/80">A manager needs to approve this job before work starts.</p>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-3">
@@ -707,19 +710,19 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                         onClick={() => handleApproval('APPROVED')}
                                         className="px-6 py-2.5 bg-amber-500 text-white rounded-xl text-[12px] font-semibold hover:bg-amber-600 transition-all shadow-lg shadow-amber-500/20 disabled:opacity-50"
                                     >
-                                        {approveWorkOrder.isPending ? 'Processing...' : 'Approve Mission'}
+                                        {approveWorkOrder.isPending ? 'Processing...' : 'Approve'}
                                     </button>
                                 </div>
                             </div>
                         )}
                         {isApprovedClosed && (
-                            <div className="px-8 py-4 bg-emerald-50 border-b border-emerald-200 flex flex-wrap items-center justify-between gap-4">
+                            <div className="px-6 py-3 bg-emerald-50 border-b border-emerald-200 flex flex-wrap items-center justify-between gap-4">
                                 <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-700 shrink-0">
+                                    <div className="w-9 h-9 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-700 shrink-0">
                                         <CircleCheck className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <h4 className="text-[14px] font-bold text-emerald-950 tracking-tight">
+                                        <h4 className="text-[14px] font-bold text-emerald-950">
                                             Work Order Approved &amp; Closed
                                         </h4>
                                         <p className="text-[12px] font-medium text-emerald-800/80">
@@ -738,13 +741,13 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                             </div>
                         )}
                         {(order.status === 'COMPLETED' || order.status === 'Complete' || order.status === 'COMPLETE') && !canReview && (
-                            <div className="px-8 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                            <div className="px-6 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
                                 <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 rounded-xl bg-slate-200/70 flex items-center justify-center text-slate-700 shrink-0">
+                                    <div className="w-9 h-9 rounded-lg bg-slate-200/70 flex items-center justify-center text-slate-700 shrink-0">
                                         <CircleCheck className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <h4 className="text-[14px] font-bold text-slate-900 tracking-tight">
+                                        <h4 className="text-[14px] font-bold text-foreground">
                                             Work Order Completed
                                         </h4>
                                         <p className="text-[12px] font-medium text-slate-600">
@@ -758,14 +761,14 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                             </div>
                         )}
                         {(order.status === 'COMPLETED' || order.status === 'Complete' || order.status === 'COMPLETE') && canReview && (
-                            <div className="px-8 py-4 bg-emerald-50 border-b border-emerald-100 flex items-center justify-between">
+                            <div className="px-6 py-3 bg-emerald-50 border-b border-emerald-100 flex items-center justify-between">
                                 <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600">
+                                    <div className="w-9 h-9 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-600">
                                         <CircleCheck className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <h4 className="text-[14px] font-semibold text-emerald-900 tracking-tight">Manager Closeout Review</h4>
-                                        <p className="text-[12px] font-bold text-emerald-700/70">Verify mission requirements before final closure.</p>
+                                        <h4 className="text-[14px] font-semibold text-emerald-900">Manager Closeout Review</h4>
+                                        <p className="text-[12px] text-emerald-800/80">Check the work before closing the job.</p>
                                     </div>
                                     <div className="ml-6 flex items-center gap-4 hidden md:flex">
                                         <div className="flex items-center gap-1.5" title={hasPhotos ? "Photos attached" : "No photos attached"}>
@@ -809,11 +812,11 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                             </div>
                         )}
                         {/* Action Bar */}
-                        <div className="px-8 py-5 border-b border-slate-50 flex flex-wrap items-center justify-between gap-4">
-                            <div className="flex flex-wrap items-center gap-4 md:gap-6">
+                        <div className="px-6 py-3 border-b border-border flex flex-wrap items-center gap-x-3 gap-y-2">
+                            <div className="flex flex-wrap items-center gap-2">
                             {isLocked ? (
-                                <div className="flex items-center gap-3 select-none">
-                                    <div className="flex items-center gap-3 px-5 py-3 bg-muted/50 border border-border rounded-2xl text-[14px] font-semibold text-muted-foreground cursor-not-allowed">
+                                <div className="flex items-center gap-2 select-none">
+                                    <div className="flex items-center gap-2 h-9 px-3 bg-muted/50 border border-border rounded-lg text-[13px] font-medium text-muted-foreground cursor-not-allowed">
                                         <FileSignature className="w-4 h-4 text-slate-400" />
                                         <span className="tracking-tight">
                                             {isApprovedClosed
@@ -827,7 +830,7 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                         <button
                                             type="button"
                                             onClick={() => setIsUnlockModalOpen(true)}
-                                            className="flex items-center gap-2 px-5 py-3 bg-amber-500 hover:bg-amber-600 border border-amber-300 text-white rounded-2xl text-[14px] font-semibold shadow-lg shadow-amber-500/20 active:scale-95 transition-all cursor-pointer"
+                                            className="flex items-center gap-2 h-9 px-3 bg-amber-500 hover:bg-amber-600 border border-amber-300 text-white rounded-lg text-[13px] font-medium transition-colors cursor-pointer"
                                         >
                                             <AlertTriangle className="w-4 h-4" />
                                             Unlock to Edit
@@ -835,11 +838,11 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                     )}
                                 </div>
                             ) : (
-                                <div className="flex flex-wrap items-center gap-4">
+                                <div className="flex flex-wrap items-center gap-2">
                                      {(displayOrder as any).deferredUntilDate && (
-                                         <div className="flex items-center gap-2 px-4 py-2 bg-orange-50 border border-orange-200 rounded-xl">
+                                         <div className="flex items-center gap-2 h-9 px-3 bg-orange-50 border border-orange-200 rounded-lg">
                                              <CalendarClock className="w-4 h-4 text-orange-500" />
-                                             <span className="text-[12px] font-semibold text-orange-700 tracking-tight">
+                                             <span className="text-[12px] font-medium text-orange-700">
                                                  Deferred to {new Date((displayOrder as any).deferredUntilDate).toLocaleDateString()}
                                              </span>
                                          </div>
@@ -849,19 +852,19 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                              type="button"
                                              disabled={updateProgress.isPending}
                                              className={cn(
-                                                 "flex items-center gap-3 px-5 py-3 bg-card border border-border rounded-2xl text-[14px] font-semibold text-slate-800 hover:border-primary/80 transition-all shadow-sm active:scale-95 disabled:opacity-60",
+                                                 "flex items-center gap-2 h-9 px-3 bg-card border border-border rounded-lg text-[13px] font-medium text-foreground hover:border-primary/60 transition-colors disabled:opacity-60",
                                                  (displayOrder as any).progress && (displayOrder as any).progress !== 'Yet to Attend' && getProgressBadgeClass((displayOrder as any).progress)
                                              )}
                                          >
-                                             <div className="w-4 h-4 rounded-full border-4 border-slate-100 border-t-primary shrink-0" />
-                                             <span className="tracking-tight whitespace-nowrap">
+                                             <span className="w-2 h-2 rounded-full bg-current opacity-70 shrink-0" />
+                                             <span className="whitespace-nowrap">
                                                  {(displayOrder as any).deferredUntilDate
-                                                     ? `DEFERRED • ${(displayOrder as any).progress || 'Yet to Attend'}`
+                                                     ? `Deferred · ${(displayOrder as any).progress || 'Yet to Attend'}`
                                                      : ((displayOrder as any).progress || 'Yet to Attend')}
                                              </span>
                                              <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
                                          </button>
-                                         <div className="hidden group-focus-within/status:block absolute top-full left-0 mt-2 bg-card border border-border rounded-2xl shadow-xl z-[70] py-2 w-72 max-h-96 overflow-y-auto custom-scrollbar">
+                                         <div className="hidden group-focus-within/status:block absolute top-full left-0 mt-1.5 bg-card border border-border rounded-xl shadow-lg z-[70] py-1.5 w-72 max-h-96 overflow-y-auto custom-scrollbar">
                                              <div className="px-4 py-1.5 text-[11px] font-semibold text-muted-foreground border-b border-border/60 mb-1">
                                                  Technician Progress
                                              </div>
@@ -902,7 +905,7 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                          >
                                                              <div className="min-w-0">
                                                                  <div className={cn(
-                                                                     "text-[13px] font-bold leading-snug",
+                                                                     "text-[13px] font-medium leading-snug",
                                                                      isCurrent ? "text-primary" : "text-foreground"
                                                                  )}>
                                                                      {opt.label}
@@ -923,7 +926,7 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                      {(displayOrder as any).deferredUntilDate && (
                                          <button 
                                              onClick={() => resumeWorkOrder.mutate(displayOrder.id)}
-                                             className="px-5 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-2xl text-[14px] font-semibold shadow-lg shadow-emerald-500/20 transition-all active:scale-95"
+                                             className="h-9 px-4 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-[13px] font-medium transition-colors"
                                          >
                                              Resume Work
                                          </button>
@@ -934,18 +937,18 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                              <button
                                                  type="button"
                                                  onClick={() => setIsLOTOWizardOpen(true)}
-                                                 className="flex items-center gap-2 px-4 py-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 rounded-2xl text-[13px] font-semibold hover:bg-emerald-500/20 transition-all shadow-sm active:scale-95"
-                                                 title="LOTO Verified - Click to review audit details"
+                                                 className="flex items-center gap-1.5 h-9 px-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 rounded-lg text-[13px] font-medium hover:bg-emerald-500/20 transition-colors"
+                                                 title="Lock-out / tag-out done. Click to review."
                                              >
                                                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                                                 <span>LOTO Verified</span>
+                                                 <span>LOTO done</span>
                                              </button>
                                          ) : (
                                              <button
                                                  type="button"
                                                  onClick={() => setIsLOTOWizardOpen(true)}
-                                                 className="flex items-center gap-2 px-4 py-3 bg-red-500/10 border-2 border-red-500/40 text-red-600 rounded-2xl text-[13px] font-semibold hover:bg-red-500/20 transition-all shadow-sm active:scale-95 animate-pulse"
-                                                 title="Safety Protocol: Click to complete LOTO Audit"
+                                                 className="flex items-center gap-1.5 h-9 px-3 bg-red-500/10 border border-red-500/40 text-red-600 rounded-lg text-[13px] font-medium hover:bg-red-500/20 transition-colors"
+                                                 title="Lock-out / tag-out must be done before work starts"
                                              >
                                                  <ShieldAlert className="w-4 h-4 text-red-600" />
                                                  <span>LOTO Required</span>
@@ -955,8 +958,8 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                          <button
                                              type="button"
                                              onClick={() => setIsLOTOWizardOpen(true)}
-                                             className="flex items-center gap-1.5 px-3.5 py-2.5 bg-muted/50 hover:bg-amber-500/10 border border-border hover:border-amber-500/40 text-muted-foreground hover:text-amber-700 dark:hover:text-amber-300 rounded-2xl text-[12px] font-bold transition-all shadow-2xs active:scale-95 cursor-pointer"
-                                             title="Lock-Out Tag-Out (LOTO) Safety Verification"
+                                             className="flex items-center gap-1.5 h-9 px-3 bg-muted/50 hover:bg-amber-500/10 border border-border hover:border-amber-500/40 text-muted-foreground hover:text-amber-700 dark:hover:text-amber-300 rounded-lg text-[13px] font-medium transition-colors cursor-pointer"
+                                             title="Lock-out / tag-out check"
                                          >
                                              <ShieldAlert className="w-4 h-4 text-amber-500" />
                                              <span>LOTO</span>
@@ -965,59 +968,50 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                  </div>
                             )}
  
-                            <div className="flex flex-wrap items-center gap-1 text-muted-foreground border-l border-slate-100 pl-4 ml-2">
+                            <div className="flex items-center gap-0.5 text-muted-foreground sm:border-l sm:border-border sm:pl-2">
                                 {!isLocked && (
                                 <>
                                 <div className="relative group/tooltip">
                                     <button 
                                         onClick={() => setIsAddTimeModalOpen(true)}
-                                        className="p-2 hover:text-primary hover:bg-muted/50 rounded-lg transition-all outline-none"
+                                        title="Add time"
+                                        aria-label="Add time"
+                                        className="p-2 hover:text-primary hover:bg-muted/50 rounded-lg transition-colors"
                                     >
-                                        <Clock className="w-5 h-5" />
+                                        <Clock className="w-[18px] h-[18px]" />
                                     </button>
-                                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 bg-card border border-gray-100 rounded-lg shadow-xl text-[12px] font-bold text-slate-600 whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-all scale-95 group-hover:scale-100 z-[100]">
-                                        Add Time
-                                        <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-white" />
-                                    </div>
                                 </div>
                                 <div className="relative group/tooltip">
                                     <button 
                                         className="p-2 hover:text-primary hover:bg-muted/50 rounded-lg transition-all"
                                         onClick={() => setIsAddCostModalOpen(true)}
+                                        title="Add cost"
+                                        aria-label="Add cost"
                                     >
-                                        <IndianRupee className="w-5 h-5" />
+                                        <IndianRupee className="w-[18px] h-[18px]" />
                                     </button>
-                                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 bg-card border border-gray-100 rounded-lg shadow-xl text-[12px] font-bold text-slate-600 whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-all scale-95 group-hover:scale-100 z-[100]">
-                                        Add Cost
-                                        <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-white" />
-                                    </div>
                                 </div>
 
                                 <div className="relative group/tooltip">
                                     <button 
                                         className="p-2 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/30 rounded-lg transition-all cursor-pointer"
                                         onClick={() => setIsRaiseRequestOpen(true)}
-                                        title="Report Defect / Raise Maintenance Request"
+                                        title="Raise a request"
+                                        aria-label="Raise a request"
                                     >
-                                        <AlertTriangle className="w-5 h-5 text-amber-500" />
+                                        <AlertTriangle className="w-[18px] h-[18px] text-amber-500" />
                                     </button>
-                                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 bg-card border border-gray-100 rounded-lg shadow-xl text-[12px] font-bold text-slate-600 whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-all scale-95 group-hover:scale-100 z-[100]">
-                                        Raise Request
-                                        <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-white" />
-                                    </div>
                                 </div>
 
                                 <div className="relative group/tooltip">
                                     <button 
                                         className="p-2 hover:text-primary hover:bg-muted/50 rounded-lg transition-all"
                                         onClick={() => setIsAddPartModalOpen(true)}
+                                        title="Add part"
+                                        aria-label="Add part"
                                     >
-                                        <Package className="w-5 h-5" />
+                                        <Package className="w-[18px] h-[18px]" />
                                     </button>
-                                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 bg-card border border-gray-100 rounded-lg shadow-xl text-[12px] font-bold text-slate-600 whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-all scale-95 group-hover:scale-100 z-[100]">
-                                        Add Part
-                                        <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-white" />
-                                    </div>
                                 </div>
                                 </>
                                 )}
@@ -1025,17 +1019,15 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                 <div className="relative group/tooltip">
                                     <button 
                                         className={cn(
-                                            "p-2 rounded-lg transition-all",
-                                            order.isBookmarked ? "text-yellow-500 bg-yellow-50" : "hover:text-primary hover:bg-muted/50 text-slate-400"
+                                            "p-2 rounded-lg transition-colors",
+                                            order.isBookmarked ? "text-yellow-500 bg-yellow-50" : "hover:text-primary hover:bg-muted/50"
                                         )}
                                         onClick={() => toggleBookmark.mutate({ id: order.id, isBookmarked: !order.isBookmarked })}
+                                        title={order.isBookmarked ? 'Remove bookmark' : 'Bookmark'}
+                                        aria-label={order.isBookmarked ? 'Remove bookmark' : 'Bookmark'}
                                     >
-                                        <Bookmark className={cn("w-5 h-5", order.isBookmarked && "fill-current")} />
+                                        <Bookmark className={cn("w-[18px] h-[18px]", order.isBookmarked && "fill-current")} />
                                     </button>
-                                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 bg-card border border-gray-100 rounded-lg shadow-xl text-[12px] font-bold text-slate-600 whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-all scale-95 group-hover:scale-100 z-[100]">
-                                        {order.isBookmarked ? 'Remove Bookmark' : 'Bookmark Mission'}
-                                        <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-white" />
-                                    </div>
                                 </div>
 
                                 {isManagerOrAdmin && (
@@ -1043,28 +1035,23 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                         <button 
                                             onClick={() => setIsEditModalOpen(true)}
                                             className="p-2 hover:text-primary hover:bg-muted/50 rounded-lg transition-all"
-                                            title="Edit Detail"
+                                            title="Edit job"
+                                            aria-label="Edit job"
                                         >
-                                            <Edit3 className="w-5 h-5" />
+                                            <Edit3 className="w-[18px] h-[18px]" />
                                         </button>
-                                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 bg-card border border-gray-100 rounded-lg shadow-xl text-[12px] font-bold text-slate-600 whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-all scale-95 group-hover:scale-100 z-[100]">
-                                            Edit Detail
-                                            <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-white" />
-                                        </div>
                                     </div>
                                 )}
 
                                 <div className="relative group/tooltip">
                                     <button 
                                         onClick={() => setIsLinkModalOpen(true)}
-                                        className="p-2 hover:text-primary hover:bg-muted/50 text-slate-400 rounded-lg transition-all"
+                                        title="Link another job"
+                                        aria-label="Link another job"
+                                        className="p-2 hover:text-primary hover:bg-muted/50 rounded-lg transition-colors"
                                     >
-                                        <Link className="w-5 h-5" />
+                                        <Link className="w-[18px] h-[18px]" />
                                     </button>
-                                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 bg-card border border-gray-100 rounded-lg shadow-xl text-[12px] font-bold text-slate-600 whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-all scale-95 group-hover:scale-100 z-[100]">
-                                        Link Work Order
-                                        <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-white" />
-                                    </div>
                                 </div>
 
                                 <div className="relative" ref={moreMenuRef}>
@@ -1074,33 +1061,31 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                             "p-2 hover:text-primary hover:bg-muted/50 rounded-lg transition-all",
                                             isMoreMenuOpen ? "text-primary bg-muted/60" : "text-muted-foreground"
                                         )}
-                                        title="More Actions"
+                                        title="More actions"
+                                        aria-label="More actions"
                                     >
-                                        <MoreHorizontal className="w-5 h-5" />
+                                        <MoreHorizontal className="w-[18px] h-[18px]" />
                                     </button>
 
                                     {/* Dropdown Menu matching Image 1 */}
                                     {isMoreMenuOpen && (
-                                        <div className="absolute right-0 top-full mt-2 w-64 bg-card rounded-2xl shadow-2xl border border-border/80 py-2 z-[200] animate-in fade-in zoom-in-95 duration-150 ring-1 ring-black/5 divide-y divide-border/40">
+                                        <div className="absolute right-0 top-full mt-1.5 w-60 bg-card rounded-xl shadow-lg border border-border py-1 z-[200] animate-in fade-in zoom-in-95 duration-150 divide-y divide-border/60">
                                             <div className="py-1">
                                                 {/* 1. Print PDF */}
                                                 <button
                                                     onClick={handlePrintPDF}
-                                                    className="w-full flex items-center gap-3.5 px-4 py-2.5 text-[14px] font-semibold text-foreground hover:bg-muted/60 transition-colors text-left"
+                                                    className="w-full flex items-center gap-3 px-3.5 py-2 text-[13px] font-medium text-foreground hover:bg-muted/60 transition-colors text-left"
                                                 >
-                                                    <div className="relative flex items-center justify-center">
-                                                        <FileText className="w-5 h-5 text-foreground/80" />
-                                                        <span className="absolute -bottom-1 -left-1 text-[7px] font-semibold tracking-tight bg-slate-900 text-white dark:bg-white dark:text-black px-0.5 rounded-[2px] scale-75">PDF</span>
-                                                    </div>
+                                                    <FileText className="w-4 h-4 text-muted-foreground" />
                                                     <span>Print PDF</span>
                                                 </button>
 
                                                 {/* 2. Custom Print PDF */}
                                                 <button
                                                     onClick={handleCustomPrintPDF}
-                                                    className="w-full flex items-center gap-3.5 px-4 py-2.5 text-[14px] font-semibold text-foreground hover:bg-muted/60 transition-colors text-left"
+                                                    className="w-full flex items-center gap-3 px-3.5 py-2 text-[13px] font-medium text-foreground hover:bg-muted/60 transition-colors text-left"
                                                 >
-                                                    <SlidersHorizontal className="w-5 h-5 text-foreground/80" />
+                                                    <SlidersHorizontal className="w-4 h-4 text-muted-foreground" />
                                                     <span>Custom Print PDF</span>
                                                 </button>
 
@@ -1108,9 +1093,9 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                 <button
                                                     onClick={handleGenerateInvoice}
                                                     disabled={generateInvoice.isPending}
-                                                    className="w-full flex items-center gap-3.5 px-4 py-2.5 text-[14px] font-semibold text-foreground hover:bg-muted/60 transition-colors text-left disabled:opacity-50"
+                                                    className="w-full flex items-center gap-3 px-3.5 py-2 text-[13px] font-medium text-foreground hover:bg-muted/60 transition-colors text-left disabled:opacity-50"
                                                 >
-                                                    <Receipt className="w-5 h-5 text-foreground/80" />
+                                                    <Receipt className="w-4 h-4 text-muted-foreground" />
                                                     <span>{generateInvoice.isPending ? 'Generating...' : 'Generate Invoice'}</span>
                                                 </button>
 
@@ -1118,9 +1103,9 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                 <button
                                                     onClick={handleCopyFeedbackLink}
                                                     disabled={share.isPending}
-                                                    className="w-full flex items-center gap-3.5 px-4 py-2.5 text-[14px] font-semibold text-foreground hover:bg-muted/60 transition-colors text-left disabled:opacity-50"
+                                                    className="w-full flex items-center gap-3 px-3.5 py-2 text-[13px] font-medium text-foreground hover:bg-muted/60 transition-colors text-left disabled:opacity-50"
                                                 >
-                                                    <Copy className="w-5 h-5 text-foreground/80" />
+                                                    <Copy className="w-4 h-4 text-muted-foreground" />
                                                     <span>Copy Feedback Link</span>
                                                 </button>
                                             </div>
@@ -1131,9 +1116,9 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                     <button
                                                         onClick={handleDuplicate}
                                                         disabled={duplicateWorkOrder.isPending}
-                                                        className="w-full flex items-center gap-3.5 px-4 py-2.5 text-[14px] font-semibold text-foreground hover:bg-muted/60 transition-colors text-left disabled:opacity-50"
+                                                        className="w-full flex items-center gap-3 px-3.5 py-2 text-[13px] font-medium text-foreground hover:bg-muted/60 transition-colors text-left disabled:opacity-50"
                                                     >
-                                                        <Files className="w-5 h-5 text-foreground/80" />
+                                                        <Files className="w-4 h-4 text-muted-foreground" />
                                                         <span>{duplicateWorkOrder.isPending ? 'Duplicating...' : 'Duplicate'}</span>
                                                     </button>
 
@@ -1141,9 +1126,9 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                     <button
                                                         onClick={handleConvertToTemplate}
                                                         disabled={convertToTemplate.isPending}
-                                                        className="w-full flex items-center gap-3.5 px-4 py-2.5 text-[14px] font-semibold text-foreground hover:bg-muted/60 transition-colors text-left disabled:opacity-50"
+                                                        className="w-full flex items-center gap-3 px-3.5 py-2 text-[13px] font-medium text-foreground hover:bg-muted/60 transition-colors text-left disabled:opacity-50"
                                                     >
-                                                        <FilePlus className="w-5 h-5 text-foreground/80" />
+                                                        <FilePlus className="w-4 h-4 text-muted-foreground" />
                                                         <span>{convertToTemplate.isPending ? 'Converting...' : 'Convert to Template'}</span>
                                                     </button>
 
@@ -1151,9 +1136,9 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                     <button
                                                         onClick={handleConvertToPM}
                                                         disabled={convertToPM.isPending}
-                                                        className="w-full flex items-center gap-3.5 px-4 py-2.5 text-[14px] font-semibold text-foreground hover:bg-muted/60 transition-colors text-left disabled:opacity-50"
+                                                        className="w-full flex items-center gap-3 px-3.5 py-2 text-[13px] font-medium text-foreground hover:bg-muted/60 transition-colors text-left disabled:opacity-50"
                                                     >
-                                                        <Wrench className="w-5 h-5 text-foreground/80" />
+                                                        <Wrench className="w-4 h-4 text-muted-foreground" />
                                                         <span>{convertToPM.isPending ? 'Converting...' : 'Convert to PM'}</span>
                                                     </button>
 
@@ -1162,18 +1147,18 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                         <button
                                                             onClick={handleRestore}
                                                             disabled={restoreWorkOrder.isPending}
-                                                            className="w-full flex items-center gap-3.5 px-4 py-2.5 text-[14px] font-semibold text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 transition-colors text-left disabled:opacity-50"
+                                                            className="w-full flex items-center gap-3 px-3.5 py-2 text-[13px] font-medium text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 transition-colors text-left disabled:opacity-50"
                                                         >
-                                                            <RotateCcw className="w-5 h-5 text-emerald-600" />
+                                                            <RotateCcw className="w-4 h-4 text-emerald-600" />
                                                             <span>{restoreWorkOrder.isPending ? 'Restoring...' : 'Restore to Active'}</span>
                                                         </button>
                                                     ) : (
                                                         <button
                                                             onClick={handleArchive}
                                                             disabled={archiveWorkOrder.isPending}
-                                                            className="w-full flex items-center gap-3.5 px-4 py-2.5 text-[14px] font-semibold text-foreground hover:bg-muted/60 transition-colors text-left disabled:opacity-50"
+                                                            className="w-full flex items-center gap-3 px-3.5 py-2 text-[13px] font-medium text-foreground hover:bg-muted/60 transition-colors text-left disabled:opacity-50"
                                                         >
-                                                            <Archive className="w-5 h-5 text-foreground/80" />
+                                                            <Archive className="w-4 h-4 text-muted-foreground" />
                                                             <span>{archiveWorkOrder.isPending ? 'Archiving...' : 'Archive'}</span>
                                                         </button>
                                                     )}
@@ -1186,9 +1171,9 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                     <button
                                                         onClick={handleDelete}
                                                         disabled={deleteWorkOrder.isPending}
-                                                        className="w-full flex items-center gap-3.5 px-4 py-2.5 text-[14px] font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50/70 dark:hover:bg-rose-950/20 transition-colors text-left disabled:opacity-50"
+                                                        className="w-full flex items-center gap-3 px-3.5 py-2 text-[13px] font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50/70 dark:hover:bg-rose-950/20 transition-colors text-left disabled:opacity-50"
                                                     >
-                                                        <Trash2 className="w-5 h-5 text-rose-600" />
+                                                        <Trash2 className="w-4 h-4 text-rose-600" />
                                                         <span>{deleteWorkOrder.isPending ? 'Deleting...' : 'Delete'}</span>
                                                     </button>
                                                 </div>
@@ -1200,7 +1185,7 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                         </div>
 
                         {!isLocked && !isClosedOrCompleted && (
-                        <>
+                        <div className="flex items-center gap-2 ml-auto shrink-0">
                         <button 
                             onClick={async () => {
                                 if (activeTimeLog) {
@@ -1227,14 +1212,14 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                             disabled={startTimer.isPending || pauseTimer.isPending}
                             title="Records manpower time automatically."
                             className={cn(
-                                "flex items-center gap-2 px-6 py-2.5 border rounded-xl text-[14px] font-semibold transition-all shadow-sm group",
+                                "flex items-center gap-2 h-9 px-4 border rounded-lg text-[13px] font-medium whitespace-nowrap tabular-nums transition-colors",
                                 activeTimeLog 
                                     ? "bg-rose-50 border-rose-200 text-rose-600 hover:bg-rose-100" 
                                     : "bg-card border-border text-primary hover:bg-muted/50"
                             )}
                         >
-                            <Clock className={cn("w-4 h-4", activeTimeLog ? "text-rose-500 animate-spin" : "text-primary")} style={{ animationDuration: activeTimeLog ? '8s' : undefined }} />
-                            {activeTimeLog ? `Stop Work (${elapsedTime})` : 'Start Work'}
+                            <Clock className={cn("w-4 h-4", activeTimeLog ? "text-rose-500" : "text-primary")} />
+                            {activeTimeLog ? `Stop work · ${elapsedTime}` : 'Start work'}
                         </button>
 
                         {displayOrder.status !== 'COMPLETED' && displayOrder.status !== 'CANCELLED' && (
@@ -1242,57 +1227,54 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                 type="button"
                                 onClick={() => handleStatusUpdate('COMPLETED')}
                                 disabled={updateStatus.isPending}
-                                className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[14px] font-bold transition-all shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
+                                className="flex items-center gap-2 h-9 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[13px] font-medium whitespace-nowrap transition-colors disabled:opacity-50 cursor-pointer"
                             >
                                 <CheckCircle2 className="w-4 h-4" />
-                                <span>Complete Job</span>
+                                <span>Complete job</span>
                             </button>
                         )}
-                        </>
+                        </div>
                         )}
-                    </div>
                     </div>
 
                     {/* Tabs Navigation */}
-                    <div className="px-8 border-b border-gray-50 flex items-center gap-8 bg-card sticky top-[84px] z-[40] overflow-x-auto scrollbar-hide">
+                    <div className="px-6 border-b border-border flex flex-wrap items-center gap-x-5 bg-card">
                         {WORK_ORDER_TABS.map(tab => (
                             <button
                                 key={tab}
                                 onClick={() => setActiveTab(tab)}
                                 className={cn(
-                                    "pb-5 pt-5 text-[14px] font-semibold transition-all relative whitespace-nowrap",
+                                    "py-3 text-[13px] font-medium transition-colors relative whitespace-nowrap",
                                     activeTab === tab ? "text-primary" : "text-muted-foreground hover:text-foreground"
                                 )}
                             >
                                 {tab}
                                 {activeTab === tab && (
-                                    <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-primary rounded-full shadow-lg shadow-primary/20" />
+                                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full" />
                                 )}
                             </button>
                         ))}
                     </div>
+                    </div>
 
-                    {/* Mission Metrics Summary */}
-                    <div className="px-8 py-7 border-b border-gray-50 flex flex-wrap items-center justify-between bg-card gap-4">
-                        <div className="flex flex-wrap items-center gap-6 md:gap-14">
+                    {/* Job totals */}
+                    <div className="px-6 py-4 border-b border-border flex flex-wrap items-center justify-between bg-muted/20 gap-4">
+                        <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
                             <div className="space-y-1">
-                                <p className="text-[12px] font-semibold text-muted-foreground">Spares Used</p>
-                                <p className="text-[18px] font-semibold text-slate-950">{order.partsUsed?.length || 0}</p>
+                                <p className="text-[12px] text-muted-foreground">Spares used</p>
+                                <p className="text-[16px] font-semibold text-foreground tabular-nums">{order.partsUsed?.length || 0}</p>
                             </div>
-                            <div className="w-px h-10 bg-muted" />
+                            <div className="hidden sm:block w-px h-8 bg-border" />
                             <div className="space-y-1">
-                                <p className="text-[12px] font-semibold text-muted-foreground">Manpower Hours</p>
-                                <p className="text-[18px] font-semibold text-slate-950">
+                                <p className="text-[12px] text-muted-foreground">Manpower hours</p>
+                                <p className="text-[16px] font-semibold text-foreground tabular-nums">
                                     {formatManpowerHours(totalLoggedHours)}
                                 </p>
                             </div>
-                            <div className="w-px h-10 bg-muted" />
+                            <div className="hidden sm:block w-px h-8 bg-border" />
                             <div className="space-y-1">
-                                <div className="flex items-center gap-2">
-                                    <p className="text-[12px] font-semibold text-slate-400">Total Cost</p>
-                                    <Info className="w-4 h-4 text-blue-400" />
-                                </div>
-                                <p className="text-[18px] font-semibold text-slate-950">
+                                <p className="text-[12px] text-muted-foreground" title="Spares + labour + other expenses">Total cost</p>
+                                <p className="text-[16px] font-semibold text-foreground tabular-nums">
                                     {(() => {
                                         const total = (
                                             (order.partsUsed?.reduce((acc: number, p: any) => acc + Number(p.totalCost || 0), 0) || 0) +
@@ -1317,35 +1299,31 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                     }
                                 }}
                             />
-                            <div className="w-16 h-16 border-2 border-dashed border-border rounded-[22px] flex items-center justify-center text-slate-300 hover:border-primary hover:text-primary hover:bg-blue-50 transition-all shadow-sm">
-                                 <ImageIcon className="w-7 h-7 group-hover:scale-110 transition-transform" />
+                            <div className="flex items-center gap-2 h-9 px-3 border border-dashed border-border rounded-lg text-[13px] font-medium text-muted-foreground hover:border-primary hover:text-primary hover:bg-primary/5 transition-colors">
+                                 <ImageIcon className="w-4 h-4" />
+                                 <span>Attach photo or file</span>
                             </div>
                         </label>
                         )}
                     </div>
 
 
-                    <div className="p-8">
+                    <div className="p-6">
                         {activeTab === 'Overview' && (
-                            <div className="bg-card rounded-3xl animate-in fade-in zoom-in duration-500">
+                            <div className="bg-card animate-in fade-in duration-200">
                                 {/* LOTO Safety Banner */}
                                 {isLotoRequiredForJob && !isLotoVerified && (
-                                    <div className="mb-8 p-6 rounded-3xl bg-gradient-to-r from-red-500/10 via-amber-500/10 to-transparent border-2 border-red-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 shadow-sm">
+                                    <div className="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                                         <div className="flex items-center gap-5">
-                                            <div className="w-14 h-14 rounded-2xl bg-red-600 text-white flex items-center justify-center shrink-0 shadow-xl shadow-red-600/30">
-                                                <ShieldAlert className="w-8 h-8" />
+                                            <div className="w-10 h-10 rounded-lg bg-red-100 dark:bg-red-900/40 text-red-600 flex items-center justify-center shrink-0">
+                                                <ShieldAlert className="w-5 h-5" />
                                             </div>
                                             <div>
-                                                <div className="flex items-center gap-2.5">
-                                                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-red-600 text-white shadow-sm">
-                                                        OSHA 1910.147
-                                                    </span>
-                                                    <h4 className="text-[18px] font-semibold tracking-tight text-foreground">
-                                                        LOTO Safety Protocol Required
-                                                    </h4>
-                                                </div>
+                                                <h4 className="text-[14px] font-semibold text-foreground">
+                                                    Lock-out / tag-out required
+                                                </h4>
                                                 <p className="text-[13px] font-medium text-muted-foreground mt-1 max-w-xl">
-                                                    Hazardous energy sources must be physically locked out, tagged, and tested for zero energy before beginning work on this asset.
+                                                    Lock and tag every energy source and test for zero energy before starting work on this asset.
                                                 </p>
                                             </div>
                                         </div>
@@ -1353,30 +1331,25 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                         <button
                                             type="button"
                                             onClick={() => setIsLOTOWizardOpen(true)}
-                                            className="px-6 py-3.5 bg-red-600 hover:bg-red-700 text-white rounded-2xl text-xs font-semibold transition-all flex items-center gap-2.5 shadow-xl shadow-red-600/30 active:scale-95 shrink-0"
+                                            className="h-9 px-4 bg-red-600 hover:bg-red-700 text-white rounded-lg text-[13px] font-medium transition-colors flex items-center gap-2 shrink-0"
                                         >
                                             <Lock className="w-4 h-4" />
-                                            Perform LOTO Audit
+                                            Start LOTO check
                                         </button>
                                         )}
                                     </div>
                                 )}
 
                                 {isLotoRequiredForJob && isLotoVerified && (
-                                    <div className="mb-8 p-6 rounded-3xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-transparent border-2 border-emerald-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 shadow-sm">
+                                    <div className="mb-6 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 shadow-sm">
                                         <div className="flex items-center gap-5">
-                                            <div className="w-14 h-14 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xl shadow-emerald-600/30">
-                                                <ShieldCheck className="w-8 h-8" />
+                                            <div className="w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 flex items-center justify-center shrink-0">
+                                                <ShieldCheck className="w-5 h-5" />
                                             </div>
                                             <div>
-                                                <div className="flex items-center gap-2.5">
-                                                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-600 text-white shadow-sm">
-                                                        Isolation Certified
-                                                    </span>
-                                                    <h4 className="text-[18px] font-semibold tracking-tight text-foreground">
-                                                        LOTO Safety Audit Verified
-                                                    </h4>
-                                                </div>
+                                                <h4 className="text-[14px] font-semibold text-foreground">
+                                                    Lock-out / tag-out done
+                                                </h4>
                                                 <p className="text-[13px] font-medium text-muted-foreground mt-1 max-w-xl">
                                                     Locks & tags applied, zero energy verified{displayOrder.lotoAudit?.lockedBy?.user?.name ? ` by ${displayOrder.lotoAudit.lockedBy.user.name}` : ''}{displayOrder.lotoAudit?.lockedAt || displayOrder.lotoAudit?.createdAt ? ` on ${new Date(displayOrder.lotoAudit?.lockedAt || displayOrder.lotoAudit?.createdAt).toLocaleString()}` : ''}.
                                                 </p>
@@ -1385,16 +1358,16 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                         <button
                                             type="button"
                                             onClick={() => setIsLOTOWizardOpen(true)}
-                                            className="px-5 py-3 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 rounded-2xl text-xs font-semibold transition-all flex items-center gap-2 shrink-0"
+                                            className="px-5 py-3 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 shrink-0"
                                         >
                                             <CheckCircle2 className="w-4 h-4" />
-                                            Review Audit Sign-off
+                                            Review LOTO record
                                         </button>
                                     </div>
                                 )}
 
                                 {/* Required Special Tools Card */}
-                                <div className="mb-6 p-5 rounded-2xl bg-muted/20 border border-border">
+                                <div className="mb-6 p-5 rounded-xl bg-muted/20 border border-border">
                                     <SpecialToolsDropdown
                                         tools={specialTools}
                                         disabled={isLocked}
@@ -1428,20 +1401,20 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                 <div className="space-y-8">
                                     {displayOrder.description && (
                                         <div className="space-y-4">
-                                            <h3 className="text-[17px] font-[900] text-slate-800 tracking-tight underline decoration-blue-500/30 underline-offset-8 decoration-4">Mission Intelligence</h3>
-                                            <p className="text-[15px] text-muted-foreground leading-relaxed max-w-2xl font-medium">
+                                            <h3 className="text-[14px] font-semibold text-foreground">Description</h3>
+                                            <p className="text-[14px] text-foreground/80 leading-relaxed max-w-3xl whitespace-pre-line">
                                                 {displayOrder.description}
                                             </p>
-                                            <div className="h-px bg-muted w-full pt-4" />
+                                            <div className="h-px bg-border w-full mt-2" />
                                         </div>
                                     )}
 
                                     {/* Details Grid */}
-                                    <div className="space-y-7">
-                                        <div className="grid grid-cols-1 md:grid-cols-[200px,1fr] gap-1 md:gap-0 items-center">
-                                            <span className="text-[15px] font-bold text-muted-foreground">Asset</span>
+                                    <div className="space-y-4">
+                                        <div className="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-1 md:gap-4 items-center">
+                                            <span className="text-[13px] text-muted-foreground">Asset</span>
                                             <div className="flex items-center justify-between">
-                                                <button className="text-[15px] font-semibold text-primary hover:underline text-left">
+                                                <button className="text-[14px] font-medium text-primary hover:underline text-left">
                                                     {(order.asset as any)?.name || order.assetName || 'No Asset Assigned'}
                                                 </button>
                                                 <select className="px-5 py-2 border border-gray-100 rounded-xl text-[13px] font-semibold text-emerald-600 bg-card outline-none cursor-pointer hover:border-blue-100 transition-all">
@@ -1453,8 +1426,8 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                         </div>
 
                                         {((order as any).request?.id || (order as any).requestId) && (
-                                            <div className="grid grid-cols-1 md:grid-cols-[200px,1fr] gap-1 md:gap-0 items-center">
-                                                <span className="text-[15px] font-bold text-muted-foreground">Originated From</span>
+                                            <div className="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-1 md:gap-4 items-center">
+                                                <span className="text-[13px] text-muted-foreground">Originated From</span>
                                                 <div className="flex items-center gap-3 flex-wrap">
                                                     <span className="px-3 py-1 bg-primary/10 border border-primary/20 rounded-xl text-[13px] font-semibold text-primary/90 shadow-sm">
                                                         Request {formatRequestCode((order as any).request, (order as any).requestId)}
@@ -1468,8 +1441,8 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                             </div>
                                         )}
 
-                                        <div className="grid grid-cols-1 md:grid-cols-[200px,1fr] gap-1 md:gap-0 items-center">
-                                            <span className="text-[15px] font-bold text-muted-foreground">Priority</span>
+                                        <div className="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-1 md:gap-4 items-center">
+                                            <span className="text-[13px] text-muted-foreground">Priority</span>
                                             <div className="relative group w-fit">
                                                 <div className="flex items-center gap-3 px-4 py-1.5 rounded-lg bg-muted/50 border border-slate-100 transition-all cursor-pointer hover:border-blue-200">
                                                     <span className="text-[13px] font-semibold text-foreground/90">{order.priority || 'MEDIUM'}</span>
@@ -1478,20 +1451,20 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                             </div>
                                         </div>
 
-                                        <div className="grid grid-cols-1 md:grid-cols-[200px,1fr] gap-1 md:gap-0 items-start">
-                                            <span className="text-[15px] font-bold text-muted-foreground mt-2">Closeout Notes</span>
+                                        <div className="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-1 md:gap-4 items-start">
+                                            <span className="text-[13px] text-muted-foreground mt-2">Closeout Notes</span>
                                             <div className="relative group">
                                                 {!isEditingCloseoutNotes ? (
                                                     <div className="flex items-center justify-between min-h-[44px]">
-                                                        <span className="text-[15px] font-bold text-foreground/90 opacity-60 italic py-2">
-                                                            {order.resolutionNotes || 'No notes archived for this mission.'}
+                                                        <span className="text-[14px] text-muted-foreground py-2">
+                                                            {order.resolutionNotes || 'No closeout notes yet.'}
                                                         </span>
                                                         <button 
                                                             onClick={() => {
                                                                 setIsEditingCloseoutNotes(true);
                                                                 setCloseoutNotesValue(order.resolutionNotes || '');
                                                             }}
-                                                            className="p-2.5 hover:bg-blue-50 rounded-2xl text-primary hover:text-primary transition-all ml-4 shadow-sm bg-card border border-blue-50"
+                                                            className="p-2.5 hover:bg-blue-50 rounded-xl text-primary hover:text-primary transition-all ml-4 shadow-sm bg-card border border-blue-50"
                                                         >
                                                             <Edit3 className="w-5 h-5" />
                                                         </button>
@@ -1504,8 +1477,8 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                                     autoFocus
                                                                     value={closeoutNotesValue}
                                                                     onChange={(e) => setCloseoutNotesValue(e.target.value)}
-                                                                    className="w-full min-h-[120px] p-4 bg-card border-2 border-primary/80 rounded-2xl text-[15px] font-bold text-slate-800 outline-none shadow-[0_0_0_4px_rgba(59,130,246,0.1)] transition-all resize-none"
-                                                                    placeholder="Transmit mission reconciliation intelligence..."
+                                                                    className="w-full min-h-[120px] p-4 bg-card border-2 border-primary/80 rounded-xl text-[14px] text-foreground outline-none shadow-[0_0_0_4px_rgba(59,130,246,0.1)] transition-all resize-none"
+                                                                    placeholder="What was done, what was found, anything to follow up…"
                                                                 />
                                                                 <button 
                                                                     disabled={updateStatus.isPending}
@@ -1523,20 +1496,20 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                                         updateStatus.mutate({ id: order.id, status: 'COMPLETED', resolutionNotes: closeoutNotesValue });
                                                                         setIsEditingCloseoutNotes(false);
                                                                     }}
-                                                                    className="w-10 h-10 bg-card border border-emerald-100 rounded-xl flex items-center justify-center text-emerald-600 hover:bg-emerald-50 transition-all shadow-sm active:scale-95 disabled:opacity-50"
+                                                                    className="w-10 h-10 bg-card border border-emerald-100 rounded-xl flex items-center justify-center text-emerald-600 hover:bg-emerald-50 transition-all shadow-sm disabled:opacity-50"
                                                                 >
                                                                     <Check className="w-5 h-5 text-emerald-600" />
                                                                 </button>
                                                                 <button 
                                                                     onClick={() => setIsEditingCloseoutNotes(false)}
-                                                                    className="w-10 h-10 bg-card border border-slate-100 rounded-xl flex items-center justify-center text-slate-400 hover:bg-muted/50 transition-all shadow-sm active:scale-95"
+                                                                    className="w-10 h-10 bg-card border border-slate-100 rounded-xl flex items-center justify-center text-slate-400 hover:bg-muted/50 transition-all shadow-sm"
                                                                 >
                                                                     <RotateCcw className="w-5 h-5" />
                                                                 </button>
                                                             </div>
                                                         </div>
                                                         <div className="flex justify-end">
-                                                            <button className="flex items-center gap-2 px-6 py-2.5 bg-primary text-white rounded-xl text-[13px] font-semibold hover:scale-105 transition-all shadow-lg shadow-primary/20">
+                                                            <button className="flex items-center gap-2 px-6 py-2.5 bg-primary text-white rounded-xl text-[13px] font-semibold transition-all">
                                                                 Auto-generate summary
                                                             </button>
                                                         </div>
@@ -1546,9 +1519,9 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                         </div>
 
                                         {(order as any).signatureUrl && (
-                                            <div className="grid grid-cols-1 md:grid-cols-[200px,1fr] gap-1 md:gap-0 items-start">
-                                                <span className="text-[15px] font-bold text-muted-foreground mt-2">Technician Sign-off</span>
-                                                <div className="p-4 bg-muted/50 rounded-2xl border border-border inline-block w-fit">
+                                            <div className="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-1 md:gap-4 items-start">
+                                                <span className="text-[13px] text-muted-foreground mt-2">Technician Sign-off</span>
+                                                <div className="p-4 bg-muted/50 rounded-xl border border-border inline-block w-fit">
                                                     <img src={(order as any).signatureUrl} alt="Technician Signature" className="max-h-24 object-contain rounded-lg bg-slate-900 p-2 border border-slate-800 shadow-sm" />
                                                     <div className="flex items-center gap-2 mt-2">
                                                         <CircleCheck className="w-3.5 h-3.5 text-emerald-500" />
@@ -1558,38 +1531,38 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                             </div>
                                         )}
 
-                                        <div className="grid grid-cols-1 md:grid-cols-[200px,1fr] gap-1 md:gap-0 items-center">
-                                            <span className="text-[15px] font-bold text-slate-400">Created</span>
-                                            <p className="text-[15px] font-bold text-foreground/90">
-                                                <span className="font-semibold opacity-40">
-                                                    {order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''} 
+                                        <div className="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-1 md:gap-4 items-center">
+                                            <span className="text-[13px] text-muted-foreground">Created</span>
+                                            <p className="text-[14px] text-foreground">
+                                                <span>
+                                                    {order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''}{' '}
                                                     {order.createdAt ? new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
-                                                </span> by <button className="text-primary font-semibold hover:underline">{(order as any).creator?.name || 'System Agent'}</button>
+                                                </span> <span className="text-muted-foreground">by</span> <button className="text-primary font-medium hover:underline">{(order as any).creator?.name || 'System'}</button>
                                             </p>
                                         </div>
 
-                                        <div className="grid grid-cols-1 md:grid-cols-[200px,1fr] gap-1 md:gap-0 items-center">
-                                            <span className="text-[15px] font-bold text-slate-400">Last Updated</span>
-                                            <p className="text-[15px] font-bold text-foreground/90">
-                                                <span className="font-semibold opacity-40">
-                                                    {order.updatedAt ? new Date(order.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''} 
+                                        <div className="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-1 md:gap-4 items-center">
+                                            <span className="text-[13px] text-muted-foreground">Last Updated</span>
+                                            <p className="text-[14px] text-foreground">
+                                                <span>
+                                                    {order.updatedAt ? new Date(order.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''}{' '}
                                                     {order.updatedAt ? new Date(order.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
                                                 </span>
                                             </p>
                                         </div>
 
-                                        <div className="grid grid-cols-1 md:grid-cols-[200px,1fr] gap-1 md:gap-0 items-start">
-                                            <span className="text-[15px] font-bold text-slate-400 mt-0.5">Due Date</span>
+                                        <div className="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-1 md:gap-4 items-start">
+                                            <span className="text-[13px] text-muted-foreground mt-0.5">Due Date</span>
                                             <div className="flex flex-col gap-1.5">
                                                 <div className="flex items-center gap-3">
-                                                    <p className="text-[15px] font-bold text-foreground/90">
+                                                    <p className="text-[14px] text-foreground">
                                                         {order.dueDate ? (
-                                                            <span className="font-semibold opacity-80">
+                                                            <span>
                                                                 {new Date(order.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}{' '}
                                                                 {new Date(order.dueDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                                             </span>
                                                         ) : (
-                                                            <span className="italic text-slate-300">No Deadline Established</span>
+                                                            <span className="text-muted-foreground">No due date</span>
                                                         )}
                                                     </p>
                                                     {isManagerOrAdmin && (
@@ -1627,11 +1600,11 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                             </div>
                                         </div>
 
-                                        <div className="grid grid-cols-1 md:grid-cols-[200px,1fr] gap-1 md:gap-0 items-center">
-                                            <span className="text-[15px] font-bold text-slate-400">Primary Assignee</span>
+                                        <div className="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-1 md:gap-4 items-center">
+                                            <span className="text-[13px] text-muted-foreground">Primary Assignee</span>
                                             <div className="flex items-center gap-2 flex-wrap">
-                                                <button className="text-[15px] font-semibold tracking-tight text-primary hover:underline w-fit">
-                                                    {(order.assignedTo as any)?.user?.name || 'Mission Pending Assignment'}
+                                                <button className="text-[14px] font-medium text-primary hover:underline w-fit">
+                                                    {(order.assignedTo as any)?.user?.name || 'Not assigned'}
                                                 </button>
                                                 {(() => {
                                                     if (!(order.assignedTo as any)?.shift) return null;
@@ -1646,7 +1619,7 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                     }
                                                     return (
                                                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                                                             <span>On Duty ({shiftInfo.shiftName} • {shiftInfo.shiftTime})</span>
                                                         </span>
                                                     );
@@ -1655,34 +1628,34 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                         </div>
                                     </div>
 
-                                    {/* Mission Tasks section */}
-                                    <div className="pt-10 space-y-6">
+                                    {/* Tasks section */}
+                                    <div className="pt-6 space-y-3">
                                         <div className="flex items-center justify-between">
-                                            <h3 className="text-[18px] font-semibold tracking-tight text-slate-800">Mission Tasks</h3>
-                                            <span className="px-3 py-1 bg-blue-50 text-primary rounded-full text-[11px] font-semibold border border-blue-100">
-                                                {order.tasks?.length || 0} Protocols
+                                            <h3 className="text-[14px] font-semibold text-foreground">Tasks</h3>
+                                            <span className="text-[12px] text-muted-foreground">
+                                                {order.tasks?.length || 0} {(order.tasks?.length || 0) === 1 ? 'task' : 'tasks'}
                                             </span>
                                         </div>
 
-                                        <div className="space-y-4">
+                                        <div className="space-y-2">
                                             {(order.tasks || []).map((task: any, idx: number) => (
                                                 <div key={`task-view-${idx}`} className={cn(
-                                                    "p-6 rounded-[24px] border transition-all flex items-center justify-between group",
-                                                    task.status === 'COMPLETED' ? "bg-emerald-50/30 border-emerald-100" : "bg-muted/50 border-slate-100 hover:border-blue-100"
+                                                    "px-4 py-3 rounded-lg border transition-colors flex items-center justify-between group",
+                                                    task.status === 'COMPLETED' ? "bg-emerald-50/40 border-emerald-100 dark:bg-emerald-950/10 dark:border-emerald-900/40" : "bg-card border-border hover:border-primary/30"
                                                 )}>
-                                                    <div className="flex items-center gap-4">
+                                                    <div className="flex items-center gap-3">
                                                         <div className={cn(
-                                                            "w-10 h-10 rounded-xl flex items-center justify-center transition-all",
-                                                            task.status === 'COMPLETED' ? "bg-emerald-500 text-white shadow-lg shadow-emerald-200" : "bg-card border border-border text-slate-300"
+                                                            "w-7 h-7 rounded-md flex items-center justify-center shrink-0",
+                                                            task.status === 'COMPLETED' ? "bg-emerald-500 text-white" : "bg-card border border-border text-slate-300"
                                                         )}>
-                                                            {task.status === 'COMPLETED' ? <CircleCheck className="w-5 h-5" /> : <div className="w-5 h-5 rounded-md border-2 border-border" />}
+                                                            {task.status === 'COMPLETED' ? <CircleCheck className="w-4 h-4" /> : <div className="w-4 h-4 rounded border-2 border-border" />}
                                                         </div>
                                                         <div>
-                                                            <p className={cn("text-[15px] font-bold transition-all", task.status === 'COMPLETED' ? "text-emerald-700 line-through opacity-50" : "text-foreground/90 tracking-tight")}>
+                                                            <p className={cn("text-[14px] font-medium", task.status === 'COMPLETED' ? "text-muted-foreground line-through" : "text-foreground")}>
                                                                 {task.text}
                                                             </p>
                                                             <div className="flex items-center gap-2 mt-0.5">
-                                                                <span className="text-[11px] font-semibold text-slate-400">{task.type || 'Inspection'}</span>
+                                                                <span className="text-[12px] text-muted-foreground">{task.type || 'Inspection'}</span>
                                                                 {task.isRequired && <span className="text-[11px] px-1.5 py-0.5 bg-red-50 text-red-500 rounded font-semibold border border-red-100">Required</span>}
                                                             </div>
                                                             {/* Requirement Indicators */}
@@ -1699,8 +1672,8 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                 </div>
                                             ))}
                                             {(!order.tasks || order.tasks.length === 0) && (
-                                                <div className="p-10 border-2 border-dashed border-slate-100 rounded-[32px] text-center">
-                                                    <p className="text-[13px] font-bold text-slate-400 opacity-60">No protocols currently active for this mission.</p>
+                                                <div className="p-6 border border-dashed border-border rounded-lg text-center">
+                                                    <p className="text-[13px] text-muted-foreground">No tasks on this job.</p>
                                                 </div>
                                             )}
                                         </div>
@@ -1710,21 +1683,21 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                     {order.partsUsed && order.partsUsed.length > 0 && (
                                         <div className="pt-10 space-y-6">
                                             <div className="flex items-center justify-between">
-                                                <h3 className="text-[18px] font-semibold tracking-tight text-slate-800">Parts Consumed</h3>
+                                                <h3 className="text-[15px] font-semibold text-foreground">Parts Consumed</h3>
                                                 <span className="px-3 py-1 bg-blue-50 text-primary rounded-full text-[11px] font-semibold border border-blue-100">
                                                     {order.partsUsed.length} Line Item{order.partsUsed.length !== 1 ? 's' : ''}
                                                 </span>
                                             </div>
 
-                                            <div className="w-full border border-border rounded-2xl bg-card shadow-sm overflow-hidden">
+                                            <div className="w-full border border-border rounded-xl bg-card shadow-sm overflow-hidden">
                                                 <table className="w-full text-left border-collapse">
                                                     <thead>
                                                         <tr className="border-b border-slate-100 bg-slate-50/20">
-                                                            <th className="px-6 py-4 text-[14px] font-semibold text-slate-800">Name</th>
-                                                            <th className="px-6 py-4 text-[14px] font-semibold text-slate-800">Status</th>
-                                                            <th className="px-6 py-4 text-[14px] font-semibold text-slate-800">Cost</th>
-                                                            <th className="px-6 py-4 text-[14px] font-semibold text-slate-800">Quantity</th>
-                                                            <th className="px-6 py-4 text-[14px] font-semibold text-slate-800">Total Cost</th>
+                                                            <th className="px-6 py-4 text-[14px] font-semibold text-foreground">Name</th>
+                                                            <th className="px-6 py-4 text-[14px] font-semibold text-foreground">Status</th>
+                                                            <th className="px-6 py-4 text-[14px] font-semibold text-foreground">Cost</th>
+                                                            <th className="px-6 py-4 text-[14px] font-semibold text-foreground">Quantity</th>
+                                                            <th className="px-6 py-4 text-[14px] font-semibold text-foreground">Total Cost</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody className="divide-y divide-slate-100">
@@ -1758,13 +1731,13 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                                             {rawStatus}
                                                                         </span>
                                                                     </td>
-                                                                    <td className="px-6 py-5 text-[15px] font-bold text-foreground/90">
+                                                                    <td className="px-6 py-5 text-[14px] text-foreground">
                                                                         {currencySymbol}{unitCost.toFixed(2)}
                                                                     </td>
-                                                                    <td className="px-6 py-5 text-[15px] font-bold text-foreground/90">
+                                                                    <td className="px-6 py-5 text-[14px] text-foreground">
                                                                         {qty}
                                                                     </td>
-                                                                    <td className="px-6 py-5 text-[15px] font-bold text-foreground/90">
+                                                                    <td className="px-6 py-5 text-[14px] text-foreground">
                                                                         {currencySymbol}{totalCost.toFixed(2)}
                                                                     </td>
                                                                 </tr>
@@ -1775,8 +1748,8 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                             </div>
 
                                             <div className="flex justify-end items-center gap-3 pr-6 pt-2">
-                                                <span className="text-[18px] font-semibold text-slate-800">Total:</span>
-                                                <span className="text-[18px] font-semibold text-foreground">
+                                                <span className="text-[15px] font-semibold text-foreground">Total:</span>
+                                                <span className="text-[15px] font-semibold text-foreground">
                                                     {currencySymbol}{order.partsUsed.reduce((acc: number, part: any) => {
                                                         const unitCost = Number(part.unitCost || 0);
                                                         const qty = Number(part.quantity || 0);
@@ -1790,9 +1763,9 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
 
                                     {/* Documentation Section */}
                                     <div className="pt-10 space-y-6 pb-20">
-                                        <h3 className="text-[18px] font-semibold tracking-tight text-slate-800">Documentation & Reference</h3>
+                                        <h3 className="text-[15px] font-semibold text-foreground">Documentation & Reference</h3>
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                            <div className="p-6 rounded-[24px] bg-muted/50 border border-slate-100 space-y-4">
+                                            <div className="p-6 rounded-xl bg-muted/50 border border-slate-100 space-y-4">
                                                 <div className="flex items-center gap-3">
                                                     <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-primary">
                                                         <FileText className="w-4 h-4" />
@@ -1814,7 +1787,7 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                             target="_blank" 
                                                             rel="noreferrer"
                                                             title={file.filename}
-                                                            className="w-16 h-16 rounded-xl bg-card border border-border flex-shrink-0 overflow-hidden hover:border-primary/80 hover:scale-105 transition-all flex items-center justify-center relative group/media shadow-sm"
+                                                            className="w-16 h-16 rounded-xl bg-card border border-border flex-shrink-0 overflow-hidden hover:border-primary/80 transition-all flex items-center justify-center relative group/media shadow-sm"
                                                         >
                                                             {file.mimeType?.startsWith('image/') ? (
                                                                 <img src={(() => {
@@ -1833,18 +1806,18 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                             )}
                                                         </a>
                                                     ))}
-                                                    {(!order.files || order.files.length === 0) && <div className="text-[11px] font-bold text-slate-400 italic">No media transmitted.</div>}
+                                                    {(!order.files || order.files.length === 0) && <div className="text-[12px] text-muted-foreground">No files yet.</div>}
                                                 </div>
                                             </div>
 
-                                            <div className="p-6 rounded-[24px] bg-muted/50 border border-slate-100 space-y-4">
+                                            <div className="p-6 rounded-xl bg-muted/50 border border-slate-100 space-y-4">
                                                 <div className="flex items-center gap-3">
                                                     <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-500">
                                                         <IndianRupee className="w-4 h-4" />
                                                     </div>
                                                     <span className="text-[13px] font-semibold text-foreground/90">Procurement</span>
                                                 </div>
-                                                <p className="text-[14px] font-bold text-slate-600">
+                                                <p className="text-[13px] font-medium text-slate-600">
                                                     {order.purchaseOrderId ? `Linked PO Ref: ${order.purchaseOrderId}` : 'No PO Link Reconciliation Required'}
                                                 </p>
                                             </div>
@@ -1867,7 +1840,7 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                 <div className="flex flex-wrap justify-between items-center gap-4 pr-2">
                                     <div className="flex items-center gap-3">
                                         <span className="text-[13px] font-bold text-slate-500">Total Manpower Hours:</span>
-                                        <span className="text-[16px] font-semibold text-slate-900 bg-slate-100 px-3 py-1 rounded-lg">
+                                        <span className="text-[16px] font-semibold text-foreground bg-slate-100 px-3 py-1 rounded-lg">
                                             {formatManpowerHours(totalLoggedHours)}
                                         </span>
                                         <span className="text-[13px] font-bold text-slate-500 ml-2">Total Manpower Cost:</span>
@@ -1877,16 +1850,16 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                     </div>
                                     {!isLocked && (
                                     <button 
-                                        className="flex items-center gap-2 px-5 py-2.5 border border-border bg-card text-slate-800 rounded-xl text-[14px] font-bold hover:bg-muted/50 transition-all shadow-sm active:scale-95"
+                                        className="flex items-center gap-2 px-5 py-2.5 border border-border bg-card text-foreground rounded-xl text-[13px] font-medium hover:bg-muted/50 transition-all shadow-sm"
                                         onClick={() => setIsAddTimeModalOpen(true)}
                                     >
-                                        <Clock className="w-5 h-5 text-slate-800" />
+                                        <Clock className="w-5 h-5 text-foreground" />
                                         Add Manpower Time
                                     </button>
                                     )}
                                 </div>
 
-                                <div className="w-full border border-slate-100 rounded-2xl bg-card shadow-sm overflow-x-auto custom-scrollbar">
+                                <div className="w-full border border-slate-100 rounded-xl bg-card shadow-sm overflow-x-auto custom-scrollbar">
                                     <table className="w-full text-left border-collapse min-w-[1000px]">
                                         <thead>
                                             <tr className="border-b border-slate-100 bg-transparent">
@@ -1931,7 +1904,7 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                                 <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-[13px] font-semibold text-foreground/90">
                                                                     {initial}
                                                                 </div>
-                                                                <span className="text-[14px] font-bold text-slate-800">{workerName}</span>
+                                                                <span className="text-[13px] font-medium text-foreground">{workerName}</span>
                                                             </div>
                                                         </td>
                                                         {/* Start Date */}
@@ -1964,7 +1937,7 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                                 <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-[13px] font-semibold text-foreground/90">
                                                                     {initial}
                                                                 </div>
-                                                                <span className="text-[14px] font-bold text-slate-800">{workerName}</span>
+                                                                <span className="text-[13px] font-medium text-foreground">{workerName}</span>
                                                             </div>
                                                         </td>
                                                         {/* Record Type */}
@@ -2006,7 +1979,7 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                             })}
                                             {(!order.timeLogs || order.timeLogs.length === 0) && (
                                                 <tr>
-                                                    <td colSpan={12} className="px-6 py-12 text-center text-[14px] font-medium text-slate-400 italic">
+                                                    <td colSpan={12} className="px-6 py-12 text-center text-[14px] font-medium text-slate-400">
                                                         No labor hours logged yet.
                                                     </td>
                                                 </tr>
@@ -2016,8 +1989,8 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                 </div>
 
                                 {order.timeLogs && order.timeLogs.length > 0 && (
-                                    <div className="flex flex-wrap justify-between items-center gap-4 px-5 py-4 bg-card border border-border rounded-2xl shadow-sm">
-                                        <div className="text-[12px] text-muted-foreground font-medium italic">
+                                    <div className="flex flex-wrap justify-between items-center gap-4 px-5 py-4 bg-card border border-border rounded-xl shadow-sm">
+                                        <div className="text-[12px] text-muted-foreground font-medium">
                                             {unratedLogsCount > 0 
                                                 ? `* Labor cost applies only to technicians with defined hourly rates (${unratedLogsCount} log${unratedLogsCount > 1 ? 's' : ''} have no rate defined).`
                                                 : '* All logged hours have defined labor rates.'}
@@ -2025,13 +1998,13 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                         <div className="flex items-center gap-6">
                                             <div className="flex items-center gap-2">
                                                 <span className="text-[14px] font-semibold text-slate-600">Total Manpower Hours:</span>
-                                                <span className="text-[18px] font-semibold text-slate-900">
+                                                <span className="text-[15px] font-semibold text-foreground">
                                                     {formatManpowerHours(totalLoggedHours)}
                                                 </span>
                                             </div>
                                             <div className="flex items-center gap-2">
                                                 <span className="text-[14px] font-semibold text-slate-600">Total Manpower Cost:</span>
-                                                <span className="text-[18px] font-semibold text-emerald-600">
+                                                <span className="text-[15px] font-semibold text-emerald-600">
                                                     {currencySymbol}{applicableLaborCost.toFixed(2)}
                                                 </span>
                                             </div>
@@ -2047,7 +2020,7 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                 <div className="flex justify-end gap-3">
                                     <button 
                                         onClick={() => setIsAddPartModalOpen(true)}
-                                        className="flex items-center gap-2 px-4 py-2 border border-border bg-card text-foreground/90 rounded-xl text-[14px] font-bold hover:bg-muted/50 transition-all shadow-sm active:scale-95 cursor-pointer"
+                                        className="flex items-center gap-2 px-4 py-2 border border-border bg-card text-foreground/90 rounded-xl text-[13px] font-medium hover:bg-muted/50 transition-all shadow-sm cursor-pointer"
                                         title="Scan part bin barcode"
                                     >
                                         <QrCode className="w-4 h-4 text-primary" />
@@ -2055,13 +2028,13 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                     </button>
                                     <button 
                                         onClick={() => setIsAddPartModalOpen(true)}
-                                        className="px-5 py-2 bg-card border border-border text-foreground/90 rounded-xl text-[14px] font-bold hover:bg-muted/50 transition-all shadow-sm active:scale-95 cursor-pointer"
+                                        className="px-5 py-2 bg-card border border-border text-foreground/90 rounded-xl text-[13px] font-medium hover:bg-muted/50 transition-all shadow-sm cursor-pointer"
                                     >
                                         Edit
                                     </button>
                                     <button 
                                         onClick={() => setIsAddPartModalOpen(true)}
-                                        className="flex items-center gap-2 px-5 py-2 border border-border bg-card text-foreground/90 rounded-xl text-[14px] font-bold hover:bg-muted/50 transition-all shadow-sm active:scale-95 cursor-pointer"
+                                        className="flex items-center gap-2 px-5 py-2 border border-border bg-card text-foreground/90 rounded-xl text-[13px] font-medium hover:bg-muted/50 transition-all shadow-sm cursor-pointer"
                                     >
                                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="w-4.5 h-4.5 text-foreground/90">
                                             <path d="M12 3l8 4.5v9l-8 4.5-8-4.5v-9z" />
@@ -2115,16 +2088,16 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
 
                                     return (
                                         <>
-                                            <div className="w-full border border-border rounded-2xl bg-card shadow-sm overflow-hidden">
+                                            <div className="w-full border border-border rounded-xl bg-card shadow-sm overflow-hidden">
                                                 <table className="w-full text-left border-collapse">
                                                     <thead>
                                                         <tr className="border-b border-slate-100 bg-slate-50/20">
-                                                            <th className="px-6 py-4 text-[14px] font-semibold text-slate-800">Name</th>
-                                                            <th className="px-6 py-4 text-[14px] font-semibold text-slate-800">Status</th>
-                                                            <th className="px-6 py-4 text-[14px] font-semibold text-slate-800">Cost</th>
-                                                            <th className="px-6 py-4 text-[14px] font-semibold text-slate-800">Quantity</th>
-                                                            <th className="px-6 py-4 text-[14px] font-semibold text-slate-800">Total Cost</th>
-                                                            <th className="px-6 py-4 text-[14px] font-semibold text-slate-800 text-right">Actions</th>
+                                                            <th className="px-6 py-4 text-[14px] font-semibold text-foreground">Name</th>
+                                                            <th className="px-6 py-4 text-[14px] font-semibold text-foreground">Status</th>
+                                                            <th className="px-6 py-4 text-[14px] font-semibold text-foreground">Cost</th>
+                                                            <th className="px-6 py-4 text-[14px] font-semibold text-foreground">Quantity</th>
+                                                            <th className="px-6 py-4 text-[14px] font-semibold text-foreground">Total Cost</th>
+                                                            <th className="px-6 py-4 text-[14px] font-semibold text-foreground text-right">Actions</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody className="divide-y divide-slate-100">
@@ -2167,13 +2140,13 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                                         </span>
                                                                     )}
                                                                 </td>
-                                                                <td className="px-6 py-5 text-[15px] font-bold text-foreground/90">
+                                                                <td className="px-6 py-5 text-[14px] text-foreground">
                                                                     {currencySymbol}{part.unitCost.toFixed(2)}
                                                                 </td>
-                                                                <td className="px-6 py-5 text-[15px] font-bold text-foreground/90">
+                                                                <td className="px-6 py-5 text-[14px] text-foreground">
                                                                     {part.quantity}
                                                                 </td>
-                                                                <td className="px-6 py-5 text-[15px] font-bold text-foreground/90">
+                                                                <td className="px-6 py-5 text-[14px] text-foreground">
                                                                     {currencySymbol}{part.totalCost.toFixed(2)}
                                                                 </td>
                                                                 <td className="px-6 py-5 text-right" onClick={(e) => e.stopPropagation()}>
@@ -2194,7 +2167,7 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                                                         }
                                                                                     );
                                                                                 }}
-                                                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[12px] font-semibold shadow-sm transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+                                                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[12px] font-semibold shadow-sm transition-all cursor-pointer disabled:opacity-50"
                                                                                 title="Consume this part from inventory"
                                                                             >
                                                                                 <Check className="w-3.5 h-3.5 stroke-[3]" />
@@ -2203,7 +2176,7 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                                             <button
                                                                                 disabled={rejectPlannedPart.isPending}
                                                                                 onClick={() => {
-                                                                                    if (window.confirm(`Mark ${part.name} as Not Used / Rejected for this mission?`)) {
+                                                                                    if (window.confirm(`Mark ${part.name} as Not Used / Rejected for this job?`)) {
                                                                                         rejectPlannedPart.mutate(
                                                                                             { 
                                                                                                 workOrderId: displayOrder.id, 
@@ -2216,7 +2189,7 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                                                         );
                                                                                     }
                                                                                 }}
-                                                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-[12px] font-semibold transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+                                                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-[12px] font-semibold transition-all cursor-pointer disabled:opacity-50"
                                                                                 title="Mark as Not Used (do not deduct inventory)"
                                                                             >
                                                                                 <X className="w-3.5 h-3.5 stroke-[3]" />
@@ -2224,10 +2197,10 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                                             </button>
                                                                         </div>
                                                                     ) : part.isPlanned && part.status === 'PLANNED' && isPartsLocked ? (
-                                                                        <span className="text-[12px] font-bold text-slate-400 italic">Locked</span>
+                                                                        <span className="text-[12px] font-bold text-slate-400">Locked</span>
                                                                     ) : part.isPlanned && part.status === 'CANCELLED' ? (
                                                                         <div className="flex items-center justify-end gap-2">
-                                                                            <span className="text-[12px] font-bold text-rose-500 italic">Not Used</span>
+                                                                            <span className="text-[12px] font-bold text-rose-500">Not Used</span>
                                                                             {!isPartsLocked && (
                                                                             <button
                                                                                 disabled={deletePlannedPart.isPending}
@@ -2254,8 +2227,8 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                         ))}
                                                         {combinedParts.length === 0 && (
                                                             <tr>
-                                                                <td colSpan={6} className="px-6 py-16 text-center text-[14px] font-bold text-slate-400 italic">
-                                                                    No parts planned or consumed on this mission yet.
+                                                                <td colSpan={6} className="px-6 py-16 text-center text-[13px] font-medium text-slate-400">
+                                                                    No parts planned or used on this job yet.
                                                                 </td>
                                                             </tr>
                                                         )}
@@ -2264,8 +2237,8 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                             </div>
 
                                             <div className="flex justify-end items-center gap-3 pr-6 pt-4">
-                                                <span className="text-[18px] font-semibold text-slate-800">Total:</span>
-                                                <span className="text-[18px] font-semibold text-foreground">
+                                                <span className="text-[15px] font-semibold text-foreground">Total:</span>
+                                                <span className="text-[15px] font-semibold text-foreground">
                                                     {currencySymbol}{combinedParts.filter(p => p.status === 'CONSUMED' || p.status === 'PLANNED').reduce((acc: number, p: any) => acc + p.totalCost, 0).toFixed(2)}
                                                 </span>
                                             </div>
@@ -2278,13 +2251,13 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                             <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500 pb-20">
                                 <div className="flex items-center justify-between px-2">
                                     <div className="space-y-1">
-                                        <h3 className="text-[20px] font-semibold tracking-tight">Cost Breakdown</h3>
-                                        <p className="text-[12px] text-muted-foreground font-bold italic opacity-60">Spares + manpower + vendor, in {currencySymbol}.</p>
+                                        <h3 className="text-[16px] font-semibold">Cost Breakdown</h3>
+                                        <p className="text-[12px] text-muted-foreground font-bold opacity-60">Spares + manpower + vendor, in {currencySymbol}.</p>
                                     </div>
                                     {!isLocked && (
                                     <button 
                                         onClick={() => setIsAddCostModalOpen(true)}
-                                        className="flex items-center gap-2 px-6 py-3 bg-primary text-white rounded-2xl text-[11px] font-semibold hover:scale-105 transition-all shadow-lg shadow-primary/20"
+                                        className="flex items-center gap-2 px-6 py-3 bg-primary text-white rounded-xl text-[11px] font-semibold transition-all"
                                     >
                                         <Plus className="w-4 h-4" />
                                         Add Cost
@@ -2299,22 +2272,22 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                     const vendorMiscCost = ((displayOrder as any).expenses || []).reduce((acc: number, e: any) => acc + Number(e.amount || 0), 0);
                                     const grandTotal = sparesCost + manpowerCost + vendorMiscCost;
                                     return (
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 p-5 rounded-2xl bg-card border border-border shadow-sm">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 p-5 rounded-xl bg-card border border-border shadow-sm">
                                             <div className="space-y-1 p-3 bg-muted/40 rounded-xl">
                                                 <p className="text-[11px] font-semibold text-muted-foreground">Spares Cost</p>
-                                                <p className="text-[17px] font-semibold text-foreground">{currencySymbol}{sparesCost.toFixed(2)}</p>
+                                                <p className="text-[15px] font-semibold text-foreground">{currencySymbol}{sparesCost.toFixed(2)}</p>
                                             </div>
                                             <div className="space-y-1 p-3 bg-muted/40 rounded-xl">
                                                 <p className="text-[11px] font-semibold text-muted-foreground">Manpower Cost</p>
-                                                <p className="text-[17px] font-semibold text-foreground">{currencySymbol}{manpowerCost.toFixed(2)}</p>
+                                                <p className="text-[15px] font-semibold text-foreground">{currencySymbol}{manpowerCost.toFixed(2)}</p>
                                             </div>
                                             <div className="space-y-1 p-3 bg-muted/40 rounded-xl">
                                                 <p className="text-[11px] font-semibold text-muted-foreground">Vendor / Expenses</p>
-                                                <p className="text-[17px] font-semibold text-foreground">{currencySymbol}{vendorMiscCost.toFixed(2)}</p>
+                                                <p className="text-[15px] font-semibold text-foreground">{currencySymbol}{vendorMiscCost.toFixed(2)}</p>
                                             </div>
                                             <div className="space-y-1 p-3 bg-primary/10 border border-primary/20 rounded-xl">
                                                 <p className="text-[11px] font-semibold text-primary">Total Job Cost</p>
-                                                <p className="text-[18px] font-semibold text-primary">{currencySymbol}{grandTotal.toFixed(2)}</p>
+                                                <p className="text-[15px] font-semibold text-primary">{currencySymbol}{grandTotal.toFixed(2)}</p>
                                             </div>
                                         </div>
                                     );
@@ -2322,25 +2295,25 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
 
                                 <div className="space-y-4">
                                     {((displayOrder as any).expenses || []).map((expense: any) => (
-                                        <div key={expense.id} className="p-8 rounded-[32px] bg-muted/50 border border-slate-100 flex items-center justify-between group">
+                                        <div key={expense.id} className="p-5 rounded-xl bg-muted/50 border border-slate-100 flex items-center justify-between group">
                                             <div className="flex items-center gap-5">
-                                                <div className="w-12 h-12 rounded-2xl bg-card border border-border flex items-center justify-center text-slate-400">
+                                                <div className="w-12 h-12 rounded-xl bg-card border border-border flex items-center justify-center text-slate-400">
                                                     <IndianRupee className="w-6 h-6" />
                                                 </div>
                                                 <div>
-                                                    <p className="text-[15px] font-semibold text-foreground tracking-tight">{expense.description || 'Miscellaneous Expense'}</p>
-                                                    <p className="text-[11px] text-muted-foreground font-semibold opacity-40">{new Date(expense.createdAt).toLocaleDateString()} • {expense.category || 'Mission Supply'}</p>
+                                                    <p className="text-[15px] font-semibold text-foreground">{expense.description || 'Miscellaneous Expense'}</p>
+                                                    <p className="text-[11px] text-muted-foreground font-semibold opacity-40">{new Date(expense.createdAt).toLocaleDateString()} • {expense.category || 'Other'}</p>
                                                 </div>
                                             </div>
                                             <div className="text-right">
-                                                <p className="text-[18px] font-semibold text-foreground tracking-tight">₹{Number(expense.amount || 0).toFixed(2)}</p>
+                                                <p className="text-[15px] font-semibold text-foreground">₹{Number(expense.amount || 0).toFixed(2)}</p>
                                             </div>
                                         </div>
                                     ))}
 
                                     {((displayOrder as any).expenses || []).length === 0 && (
-                                        <div className="py-20 border-2 border-dashed border-slate-100 rounded-[48px] flex flex-col items-center justify-center text-center bg-slate-50/20">
-                                            <div className="w-16 h-16 rounded-[24px] bg-card shadow-sm flex items-center justify-center mb-6">
+                                        <div className="py-12 border border-dashed border-slate-100 rounded-xl flex flex-col items-center justify-center text-center bg-slate-50/20">
+                                            <div className="w-16 h-16 rounded-xl bg-card shadow-sm flex items-center justify-center mb-6">
                                                 <IndianRupee className="w-8 h-8 text-slate-200" />
                                             </div>
                                             <p className="text-[14px] font-semibold text-slate-300 mb-1">No Additional Expenses Logged</p>
@@ -2355,14 +2328,14 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                             <div className="space-y-10 animate-in slide-in-from-bottom-4 duration-500 pb-20">
                                 <div className="flex items-center justify-between px-2">
                                     <div className="space-y-1">
-                                        <h3 className="text-[20px] font-semibold tracking-tight">Documents and Photos</h3>
-                                        <p className="text-[12px] text-muted-foreground font-bold italic opacity-60">Drawings, photos and reports for this job.</p>
+                                        <h3 className="text-[16px] font-semibold">Documents and Photos</h3>
+                                        <p className="text-[12px] text-muted-foreground font-bold opacity-60">Drawings, photos and reports for this job.</p>
                                     </div>
                                     {!isLocked && (
                                     <div className="flex items-center gap-3">
                                         <button 
                                             onClick={() => setIsAddSavedFileModalOpen(true)}
-                                            className="px-6 py-3 bg-card border border-border text-muted-foreground rounded-2xl text-[11px] font-semibold hover:bg-muted/50 transition-all shadow-sm"
+                                            className="px-6 py-3 bg-card border border-border text-muted-foreground rounded-xl text-[11px] font-semibold hover:bg-muted/50 transition-all shadow-sm"
                                         >
                                             Add from Saved Files
                                         </button>
@@ -2377,7 +2350,7 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                     }
                                                 }}
                                             />
-                                            <div className="flex items-center gap-2 px-6 py-3 bg-primary text-white rounded-2xl text-[11px] font-semibold hover:scale-105 transition-all shadow-lg shadow-primary/20">
+                                            <div className="flex items-center gap-2 px-6 py-3 bg-primary text-white rounded-xl text-[11px] font-semibold transition-all">
                                                 <Plus className="w-4 h-4" />
                                                 Upload Media
                                             </div>
@@ -2388,8 +2361,8 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                     {(order.files || []).map((file: any) => (
-                                        <div key={file.id} className="relative group/file p-4 bg-card border border-slate-100 rounded-[32px] hover:border-blue-200 transition-all shadow-sm">
-                                            <div className="aspect-[4/3] rounded-[24px] bg-muted/50 border border-slate-100 overflow-hidden mb-4 relative">
+                                        <div key={file.id} className="relative group/file p-4 bg-card border border-slate-100 rounded-xl hover:border-blue-200 transition-all shadow-sm">
+                                            <div className="aspect-[4/3] rounded-xl bg-muted/50 border border-slate-100 overflow-hidden mb-4 relative">
                                                 {file.mimeType?.startsWith('image/') ? (
                                                     <img src={(() => {
     let url = file.url || '';
@@ -2416,14 +2389,14 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
 })()} 
                                                         target="_blank" 
                                                         rel="noreferrer"
-                                                        className="w-10 h-10 bg-card rounded-xl flex items-center justify-center text-slate-600 hover:text-primary transition-all active:scale-95"
+                                                        className="w-10 h-10 bg-card rounded-xl flex items-center justify-center text-slate-600 hover:text-primary transition-all"
                                                     >
                                                         <ImageIcon className="w-5 h-5" />
                                                     </a>
                                                     {!isLocked && (
                                                     <button 
                                                         onClick={() => removeFile.mutate({ id: displayOrder.id, fileId: file.id })}
-                                                        className="w-10 h-10 bg-rose-500 rounded-xl flex items-center justify-center text-white hover:bg-rose-600 transition-all active:scale-95"
+                                                        className="w-10 h-10 bg-rose-500 rounded-xl flex items-center justify-center text-white hover:bg-rose-600 transition-all"
                                                     >
                                                         <Trash2 className="w-5 h-5" />
                                                     </button>
@@ -2431,19 +2404,19 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                 </div>
                                             </div>
                                             <div className="px-2">
-                                                <p className="text-[14px] font-semibold text-slate-800 truncate tracking-tight">{file.filename}</p>
+                                                <p className="text-[14px] font-semibold text-foreground truncate">{file.filename}</p>
                                                 <p className="text-[11px] font-bold text-slate-400 mt-0.5">{(file.size / 1024 / 1024).toFixed(2)} MB • {new Date(file.createdAt).toLocaleDateString()}</p>
                                             </div>
                                         </div>
                                     ))}
 
                                     {(!order.files || order.files.length === 0) && (
-                                        <div className="col-span-full py-20 border-2 border-dashed border-slate-100 rounded-[48px] flex flex-col items-center justify-center text-center bg-slate-50/20">
-                                            <div className="w-16 h-16 rounded-[24px] bg-card shadow-sm flex items-center justify-center mb-6">
+                                        <div className="col-span-full py-12 border border-dashed border-slate-100 rounded-xl flex flex-col items-center justify-center text-center bg-slate-50/20">
+                                            <div className="w-16 h-16 rounded-xl bg-card shadow-sm flex items-center justify-center mb-6">
                                                 <ImageIcon className="w-8 h-8 text-slate-200" />
                                             </div>
-                                            <p className="text-[14px] font-semibold text-slate-300 mb-1">No Mission Media Transmitted</p>
-                                            <p className="text-[11px] font-bold text-slate-400 opacity-60">Upload site photos or technical manuals for this mission.</p>
+                                            <p className="text-[14px] font-semibold text-slate-300 mb-1">No files yet</p>
+                                            <p className="text-[11px] font-bold text-slate-400 opacity-60">Upload site photos or manuals for this job.</p>
                                         </div>
                                     )}
                                 </div>
@@ -2454,13 +2427,13 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                             <div className="space-y-10 animate-in slide-in-from-bottom-4 duration-500 pb-20">
                                 <div className="flex items-center justify-between px-2">
                                     <div className="space-y-1">
-                                        <h3 className="text-[24px] font-bold text-slate-800 tracking-tight">Related Jobs & Requests</h3>
+                                        <h3 className="text-[16px] font-bold text-foreground">Related Jobs & Requests</h3>
                                         <p className="text-[12px] text-muted-foreground font-medium">Related Request and linked jobs (A.4.14).</p>
                                     </div>
                                     {!isLocked && (
                                     <button 
                                         onClick={() => setIsLinkModalOpen(true)}
-                                        className="flex items-center gap-2 px-6 py-3 bg-card border border-border text-slate-600 rounded-2xl text-[16px] font-bold hover:bg-muted/50 transition-all shadow-sm group"
+                                        className="flex items-center gap-2 px-6 py-3 bg-card border border-border text-slate-600 rounded-xl text-[16px] font-bold hover:bg-muted/50 transition-all shadow-sm group"
                                     >
                                         <Link2 className="w-5 h-5 text-slate-400 group-hover:text-primary transition-colors" />
                                         Link Work Orders
@@ -2469,7 +2442,7 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                 </div>
 
                                 {((displayOrder as any).request || (displayOrder as any).requestId) && (
-                                    <div className="p-5 bg-primary/5 border border-primary/20 rounded-2xl flex items-center justify-between">
+                                    <div className="p-5 bg-primary/5 border border-primary/20 rounded-xl flex items-center justify-between">
                                         <div className="space-y-1">
                                             <span className="text-[11px] font-semibold text-primary">Originated Maintenance Request</span>
                                             <p className="text-[15px] font-semibold text-foreground">
@@ -2487,24 +2460,24 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
 
                                 {((order.linkedWorkOrders || []).length === 0 && (order.linkedFromOrders || []).length === 0) ? (
                                     <div className="flex-1 flex flex-col items-center justify-center py-40">
-                                        <p className="text-[14px] font-bold text-slate-400 italic">No work orders linked</p>
+                                        <p className="text-[13px] font-medium text-slate-400">No work orders linked</p>
                                     </div>
                                 ) : (
                                     /* Active Links Details - Only show if links exist */
                                     <div className="space-y-6 pt-6 border-t border-slate-50">
-                                        <h4 className="text-[14px] font-semibold text-slate-800 px-2">Established Dependencies</h4>
+                                        <h4 className="text-[14px] font-semibold text-foreground px-2">Linked items</h4>
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                             {[...(order.linkedWorkOrders || []), ...(order.linkedFromOrders || [])].map((link: any) => {
                                                 const target = link.targetWorkOrder || link.sourceWorkOrder;
                                                 const isSource = !!link.targetWorkOrder;
                                                 return (
-                                                    <div key={link.id} className="p-4 bg-card border border-slate-100 rounded-2xl flex items-center justify-between group/link-item hover:border-blue-200 transition-all">
+                                                    <div key={link.id} className="p-4 bg-card border border-slate-100 rounded-xl flex items-center justify-between group/link-item hover:border-blue-200 transition-all">
                                                         <div className="flex items-center gap-4">
                                                             <div className="w-10 h-10 rounded-xl bg-muted/50 flex items-center justify-center text-[12px] font-semibold text-slate-400">
                                                                 #{String(target.workOrderNo || '').padStart(3, '0')}
                                                             </div>
                                                             <div className="flex-1 min-w-0">
-                                                                <p className="text-[13px] font-semibold text-slate-800 truncate">{target.title}</p>
+                                                                <p className="text-[13px] font-semibold text-foreground truncate">{target.title}</p>
                                                                 <p className="text-[11px] font-bold text-primary">
                                                                     {isSource ? `→ ${link.linkType || 'RELATED'}` : `← ${link.linkType || 'RELATED'}`}
                                                                 </p>
@@ -2512,7 +2485,7 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                         </div>
                                                         <button 
                                                             onClick={() => {
-                                                                if(confirm('Are you sure you want to revoke this mission association?')) {
+                                                                if(confirm('Are you sure you want to remove this link?')) {
                                                                     removeLink.mutate(link.id);
                                                                 }
                                                             }}
@@ -2533,17 +2506,17 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                             <div className="flex flex-col animate-in slide-in-from-bottom-4 duration-500">
                                 {/* Activity List */}
                                 <div className="space-y-8 pb-[240px]">
-                                    {/* Mission Established Cornerstone */}
+                                    {/* Created entry */}
                                     <div className="flex gap-4">
                                         <div className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-[12px] font-semibold text-white shrink-0">
                                             {(displayOrder as any).creator?.name?.[0] || 'S'}
                                         </div>
                                         <div className="space-y-1">
                                             <div className="flex items-center gap-2">
-                                                <span className="text-[14px] font-semibold text-slate-800 tracking-tight underline decoration-blue-500/20 underline-offset-4">{(displayOrder as any).creator?.name || 'System Agent'}</span>
+                                                <span className="text-[14px] font-semibold text-foreground">{(displayOrder as any).creator?.name || 'System'}</span>
                                                 <span className="text-[11px] font-semibold text-slate-300">{displayOrder.createdAt ? new Date(displayOrder.createdAt).toLocaleString() : ''}</span>
                                             </div>
-                                            <p className="text-[14px] font-bold text-muted-foreground italic">Mission Established: {displayOrder.title}</p>
+                                            <p className="text-[13px] font-medium text-muted-foreground">Created: {displayOrder.title}</p>
                                         </div>
                                     </div>
 
@@ -2572,14 +2545,14 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                 </div>
                                                 <div className="space-y-1">
                                                     <div className="flex items-center gap-2">
-                                                        <span className="text-[15px] font-semibold text-slate-800">{history.user?.name || 'System Agent'}</span>
+                                                        <span className="text-[15px] font-semibold text-foreground">{history.user?.name || 'System'}</span>
                                                         <span className="text-[12px] font-bold text-slate-400">{new Date(history.createdAt).toLocaleString()}</span>
                                                     </div>
                                                     <p className="text-[15px] font-bold text-slate-600">
                                                         Work Order Status Changed: <span className="text-primary">{fromLabel}</span> → <span className="text-emerald-500">{toLabel}</span>
                                                     </p>
                                                     {deferReason && (
-                                                        <p className="text-[13px] font-semibold text-amber-600/90 italic">
+                                                        <p className="text-[13px] font-semibold text-amber-600/90">
                                                             Reason: {deferReason}
                                                         </p>
                                                     )}
@@ -2596,7 +2569,7 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                             </div>
                                             <div className="space-y-1">
                                                 <div className="flex items-center gap-2">
-                                                    <span className="text-[15px] font-semibold text-slate-800">{comment.user?.name || 'Unknown Agent'}</span>
+                                                    <span className="text-[15px] font-semibold text-foreground">{comment.user?.name || 'Unknown Agent'}</span>
                                                     <span className="text-[12px] font-bold text-slate-400">{new Date(comment.createdAt).toLocaleTimeString()}</span>
                                                 </div>
                                                 <p className="text-[15px] font-bold text-slate-600 leading-relaxed">{comment.text}</p>
@@ -2608,9 +2581,9 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                 {/* Message Input */}
                                 {!isLocked && (
                                 <div className="absolute bottom-0 left-0 right-0 p-6 bg-slate-50/80 backdrop-blur-md border-t border-slate-100">
-                                    <div className="relative bg-card border border-border rounded-2xl shadow-sm focus-within:border-primary/80 focus-within:ring-4 focus-within:ring-blue-100/50 transition-all">
+                                    <div className="relative bg-card border border-border rounded-xl shadow-sm focus-within:border-primary/80 focus-within:ring-4 focus-within:ring-blue-100/50 transition-all">
                                         <textarea 
-                                            className="w-full pl-6 pr-12 pt-5 pb-16 bg-transparent text-[15px] font-bold text-slate-800 outline-none resize-none min-h-[120px]"
+                                            className="w-full pl-6 pr-12 pt-5 pb-16 bg-transparent text-[15px] font-bold text-foreground outline-none resize-none min-h-[120px]"
                                             placeholder="Write a message..."
                                             value={newComment}
                                             onChange={(e) => setNewComment(e.target.value)}
@@ -2632,7 +2605,7 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                         <button 
                                             onClick={handleAddComment}
                                             disabled={!newComment.trim()}
-                                            className="absolute bottom-4 right-4 p-2 bg-transparent text-slate-300 hover:text-primary disabled:opacity-30 disabled:hover:text-slate-300 transition-all active:scale-90"
+                                            className="absolute bottom-4 right-4 p-2 bg-transparent text-slate-300 hover:text-primary disabled:opacity-30 disabled:hover:text-slate-300 transition-all"
                                         >
                                             <Send className="w-5 h-5" />
                                         </button>
@@ -2645,8 +2618,8 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                             <div className="space-y-10 animate-in slide-in-from-bottom-4 duration-500 pb-20">
                                 <div className="flex items-center justify-between px-2">
                                     <div className="space-y-1">
-                                        <h3 className="text-[20px] font-semibold tracking-tight text-slate-800">Vendor Management</h3>
-                                        <p className="text-[14px] font-bold text-muted-foreground">Outside vendor or OEM work: quotation, visit report, invoice.</p>
+                                        <h3 className="text-[16px] font-semibold text-foreground">Vendor Management</h3>
+                                        <p className="text-[13px] font-medium text-muted-foreground">Outside vendor or OEM work: quotation, visit report, invoice.</p>
                                     </div>
                                     <div className="relative inline-flex items-center cursor-pointer select-none">
                                         <input 
@@ -2663,21 +2636,21 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                 </div>
 
                                 {order.isShared && order.shareToken && (
-                                    <div className="p-8 bg-blue-50 border border-blue-100 rounded-[32px] space-y-4 animate-in fade-in slide-in-from-top-4">
+                                    <div className="p-8 bg-blue-50 border border-blue-100 rounded-xl space-y-4 animate-in fade-in slide-in-from-top-4">
                                         <div className="space-y-1">
-                                            <h4 className="text-[15px] font-semibold text-blue-800">Mission Access Link Established</h4>
+                                            <h4 className="text-[15px] font-semibold text-blue-800">Vendor link created</h4>
                                             <p className="text-[13px] font-bold text-primary/60">Share this link with external agents for secure collaboration.</p>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <div className="flex-1 px-5 py-3 bg-card border border-blue-200 rounded-2xl text-[14px] font-bold text-slate-600 truncate shadow-inner">
+                                            <div className="flex-1 px-5 py-3 bg-card border border-blue-200 rounded-xl text-[13px] font-medium text-slate-600 truncate shadow-inner">
                                                 {window.location.origin}/public/wo/{order.shareToken}
                                             </div>
                                             <button 
                                                 onClick={() => {
                                                     navigator.clipboard.writeText(`${window.location.origin}/public/wo/${order.shareToken}`);
-                                                    toast.success('Link copied to mission clipboard.');
+                                                    toast.success('Link copied.');
                                                 }}
-                                                className="px-6 py-3 bg-primary text-white rounded-2xl text-[12px] font-semibold hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 active:scale-95"
+                                                className="px-6 py-3 bg-primary text-white rounded-xl text-[12px] font-semibold hover:bg-primary/90 transition-all"
                                             >
                                                 Copy Link
                                             </button>
@@ -2685,11 +2658,11 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                     </div>
                                 )}
 
-                                <div className="p-20 bg-card border border-slate-100 rounded-[32px] shadow-sm flex flex-col items-center justify-center text-center space-y-6">
-                                    <h4 className="text-[18px] font-semibold text-slate-800">Keep Vendors in the Loop</h4>
+                                <div className="p-10 bg-card border border-slate-100 rounded-xl shadow-sm flex flex-col items-center justify-center text-center space-y-6">
+                                    <h4 className="text-[15px] font-semibold text-foreground">Keep Vendors in the Loop</h4>
                                     <div className="space-y-1 max-w-md">
-                                        <p className="text-[14px] font-bold text-slate-400">Assign a vendor to this Work Order to create the provider portal.</p>
-                                        <p className="text-[14px] font-bold text-slate-400">They'll be able to track updates and stay connected—no extra accounts needed.</p>
+                                        <p className="text-[13px] font-medium text-slate-400">Assign a vendor to this Work Order to create the provider portal.</p>
+                                        <p className="text-[13px] font-medium text-slate-400">They'll be able to track updates and stay connected—no extra accounts needed.</p>
                                     </div>
                                 </div>
                             </div>
@@ -2698,8 +2671,8 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                             <div className="space-y-10 animate-in slide-in-from-bottom-4 duration-500 pb-20">
                                 <div className="flex items-center justify-between px-2">
                                     <div className="space-y-1">
-                                        <h3 className="text-[20px] font-semibold tracking-tight text-slate-800">Work Permit (PTW)</h3>
-                                        <p className="text-[14px] font-bold text-muted-foreground">Hot work, work at height, electrical isolation / LOTO. Common safety requirement in Indian plants.</p>
+                                        <h3 className="text-[16px] font-semibold text-foreground">Work Permit (PTW)</h3>
+                                        <p className="text-[13px] font-medium text-muted-foreground">Hot work, work at height, electrical isolation / LOTO. Common safety requirement in Indian plants.</p>
                                     </div>
                                     {!isLocked && (
                                     <button 
@@ -2713,11 +2686,11 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                     </button>
                                     )}
                                 </div>
-                                <div className="p-20 bg-card border border-slate-100 rounded-[32px] shadow-sm flex flex-col items-center justify-center text-center space-y-6">
-                                    <h4 className="text-[18px] font-semibold text-slate-800">No Permits Linked</h4>
+                                <div className="p-10 bg-card border border-slate-100 rounded-xl shadow-sm flex flex-col items-center justify-center text-center space-y-6">
+                                    <h4 className="text-[15px] font-semibold text-foreground">No Permits Linked</h4>
                                     <div className="space-y-1 max-w-md">
-                                        <p className="text-[14px] font-bold text-slate-400">If this mission requires a Permit to Work (PTW), you must request it here.</p>
-                                        <p className="text-[14px] font-bold text-slate-400">Work cannot begin until required permits are approved.</p>
+                                        <p className="text-[13px] font-medium text-slate-400">If this job requires a Permit to Work (PTW), you must request it here.</p>
+                                        <p className="text-[13px] font-medium text-slate-400">Work cannot begin until required permits are approved.</p>
                                     </div>
                                 </div>
                             </div>
