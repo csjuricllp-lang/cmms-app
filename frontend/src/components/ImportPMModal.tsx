@@ -167,7 +167,7 @@ export const ImportPMModal: React.FC<ImportPMModalProps> = ({ isOpen, onClose })
                         {/* Header */}
                         <div className="px-6 py-5 border-b border-border flex items-center justify-between bg-muted/30">
                             <div>
-                                <h3 className="text-[18px] font-black text-foreground">Import Preventive Maintenance</h3>
+                                <h3 className="text-[18px] font-semibold text-foreground">Import Preventive Maintenance</h3>
                                 <p className="text-[12px] text-muted-foreground font-medium mt-0.5">Bulk upload recurring schedules, assets, frequencies, and work order templates</p>
                             </div>
                             <button 
@@ -189,8 +189,8 @@ export const ImportPMModal: React.FC<ImportPMModalProps> = ({ isOpen, onClose })
                                                 <CheckCircle2 className="w-6 h-6" />
                                             </div>
                                             <div>
-                                                <div className="text-[20px] font-black text-foreground">{importResult.createdCount}</div>
-                                                <div className="text-[12px] font-bold text-muted-foreground uppercase tracking-wider">Successfully Created</div>
+                                                <div className="text-[20px] font-semibold text-foreground">{importResult.createdCount}</div>
+                                                <div className="text-[12px] font-bold text-muted-foreground">Successfully Created</div>
                                             </div>
                                         </div>
 
@@ -199,8 +199,8 @@ export const ImportPMModal: React.FC<ImportPMModalProps> = ({ isOpen, onClose })
                                                 <AlertTriangle className="w-6 h-6" />
                                             </div>
                                             <div>
-                                                <div className="text-[20px] font-black text-foreground">{importResult.errorCount}</div>
-                                                <div className="text-[12px] font-bold text-muted-foreground uppercase tracking-wider">Failed / Rejected Rows</div>
+                                                <div className="text-[20px] font-semibold text-foreground">{importResult.errorCount}</div>
+                                                <div className="text-[12px] font-bold text-muted-foreground">Failed / Rejected Rows</div>
                                             </div>
                                         </div>
                                     </div>
@@ -208,7 +208,7 @@ export const ImportPMModal: React.FC<ImportPMModalProps> = ({ isOpen, onClose })
                                     {importResult.errors.length > 0 && (
                                         <div className="space-y-2">
                                             <div className="flex items-center justify-between">
-                                                <span className="text-[12px] font-black uppercase tracking-wider text-muted-foreground">Error Details Breakdown</span>
+                                                <span className="text-[12px] font-semibold text-muted-foreground">Error Details Breakdown</span>
                                                 <button
                                                     onClick={handleCopyErrors}
                                                     className="flex items-center gap-1.5 text-[11px] font-bold text-primary hover:underline"
@@ -241,7 +241,7 @@ export const ImportPMModal: React.FC<ImportPMModalProps> = ({ isOpen, onClose })
                                         </div>
                                         <button 
                                             onClick={downloadPMTemplate}
-                                            className="flex items-center gap-2 px-3.5 py-2 bg-primary/10 hover:bg-primary/20 text-primary rounded-xl text-[12px] font-black transition-colors shrink-0"
+                                            className="flex items-center gap-2 px-3.5 py-2 bg-primary/10 hover:bg-primary/20 text-primary rounded-xl text-[12px] font-semibold transition-colors shrink-0"
                                         >
                                             <Download className="w-4 h-4" />
                                             Template
@@ -250,7 +250,7 @@ export const ImportPMModal: React.FC<ImportPMModalProps> = ({ isOpen, onClose })
 
                                     {/* Upload Dropzone */}
                                     <div>
-                                        <label className="block text-[12px] font-black uppercase text-muted-foreground mb-2">Upload Spreadsheet</label>
+                                        <label className="block text-[12px] font-semibold text-muted-foreground mb-2">Upload Spreadsheet</label>
                                         <label className="flex flex-col items-center justify-center w-full min-h-[140px] border-2 border-dashed border-border hover:border-primary/50 hover:bg-primary/5 transition-all rounded-2xl cursor-pointer group p-4">
                                             <div className="flex flex-col items-center justify-center text-center">
                                                 {isParsing ? (
@@ -261,7 +261,7 @@ export const ImportPMModal: React.FC<ImportPMModalProps> = ({ isOpen, onClose })
                                                 ) : file ? (
                                                     <>
                                                         <FileSpreadsheet className="w-9 h-9 text-primary mb-2" />
-                                                        <p className="text-[14px] font-black text-foreground">{file.name}</p>
+                                                        <p className="text-[14px] font-semibold text-foreground">{file.name}</p>
                                                         <p className="text-[12px] text-muted-foreground mt-0.5">
                                                             {(file.size / 1024).toFixed(1)} KB • {parsedData.length} rows detected
                                                         </p>
@@ -296,14 +296,14 @@ export const ImportPMModal: React.FC<ImportPMModalProps> = ({ isOpen, onClose })
                                     {parsedData.length > 0 && !parseError && (
                                         <div className="space-y-2">
                                             <div className="flex items-center justify-between">
-                                                <span className="text-[12px] font-black uppercase tracking-wider text-muted-foreground">
+                                                <span className="text-[12px] font-semibold text-muted-foreground">
                                                     Preview ({parsedData.length} records ready to import)
                                                 </span>
                                             </div>
                                             <div className="border border-border rounded-xl overflow-hidden text-[12px]">
                                                 <div className="max-h-40 overflow-y-auto custom-scrollbar">
                                                     <table className="w-full text-left border-collapse">
-                                                        <thead className="bg-muted/50 sticky top-0 border-b border-border text-[11px] font-black text-muted-foreground uppercase">
+                                                        <thead className="bg-muted/50 sticky top-0 border-b border-border text-[11px] font-semibold text-muted-foreground uppercase">
                                                             <tr>
                                                                 <th className="px-3 py-2">Name</th>
                                                                 <th className="px-3 py-2">Asset</th>
@@ -342,7 +342,7 @@ export const ImportPMModal: React.FC<ImportPMModalProps> = ({ isOpen, onClose })
                             {importResult ? (
                                 <button 
                                     onClick={handleModalClose}
-                                    className="bg-primary text-primary-foreground px-6 py-2.5 rounded-xl text-[13px] font-black hover:opacity-90 transition-opacity"
+                                    className="bg-primary text-primary-foreground px-6 py-2.5 rounded-xl text-[13px] font-semibold hover:opacity-90 transition-opacity"
                                 >
                                     DONE
                                 </button>
@@ -350,14 +350,14 @@ export const ImportPMModal: React.FC<ImportPMModalProps> = ({ isOpen, onClose })
                                 <>
                                     <button 
                                         onClick={handleModalClose}
-                                        className="px-4 py-2 text-[13px] font-black text-muted-foreground hover:text-foreground transition-colors"
+                                        className="px-4 py-2 text-[13px] font-semibold text-muted-foreground hover:text-foreground transition-colors"
                                     >
                                         CANCEL
                                     </button>
                                     <button 
                                         onClick={handleImport}
                                         disabled={!file || parsedData.length === 0 || isParsing || bulkCreatePM.isPending || !!parseError}
-                                        className="flex items-center gap-2 bg-primary text-primary-foreground px-6 py-2.5 rounded-xl text-[13px] font-black hover:opacity-90 transition-opacity disabled:opacity-50"
+                                        className="flex items-center gap-2 bg-primary text-primary-foreground px-6 py-2.5 rounded-xl text-[13px] font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
                                     >
                                         {bulkCreatePM.isPending ? (
                                             <>

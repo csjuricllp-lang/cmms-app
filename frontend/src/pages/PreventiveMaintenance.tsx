@@ -135,14 +135,14 @@ const FilterDropdown = ({ label, icon: Icon, children, isOpen, onToggle, badgeVa
         <button
             onClick={onToggle}
             className={cn(
-                "flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-black transition-all active:scale-95 whitespace-nowrap border h-10",
+                "flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold transition-all active:scale-95 whitespace-nowrap border h-10",
                 getThemeClasses(color, !!(isOpen || badgeValue))
             )}
         >
             <Icon className={cn("w-4 h-4", (isOpen || badgeValue) ? "text-primary" : "text-slate-400")} />
             {label}
             {badgeValue ? (
-                <span className="flex items-center justify-center min-w-[18px] h-[18px] bg-primary text-white text-[10px] font-black rounded-full px-1 shadow-sm">
+                <span className="flex items-center justify-center min-w-[18px] h-[18px] bg-primary text-white text-[11px] font-semibold rounded-full px-1 shadow-sm">
                     {badgeValue}
                 </span>
             ) : <ChevronDown className={cn("w-3.5 h-3.5 transition-transform duration-200", isOpen && "rotate-180")} />}
@@ -165,12 +165,12 @@ const FilterDropdown = ({ label, icon: Icon, children, isOpen, onToggle, badgeVa
                         {(onApply || onCancel) && (
                             <div className="flex items-center justify-end gap-2 p-2 bg-transparent border-t border-slate-100">
                                 {onCancel && (
-                                    <button onClick={onCancel} className="px-3 py-1.5 text-[11px] font-black uppercase text-muted-foreground hover:text-foreground/90">
+                                    <button onClick={onCancel} className="px-3 py-1.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground/90">
                                         Cancel
                                     </button>
                                 )}
                                 {onApply && (
-                                    <button onClick={onApply} className="px-4 py-1.5 bg-primary text-white text-[11px] font-black uppercase rounded-lg shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-shadow">
+                                    <button onClick={onApply} className="px-4 py-1.5 bg-primary text-white text-[11px] font-semibold rounded-lg shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-shadow">
                                         Apply
                                     </button>
                                 )}
@@ -1427,7 +1427,7 @@ export const PreventiveMaintenancePage = () => {
         if (type === 'DAYS') {
             return (
                 <span className={baseClasses} style={{ backgroundColor: '#507fe614', color: '#305fc6', borderColor: '#507fe640' }}>
-                    <span className="w-3.5 h-3.5 rounded-[4px] text-white flex items-center justify-center text-[9px] font-black shrink-0" style={{ backgroundColor: '#507fe6' }}>D</span>
+                    <span className="w-3.5 h-3.5 rounded-[4px] text-white flex items-center justify-center text-[11px] font-semibold shrink-0" style={{ backgroundColor: '#507fe6' }}>D</span>
                     <span className="truncate" title={label}>{label}</span>
                 </span>
             );
@@ -1435,7 +1435,7 @@ export const PreventiveMaintenancePage = () => {
         if (type === 'WEEKS') {
             return (
                 <span className={baseClasses} style={{ backgroundColor: '#539b5c14', color: '#2d6b35', borderColor: '#539b5c40' }}>
-                    <span className="w-3.5 h-3.5 rounded-[4px] text-white flex items-center justify-center text-[9px] font-black shrink-0" style={{ backgroundColor: '#539b5c' }}>W</span>
+                    <span className="w-3.5 h-3.5 rounded-[4px] text-white flex items-center justify-center text-[11px] font-semibold shrink-0" style={{ backgroundColor: '#539b5c' }}>W</span>
                     <span className="truncate" title={label}>{label}</span>
                 </span>
             );
@@ -1445,7 +1445,7 @@ export const PreventiveMaintenancePage = () => {
             if (val === 3) {
                 return (
                     <span className={baseClasses} style={{ backgroundColor: '#8460ee14', color: '#6440ce', borderColor: '#8460ee40' }}>
-                        <span className="w-3.5 h-3.5 rounded-[4px] text-white flex items-center justify-center text-[9px] font-black shrink-0" style={{ backgroundColor: '#8460ee' }}>Q</span>
+                        <span className="w-3.5 h-3.5 rounded-[4px] text-white flex items-center justify-center text-[11px] font-semibold shrink-0" style={{ backgroundColor: '#8460ee' }}>Q</span>
                         <span className="truncate" title={label}>{label}</span>
                     </span>
                 );
@@ -1453,14 +1453,14 @@ export const PreventiveMaintenancePage = () => {
             if (val === 6) {
                 return (
                     <span className={baseClasses} style={{ backgroundColor: '#54a1a214', color: '#2e7577', borderColor: '#54a1a240' }}>
-                        <span className="w-3.5 h-3.5 rounded-[4px] text-white flex items-center justify-center text-[9px] font-black shrink-0" style={{ backgroundColor: '#54a1a2' }}>H</span>
+                        <span className="w-3.5 h-3.5 rounded-[4px] text-white flex items-center justify-center text-[11px] font-semibold shrink-0" style={{ backgroundColor: '#54a1a2' }}>H</span>
                         <span className="truncate" title={label}>{label}</span>
                     </span>
                 );
             }
             return (
                 <span className={baseClasses} style={{ backgroundColor: '#dd903a14', color: '#b26815', borderColor: '#dd903a40' }}>
-                    <span className="w-3.5 h-3.5 rounded-[4px] text-white flex items-center justify-center text-[9px] font-black shrink-0" style={{ backgroundColor: '#dd903a' }}>M</span>
+                    <span className="w-3.5 h-3.5 rounded-[4px] text-white flex items-center justify-center text-[11px] font-semibold shrink-0" style={{ backgroundColor: '#dd903a' }}>M</span>
                     <span className="truncate" title={label}>{label}</span>
                 </span>
             );
@@ -1468,7 +1468,7 @@ export const PreventiveMaintenancePage = () => {
         if (type === 'YEARS') {
             return (
                 <span className={baseClasses} style={{ backgroundColor: '#ce535214', color: '#a83433', borderColor: '#ce535240' }}>
-                    <span className="w-3.5 h-3.5 rounded-[4px] text-white flex items-center justify-center text-[9px] font-black shrink-0" style={{ backgroundColor: '#ce5352' }}>Y</span>
+                    <span className="w-3.5 h-3.5 rounded-[4px] text-white flex items-center justify-center text-[11px] font-semibold shrink-0" style={{ backgroundColor: '#ce5352' }}>Y</span>
                     <span className="truncate" title={label}>{label}</span>
                 </span>
             );
@@ -1476,14 +1476,14 @@ export const PreventiveMaintenancePage = () => {
         if (type === 'METER') {
             return (
                 <span className={`${baseClasses} bg-cyan-50 text-cyan-700 border-cyan-200`}>
-                    <span className="w-3.5 h-3.5 rounded-[4px] bg-cyan-500 text-white flex items-center justify-center text-[9px] font-black shrink-0">⏱️</span>
+                    <span className="w-3.5 h-3.5 rounded-[4px] bg-cyan-500 text-white flex items-center justify-center text-[11px] font-semibold shrink-0">⏱️</span>
                     <span>Meter</span>
                 </span>
             );
         }
         return (
             <span className={`${baseClasses} bg-purple-50 text-purple-700 border-purple-200`}>
-                <span className="w-3.5 h-3.5 rounded-[4px] bg-purple-500 text-white flex items-center justify-center text-[9px] font-black shrink-0">🔄</span>
+                <span className="w-3.5 h-3.5 rounded-[4px] bg-purple-500 text-white flex items-center justify-center text-[11px] font-semibold shrink-0">🔄</span>
                 <span>Hybrid</span>
             </span>
         );
@@ -1493,12 +1493,12 @@ export const PreventiveMaintenancePage = () => {
         const whoMatch = (row.description || '').match(/WHO:\s*([A-Za-z]+)/i);
         const whoVal = (whoMatch ? whoMatch[1] : (row.who || row.team?.name || 'MAINT')).toUpperCase();
         if (whoVal.includes('OWNER') || whoVal.includes('OPERATOR')) {
-            return <span className="px-2 py-0.5 rounded text-[10px] font-black tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase">OPERATOR</span>;
+            return <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">OPERATOR</span>;
         }
         if (whoVal.includes('EXTERNAL') || whoVal.includes('EXTERIOR') || whoVal.includes('VENDOR')) {
-            return <span className="px-2 py-0.5 rounded text-[10px] font-black tracking-wider bg-purple-50 text-purple-700 border border-purple-200 uppercase">EXTERNAL</span>;
+            return <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-purple-50 text-purple-700 border border-purple-200">EXTERNAL</span>;
         }
-        return <span className="px-2 py-0.5 rounded text-[10px] font-black tracking-wider bg-blue-50 text-blue-700 border border-blue-200 uppercase">MAINT</span>;
+        return <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">MAINT</span>;
     };
 
     const renderComplexityBadge = (row: any) => {
@@ -1535,7 +1535,7 @@ export const PreventiveMaintenancePage = () => {
             return (
                 <span className="text-xs font-bold text-rose-600 flex items-center gap-1.5">
                     {dateStr}
-                    <span className="text-[10px] font-black uppercase text-rose-600 bg-rose-50 px-1 py-0.5 rounded border border-rose-200">⚠ overdue</span>
+                    <span className="text-[11px] font-semibold text-rose-600 bg-rose-50 px-1 py-0.5 rounded border border-rose-200">⚠ overdue</span>
                 </span>
             );
         }
@@ -1928,7 +1928,7 @@ export const PreventiveMaintenancePage = () => {
                         <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center text-white shadow-xs shadow-primary/25">
                             <Wrench className="w-3.5 h-3.5" />
                         </div>
-                        <span className="text-[14px] font-black tracking-tight text-foreground whitespace-nowrap">PM MANAGEMENT</span>
+                        <span className="text-[14px] font-semibold tracking-tight text-foreground whitespace-nowrap">Preventive maintenance</span>
                     </div>
 
                     <div className="h-4 w-px bg-border/70 hidden sm:block shrink-0" />
@@ -1960,13 +1960,13 @@ export const PreventiveMaintenancePage = () => {
                                     className={cn(
                                         "px-2.5 py-1 rounded-lg text-[12px] font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1",
                                         isActive
-                                            ? "bg-primary/10 text-primary font-black shadow-2xs"
+                                            ? "bg-primary/10 text-primary font-semibold shadow-2xs"
                                             : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
                                     )}
                                 >
                                     <span>{tab.label}</span>
                                     {tab.badge && (
-                                        <span className="px-1 py-0.2 rounded-full text-[9px] font-black uppercase bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
+                                        <span className="px-1 py-0.2 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
                                             {tab.badge}
                                         </span>
                                     )}
@@ -1996,7 +1996,7 @@ export const PreventiveMaintenancePage = () => {
 
                     <button
                         onClick={() => { setEditingSchedule(null); setIsCreateModalOpen(true); }}
-                        className="flex items-center gap-1 bg-primary hover:opacity-95 text-white px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider shadow-sm shadow-primary/25 transition-all active:scale-95 cursor-pointer shrink-0"
+                        className="flex items-center gap-1 bg-primary hover:opacity-95 text-white px-3 py-1.5 rounded-lg text-xs font-semibold shadow-sm shadow-primary/25 transition-all active:scale-95 cursor-pointer shrink-0"
                     >
                         <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                         <span className="whitespace-nowrap">New PM</span>
@@ -2132,7 +2132,7 @@ export const PreventiveMaintenancePage = () => {
                             <span>Filters</span>
                             {tableHeadFilters.length > 0 && (
                                 <span className={cn(
-                                    "px-1.5 py-0.2 rounded-full text-[10px] font-black ml-0.5",
+                                    "px-1.5 py-0.2 rounded-full text-[11px] font-semibold ml-0.5",
                                     isAddFilterOpen || tableHeadFilters.some(f => (f.values && f.values.length > 0) || f.searchValue)
                                         ? "bg-white/25 text-white"
                                         : "bg-muted text-foreground"
@@ -2161,7 +2161,7 @@ export const PreventiveMaintenancePage = () => {
                 <div className="flex items-center gap-2 shrink-0 ml-auto">
                     {/* Results Count Badge */}
                     <div className="px-2.5 py-1 bg-muted/60 rounded-lg text-xs font-bold text-muted-foreground shrink-0 hidden sm:inline-flex items-center gap-1">
-                        <strong className="font-black text-foreground">{filteredSchedules.length}</strong> Results
+                        <strong className="font-semibold text-foreground">{filteredSchedules.length}</strong> Results
                     </div>
 
                     {/* Stats Toggle Button */}
@@ -2170,7 +2170,7 @@ export const PreventiveMaintenancePage = () => {
                         className={cn(
                             "h-8 flex items-center gap-1.5 px-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer shrink-0",
                             showStatsBar
-                                ? "bg-primary/10 border-primary/30 text-primary font-black"
+                                ? "bg-primary/10 border-primary/30 text-primary font-semibold"
                                 : "bg-card border-border text-muted-foreground hover:text-foreground hover:bg-muted"
                         )}
                         title="Toggle summary KPI stats"
@@ -2227,8 +2227,8 @@ export const PreventiveMaintenancePage = () => {
                                     {/* Header: Title + Color Config Link + Reset Defaults */}
                                     <div className="p-3 border-b border-border/60 bg-muted/30 flex items-center justify-between">
                                         <div>
-                                            <h4 className="text-xs font-black text-foreground uppercase tracking-wider">Customize Columns</h4>
-                                            <p className="text-[10px] text-muted-foreground">Reorder, toggle & freeze on scroll</p>
+                                            <h4 className="text-xs font-semibold text-foreground">Customize Columns</h4>
+                                            <p className="text-[11px] text-muted-foreground">Reorder, toggle & freeze on scroll</p>
                                         </div>
                                         <div className="flex items-center gap-2">
                                             <button
@@ -2261,7 +2261,7 @@ export const PreventiveMaintenancePage = () => {
                                             <Pin className="w-3.5 h-3.5 text-primary shrink-0" />
                                             <div className="min-w-0">
                                                 <span className="text-xs font-bold text-foreground block truncate">Freeze on Scroll</span>
-                                                <span className="text-[10px] text-muted-foreground block truncate">
+                                                <span className="text-[11px] text-muted-foreground block truncate">
                                                     {tableFreezeCount === 0
                                                         ? 'No columns frozen'
                                                         : `First ${tableFreezeCount} ${tableFreezeCount === 1 ? 'column' : 'columns'} locked on left`}
@@ -2281,7 +2281,7 @@ export const PreventiveMaintenancePage = () => {
                                             >
                                                 -
                                             </button>
-                                            <span className="text-xs font-black text-primary px-1.5 min-w-[20px] text-center" title={`${tableFreezeCount} columns locked to the left`}>
+                                            <span className="text-xs font-semibold text-primary px-1.5 min-w-[20px] text-center" title={`${tableFreezeCount} columns locked to the left`}>
                                                 {tableFreezeCount}
                                             </span>
                                             <button
@@ -2411,7 +2411,7 @@ export const PreventiveMaintenancePage = () => {
                                                         />
                                                         <span className="flex-1 truncate">{colDef?.label || colId}</span>
                                                         {isFrozen && (
-                                                            <span className="text-[9px] font-black uppercase tracking-wider text-sky-700 dark:text-sky-300 bg-sky-500/10 px-1.5 py-0.5 rounded border border-sky-500/20 shrink-0 flex items-center gap-0.5">
+                                                            <span className="text-[11px] font-semibold text-sky-700 dark:text-sky-300 bg-sky-500/10 px-1.5 py-0.5 rounded border border-sky-500/20 shrink-0 flex items-center gap-0.5">
                                                                 <Pin className="w-2.5 h-2.5" />
                                                                 Frozen
                                                             </span>
@@ -2483,7 +2483,7 @@ export const PreventiveMaintenancePage = () => {
                             <ArrowUpDown className="w-3.5 h-3.5 text-muted-foreground" />
                             <span className="hidden lg:inline text-muted-foreground font-normal">Sort:</span>
                             <span className="truncate max-w-[85px]">{sortBy}</span>
-                            <span className="text-[10px] text-muted-foreground">{sortOrder === 'asc' ? '↑' : '↓'}</span>
+                            <span className="text-[11px] text-muted-foreground">{sortOrder === 'asc' ? '↑' : '↓'}</span>
                         </button>
 
                         {isSortDropdownOpen && typeof document !== 'undefined' && createPortal(
@@ -2499,7 +2499,7 @@ export const PreventiveMaintenancePage = () => {
                                     className="w-52 bg-card rounded-2xl shadow-xl border border-border p-2 space-y-1 animate-in fade-in zoom-in-95 duration-150 select-none"
                                     onClick={(e) => e.stopPropagation()}
                                 >
-                                    <div className="flex items-center justify-between px-2 py-1 text-[10px] font-black text-muted-foreground uppercase">
+                                    <div className="flex items-center justify-between px-2 py-1 text-[11px] font-semibold text-muted-foreground">
                                         <span>Sort By</span>
                                         <button
                                             onClick={() => setSortOrder(o => o === 'asc' ? 'desc' : 'asc')}
@@ -2598,7 +2598,7 @@ export const PreventiveMaintenancePage = () => {
                                         />
                                         <span
                                             style={colorTheme.isCustom ? colorTheme.style?.accent : undefined}
-                                            className={cn("font-extrabold uppercase text-[10px] tracking-wider shrink-0 select-none", !colorTheme.isCustom && colorTheme.accent)}
+                                            className={cn("font-semibold text-[11px] shrink-0 select-none", !colorTheme.isCustom && colorTheme.accent)}
                                         >
                                             {colLabel}:
                                         </span>
@@ -2669,11 +2669,11 @@ export const PreventiveMaintenancePage = () => {
                     >
                         <div className="p-3 border-b border-border bg-muted/30">
                             <div className="flex items-center justify-between mb-2">
-                                <span className="text-xs font-black text-foreground uppercase tracking-wider flex items-center gap-1.5">
+                                <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                                     <SlidersHorizontal className="w-3.5 h-3.5 text-primary" />
                                     Filter Table Heads
                                 </span>
-                                <span className="text-[10px] font-bold text-muted-foreground">
+                                <span className="text-[11px] font-bold text-muted-foreground">
                                     {ALL_PM_COLUMNS_CONFIG.length} columns
                                 </span>
                             </div>
@@ -2711,7 +2711,7 @@ export const PreventiveMaintenancePage = () => {
                                             className={cn(
                                                 "w-full flex items-center justify-between px-3 py-2 rounded-xl text-left text-xs transition-colors cursor-pointer",
                                                 isFiltered
-                                                    ? (!itemTheme.isCustom ? cn(itemTheme.pillBg, itemTheme.pillText, "font-black") : "font-black border")
+                                                    ? (!itemTheme.isCustom ? cn(itemTheme.pillBg, itemTheme.pillText, "font-semibold") : "font-semibold border")
                                                     : "hover:bg-muted text-foreground/90 font-medium"
                                             )}
                                         >
@@ -2725,12 +2725,12 @@ export const PreventiveMaintenancePage = () => {
                                             {isFiltered ? (
                                                 <span
                                                     style={itemTheme.isCustom ? itemTheme.style?.activeBadge : undefined}
-                                                    className={cn("text-[10px] font-black uppercase px-1.5 py-0.5 rounded border shrink-0", !itemTheme.isCustom && itemTheme.pillBg, !itemTheme.isCustom && itemTheme.pillBorder, !itemTheme.isCustom && itemTheme.pillText)}
+                                                    className={cn("text-[11px] font-semibold px-1.5 py-0.5 rounded border shrink-0", !itemTheme.isCustom && itemTheme.pillBg, !itemTheme.isCustom && itemTheme.pillBorder, !itemTheme.isCustom && itemTheme.pillText)}
                                                 >
                                                     Active ✓
                                                 </span>
                                             ) : (
-                                                <span className="text-[10px] font-bold text-muted-foreground hover:text-foreground shrink-0">
+                                                <span className="text-[11px] font-bold text-muted-foreground hover:text-foreground shrink-0">
                                                     + Add
                                                 </span>
                                             )}
@@ -2794,7 +2794,7 @@ export const PreventiveMaintenancePage = () => {
                                 {/* Header */}
                                 <div className="p-3 border-b border-border bg-muted/30">
                                     <div className="flex items-center justify-between mb-2">
-                                        <span className="text-xs font-black uppercase tracking-wider flex items-center gap-1.5 truncate">
+                                        <span className="text-xs font-semibold flex items-center gap-1.5 truncate">
                                             <span
                                                 style={colorTheme.isCustom ? colorTheme.style?.dot : undefined}
                                                 className={cn("w-2.5 h-2.5 rounded-full shrink-0 shadow-2xs", !colorTheme.isCustom && colorTheme.dot)}
@@ -2889,7 +2889,7 @@ export const PreventiveMaintenancePage = () => {
                                                     className={cn(
                                                         "w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs transition-colors cursor-pointer",
                                                         isChecked
-                                                            ? (!colorTheme.isCustom ? cn(colorTheme.pillBg, colorTheme.pillText, "font-black") : "font-black border")
+                                                            ? (!colorTheme.isCustom ? cn(colorTheme.pillBg, colorTheme.pillText, "font-semibold") : "font-semibold border")
                                                             : "hover:bg-muted text-foreground/90 font-medium"
                                                     )}
                                                 >
@@ -2907,8 +2907,8 @@ export const PreventiveMaintenancePage = () => {
                                                         <span
                                                             style={isChecked && colorTheme.isCustom ? colorTheme.style?.activeBadge : undefined}
                                                             className={cn(
-                                                                "text-[10px] font-mono px-1.5 py-0.5 rounded-full shrink-0",
-                                                                isChecked ? (!colorTheme.isCustom ? cn(colorTheme.pillBg, colorTheme.pillBorder, colorTheme.pillText, "border font-black") : "border font-black") : "bg-muted text-muted-foreground"
+                                                                "text-[11px] font-mono px-1.5 py-0.5 rounded-full shrink-0",
+                                                                isChecked ? (!colorTheme.isCustom ? cn(colorTheme.pillBg, colorTheme.pillBorder, colorTheme.pillText, "border font-semibold") : "border font-semibold") : "bg-muted text-muted-foreground"
                                                             )}
                                                         >
                                                             {opt.count}
@@ -2963,9 +2963,9 @@ export const PreventiveMaintenancePage = () => {
                                     <Palette className="w-5 h-5" />
                                 </div>
                                 <div className="min-w-0">
-                                    <h3 className="text-sm sm:text-base font-black text-foreground truncate flex items-center gap-2">
+                                    <h3 className="text-sm sm:text-base font-semibold text-foreground truncate flex items-center gap-2">
                                         <span>Table Head Color Configuration</span>
-                                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-500/10 text-pink-600 dark:text-pink-400 border border-pink-500/20">
+                                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-pink-500/10 text-pink-600 dark:text-pink-400 border border-pink-500/20">
                                             {ALL_PM_COLUMNS.length} Columns
                                         </span>
                                     </h3>
@@ -2990,7 +2990,7 @@ export const PreventiveMaintenancePage = () => {
                                 <button
                                     type="button"
                                     onClick={handleApplySpectrumToAll}
-                                    className="flex-1 flex items-center justify-center gap-2 py-2 px-3.5 rounded-xl bg-gradient-to-r from-rose-500 via-amber-500 via-emerald-500 via-sky-500 to-purple-600 hover:opacity-95 text-white text-xs font-black shadow-sm transition-all active:scale-[0.99] cursor-pointer"
+                                    className="flex-1 flex items-center justify-center gap-2 py-2 px-3.5 rounded-xl bg-gradient-to-r from-rose-500 via-amber-500 via-emerald-500 via-sky-500 to-purple-600 hover:opacity-95 text-white text-xs font-semibold shadow-sm transition-all active:scale-[0.99] cursor-pointer"
                                     title="Map the complete 24-color radial spectrum wheel across all 25 table heads"
                                 >
                                     <Sparkles className="w-3.5 h-3.5" />
@@ -3015,7 +3015,7 @@ export const PreventiveMaintenancePage = () => {
                                 <div className="flex items-center justify-between gap-2 flex-wrap">
                                     <div className="flex items-center gap-2">
                                         <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-red-500 via-green-500 to-blue-500" />
-                                        <h4 className="text-xs font-black text-foreground uppercase tracking-wider">
+                                        <h4 className="text-xs font-semibold text-foreground">
                                             Rainbow Spectrum Palette (Color Codes)
                                         </h4>
                                     </div>
@@ -3049,7 +3049,7 @@ export const PreventiveMaintenancePage = () => {
                                                 <div className="w-full flex items-center justify-center">
                                                     {isAppliedToAny && <Check className="w-3 h-3 text-white drop-shadow stroke-[3px]" />}
                                                 </div>
-                                                <span className="text-[8px] font-mono font-black text-white/95 drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)] truncate max-w-full leading-none">
+                                                <span className="text-[11px] font-mono font-semibold text-white/95 drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)] truncate max-w-full leading-none">
                                                     {color.hex}
                                                 </span>
                                             </button>
@@ -3079,7 +3079,7 @@ export const PreventiveMaintenancePage = () => {
                                                     }
                                                 }}
                                                 placeholder="#HEX"
-                                                className="w-20 font-mono text-xs font-black text-foreground bg-transparent outline-none uppercase px-1"
+                                                className="w-20 font-mono text-xs font-semibold text-foreground bg-transparent outline-none px-1"
                                             />
                                         </div>
                                     </div>
@@ -3088,7 +3088,7 @@ export const PreventiveMaintenancePage = () => {
                                         type="button"
                                         onClick={() => handleApplyColorToSelected(customHexInput)}
                                         style={{ backgroundColor: customHexInput }}
-                                        className="px-4 py-1.5 rounded-xl text-white text-xs font-black shadow-xs hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer flex items-center gap-1.5"
+                                        className="px-4 py-1.5 rounded-xl text-white text-xs font-semibold shadow-xs hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer flex items-center gap-1.5"
                                     >
                                         <Check className="w-3.5 h-3.5" />
                                         <span>Apply {customHexInput} to Selected ({colorSettingsSelectedCols.length || 'All'})</span>
@@ -3101,11 +3101,11 @@ export const PreventiveMaintenancePage = () => {
                                 {/* Bar: Search + Multi-Select All / Deselect All */}
                                 <div className="flex flex-wrap items-center justify-between gap-2.5">
                                     <div className="flex items-center gap-2">
-                                        <span className="text-xs font-black text-foreground uppercase tracking-wider">
+                                        <span className="text-xs font-semibold text-foreground">
                                             Configure Columns ({ALL_PM_COLUMNS.length})
                                         </span>
                                         {colorSettingsSelectedCols.length > 0 && (
-                                            <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-black border border-primary/20">
+                                            <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-semibold border border-primary/20">
                                                 {colorSettingsSelectedCols.length} selected
                                             </span>
                                         )}
@@ -3159,7 +3159,7 @@ export const PreventiveMaintenancePage = () => {
 
                                 {/* Column List */}
                                 <div className="border border-border rounded-2xl overflow-hidden divide-y divide-border/30 bg-card">
-                                    <div className="px-3.5 py-2 bg-muted/40 text-[10px] font-black text-muted-foreground uppercase tracking-wider flex items-center gap-3">
+                                    <div className="px-3.5 py-2 bg-muted/40 text-[11px] font-semibold text-muted-foreground flex items-center gap-3">
                                         <span className="w-6 text-center">Select</span>
                                         <span className="w-44">Table Head</span>
                                         <span className="flex-1">Live Filter Preview</span>
@@ -3208,7 +3208,7 @@ export const PreventiveMaintenancePage = () => {
                                                                     {colLabel}
                                                                 </span>
                                                             </div>
-                                                            <span className="text-[10px] text-muted-foreground font-mono block">
+                                                            <span className="text-[11px] text-muted-foreground font-mono block">
                                                                 {resolvedTheme.hex} {hasCustomColor ? '• custom' : '• default'}
                                                             </span>
                                                         </div>
@@ -3229,7 +3229,7 @@ export const PreventiveMaintenancePage = () => {
                                                                 />
                                                                 <span
                                                                     style={resolvedTheme.isCustom ? resolvedTheme.style?.accent : undefined}
-                                                                    className={cn("font-black uppercase text-[10px] tracking-wider shrink-0", !resolvedTheme.isCustom && resolvedTheme.accent)}
+                                                                    className={cn("font-semibold text-[11px] shrink-0", !resolvedTheme.isCustom && resolvedTheme.accent)}
                                                                 >
                                                                     {colLabel}:
                                                                 </span>
@@ -3261,7 +3261,7 @@ export const PreventiveMaintenancePage = () => {
                                                                     }
                                                                 }}
                                                                 placeholder="#HEX"
-                                                                className="w-20 h-7 text-center font-mono text-[11px] font-black bg-muted/40 border border-border rounded-lg text-foreground focus:outline-none focus:ring-1 focus:ring-primary uppercase"
+                                                                className="w-20 h-7 text-center font-mono text-[11px] font-semibold bg-muted/40 border border-border rounded-lg text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                                                             />
                                                             {hasCustomColor && (
                                                                 <button
@@ -3285,7 +3285,7 @@ export const PreventiveMaintenancePage = () => {
                         {/* Modal Footer */}
                         <div className="px-5 py-3 border-t border-border bg-muted/30 flex items-center justify-between gap-3 shrink-0">
                             <div className="text-xs text-muted-foreground">
-                                <strong className="text-foreground font-black">{Object.keys(customColumnColors).length}</strong> custom colors configured
+                                <strong className="text-foreground font-semibold">{Object.keys(customColumnColors).length}</strong> custom colors configured
                                 {colorSettingsSelectedCols.length > 0 && ` · ${colorSettingsSelectedCols.length} table heads selected`}
                             </div>
                             <div className="flex items-center gap-2">
@@ -3302,7 +3302,7 @@ export const PreventiveMaintenancePage = () => {
                                         setIsColorSettingsOpen(false);
                                         toast.success('Table head color configuration saved');
                                     }}
-                                    className="px-5 py-2 rounded-xl bg-primary hover:bg-primary/90 text-white text-xs font-black shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
+                                    className="px-5 py-2 rounded-xl bg-primary hover:bg-primary/90 text-white text-xs font-semibold shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
                                 >
                                     <Check className="w-3.5 h-3.5" />
                                     <span>Done & Apply</span>
@@ -3323,25 +3323,25 @@ export const PreventiveMaintenancePage = () => {
                 {/* Card 1: Total Schedules */}
                 <div className="bg-rose-50 dark:bg-rose-950/20 rounded-lg px-3 py-1 border border-rose-200 dark:border-rose-900/40 flex items-center gap-2 shrink-0">
                     <Calendar className="w-3.5 h-3.5 text-rose-500" />
-                    <span className="text-[10px] font-bold text-rose-500 uppercase tracking-wider">Total:</span>
-                    <span className="text-xs font-black text-rose-600 dark:text-rose-400">{schedules?.length || 0}</span>
-                    <span className="text-[10px] text-rose-400 font-medium">tracked</span>
+                    <span className="text-[11px] font-bold text-rose-500">Total:</span>
+                    <span className="text-xs font-semibold text-rose-600 dark:text-rose-400">{schedules?.length || 0}</span>
+                    <span className="text-[11px] text-rose-400 font-medium">tracked</span>
                 </div>
 
                 {/* Card 2: Active */}
                 <div className="bg-emerald-50 dark:bg-emerald-950/20 rounded-lg px-3 py-1 border border-emerald-200 dark:border-emerald-900/40 flex items-center gap-2 shrink-0">
                     <Activity className="w-3.5 h-3.5 text-emerald-600" />
-                    <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">Active:</span>
-                    <span className="text-xs font-black text-emerald-600 dark:text-emerald-400">{activeSchedules.length}</span>
-                    <span className="text-[10px] text-emerald-500 font-medium">all running</span>
+                    <span className="text-[11px] font-bold text-emerald-600">Active:</span>
+                    <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">{activeSchedules.length}</span>
+                    <span className="text-[11px] text-emerald-500 font-medium">all running</span>
                 </div>
 
                 {/* Card 3: Next Trigger */}
                 <div className="bg-blue-50 dark:bg-blue-950/20 rounded-lg px-3 py-1 border border-blue-200 dark:border-blue-900/40 flex items-center gap-2 shrink-0">
                     <Clock className="w-3.5 h-3.5 text-blue-600" />
-                    <span className="text-[10px] font-bold text-blue-600 uppercase tracking-wider">Next Trigger:</span>
-                    <span className="text-xs font-black text-blue-600 dark:text-blue-400">{statsData.nearestTriggerStr}</span>
-                    <span className="text-[10px] text-blue-400 font-medium">({statsData.nearestTriggerCount} due)</span>
+                    <span className="text-[11px] font-bold text-blue-600">Next Trigger:</span>
+                    <span className="text-xs font-semibold text-blue-600 dark:text-blue-400">{statsData.nearestTriggerStr}</span>
+                    <span className="text-[11px] text-blue-400 font-medium">({statsData.nearestTriggerCount} due)</span>
                 </div>
             </div>
         );
@@ -3401,7 +3401,7 @@ export const PreventiveMaintenancePage = () => {
                     {isLoading ? (
                         <div className="h-full flex flex-col items-center justify-center gap-4">
                             <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-                            <span className="text-[11px] font-black uppercase tracking-widest text-slate-400 animate-pulse">Syncing Mission Protocols...</span>
+                            <span className="text-[11px] font-semibold text-slate-400 animate-pulse">Syncing Mission Protocols...</span>
                         </div>
                     ) : viewMode === 'overview' ? (
                         <PMOverviewView
@@ -3578,7 +3578,7 @@ export const PreventiveMaintenancePage = () => {
                                                             className={cn(
                                                                 "p-1 rounded transition-all cursor-pointer shrink-0 ml-0.5 flex items-center gap-1",
                                                                 hasActiveFilter
-                                                                    ? "bg-white text-slate-900 shadow-xs ring-2 ring-white/80 font-black"
+                                                                    ? "bg-white text-slate-900 shadow-xs ring-2 ring-white/80 font-semibold"
                                                                     : isThisColDropdownOpen
                                                                     ? "bg-white/30 text-white"
                                                                     : "text-white/60 hover:text-white hover:bg-white/20"
@@ -3631,7 +3631,7 @@ export const PreventiveMaintenancePage = () => {
                                                     data-hover-tooltip={`PM Code: ${helpers.pmNo}\nAsset: ${helpers.assetDesc} (${helpers.assetNo})\nFrequency: ${row.frequencyType || 'MONTHS'}\nEstimated Time: ${helpers.estTime}`}
                                                     className={cn("w-[180px] min-w-[180px] max-w-[220px] px-5 py-2.5 cursor-pointer", stickyClasses)}
                                                 >
-                                                    <span className="text-[13px] font-black text-foreground group-hover:text-primary transition-colors block truncate font-mono">
+                                                    <span className="text-[13px] font-semibold text-foreground group-hover:text-primary transition-colors block truncate font-mono">
                                                         {helpers.pmNo}
                                                     </span>
                                                 </td>
@@ -3644,7 +3644,7 @@ export const PreventiveMaintenancePage = () => {
                                                     data-hover-tooltip={`Asset Code: ${helpers.assetNo}\nDescription: ${helpers.assetDesc}`}
                                                     className={cn("px-5 py-2.5 cursor-pointer", stickyClasses)}
                                                 >
-                                                    <span className="text-[13px] font-extrabold text-foreground font-mono bg-muted/60 px-2 py-0.5 rounded">
+                                                    <span className="text-[13px] font-semibold text-foreground font-mono bg-muted/60 px-2 py-0.5 rounded">
                                                         {helpers.assetNo}
                                                     </span>
                                                 </td>
@@ -3784,7 +3784,7 @@ export const PreventiveMaintenancePage = () => {
                                                                 <span className="w-1.5 h-1.5 rounded-full bg-current shrink-0" />
                                                                 <span className="truncate max-w-[100px]">{helpers.eligibleTechs[0].name}</span>
                                                                 {helpers.eligibleTechs[0].isLead && (
-                                                                    <span className="text-[9px] opacity-80 font-black uppercase tracking-wider ml-0.5">
+                                                                    <span className="text-[11px] opacity-80 font-semibold ml-0.5">
                                                                         Lead
                                                                     </span>
                                                                 )}
@@ -4126,7 +4126,7 @@ export const PreventiveMaintenancePage = () => {
                                     <button
                                         onClick={() => fetchNextPage()}
                                         disabled={isFetchingNextPage}
-                                        className="px-6 py-2.5 bg-card border border-border rounded-xl text-[13px] font-black text-slate-600 hover:border-primary hover:text-primary transition-all disabled:opacity-50 shadow-sm cursor-pointer"
+                                        className="px-6 py-2.5 bg-card border border-border rounded-xl text-[13px] font-semibold text-slate-600 hover:border-primary hover:text-primary transition-all disabled:opacity-50 shadow-sm cursor-pointer"
                                     >
                                         {isFetchingNextPage ? 'Loading more...' : 'Load More Protocols'}
                                     </button>
@@ -4164,9 +4164,9 @@ export const PreventiveMaintenancePage = () => {
                         <div className="flex items-center justify-between pb-2 mb-2 border-b border-border/60">
                             <div className="flex items-center gap-1.5">
                                 <Users className="w-4 h-4 text-primary" />
-                                <span className="text-xs font-black text-foreground">Qualified Personnel</span>
+                                <span className="text-xs font-semibold text-foreground">Qualified Personnel</span>
                             </div>
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-primary/10 text-primary border border-primary/20">
+                            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary/10 text-primary border border-primary/20">
                                 {personnelPopover.techs.length} assigned
                             </span>
                         </div>
@@ -4180,7 +4180,7 @@ export const PreventiveMaintenancePage = () => {
                             </div>
                         )}
 
-                        <div className="text-[10px] text-muted-foreground mb-2 px-1">
+                        <div className="text-[11px] text-muted-foreground mb-2 px-1">
                             Click <strong className="text-primary font-bold">"Set Lead"</strong> to promote an eligible technician to Lead position (replaces current lead).
                         </div>
 
@@ -4208,7 +4208,7 @@ export const PreventiveMaintenancePage = () => {
                                         <div className="flex items-center gap-2 min-w-0">
                                             <div
                                                 className={cn(
-                                                    "w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black shrink-0 shadow-2xs",
+                                                    "w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-semibold shrink-0 shadow-2xs",
                                                     tech.isLead
                                                         ? "bg-sky-600 text-white"
                                                         : "bg-emerald-600 text-white"
@@ -4221,7 +4221,7 @@ export const PreventiveMaintenancePage = () => {
                                                     {tech.name}
                                                 </span>
                                                 {tech.isLead && (
-                                                    <span className="text-[10px] text-sky-600 dark:text-sky-400 font-bold flex items-center gap-0.5">
+                                                    <span className="text-[11px] text-sky-600 dark:text-sky-400 font-bold flex items-center gap-0.5">
                                                         <Crown className="w-2.5 h-2.5" /> Primary Lead
                                                     </span>
                                                 )}
@@ -4230,13 +4230,13 @@ export const PreventiveMaintenancePage = () => {
 
                                         <div className="flex items-center gap-1.5 shrink-0">
                                             {tech.isLead ? (
-                                                <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-md bg-sky-100 dark:bg-sky-900/60 text-sky-700 dark:text-sky-300 border border-sky-300/60 flex items-center gap-1">
+                                                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-sky-100 dark:bg-sky-900/60 text-sky-700 dark:text-sky-300 border border-sky-300/60 flex items-center gap-1">
                                                     <Crown className="w-2.5 h-2.5" />
                                                     Lead
                                                 </span>
                                             ) : (
                                                 <>
-                                                    <span className="text-[9px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded-md border border-emerald-200/40">
+                                                    <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded-md border border-emerald-200/40">
                                                         Certified
                                                     </span>
                                                     <button
@@ -4247,7 +4247,7 @@ export const PreventiveMaintenancePage = () => {
                                                         }}
                                                         disabled={isAssigningLead}
                                                         title={`Promote ${tech.name} to Lead (current lead becomes certified technician)`}
-                                                        className="px-2 py-0.5 rounded-md text-[10px] font-black bg-primary/10 hover:bg-primary text-primary hover:text-white border border-primary/20 hover:border-primary transition-all cursor-pointer flex items-center gap-1 shadow-2xs hover:shadow-xs active:scale-95 disabled:opacity-50"
+                                                        className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary/10 hover:bg-primary text-primary hover:text-white border border-primary/20 hover:border-primary transition-all cursor-pointer flex items-center gap-1 shadow-2xs hover:shadow-xs active:scale-95 disabled:opacity-50"
                                                     >
                                                         <Crown className="w-2.5 h-2.5" />
                                                         Set Lead
@@ -4277,7 +4277,7 @@ export const PreventiveMaintenancePage = () => {
                             ) : (
                                 <div className="space-y-2 animate-in fade-in duration-150" onClick={(e) => e.stopPropagation()}>
                                     <div className="flex items-center justify-between">
-                                        <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Select New Lead</span>
+                                        <span className="text-[11px] font-semibold text-muted-foreground">Select New Lead</span>
                                         <button
                                             type="button"
                                             onClick={() => { setIsSelectingNewLead(false); setLeadSearchQuery(''); }}
@@ -4317,7 +4317,7 @@ export const PreventiveMaintenancePage = () => {
                                                     className="w-full flex items-center justify-between p-2 text-left hover:bg-primary/10 transition-colors group/candidate cursor-pointer"
                                                 >
                                                     <div className="flex items-center gap-1.5 min-w-0">
-                                                        <div className="w-5 h-5 rounded-full bg-primary/10 text-primary flex items-center justify-center text-[9px] font-black shrink-0">
+                                                        <div className="w-5 h-5 rounded-full bg-primary/10 text-primary flex items-center justify-center text-[11px] font-semibold shrink-0">
                                                             {(candidate.name || 'U')[0]}
                                                         </div>
                                                         <div className="min-w-0">
@@ -4325,13 +4325,13 @@ export const PreventiveMaintenancePage = () => {
                                                                 {candidate.name}
                                                             </span>
                                                             {candidate.roleName && (
-                                                                <span className="text-[10px] text-muted-foreground block truncate">
+                                                                <span className="text-[11px] text-muted-foreground block truncate">
                                                                     {candidate.roleName}
                                                                 </span>
                                                             )}
                                                         </div>
                                                     </div>
-                                                    <span className="text-[10px] font-black text-primary uppercase px-1.5 py-0.5 rounded bg-primary/10 border border-primary/20 shrink-0">
+                                                    <span className="text-[11px] font-semibold text-primary px-1.5 py-0.5 rounded bg-primary/10 border border-primary/20 shrink-0">
                                                         Set Lead
                                                     </span>
                                                 </button>

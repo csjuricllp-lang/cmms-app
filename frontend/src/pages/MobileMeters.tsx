@@ -72,7 +72,7 @@ export const MobileMeters = ({
             <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/10 flex items-center justify-center text-primary">
               <Gauge className="w-4 h-4" />
             </div>
-            <h1 className="text-[17px] font-black text-foreground tracking-tight">Meter Readings</h1>
+            <h1 className="text-[17px] font-semibold text-foreground tracking-tight">Meter Readings</h1>
           </div>
         </div>
 
@@ -126,7 +126,7 @@ export const MobileMeters = ({
               <Gauge className="w-6 h-6" />
             </div>
             <div className="space-y-1">
-              <p className="text-[14px] font-black text-foreground/90">No Meters Found</p>
+              <p className="text-[14px] font-semibold text-foreground/90">No Meters Found</p>
               <p className="text-[11px] text-slate-400 font-medium">Try broadening your search or clear active filters.</p>
             </div>
           </div>
@@ -154,15 +154,15 @@ export const MobileMeters = ({
                   {/* Body details */}
                   <div className="flex-1 min-w-0 space-y-1.5">
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-[14px] font-black text-foreground leading-snug truncate">
+                      <h3 className="text-[14px] font-semibold text-foreground leading-snug truncate">
                         {meter.name}
                       </h3>
                       {isOverdue ? (
-                        <span className="flex items-center gap-1 bg-rose-50 text-[10px] font-bold text-rose-700 border border-rose-100 px-2 py-0.5 rounded-full shrink-0">
+                        <span className="flex items-center gap-1 bg-rose-50 text-[11px] font-bold text-rose-700 border border-rose-100 px-2 py-0.5 rounded-full shrink-0">
                           <AlertTriangle className="w-3 h-3 shrink-0" /> Alert
                         </span>
                       ) : (
-                        <span className="flex items-center gap-1 bg-emerald-50 text-[10px] font-bold text-emerald-700 border border-emerald-100 px-2 py-0.5 rounded-full shrink-0">
+                        <span className="flex items-center gap-1 bg-emerald-50 text-[11px] font-bold text-emerald-700 border border-emerald-100 px-2 py-0.5 rounded-full shrink-0">
                           <CircleCheck className="w-3 h-3 shrink-0" /> Normal
                         </span>
                       )}
@@ -186,10 +186,10 @@ export const MobileMeters = ({
 
                   {/* Current Reading */}
                   <div className="flex flex-col items-end justify-center shrink-0">
-                    <span className="text-base font-black text-slate-800 tracking-tight leading-none">
+                    <span className="text-base font-semibold text-slate-800 tracking-tight leading-none">
                       {meter.currentValue || 0}
                     </span>
-                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mt-1">
+                    <span className="text-[11px] font-bold text-slate-400 mt-1">
                       {meter.unit || 'unit'}
                     </span>
                   </div>

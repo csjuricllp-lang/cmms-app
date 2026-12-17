@@ -206,10 +206,10 @@ export const RequestStatusModal: React.FC<RequestStatusModalProps> = ({
                         <div className="px-6 py-4 border-b border-border flex items-start justify-between gap-4 bg-muted/20 shrink-0">
                             <div className="min-w-0">
                                 <div className="flex items-center gap-2 mb-1">
-                                    <span className="px-2 py-0.5 rounded bg-primary/10 text-primary text-[11px] font-black uppercase tracking-wider">
+                                    <span className="px-2 py-0.5 rounded bg-primary/10 text-primary text-[11px] font-semibold">
                                         {reqCode}
                                     </span>
-                                    <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                                    <span className="text-[11px] font-bold text-muted-foreground">
                                         Read-Only Stage
                                     </span>
                                 </div>
@@ -235,7 +235,7 @@ export const RequestStatusModal: React.FC<RequestStatusModalProps> = ({
                             {/* Current Stage Banner */}
                             <div className="p-4 rounded-xl bg-muted/30 border border-border space-y-2.5">
                                 <div className="flex items-center justify-between gap-3">
-                                    <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                                    <span className="text-[11px] font-bold text-muted-foreground flex items-center gap-1.5">
                                         <Activity className="w-3.5 h-3.5 text-primary" />
                                         Current Stage
                                     </span>
@@ -248,7 +248,7 @@ export const RequestStatusModal: React.FC<RequestStatusModalProps> = ({
                                     ) : (
                                         <span
                                             className={cn(
-                                                'w-[155px] h-7 inline-flex items-center justify-center px-2.5 rounded-md text-[11px] font-bold uppercase tracking-wider whitespace-nowrap',
+                                                'w-[155px] h-7 inline-flex items-center justify-center px-2.5 rounded-md text-[11px] font-bold whitespace-nowrap',
                                                 statusMeta.badgeClass
                                             )}
                                         >
@@ -261,19 +261,19 @@ export const RequestStatusModal: React.FC<RequestStatusModalProps> = ({
                                 </p>
                                 {statusMeta.movedBy && (
                                     <div className="pt-1 flex items-center gap-2 text-[11px] text-muted-foreground">
-                                        <span className="font-bold uppercase tracking-wider text-[10px]">Moved here by:</span>
+                                        <span className="font-bold text-[11px]">Moved here by:</span>
                                         <span className="font-semibold text-foreground">{statusMeta.movedBy}</span>
                                     </div>
                                 )}
                                 {request?.cancellationReason && (
                                     <div className="mt-2 p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300">
-                                        <span className="font-bold uppercase tracking-wider text-[10px] block mb-0.5">Cancellation Reason</span>
+                                        <span className="font-bold text-[11px] block mb-0.5">Cancellation Reason</span>
                                         {request.cancellationReason}
                                     </div>
                                 )}
                                 {isAutoClosed && (
                                     <div className="mt-2 p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-200 flex items-center justify-between">
-                                        <span className="font-bold uppercase tracking-wider text-[10px]">Auto-closed</span>
+                                        <span className="font-bold text-[11px]">Auto-closed</span>
                                         <span className="text-[11px] font-medium">Closed automatically after requester response period</span>
                                     </div>
                                 )}
@@ -282,13 +282,13 @@ export const RequestStatusModal: React.FC<RequestStatusModalProps> = ({
                             {/* Metadata Grid */}
                             <div className="grid grid-cols-2 gap-3 text-xs">
                                 <div className="p-3 rounded-xl bg-muted/20 border border-border/80 space-y-1">
-                                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                                    <span className="text-[11px] font-bold text-muted-foreground block">
                                         Priority
                                     </span>
                                     <PriorityBadge priority={request.priority || 'NONE'} className="w-[110px]" />
                                 </div>
                                 <div className="p-3 rounded-xl bg-muted/20 border border-border/80 space-y-1">
-                                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                                    <span className="text-[11px] font-bold text-muted-foreground block">
                                         Condition
                                     </span>
                                     {(() => {
@@ -304,7 +304,7 @@ export const RequestStatusModal: React.FC<RequestStatusModalProps> = ({
                                                 </p>
                                                 {request?.conditionRemark && (
                                                     <div className="mt-1 pt-1 border-t border-border/50 text-[11px]">
-                                                        <span className="font-bold text-amber-700 dark:text-amber-400 block text-[10px] uppercase tracking-wider">
+                                                        <span className="font-bold text-amber-700 dark:text-amber-400 block text-[11px]">
                                                             Admin Correction:
                                                         </span>
                                                         <span className="italic text-foreground/80">
@@ -317,7 +317,7 @@ export const RequestStatusModal: React.FC<RequestStatusModalProps> = ({
                                     })()}
                                 </div>
                                 <div className="p-3 rounded-xl bg-muted/20 border border-border/80 space-y-1">
-                                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                                    <span className="text-[11px] font-bold text-muted-foreground flex items-center gap-1">
                                         <User className="w-3 h-3" />
                                         Raised By
                                     </span>
@@ -326,7 +326,7 @@ export const RequestStatusModal: React.FC<RequestStatusModalProps> = ({
                                     </span>
                                 </div>
                                 <div className="p-3 rounded-xl bg-muted/20 border border-border/80 space-y-1">
-                                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                                    <span className="text-[11px] font-bold text-muted-foreground flex items-center gap-1">
                                         <Calendar className="w-3 h-3" />
                                         Submitted On
                                     </span>
@@ -335,7 +335,7 @@ export const RequestStatusModal: React.FC<RequestStatusModalProps> = ({
                                     </span>
                                 </div>
                                 <div className="p-3 rounded-xl bg-muted/20 border border-border/80 space-y-1">
-                                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                                    <span className="text-[11px] font-bold text-muted-foreground flex items-center gap-1">
                                         <Clock className="w-3 h-3" />
                                         Last Updated
                                     </span>
@@ -347,7 +347,7 @@ export const RequestStatusModal: React.FC<RequestStatusModalProps> = ({
 
                             {/* Linked Work Order Progress */}
                             <div className="p-4 rounded-xl bg-muted/20 border border-border/80 space-y-2">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                                <span className="text-[11px] font-bold text-muted-foreground flex items-center gap-1.5">
                                     <ClipboardList className="w-3.5 h-3.5 text-primary" />
                                     Work Order Progress
                                 </span>
@@ -370,7 +370,7 @@ export const RequestStatusModal: React.FC<RequestStatusModalProps> = ({
                                                         )}
                                                     </div>
                                                     {showProgress ? (
-                                                        <span className="text-xs font-bold uppercase tracking-wider text-foreground/90 shrink-0 whitespace-nowrap">
+                                                        <span className="text-xs font-bold text-foreground/90 shrink-0 whitespace-nowrap">
                                                             {progressLabel}
                                                         </span>
                                                     ) : (
@@ -406,7 +406,7 @@ export const RequestStatusModal: React.FC<RequestStatusModalProps> = ({
 
                             {/* Stage Movement History */}
                             <div className="p-4 rounded-xl bg-muted/20 border border-border/80 space-y-3">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                                <span className="text-[11px] font-bold text-muted-foreground flex items-center gap-1.5">
                                     <Clock className="w-3.5 h-3.5 text-primary" />
                                     Stage Movement History
                                 </span>

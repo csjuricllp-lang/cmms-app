@@ -365,7 +365,7 @@ export const CreateRoleModal: React.FC<CreateRoleModalProps> = ({ isOpen, onClos
                                                     />
                                                     <span className="text-foreground/90">{action.label}</span>
                                                     {changed && (
-                                                        <span className="text-[10px] font-medium text-amber-700">
+                                                        <span className="text-[11px] font-medium text-amber-700">
                                                             {on ? 'added' : 'removed'}
                                                         </span>
                                                     )}

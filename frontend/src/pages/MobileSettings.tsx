@@ -102,8 +102,8 @@ export const MobileSettings = () => {
                         <Settings2 className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider leading-none">Settings</p>
-                        <h1 className="text-[16px] font-black text-foreground tracking-tight truncate">{activeItem?.label ?? 'Organization'}</h1>
+                        <p className="text-[11px] font-bold text-slate-400 leading-none">Settings</p>
+                        <h1 className="text-[16px] font-semibold text-foreground tracking-tight truncate">{activeItem?.label ?? 'Organization'}</h1>
                     </div>
                 </div>
 
@@ -155,10 +155,10 @@ export const MobileSettings = () => {
 
             {/* Bottom Save / Back Bar */}
             <div className="fixed bottom-0 left-0 right-0 z-30 bg-card border-t border-slate-100 px-4 py-3 flex items-center gap-3 shadow-[0_-4px_24px_rgba(0,0,0,0.04)]">
-                <button className="flex-1 h-11 bg-transparent border border-border text-slate-600 text-[13px] font-black rounded-xl hover:bg-muted transition-all active:scale-95">
+                <button className="flex-1 h-11 bg-transparent border border-border text-slate-600 text-[13px] font-semibold rounded-xl hover:bg-muted transition-all active:scale-95">
                     Back to Registry
                 </button>
-                <button className="flex-1 h-11 bg-primary text-white text-[13px] font-black rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all active:scale-95">
+                <button className="flex-1 h-11 bg-primary text-white text-[13px] font-semibold rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all active:scale-95">
                     Save Changes
                 </button>
             </div>
@@ -193,7 +193,7 @@ export const MobileSettings = () => {
 
                             {/* Sheet Header */}
                             <div className="px-5 py-3 flex items-center justify-between border-b border-slate-100 shrink-0">
-                                <h2 className="text-[16px] font-black text-foreground">Settings Modules</h2>
+                                <h2 className="text-[16px] font-semibold text-foreground">Settings Modules</h2>
                                 <button
                                     onClick={() => setIsNavOpen(false)}
                                     className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground active:scale-90 transition-transform"
@@ -207,7 +207,7 @@ export const MobileSettings = () => {
                                 {sections.map((section) => (
                                     <div key={section.title}>
                                         {/* Section Title */}
-                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.1em] px-1 mb-2">
+                                        <p className="text-[11px] font-semibold text-slate-400 px-1 mb-2">
                                             {section.emoji} {section.title}
                                         </p>
                                         <div className="space-y-1">
@@ -230,7 +230,7 @@ export const MobileSettings = () => {
                                                         )} />
                                                         <span className="flex-1">{item.label}</span>
                                                         {isActive && (
-                                                            <span className="text-[10px] font-black bg-white/20 px-2 py-0.5 rounded-md">Active</span>
+                                                            <span className="text-[11px] font-semibold bg-white/20 px-2 py-0.5 rounded-md">Active</span>
                                                         )}
                                                     </button>
                                                 );

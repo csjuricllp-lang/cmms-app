@@ -343,7 +343,7 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                         <BarChart3 className="w-4 h-4 text-primary" />
                         <span>Stock Health Board</span>
                         {(metrics.outOfStockCount > 0 || metrics.lowStockCount > 0) && (
-                            <span className="px-1.5 py-0.2 bg-rose-500 text-white rounded-full text-[10px] font-black leading-none">
+                            <span className="px-1.5 py-0.2 bg-rose-500 text-white rounded-full text-[11px] font-semibold leading-none">
                                 {metrics.outOfStockCount + metrics.lowStockCount}
                             </span>
                         )}
@@ -361,7 +361,7 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                     >
                         <MapPin className="w-4 h-4 text-blue-500" />
                         <span>Storeroom & Bins</span>
-                        <span className="px-1.5 py-0.2 bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300 rounded-full text-[10px] font-black leading-none">
+                        <span className="px-1.5 py-0.2 bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300 rounded-full text-[11px] font-semibold leading-none">
                             {locations.length}
                         </span>
                     </button>
@@ -378,7 +378,7 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                     >
                         <Cpu className="w-4 h-4 text-emerald-500" />
                         <span>Machine Spare Parts (BOM)</span>
-                        <span className="px-1.5 py-0.2 bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 rounded-full text-[10px] font-black leading-none">
+                        <span className="px-1.5 py-0.2 bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 rounded-full text-[11px] font-semibold leading-none">
                             {assets.length}
                         </span>
                     </button>
@@ -388,19 +388,19 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                 <div className="flex items-center gap-4 flex-wrap">
                     <div className="flex items-center gap-2 px-3 py-1 bg-muted/40 rounded-lg border border-border text-[12px]">
                         <span className="text-muted-foreground font-semibold">Total Stock Value:</span>
-                        <span className="font-black text-foreground">${metrics.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        <span className="font-semibold text-foreground">${metrics.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     </div>
 
                     <div className="flex items-center gap-2 px-3 py-1 bg-rose-50 dark:bg-rose-950/40 rounded-lg border border-rose-200 dark:border-rose-900 text-[12px] text-rose-700 dark:text-rose-300">
                         <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
                         <span className="font-semibold">Stockouts:</span>
-                        <span className="font-black">{metrics.outOfStockCount}</span>
+                        <span className="font-semibold">{metrics.outOfStockCount}</span>
                     </div>
 
                     <div className="flex items-center gap-2 px-3 py-1 bg-amber-50 dark:bg-amber-950/40 rounded-lg border border-amber-200 dark:border-amber-900 text-[12px] text-amber-800 dark:text-amber-300">
                         <TrendingDown className="w-3.5 h-3.5 text-amber-600" />
                         <span className="font-semibold">Low Stock:</span>
-                        <span className="font-black">{metrics.lowStockCount}</span>
+                        <span className="font-semibold">{metrics.lowStockCount}</span>
                     </div>
 
                     <button
@@ -458,7 +458,7 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                                     <span>{cat}</span>
                                     {count > 0 && (
                                         <span className={cn(
-                                            "text-[10px] px-1 rounded-full",
+                                            "text-[11px] px-1 rounded-full",
                                             selectedCategory === cat ? "bg-white/20 text-white" : "bg-black/5 text-muted-foreground"
                                         )}>
                                             {count}
@@ -487,11 +487,11 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                             <div className="p-3.5 bg-rose-100/70 dark:bg-rose-950/60 border-b border-rose-200 dark:border-rose-900 flex items-center justify-between">
                                 <div className="flex items-center gap-2">
                                     <div className="w-2.5 h-2.5 rounded-full bg-rose-600 animate-ping" />
-                                    <span className="font-black text-rose-900 dark:text-rose-200 text-[13px] uppercase tracking-wider">
+                                    <span className="font-semibold text-rose-900 dark:text-rose-200 text-[13px]">
                                         Stockout (0 Qty)
                                     </span>
                                 </div>
-                                <span className="px-2 py-0.5 bg-rose-600 text-white rounded-full text-[11px] font-black">
+                                <span className="px-2 py-0.5 bg-rose-600 text-white rounded-full text-[11px] font-semibold">
                                     {stockColumns.outOfStock.length}
                                 </span>
                             </div>
@@ -526,11 +526,11 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                             <div className="p-3.5 bg-amber-100/70 dark:bg-amber-950/60 border-b border-amber-200 dark:border-amber-900 flex items-center justify-between">
                                 <div className="flex items-center gap-2">
                                     <AlertTriangle className="w-4 h-4 text-amber-600" />
-                                    <span className="font-black text-amber-900 dark:text-amber-200 text-[13px] uppercase tracking-wider">
+                                    <span className="font-semibold text-amber-900 dark:text-amber-200 text-[13px]">
                                         Low Stock (&le; Min)
                                     </span>
                                 </div>
-                                <span className="px-2 py-0.5 bg-amber-600 text-white rounded-full text-[11px] font-black">
+                                <span className="px-2 py-0.5 bg-amber-600 text-white rounded-full text-[11px] font-semibold">
                                     {stockColumns.lowStock.length}
                                 </span>
                             </div>
@@ -565,11 +565,11 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                             <div className="p-3.5 bg-emerald-100/70 dark:bg-emerald-950/60 border-b border-emerald-200 dark:border-emerald-900 flex items-center justify-between">
                                 <div className="flex items-center gap-2">
                                     <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                                    <span className="font-black text-emerald-900 dark:text-emerald-200 text-[13px] uppercase tracking-wider">
+                                    <span className="font-semibold text-emerald-900 dark:text-emerald-200 text-[13px]">
                                         Optimal Range
                                     </span>
                                 </div>
-                                <span className="px-2 py-0.5 bg-emerald-600 text-white rounded-full text-[11px] font-black">
+                                <span className="px-2 py-0.5 bg-emerald-600 text-white rounded-full text-[11px] font-semibold">
                                     {stockColumns.optimalStock.length}
                                 </span>
                             </div>
@@ -603,11 +603,11 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                             <div className="p-3.5 bg-blue-100/70 dark:bg-blue-950/60 border-b border-blue-200 dark:border-blue-900 flex items-center justify-between">
                                 <div className="flex items-center gap-2">
                                     <Archive className="w-4 h-4 text-blue-600" />
-                                    <span className="font-black text-blue-900 dark:text-blue-200 text-[13px] uppercase tracking-wider">
+                                    <span className="font-semibold text-blue-900 dark:text-blue-200 text-[13px]">
                                         Excess (&gt; Max)
                                     </span>
                                 </div>
-                                <span className="px-2 py-0.5 bg-blue-600 text-white rounded-full text-[11px] font-black">
+                                <span className="px-2 py-0.5 bg-blue-600 text-white rounded-full text-[11px] font-semibold">
                                     {stockColumns.overStock.length}
                                 </span>
                             </div>
@@ -647,7 +647,7 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                             <div className="p-4 bg-muted/40 border-b border-border flex items-center justify-between">
                                 <div className="flex items-center gap-2">
                                     <MapPin className="w-4 h-4 text-primary" />
-                                    <h3 className="text-[14px] font-black text-foreground">Storerooms & Cribs</h3>
+                                    <h3 className="text-[14px] font-semibold text-foreground">Storerooms & Cribs</h3>
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <span className="text-[11px] font-bold text-muted-foreground">
@@ -704,7 +704,7 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                                                 </div>
                                                 <div className="flex items-center gap-2 shrink-0">
                                                     <span className={cn(
-                                                        "px-2 py-0.5 rounded-full text-[11px] font-black",
+                                                        "px-2 py-0.5 rounded-full text-[11px] font-semibold",
                                                         count > 0 ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground"
                                                     )}>
                                                         {count} parts
@@ -722,7 +722,7 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                         <div className="flex-1 h-full bg-card border border-border rounded-2xl flex flex-col overflow-hidden shadow-xs">
                             <div className="p-4 bg-muted/40 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div>
-                                    <h3 className="text-[15px] font-black text-foreground">
+                                    <h3 className="text-[15px] font-semibold text-foreground">
                                         {locations.find((l: any) => l.id === selectedLocationId)?.name || 'Storeroom Inventory'}
                                     </h3>
                                     <p className="text-[12px] text-muted-foreground">
@@ -766,7 +766,7 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                                                 <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mb-3">
                                                     <Box className="w-7 h-7" />
                                                 </div>
-                                                <h4 className="text-[15px] font-black text-foreground">No parts assigned to this storeroom</h4>
+                                                <h4 className="text-[15px] font-semibold text-foreground">No parts assigned to this storeroom</h4>
                                                 <p className="text-[12px] text-muted-foreground max-w-sm mt-1 mb-4 leading-relaxed">
                                                     Assign unassigned spare parts to this facility and organize them into shelves and bins.
                                                 </p>
@@ -814,9 +814,9 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                                                     <div className="flex items-center justify-between pb-3 mb-3 border-b border-border/80">
                                                         <div className="flex items-center gap-2">
                                                             <Layers className="w-4 h-4 text-primary" />
-                                                            <span className="text-[13px] font-black text-foreground">{binName}</span>
+                                                            <span className="text-[13px] font-semibold text-foreground">{binName}</span>
                                                         </div>
-                                                        <span className="px-2 py-0.5 bg-primary/10 text-primary rounded-full text-[10px] font-black">
+                                                        <span className="px-2 py-0.5 bg-primary/10 text-primary rounded-full text-[11px] font-semibold">
                                                             {items.length} SKUs
                                                         </span>
                                                     </div>
@@ -845,7 +845,7 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                                                                 >
                                                                     <div className="min-w-0 pr-2">
                                                                         <div className="text-[12px] font-bold text-foreground truncate">{part.name}</div>
-                                                                        <div className="text-[10px] text-muted-foreground font-mono">
+                                                                        <div className="text-[11px] text-muted-foreground font-mono">
                                                                             SKU: {part.partNumber || part.id.slice(0, 8)} • Qty: {part.quantity}
                                                                         </div>
                                                                     </div>
@@ -901,7 +901,7 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                             <div className="p-4 bg-muted/40 border-b border-border flex items-center justify-between">
                                 <div className="flex items-center gap-2">
                                     <Cpu className="w-4 h-4 text-emerald-600" />
-                                    <h3 className="text-[14px] font-black text-foreground">Equipment Registry</h3>
+                                    <h3 className="text-[14px] font-semibold text-foreground">Equipment Registry</h3>
                                 </div>
                                 <span className="text-[11px] font-bold text-muted-foreground">
                                     {assets.length} Machines
@@ -930,7 +930,7 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                                             </div>
                                             <div className="flex items-center gap-1.5 shrink-0">
                                                 <span className={cn(
-                                                    "px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-tight",
+                                                    "px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-tight",
                                                     ast.criticality === 'CRITICAL' ? "bg-rose-100 text-rose-700" :
                                                         ast.criticality === 'HIGH' ? "bg-amber-100 text-amber-700" :
                                                             "bg-slate-100 text-slate-700"
@@ -950,7 +950,7 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                             <div className="p-4 bg-muted/40 border-b border-border flex items-center justify-between">
                                 <div>
                                     <div className="flex items-center gap-2">
-                                        <h3 className="text-[15px] font-black text-foreground">{activeAsset?.name || 'Machine BOM'}</h3>
+                                        <h3 className="text-[15px] font-semibold text-foreground">{activeAsset?.name || 'Machine BOM'}</h3>
                                         <span className="px-2 py-0.5 bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 rounded-md text-[11px] font-bold">
                                             {activeAsset?.status || 'OPERATIONAL'}
                                         </span>
@@ -1008,7 +1008,7 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                                                             <div className="min-w-0">
                                                                 <h4
                                                                     onClick={() => part && onSelectPart(part)}
-                                                                    className="text-[14px] font-black text-foreground hover:text-primary transition-colors cursor-pointer truncate"
+                                                                    className="text-[14px] font-semibold text-foreground hover:text-primary transition-colors cursor-pointer truncate"
                                                                     title={part?.name}
                                                                 >
                                                                     {part?.name || 'Spare Part'}
@@ -1018,7 +1018,7 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                                                                 </div>
                                                             </div>
                                                             <span className={cn(
-                                                                "px-2.5 py-0.5 rounded-full text-[10px] font-black shrink-0 tracking-tight",
+                                                                "px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 tracking-tight",
                                                                 inStock ? "bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800" : "bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800"
                                                             )}>
                                                                 {inStock ? `${part?.quantity} In Stock` : 'Out of Stock'}
@@ -1028,14 +1028,14 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                                                         {/* Location & Unit Price info */}
                                                         <div className="grid grid-cols-2 gap-2 text-[11px]">
                                                             <div className="bg-muted/40 rounded-xl p-2.5 border border-border/60">
-                                                                <span className="text-[10px] uppercase font-black text-muted-foreground tracking-wider block">Bin Location</span>
+                                                                <span className="text-[11px] font-semibold text-muted-foreground block">Bin Location</span>
                                                                 <span className="font-bold text-foreground truncate block mt-0.5" title={binText}>
                                                                     📍 {binText}
                                                                 </span>
                                                             </div>
                                                             <div className="bg-muted/40 rounded-xl p-2.5 border border-border/60">
-                                                                <span className="text-[10px] uppercase font-black text-muted-foreground tracking-wider block">Unit Cost</span>
-                                                                <span className="font-black text-foreground block mt-0.5">
+                                                                <span className="text-[11px] font-semibold text-muted-foreground block">Unit Cost</span>
+                                                                <span className="font-semibold text-foreground block mt-0.5">
                                                                     {costText}
                                                                 </span>
                                                             </div>
@@ -1044,7 +1044,7 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                                                         {/* Configurable Quantity Needed per Machine */}
                                                         <div className="p-2.5 bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-900/60 rounded-xl flex items-center justify-between">
                                                             <div>
-                                                                <span className="text-[10px] uppercase font-black tracking-wider text-emerald-800 dark:text-emerald-300 block">
+                                                                <span className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 block">
                                                                     BOM Requirement
                                                                 </span>
                                                                 <span className="text-[11px] text-muted-foreground font-medium">
@@ -1061,11 +1061,11 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                                                                         }
                                                                     }}
                                                                     disabled={updateLinkMutation.isPending || requirementQty <= 1}
-                                                                    className="w-6 h-6 flex items-center justify-center rounded-md bg-muted/60 hover:bg-muted text-foreground font-black text-sm disabled:opacity-30 cursor-pointer transition-colors"
+                                                                    className="w-6 h-6 flex items-center justify-center rounded-md bg-muted/60 hover:bg-muted text-foreground font-semibold text-sm disabled:opacity-30 cursor-pointer transition-colors"
                                                                 >
                                                                     -
                                                                 </button>
-                                                                <span className="font-black text-foreground text-xs min-w-[22px] text-center">
+                                                                <span className="font-semibold text-foreground text-xs min-w-[22px] text-center">
                                                                     {requirementQty}
                                                                 </span>
                                                                 <button
@@ -1075,7 +1075,7 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                                                                         updateLinkMutation.mutate({ linkId: sp.id, quantityNeeded: requirementQty + 1 });
                                                                     }}
                                                                     disabled={updateLinkMutation.isPending}
-                                                                    className="w-6 h-6 flex items-center justify-center rounded-md bg-muted/60 hover:bg-muted text-foreground font-black text-sm cursor-pointer transition-colors"
+                                                                    className="w-6 h-6 flex items-center justify-center rounded-md bg-muted/60 hover:bg-muted text-foreground font-semibold text-sm cursor-pointer transition-colors"
                                                                 >
                                                                     +
                                                                 </button>
@@ -1126,7 +1126,7 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                     <div className="bg-card w-full max-w-md rounded-2xl border border-border shadow-2xl overflow-hidden flex flex-col">
                         <div className="p-5 border-b border-border flex items-center justify-between bg-muted/30">
                             <div>
-                                <h3 className="text-[15px] font-black text-foreground">Quick Stock Adjustment</h3>
+                                <h3 className="text-[15px] font-semibold text-foreground">Quick Stock Adjustment</h3>
                                 <p className="text-[12px] text-muted-foreground truncate max-w-xs">{adjustingPart.name}</p>
                             </div>
                             <button
@@ -1192,7 +1192,7 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                                     <button
                                         type="button"
                                         onClick={() => setAdjustQty(prev => Math.max(1, prev - 1))}
-                                        className="w-10 h-10 bg-muted border border-border rounded-xl font-black text-lg text-foreground hover:bg-muted/80 cursor-pointer"
+                                        className="w-10 h-10 bg-muted border border-border rounded-xl font-semibold text-lg text-foreground hover:bg-muted/80 cursor-pointer"
                                     >
                                         -
                                     </button>
@@ -1201,12 +1201,12 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                                         min="1"
                                         value={adjustQty}
                                         onChange={(e) => setAdjustQty(Math.max(1, parseInt(e.target.value) || 1))}
-                                        className="flex-1 h-10 text-center font-black text-lg bg-card border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                        className="flex-1 h-10 text-center font-semibold text-lg bg-card border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
                                     />
                                     <button
                                         type="button"
                                         onClick={() => setAdjustQty(prev => prev + 1)}
-                                        className="w-10 h-10 bg-muted border border-border rounded-xl font-black text-lg text-foreground hover:bg-muted/80 cursor-pointer"
+                                        className="w-10 h-10 bg-muted border border-border rounded-xl font-semibold text-lg text-foreground hover:bg-muted/80 cursor-pointer"
                                     >
                                         +
                                     </button>
@@ -1258,7 +1258,7 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                     <div className="bg-card w-full max-w-sm rounded-2xl border border-border shadow-2xl overflow-hidden flex flex-col">
                         <div className="p-5 border-b border-border flex items-center justify-between bg-muted/30">
                             <div>
-                                <h3 className="text-[15px] font-black text-foreground">Update Storage Bin</h3>
+                                <h3 className="text-[15px] font-semibold text-foreground">Update Storage Bin</h3>
                                 <p className="text-[12px] text-muted-foreground truncate max-w-[240px]">{editingBinPart.name}</p>
                             </div>
                             <button
@@ -1314,7 +1314,7 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                     <div className="bg-card w-full max-w-lg rounded-2xl border border-border shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
                         <div className="p-5 border-b border-border flex items-center justify-between bg-muted/30">
                             <div>
-                                <h3 className="text-[16px] font-black text-foreground">
+                                <h3 className="text-[16px] font-semibold text-foreground">
                                     Assign Parts to {locations.find((l: any) => l.id === selectedLocationId)?.name || 'Storeroom'}
                                 </h3>
                                 <p className="text-[12px] text-muted-foreground mt-0.5">
@@ -1467,7 +1467,7 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                     <div className="bg-card w-full max-w-sm rounded-2xl border border-border shadow-2xl overflow-hidden flex flex-col">
                         <div className="p-5 border-b border-border flex items-center justify-between bg-muted/30">
                             <div>
-                                <h3 className="text-[15px] font-black text-foreground">Add Storage Bin</h3>
+                                <h3 className="text-[15px] font-semibold text-foreground">Add Storage Bin</h3>
                                 <p className="text-[12px] text-muted-foreground">{locations.find((l: any) => l.id === selectedLocationId)?.name}</p>
                             </div>
                             <button
@@ -1531,7 +1531,7 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                     <div className="bg-card w-full max-w-lg rounded-2xl border border-border shadow-2xl overflow-hidden flex flex-col max-h-[80vh]">
                         <div className="p-5 border-b border-border flex items-center justify-between bg-muted/30">
                             <div>
-                                <h3 className="text-[15px] font-black text-foreground">Link Spare Part to {activeAsset?.name}</h3>
+                                <h3 className="text-[15px] font-semibold text-foreground">Link Spare Part to {activeAsset?.name}</h3>
                                 <p className="text-[12px] text-muted-foreground">Select a part from inventory to attach to this machine's BOM.</p>
                             </div>
                             <button
@@ -1597,11 +1597,11 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                                                             [p.id]: Math.max(1, (prev[p.id] || 1) - 1)
                                                         }))}
                                                         disabled={qtyNeeded <= 1}
-                                                        className="w-5 h-5 flex items-center justify-center rounded bg-muted/60 hover:bg-muted text-foreground font-black text-xs disabled:opacity-30 cursor-pointer"
+                                                        className="w-5 h-5 flex items-center justify-center rounded bg-muted/60 hover:bg-muted text-foreground font-semibold text-xs disabled:opacity-30 cursor-pointer"
                                                     >
                                                         -
                                                     </button>
-                                                    <span className="font-black text-foreground text-xs min-w-[20px] text-center">
+                                                    <span className="font-semibold text-foreground text-xs min-w-[20px] text-center">
                                                         {qtyNeeded}
                                                     </span>
                                                     <button
@@ -1610,7 +1610,7 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                                                             ...prev,
                                                             [p.id]: (prev[p.id] || 1) + 1
                                                         }))}
-                                                        className="w-5 h-5 flex items-center justify-center rounded bg-muted/60 hover:bg-muted text-foreground font-black text-xs cursor-pointer"
+                                                        className="w-5 h-5 flex items-center justify-center rounded bg-muted/60 hover:bg-muted text-foreground font-semibold text-xs cursor-pointer"
                                                     >
                                                         +
                                                     </button>
@@ -1670,13 +1670,13 @@ const PartHealthCard: React.FC<PartHealthCardProps> = ({
                 <div className="flex items-start justify-between gap-2">
                     <h4
                         onClick={onInspect}
-                        className="text-[13px] font-black text-foreground group-hover:text-primary transition-colors cursor-pointer truncate"
+                        className="text-[13px] font-semibold text-foreground group-hover:text-primary transition-colors cursor-pointer truncate"
                     >
                         {part.name}
                     </h4>
                     {part.criticality && part.criticality !== 'LOW' && (
                         <span className={cn(
-                            "px-1.5 py-0.2 rounded text-[9px] font-black uppercase tracking-tight shrink-0",
+                            "px-1.5 py-0.2 rounded text-[11px] font-semibold tracking-tight shrink-0",
                             part.criticality === 'CRITICAL' ? "bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300" :
                                 "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
                         )}>
@@ -1699,13 +1699,13 @@ const PartHealthCard: React.FC<PartHealthCardProps> = ({
                             {qty} <span className="font-normal text-muted-foreground">/ Min: {min}{part.maxQuantity ? ` · Max: ${part.maxQuantity}` : ''}</span>
                         </span>
                         {variant === 'outOfStock' ? (
-                            <span className="text-rose-600 font-bold text-[10px] uppercase">Depleted</span>
+                            <span className="text-rose-600 font-bold text-[11px]">Depleted</span>
                         ) : variant === 'lowStock' ? (
-                            <span className="text-amber-600 font-bold text-[10px] uppercase">Reorder Point</span>
+                            <span className="text-amber-600 font-bold text-[11px]">Reorder Point</span>
                         ) : variant === 'overStock' ? (
-                            <span className="text-blue-600 font-bold text-[10px] uppercase">Excess (&gt; {part.maxQuantity || max})</span>
+                            <span className="text-blue-600 font-bold text-[11px]">Excess (&gt; {part.maxQuantity || max})</span>
                         ) : (
-                            <span className="text-emerald-600 font-bold text-[10px]">Optimal</span>
+                            <span className="text-emerald-600 font-bold text-[11px]">Optimal</span>
                         )}
                     </div>
                     <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
@@ -1733,7 +1733,7 @@ const PartHealthCard: React.FC<PartHealthCardProps> = ({
                     <button
                         type="button"
                         onClick={onQuickAdjust}
-                        className="px-2 py-1 bg-muted hover:bg-muted/80 text-foreground font-semibold rounded-md text-[10px] transition-colors cursor-pointer"
+                        className="px-2 py-1 bg-muted hover:bg-muted/80 text-foreground font-semibold rounded-md text-[11px] transition-colors cursor-pointer"
                     >
                         Adjust
                     </button>
@@ -1742,7 +1742,7 @@ const PartHealthCard: React.FC<PartHealthCardProps> = ({
                         <button
                             type="button"
                             onClick={onOrder}
-                            className="px-2.5 py-1 bg-primary text-white hover:bg-primary/90 font-bold rounded-md text-[10px] shadow-2xs transition-all active:scale-95 cursor-pointer flex items-center gap-1"
+                            className="px-2.5 py-1 bg-primary text-white hover:bg-primary/90 font-bold rounded-md text-[11px] shadow-2xs transition-all active:scale-95 cursor-pointer flex items-center gap-1"
                         >
                             <ShoppingCart className="w-3 h-3" />
                             <span>Order</span>

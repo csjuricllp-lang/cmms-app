@@ -907,7 +907,7 @@ export const RequestsPage = () => {
                     key={col.id}
                     style={thStickyStyle}
                     className={cn(
-                        "w-[190px] min-w-[190px] max-w-[190px] px-3 py-2.5 border-b border-primary/20 text-[11px] font-black text-white/90 uppercase tracking-widest whitespace-nowrap",
+                        "w-[190px] min-w-[190px] max-w-[190px] px-3 py-2.5 border-b border-primary/20 text-[11px] font-semibold text-white/90 whitespace-nowrap",
                         frozenHeaderClasses,
                         dragClasses
                     )}
@@ -924,7 +924,7 @@ export const RequestsPage = () => {
                     key={col.id}
                     style={thStickyStyle}
                     className={cn(
-                        "w-[60px] min-w-[60px] max-w-[60px] px-3 py-2.5 border-b border-primary/20 text-[11px] font-black text-white/90 uppercase tracking-widest whitespace-nowrap text-center",
+                        "w-[60px] min-w-[60px] max-w-[60px] px-3 py-2.5 border-b border-primary/20 text-[11px] font-semibold text-white/90 whitespace-nowrap text-center",
                         frozenHeaderClasses,
                         dragClasses
                     )}
@@ -941,7 +941,7 @@ export const RequestsPage = () => {
                     key={col.id}
                     style={thStickyStyle}
                     className={cn(
-                        "w-[160px] min-w-[160px] max-w-[160px] px-3 py-2.5 border-b border-primary/20 text-[11px] font-black text-white/90 uppercase tracking-widest whitespace-nowrap",
+                        "w-[160px] min-w-[160px] max-w-[160px] px-3 py-2.5 border-b border-primary/20 text-[11px] font-semibold text-white/90 whitespace-nowrap",
                         frozenHeaderClasses,
                         dragClasses
                     )}
@@ -966,7 +966,7 @@ export const RequestsPage = () => {
                         }
                     }}
                     className={cn(
-                        "px-3 py-2.5 border-b border-primary/20 text-[11px] font-black text-white/90 uppercase tracking-widest whitespace-nowrap cursor-pointer hover:bg-white/10 transition-colors select-none",
+                        "px-3 py-2.5 border-b border-primary/20 text-[11px] font-semibold text-white/90 whitespace-nowrap cursor-pointer hover:bg-white/10 transition-colors select-none",
                         frozenHeaderClasses,
                         dragClasses
                     )}
@@ -976,7 +976,7 @@ export const RequestsPage = () => {
                     <div className="flex items-center gap-1.5">
                         <span>{col.label}</span>
                         {sortBy === 'requestNumber' && (
-                            <span className="text-[10px] text-white/80">{sortOrder === 'asc' ? '▲' : '▼'}</span>
+                            <span className="text-[11px] text-white/80">{sortOrder === 'asc' ? '▲' : '▼'}</span>
                         )}
                     </div>
                 </th>
@@ -988,7 +988,7 @@ export const RequestsPage = () => {
                 key={col.id}
                 style={thStickyStyle}
                 className={cn(
-                    "px-3 py-2.5 border-b border-primary/20 text-[11px] font-black text-white/90 uppercase tracking-widest whitespace-nowrap",
+                    "px-3 py-2.5 border-b border-primary/20 text-[11px] font-semibold text-white/90 whitespace-nowrap",
                     ['workOrder', 'tasks', 'condition', 'status', 'priority'].includes(col.id) && "text-center",
                     col.id === 'tasks' && "w-[90px] min-w-[90px] max-w-[90px]",
                     frozenHeaderClasses,
@@ -1043,7 +1043,7 @@ export const RequestsPage = () => {
                             aria-label="View request details"
                             className="w-full max-w-[166px] overflow-hidden text-left block group/title cursor-pointer focus:outline-none"
                         >
-                            <span className="font-mono text-xs font-semibold text-foreground group-hover/title:text-primary transition-colors uppercase tracking-tight block truncate max-w-[166px]">
+                            <span className="font-mono text-xs font-semibold text-foreground group-hover/title:text-primary transition-colors tracking-tight block truncate max-w-[166px]">
                                 {formatRequestCode(request)}
                             </span>
                             <span className="text-[13px] text-muted-foreground group-hover/title:text-primary group-hover/title:underline transition-colors block truncate max-w-[166px]">
@@ -1191,7 +1191,7 @@ export const RequestsPage = () => {
                                     }}
                                     data-hover-tooltip={stageHoverText}
                                     className={cn(
-                                        "w-[132px] h-6 inline-flex items-center justify-center text-center px-2 rounded-md text-[10px] font-bold uppercase tracking-wider border cursor-pointer hover:ring-2 hover:ring-primary/30 transition-all focus:outline-none focus:ring-2 focus:ring-primary/40 whitespace-nowrap",
+                                        "w-[132px] h-6 inline-flex items-center justify-center text-center px-2 rounded-md text-[11px] font-bold border cursor-pointer hover:ring-2 hover:ring-primary/30 transition-all focus:outline-none focus:ring-2 focus:ring-primary/40 whitespace-nowrap",
                                         meta.badgeClass
                                     )}
                                 >
@@ -1212,7 +1212,7 @@ export const RequestsPage = () => {
                                 return (
                                     <span
                                         data-hover-tooltip={progressMeta?.description || `Work Order status: ${request.workOrder.status || 'OPEN'}`}
-                                        className="text-[11px] font-bold uppercase tracking-wider text-foreground/90 whitespace-nowrap inline-block"
+                                        className="text-[11px] font-bold text-foreground/90 whitespace-nowrap inline-block"
                                     >
                                         {progressLabel}
                                     </span>
@@ -1241,7 +1241,7 @@ export const RequestsPage = () => {
                     <td key={col.id} style={cellStickyStyle} className={cn("px-3 py-2.5", cellStickyClasses)}>
                         {request.workOrder?.assignedTo?.user?.name ? (
                             <div className="flex items-center gap-2">
-                                <div className="w-6 h-6 rounded-full bg-primary/10 border border-primary/10 flex items-center justify-center text-[10px] font-bold text-primary/90 shrink-0 uppercase">
+                                <div className="w-6 h-6 rounded-full bg-primary/10 border border-primary/10 flex items-center justify-center text-[11px] font-bold text-primary/90 shrink-0">
                                     {request.workOrder.assignedTo.user.name.charAt(0)}
                                 </div>
                                 <span className="text-sm font-medium text-foreground/90 truncate max-w-[120px]">
@@ -1260,7 +1260,7 @@ export const RequestsPage = () => {
                                 <span className="text-sm font-semibold text-gray-900 truncate max-w-[140px]">
                                     {request.guestName}
                                 </span>
-                                <span className="text-[10px] font-medium text-indigo-600 truncate max-w-[140px] flex items-center gap-1">
+                                <span className="text-[11px] font-medium text-indigo-600 truncate max-w-[140px] flex items-center gap-1">
                                     <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0 inline-block"></span>
                                     Transferred to {request.requester.user.name}
                                 </span>
@@ -1307,7 +1307,7 @@ export const RequestsPage = () => {
                             <div className="flex items-center">
                                 <div className="flex -space-x-1.5">
                                     {request.workOrder.technicians.slice(1, 4).map((tech: any, i: number) => (
-                                        <div key={i} className="w-6 h-6 rounded-full bg-muted border-2 border-white flex items-center justify-center text-[10px] font-bold text-slate-600 uppercase" title={tech.user?.user?.name}>
+                                        <div key={i} className="w-6 h-6 rounded-full bg-muted border-2 border-white flex items-center justify-center text-[11px] font-bold text-slate-600" title={tech.user?.user?.name}>
                                             {tech.user?.user?.name?.charAt(0)}
                                         </div>
                                     ))}
@@ -1399,7 +1399,7 @@ export const RequestsPage = () => {
                                 title="Click to view related past request"
                             >
                                 <Link2 className="w-3 h-3 text-amber-600 dark:text-amber-400 shrink-0" />
-                                <span className="text-[10px] uppercase font-bold text-amber-700 dark:text-amber-400">Repeat:</span>
+                                <span className="text-[11px] font-bold text-amber-700 dark:text-amber-400">Repeat:</span>
                                 <span>{relNum}</span>
                             </button>
                         ) : (
@@ -2645,8 +2645,8 @@ export const RequestsPage = () => {
                     {/* Toolbar Row 1 */}
                     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-2 border-b border-border shrink-0">
                         <div className="flex items-center gap-4">
-                            <div className="text-xs font-medium text-foreground/90 uppercase tracking-tight whitespace-nowrap shrink-0">
-                                <span className="font-black text-primary mr-1">{sortedRequests.length}</span> Result{sortedRequests.length !== 1 && 's'}
+                            <div className="text-xs font-medium text-foreground/90 tracking-tight whitespace-nowrap shrink-0">
+                                <span className="font-semibold text-primary mr-1">{sortedRequests.length}</span> Result{sortedRequests.length !== 1 && 's'}
                             </div>
 
                             {/* Open / Closed / All Segmented Scope Toggle */}
@@ -2670,7 +2670,7 @@ export const RequestsPage = () => {
                                 >
                                     <span>Open</span>
                                     <span className={cn(
-                                        "px-1.5 py-0.2 rounded-full text-[10px] font-bold",
+                                        "px-1.5 py-0.2 rounded-full text-[11px] font-bold",
                                         lifecycleScope === 'OPEN' ? "bg-white/25 text-white" : "bg-muted-foreground/15 text-muted-foreground"
                                     )}>
                                         {openCount}
@@ -2691,7 +2691,7 @@ export const RequestsPage = () => {
                                 >
                                     <span>Closed</span>
                                     <span className={cn(
-                                        "px-1.5 py-0.2 rounded-full text-[10px] font-bold",
+                                        "px-1.5 py-0.2 rounded-full text-[11px] font-bold",
                                         lifecycleScope === 'CLOSED' ? "bg-white/25 text-white" : "bg-muted-foreground/15 text-muted-foreground"
                                     )}>
                                         {closedCount}
@@ -2712,7 +2712,7 @@ export const RequestsPage = () => {
                                 >
                                     <span>All</span>
                                     <span className={cn(
-                                        "px-1.5 py-0.2 rounded-full text-[10px] font-bold",
+                                        "px-1.5 py-0.2 rounded-full text-[11px] font-bold",
                                         lifecycleScope === 'ALL' ? "bg-white/25 text-white" : "bg-muted-foreground/15 text-muted-foreground"
                                     )}>
                                         {totalCount}
@@ -2820,8 +2820,8 @@ export const RequestsPage = () => {
                                         >
                                                 <div className="px-4 py-2 border-b border-border/60 flex items-center justify-between">
                                                     <div className="flex items-center gap-1.5">
-                                                        <span className="text-xs font-black uppercase tracking-wider text-foreground">Table Columns</span>
-                                                        <span className="text-[10px] text-muted-foreground font-bold">({columnOrder.filter(c => visibleColumns[c.id] !== false).length}/{columnOrder.length})</span>
+                                                        <span className="text-xs font-semibold text-foreground">Table Columns</span>
+                                                        <span className="text-[11px] text-muted-foreground font-bold">({columnOrder.filter(c => visibleColumns[c.id] !== false).length}/{columnOrder.length})</span>
                                                     </div>
                                                     <button
                                                         type="button"
@@ -2840,7 +2840,7 @@ export const RequestsPage = () => {
                                                         <Pin className="w-3.5 h-3.5 text-primary shrink-0" />
                                                         <div className="min-w-0">
                                                             <span className="text-xs font-bold text-foreground block truncate">Freeze on Scroll</span>
-                                                            <span className="text-[10px] text-muted-foreground block truncate">
+                                                            <span className="text-[11px] text-muted-foreground block truncate">
                                                                 {tableFreezeCount === 0 
                                                                     ? 'No columns frozen' 
                                                                     : `First ${tableFreezeCount} ${tableFreezeCount === 1 ? 'column' : 'columns'} locked`} (Default: 3)
@@ -2856,7 +2856,7 @@ export const RequestsPage = () => {
                                                                     handleUpdateFreezeCount(3);
                                                                 }}
                                                                 title="Reset freeze to default (first 3 columns)"
-                                                                className="text-[10px] font-bold text-primary hover:underline cursor-pointer"
+                                                                className="text-[11px] font-bold text-primary hover:underline cursor-pointer"
                                                             >
                                                                 Reset to 3
                                                             </button>
@@ -2875,7 +2875,7 @@ export const RequestsPage = () => {
                                                             >
                                                                 -
                                                             </button>
-                                                            <span className="text-xs font-black text-primary px-1 min-w-[20px] text-center" title={`${tableFreezeCount} columns locked to the left`}>
+                                                            <span className="text-xs font-semibold text-primary px-1 min-w-[20px] text-center" title={`${tableFreezeCount} columns locked to the left`}>
                                                                 {tableFreezeCount}
                                                             </span>
                                                             <button
@@ -2975,13 +2975,13 @@ export const RequestsPage = () => {
                                                             />
                                                             <span className="text-[14px] font-medium text-foreground/90 flex-1 truncate">{col.label}</span>
                                                             {colIdx < tableFreezeCount && (
-                                                                <span className="text-[9px] font-black uppercase tracking-wider text-sky-700 dark:text-sky-300 bg-sky-500/10 px-1 py-0.5 rounded border border-sky-500/20 shrink-0 flex items-center gap-0.5" title="Pinned to left while scrolling">
+                                                                <span className="text-[11px] font-semibold text-sky-700 dark:text-sky-300 bg-sky-500/10 px-1 py-0.5 rounded border border-sky-500/20 shrink-0 flex items-center gap-0.5" title="Pinned to left while scrolling">
                                                                     <Pin className="w-2.5 h-2.5" />
                                                                     Frozen
                                                                 </span>
                                                             )}
                                                             {col.isCustom && (
-                                                                <span className="text-[9px] font-black uppercase tracking-wider text-emerald-600 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 shrink-0">
+                                                                <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 shrink-0">
                                                                     Custom
                                                                 </span>
                                                             )}
@@ -3027,7 +3027,7 @@ export const RequestsPage = () => {
                                                             type="button"
                                                             onClick={handleResetColumnOrder}
                                                             title="Reset column order to default"
-                                                            className="text-[10px] font-bold text-primary hover:underline flex items-center gap-1 cursor-pointer"
+                                                            className="text-[11px] font-bold text-primary hover:underline flex items-center gap-1 cursor-pointer"
                                                         >
                                                             <RotateCcw className="w-2.5 h-2.5" />
                                                             Reset Order
@@ -3041,7 +3041,7 @@ export const RequestsPage = () => {
                                                                     setView('settings');
                                                                     setActiveSettingsSection('Requests');
                                                                 }}
-                                                                className="text-[10px] font-bold text-muted-foreground hover:text-foreground hover:underline cursor-pointer"
+                                                                className="text-[11px] font-bold text-muted-foreground hover:text-foreground hover:underline cursor-pointer"
                                                                 title="Open Admin Settings to configure columns & freeze"
                                                             >
                                                                 Configure
@@ -3094,8 +3094,8 @@ export const RequestsPage = () => {
                                         className="absolute top-full left-0 mt-2 w-72 bg-card rounded-2xl shadow-2xl border border-border z-[70] py-2 overflow-hidden"
                                     >
                                             <div className="px-3.5 py-2 border-b border-border/60 flex items-center justify-between">
-                                                <span className="text-[11px] font-black uppercase tracking-wider text-muted-foreground">Filter by Column</span>
-                                                <span className="text-[10px] font-bold text-muted-foreground">{visibleFilterColumns.length}/{MAX_VISIBLE_FILTERS} active</span>
+                                                <span className="text-[11px] font-semibold text-muted-foreground">Filter by Column</span>
+                                                <span className="text-[11px] font-bold text-muted-foreground">{visibleFilterColumns.length}/{MAX_VISIBLE_FILTERS} active</span>
                                             </div>
                                             <div className="p-2 border-b border-border/40">
                                                 <div className="flex items-center gap-2 px-2.5 py-1.5 bg-muted/50 rounded-xl border border-border">
@@ -3135,7 +3135,7 @@ export const RequestsPage = () => {
                                                                     <span className="truncate">{col.label}</span>
                                                                 </div>
                                                                 {col.isCustom && (
-                                                                    <span className="text-[9px] font-black uppercase tracking-wider text-emerald-600 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 shrink-0">
+                                                                    <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 shrink-0">
                                                                         Custom
                                                                     </span>
                                                                 )}
@@ -3165,7 +3165,7 @@ export const RequestsPage = () => {
                                         Asset
                                     </motion.div>
                                     {selectedAssetIds.length > 0 && (
-                                        <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[10px] rounded-full">
+                                        <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[11px] rounded-full">
                                             {selectedAssetIds.length}
                                         </span>
                                     )}
@@ -3199,7 +3199,7 @@ export const RequestsPage = () => {
                                             className="absolute top-full left-0 mt-2 w-80 bg-card rounded-2xl shadow-2xl border border-gray-100 z-[70] overflow-hidden"
                                         >
                                                 <div className="p-4 border-b border-gray-50 flex items-center justify-between">
-                                                    <span className="text-[14px] font-black text-slate-800 uppercase tracking-tight">Select Assets</span>
+                                                    <span className="text-[14px] font-semibold text-slate-800 tracking-tight">Select Assets</span>
                                                     <button onClick={() => setIsAssetFilterOpen(false)} className="text-slate-400 hover:text-slate-600">
                                                         <Plus className="w-4 h-4 rotate-45" />
                                                     </button>
@@ -3255,7 +3255,7 @@ export const RequestsPage = () => {
                                                         </button>
                                                         <button 
                                                             onClick={() => setIsAssetFilterOpen(false)}
-                                                            className="px-4 py-1.5 bg-primary text-white text-[13px] font-black rounded-lg shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all cursor-pointer"
+                                                            className="px-4 py-1.5 bg-primary text-white text-[13px] font-semibold rounded-lg shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all cursor-pointer"
                                                         >
                                                             Save
                                                         </button>
@@ -3285,7 +3285,7 @@ export const RequestsPage = () => {
                                         Condition
                                     </motion.div>
                                     {selectedConditions.length > 0 && (
-                                        <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[10px] rounded-full">
+                                        <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[11px] rounded-full">
                                             {selectedConditions.length}
                                         </span>
                                     )}
@@ -3319,7 +3319,7 @@ export const RequestsPage = () => {
                                             className="absolute top-full left-0 mt-2 w-64 bg-card rounded-2xl shadow-2xl border border-gray-100 z-[70] overflow-hidden"
                                         >
                                                 <div className="p-4 border-b border-gray-50 flex items-center justify-between">
-                                                    <span className="text-[14px] font-black text-slate-800 uppercase tracking-tight">Filter Condition</span>
+                                                    <span className="text-[14px] font-semibold text-slate-800 tracking-tight">Filter Condition</span>
                                                     <button onClick={() => setIsConditionFilterOpen(false)} className="text-slate-400 hover:text-slate-600">
                                                         <Plus className="w-4 h-4 rotate-45" />
                                                     </button>
@@ -3355,7 +3355,7 @@ export const RequestsPage = () => {
                                                     </button>
                                                     <button 
                                                         onClick={() => setIsConditionFilterOpen(false)}
-                                                        className="px-4 py-1.5 bg-primary text-white text-[13px] font-black rounded-lg shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all cursor-pointer"
+                                                        className="px-4 py-1.5 bg-primary text-white text-[13px] font-semibold rounded-lg shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all cursor-pointer"
                                                     >
                                                         Apply
                                                     </button>
@@ -3383,7 +3383,7 @@ export const RequestsPage = () => {
                                         Stage
                                     </motion.div>
                                     {selectedStatuses.length > 0 && (
-                                        <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[10px] rounded-full">
+                                        <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[11px] rounded-full">
                                             {selectedStatuses.length}
                                         </span>
                                     )}
@@ -3417,7 +3417,7 @@ export const RequestsPage = () => {
                                             className="absolute top-full left-0 mt-2 w-64 bg-card rounded-2xl shadow-2xl border border-gray-100 z-[70] overflow-hidden"
                                         >
                                                 <div className="p-4 border-b border-gray-50 flex items-center justify-between">
-                                                    <span className="text-[14px] font-black text-slate-800 uppercase tracking-tight">Filter Stage</span>
+                                                    <span className="text-[14px] font-semibold text-slate-800 tracking-tight">Filter Stage</span>
                                                     <button onClick={() => setIsStatusFilterOpen(false)} className="text-slate-400 hover:text-slate-600">
                                                         <Plus className="w-4 h-4 rotate-45" />
                                                     </button>
@@ -3455,7 +3455,7 @@ export const RequestsPage = () => {
                                                     </button>
                                                     <button 
                                                         onClick={() => setIsStatusFilterOpen(false)}
-                                                        className="px-4 py-1.5 bg-primary text-white text-[13px] font-black rounded-lg shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all cursor-pointer"
+                                                        className="px-4 py-1.5 bg-primary text-white text-[13px] font-semibold rounded-lg shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all cursor-pointer"
                                                     >
                                                         Apply
                                                     </button>
@@ -3484,7 +3484,7 @@ export const RequestsPage = () => {
                                         Priority
                                     </motion.div>
                                     {selectedPriorities.length > 0 && (
-                                        <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[10px] rounded-full">
+                                        <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[11px] rounded-full">
                                             {selectedPriorities.length}
                                         </span>
                                     )}
@@ -3518,7 +3518,7 @@ export const RequestsPage = () => {
                                             className="absolute top-full left-0 mt-2 w-64 bg-card rounded-2xl shadow-2xl border border-gray-100 z-[70] overflow-hidden"
                                         >
                                                 <div className="p-4 border-b border-gray-50 flex items-center justify-between">
-                                                    <span className="text-[14px] font-black text-slate-800 uppercase tracking-tight">Filter Priority</span>
+                                                    <span className="text-[14px] font-semibold text-slate-800 tracking-tight">Filter Priority</span>
                                                     <button onClick={() => setIsPriorityFilterOpen(false)} className="text-slate-400 hover:text-slate-600">
                                                         <Plus className="w-4 h-4 rotate-45" />
                                                     </button>
@@ -3539,7 +3539,7 @@ export const RequestsPage = () => {
                                                                 className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
                                                             />
                                                             <span className={cn(
-                                                                "px-2 py-0.5 rounded text-xs font-bold uppercase",
+                                                                "px-2 py-0.5 rounded text-xs font-bold",
                                                                 prio === 'HIGH' && "bg-rose-100 text-rose-800 border border-rose-300",
                                                                 prio === 'MEDIUM' && "bg-amber-100 text-amber-800 border border-amber-300",
                                                                 prio === 'LOW' && "bg-slate-100 text-slate-700 border border-slate-300",
@@ -3562,7 +3562,7 @@ export const RequestsPage = () => {
                                                     </button>
                                                     <button 
                                                         onClick={() => setIsPriorityFilterOpen(false)}
-                                                        className="px-4 py-1.5 bg-primary text-white text-[13px] font-black rounded-lg shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all cursor-pointer"
+                                                        className="px-4 py-1.5 bg-primary text-white text-[13px] font-semibold rounded-lg shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all cursor-pointer"
                                                     >
                                                         Apply
                                                     </button>
@@ -3590,7 +3590,7 @@ export const RequestsPage = () => {
                                         Assigned To
                                     </motion.div>
                                     {selectedAssigneeIds.length > 0 && (
-                                        <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[10px] rounded-full">
+                                        <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[11px] rounded-full">
                                             {selectedAssigneeIds.length}
                                         </span>
                                     )}
@@ -3624,7 +3624,7 @@ export const RequestsPage = () => {
                                             className="absolute top-full left-0 mt-2 w-80 bg-card rounded-2xl shadow-2xl border border-gray-100 z-[70] overflow-hidden"
                                         >
                                                 <div className="p-4 border-b border-gray-50 flex items-center justify-between">
-                                                    <span className="text-[14px] font-black text-slate-800 uppercase tracking-tight">Assigned To</span>
+                                                    <span className="text-[14px] font-semibold text-slate-800 tracking-tight">Assigned To</span>
                                                     <button onClick={() => setIsAssigneeFilterOpen(false)} className="text-slate-400 hover:text-slate-600">
                                                         <Plus className="w-4 h-4 rotate-45" />
                                                     </button>
@@ -3673,7 +3673,7 @@ export const RequestsPage = () => {
                                                                     }}
                                                                     className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
                                                                 />
-                                                                <div className="w-7 h-7 rounded-full bg-muted flex items-center justify-center text-[11px] font-bold text-muted-foreground border border-border uppercase">
+                                                                <div className="w-7 h-7 rounded-full bg-muted flex items-center justify-center text-[11px] font-bold text-muted-foreground border border-border">
                                                                     {(user?.name || '').split(' ').filter(Boolean).map((n: string) => n[0]).join('').slice(0, 2)}
                                                                 </div>
                                                                 <span className="text-[13px] font-medium text-foreground/90 group-hover:text-primary truncate">{user.name}</span>
@@ -3692,7 +3692,7 @@ export const RequestsPage = () => {
                                                         </button>
                                                         <button 
                                                             onClick={() => setIsAssigneeFilterOpen(false)}
-                                                            className="px-6 py-2 bg-primary text-white text-[14px] font-black rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all cursor-pointer"
+                                                            className="px-6 py-2 bg-primary text-white text-[14px] font-semibold rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all cursor-pointer"
                                                         >
                                                             Save
                                                         </button>
@@ -3985,7 +3985,7 @@ export const RequestsPage = () => {
                                                 {/* Calendar Date Pickers: From – To */}
                                                 <div className="space-y-2 pt-1">
                                                     <div>
-                                                        <label className="block text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-1">
+                                                        <label className="block text-[11px] font-bold text-muted-foreground mb-1">
                                                             From
                                                         </label>
                                                         <input
@@ -3997,7 +3997,7 @@ export const RequestsPage = () => {
                                                         />
                                                     </div>
                                                     <div>
-                                                        <label className="block text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-1">
+                                                        <label className="block text-[11px] font-bold text-muted-foreground mb-1">
                                                             To
                                                         </label>
                                                         <input
@@ -4078,7 +4078,7 @@ export const RequestsPage = () => {
                                 className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-4 border border-slate-700/60 font-outfit"
                             >
                                 <div className="flex items-center gap-2">
-                                    <span className="w-6 h-6 rounded-full bg-primary text-white text-xs font-black flex items-center justify-center">
+                                    <span className="w-6 h-6 rounded-full bg-primary text-white text-xs font-semibold flex items-center justify-center">
                                         {selectedRequestIds.length}
                                     </span>
                                     <span className="text-sm font-bold">Request{selectedRequestIds.length !== 1 ? 's' : ''} Selected</span>
@@ -4097,7 +4097,7 @@ export const RequestsPage = () => {
                                             type="button"
                                             onClick={handleBulkDelete}
                                             disabled={bulkDeleteRequests.isPending}
-                                            className="px-4 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-all flex items-center gap-1.5 shadow-lg shadow-rose-900/30 active:scale-95 disabled:opacity-50"
+                                            className="px-4 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 shadow-lg shadow-rose-900/30 active:scale-95 disabled:opacity-50"
                                         >
                                             <Trash2 className="w-3.5 h-3.5" />
                                             {bulkDeleteRequests.isPending ? 'Deleting...' : 'Delete Selected'}
@@ -4159,7 +4159,7 @@ export const RequestsPage = () => {
                                                                 acknowledgeRequest.mutate(request.id);
                                                             }}
                                                             disabled={acknowledgeRequest.isPending}
-                                                            className="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-md text-xs font-bold uppercase tracking-wider transition-colors border border-sky-200/50 whitespace-nowrap"
+                                                            className="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-md text-xs font-bold transition-colors border border-sky-200/50 whitespace-nowrap"
                                                         >
                                                             Acknowledge
                                                         </button>
@@ -4168,7 +4168,7 @@ export const RequestsPage = () => {
                                                         <button
                                                             type="button"
                                                             onClick={(e) => { e.stopPropagation(); setSelectedRequestId(request.id); setIsDetailModalOpen(true); }}
-                                                            className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-md text-xs font-bold uppercase tracking-wider transition-colors border border-emerald-200/50 whitespace-nowrap"
+                                                            className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-md text-xs font-bold transition-colors border border-emerald-200/50 whitespace-nowrap"
                                                         >
                                                             Allocate
                                                         </button>
@@ -4216,7 +4216,7 @@ export const RequestsPage = () => {
                     {(!isMobile || showMobileSettingsMenu) && (
                         <div className="w-full md:w-[280px] border-b md:border-b-0 md:border-r border-gray-100 flex flex-col shrink-0 bg-card h-full overflow-y-auto">
                             <div className="p-8 flex items-center justify-between">
-                                <h2 className="text-[18px] font-black text-slate-800 tracking-tight">Organization</h2>
+                                <h2 className="text-[18px] font-semibold text-slate-800 tracking-tight">Organization</h2>
                                 {isMobile && (
                                     <button 
                                         onClick={() => setView('registry')}
@@ -4256,7 +4256,7 @@ export const RequestsPage = () => {
 
                                 {/* Modules Section */}
                                 <div className="space-y-1">
-                                    <h3 className="px-4 text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 mb-3">Modules</h3>
+                                    <h3 className="px-4 text-[11px] font-semibold text-slate-400 mb-3">Modules</h3>
                                     {[
                                         { name: 'Assets', icon: Box },
                                         { name: 'Parts & Inventory', icon: Package },
@@ -4287,7 +4287,7 @@ export const RequestsPage = () => {
 
                                 {/* Advanced Section */}
                                 <div className="space-y-1">
-                                    <h3 className="px-4 text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 mb-3">Advanced</h3>
+                                    <h3 className="px-4 text-[11px] font-semibold text-slate-400 mb-3">Advanced</h3>
                                     {[
                                         { name: 'API', icon: Code },
                                         { name: 'Authentication', icon: Fingerprint },
@@ -4338,7 +4338,7 @@ export const RequestsPage = () => {
                             {!['Automation', 'User Roles', 'Assets', 'Parts & Inventory', 'Work Orders', 'Purchase Orders', 'Meters', 'Tags', 'Authentication', 'Webhooks', 'Requests', 'Request Board'].includes(activeSettingsSection) && (
                                 <div className="flex items-start justify-between">
                                     <div className="space-y-2">
-                                        <h1 className="text-[36px] font-black text-slate-800 tracking-tight">{activeSettingsSection} Settings</h1>
+                                        <h1 className="text-[36px] font-bold text-slate-800 tracking-tight">{activeSettingsSection} Settings</h1>
                                         <p className="text-[16px] text-slate-400 font-medium">Configure your organizational standards and frontline tools.</p>
                                     </div>
                                     <div className="flex items-center gap-4">
@@ -4362,7 +4362,7 @@ export const RequestsPage = () => {
                                                 }
                                             }}
                                             disabled={updateSettings.isPending || updateGeneralSettings.isPending}
-                                            className="px-8 py-2.5 bg-primary text-white text-[13px] font-black rounded-xl shadow-xl shadow-primary/20 hover:bg-primary/90 hover:shadow-primary/20 transition-all disabled:opacity-50"
+                                            className="px-8 py-2.5 bg-primary text-white text-[13px] font-semibold rounded-xl shadow-xl shadow-primary/20 hover:bg-primary/90 hover:shadow-primary/20 transition-all disabled:opacity-50"
                                         >
                                             {updateSettings.isPending || updateGeneralSettings.isPending ? 'Syncing...' : 'Save Changes'}
                                         </button>
@@ -4374,7 +4374,7 @@ export const RequestsPage = () => {
                                 <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
                                     <div className="flex items-start justify-between mb-8">
                                         <div className="space-y-2">
-                                            <h1 className="text-[36px] font-black text-slate-800 tracking-tight">Purchase Orders</h1>
+                                            <h1 className="text-[36px] font-bold text-slate-800 tracking-tight">Purchase Orders</h1>
                                             <p className="text-[16px] text-slate-400 font-medium">Configure your organizational standards for procurement and supply chain.</p>
                                         </div>
                                         <div className="flex items-center gap-4">
@@ -4394,12 +4394,12 @@ export const RequestsPage = () => {
                                 <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
                                     <section className="grid grid-cols-1 md:grid-cols-3 gap-12 border-b border-gray-50 pb-16">
                                         <div className="space-y-2">
-                                            <h3 className="text-[18px] font-black text-slate-800 tracking-tight">Language & Region</h3>
+                                            <h3 className="text-[18px] font-semibold text-slate-800 tracking-tight">Language & Region</h3>
                                         </div>
                                         <div className="md:col-span-2 bg-card rounded-[32px] border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.02)] p-10 space-y-8">
                                             <div className="grid grid-cols-2 gap-8">
                                                 <div className="space-y-3">
-                                                    <label className="text-[12px] font-black uppercase tracking-widest text-slate-400 ml-1">Language</label>
+                                                    <label className="text-[12px] font-semibold text-slate-400 ml-1">Language</label>
                                                     <select 
                                                         value={language}
                                                         onChange={(e) => setLanguage(e.target.value)}
@@ -4412,7 +4412,7 @@ export const RequestsPage = () => {
                                                     </select>
                                                 </div>
                                                 <div className="space-y-3">
-                                                    <label className="text-[12px] font-black uppercase tracking-widest text-slate-400 ml-1">Date Format</label>
+                                                    <label className="text-[12px] font-semibold text-slate-400 ml-1">Date Format</label>
                                                     <select 
                                                         value={dateFormat}
                                                         onChange={(e) => setDateFormat(e.target.value)}
@@ -4425,7 +4425,7 @@ export const RequestsPage = () => {
                                                 </div>
                                             </div>
                                             <div className="space-y-3">
-                                                <label className="text-[12px] font-black uppercase tracking-widest text-slate-400 ml-1">Currency</label>
+                                                <label className="text-[12px] font-semibold text-slate-400 ml-1">Currency</label>
                                                 <select 
                                                     value={currency}
                                                     onChange={(e) => setCurrency(e.target.value)}
@@ -4438,7 +4438,7 @@ export const RequestsPage = () => {
                                                 </select>
                                             </div>
                                             <div className="space-y-3">
-                                                <label className="text-[12px] font-black uppercase tracking-widest text-slate-400 ml-1">Time Zone</label>
+                                                <label className="text-[12px] font-semibold text-slate-400 ml-1">Time Zone</label>
                                                 <select 
                                                     value={timezone}
                                                     onChange={(e) => setTimezone(e.target.value)}
@@ -4458,7 +4458,7 @@ export const RequestsPage = () => {
                                 <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
                                     <div className="flex items-start justify-between">
                                         <div className="space-y-4 max-w-4xl">
-                                            <h2 className="text-[28px] font-black text-slate-800 tracking-tight">Automated Workflows</h2>
+                                            <h2 className="text-[28px] font-bold text-slate-800 tracking-tight">Automated Workflows</h2>
                                             <p className="text-[15px] text-muted-foreground font-medium leading-relaxed">
                                                 Create custom workflows as easy as If, And, Then. Save time and easily assign your work orders automatically through workflows to customize {companyName} for the way your team operates. 
                                                 Check out our <span className="text-primary hover:underline cursor-pointer font-bold">Workflows Library</span> to see how others in your industry are using automated workflows.
@@ -4473,7 +4473,7 @@ export const RequestsPage = () => {
                                             </button>
                                             <button 
                                                 onClick={() => setIsCreateWorkflowModalOpen(true)}
-                                                className="px-8 py-2.5 bg-primary text-white text-[13px] font-black rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all"
+                                                className="px-8 py-2.5 bg-primary text-white text-[13px] font-semibold rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all"
                                             >
                                                 Create
                                             </button>
@@ -4488,14 +4488,14 @@ export const RequestsPage = () => {
                                                 </div>
                                             </div>
                                             <div className="space-y-3 max-w-sm">
-                                                <h3 className="text-[20px] font-black text-slate-800">No Automated Workflows</h3>
+                                                <h3 className="text-[20px] font-semibold text-slate-800">No Automated Workflows</h3>
                                                 <p className="text-[14px] text-slate-400 font-medium leading-relaxed">
                                                     Your automated workflows will appear here once you create them.
                                                 </p>
                                             </div>
                                             <button 
                                                 onClick={() => setIsCreateWorkflowModalOpen(true)}
-                                                className="px-8 py-3 bg-primary text-white text-[14px] font-black rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all"
+                                                className="px-8 py-3 bg-primary text-white text-[14px] font-semibold rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all"
                                             >
                                                 Create Automated Workflow
                                             </button>
@@ -4509,7 +4509,7 @@ export const RequestsPage = () => {
                                                             <Zap className="w-6 h-6 text-primary/80" />
                                                         </div>
                                                         <div className="space-y-1">
-                                                            <h3 className="text-[16px] font-black text-slate-800">{rule.name}</h3>
+                                                            <h3 className="text-[16px] font-semibold text-slate-800">{rule.name}</h3>
                                                             <div className="flex items-center gap-2 text-[13px] font-medium text-slate-400">
                                                                 <span>If {rule.trigger.replace(/_/g, ' ')}</span>
                                                                 <span className="w-1 h-1 bg-slate-200 rounded-full" />
@@ -4564,7 +4564,7 @@ export const RequestsPage = () => {
                                 <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
                                     <div className="flex items-start justify-between mb-8">
                                         <div className="space-y-2">
-                                            <h1 className="text-[36px] font-black text-slate-800 tracking-tight">Meters</h1>
+                                            <h1 className="text-[36px] font-bold text-slate-800 tracking-tight">Meters</h1>
                                             <p className="text-[16px] text-slate-400 font-medium">Manage your meter categories and tracking standards.</p>
                                         </div>
                                         <button 
@@ -4582,7 +4582,7 @@ export const RequestsPage = () => {
                                 <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
                                     <div className="flex items-start justify-between mb-8">
                                         <div className="space-y-2">
-                                            <h1 className="text-[36px] font-black text-slate-800 tracking-tight">Tags</h1>
+                                            <h1 className="text-[36px] font-bold text-slate-800 tracking-tight">Tags</h1>
                                             <p className="text-[16px] text-slate-400 font-medium">Manage global organizational tags for various models.</p>
                                         </div>
                                         <button 
@@ -4637,7 +4637,7 @@ export const RequestsPage = () => {
                             className="relative w-full max-w-[500px] bg-card rounded-[32px] shadow-2xl overflow-hidden shadow-primary/20"
                         >
                             <div className="p-6 border-b border-gray-50 flex items-center justify-between">
-                                <h2 className="text-[18px] font-black text-slate-800">Select Locations</h2>
+                                <h2 className="text-[18px] font-semibold text-slate-800">Select Locations</h2>
                                 <button onClick={() => setIsLocationPickerOpen(false)} className="p-2 hover:bg-muted/50 rounded-full transition-colors">
                                     <Plus className="w-5 h-5 rotate-45 text-gray-400 hover:text-gray-600" />
                                 </button>
@@ -4704,7 +4704,7 @@ export const RequestsPage = () => {
                                     </button>
                                     <button 
                                         onClick={() => setIsLocationPickerOpen(false)}
-                                        className="px-8 py-2.5 bg-primary text-white text-[14px] font-black rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all"
+                                        className="px-8 py-2.5 bg-primary text-white text-[14px] font-semibold rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all"
                                     >
                                         Save
                                     </button>
@@ -4731,7 +4731,7 @@ export const RequestsPage = () => {
                             className="relative w-full max-w-[800px] h-[90vh] bg-card rounded-[40px] shadow-2xl overflow-hidden flex flex-col"
                         >
                             <div className="p-8 border-b border-gray-100 flex items-center justify-between shrink-0">
-                                <h2 className="text-[20px] font-black text-slate-800 tracking-tight">Create New Portal</h2>
+                                <h2 className="text-[20px] font-semibold text-slate-800 tracking-tight">Create New Portal</h2>
                                 <button onClick={() => setIsCreatePortalModalOpen(false)} className="p-2 hover:bg-muted rounded-full transition-colors">
                                     <Plus className="w-6 h-6 rotate-45 text-gray-400 hover:text-gray-600" />
                                 </button>
@@ -4740,10 +4740,10 @@ export const RequestsPage = () => {
                             <div className="flex-1 overflow-y-auto p-12 space-y-12">
                                 {/* Section 1: Details */}
                                 <section className="space-y-6">
-                                    <h3 className="text-[18px] font-black text-slate-800 tracking-tight">Request Portal Details</h3>
+                                    <h3 className="text-[18px] font-semibold text-slate-800 tracking-tight">Request Portal Details</h3>
                                     <div className="space-y-4">
                                         <div className="space-y-2">
-                                            <label className="text-[13px] font-bold text-muted-foreground uppercase tracking-wider ml-1">Portal Name</label>
+                                            <label className="text-[13px] font-bold text-muted-foreground ml-1">Portal Name</label>
                                             <input 
                                                 value={portalFormData.name}
                                                 onChange={(e) => setPortalFormData({ ...portalFormData, name: e.target.value })}
@@ -4752,7 +4752,7 @@ export const RequestsPage = () => {
                                             />
                                         </div>
                                         <div className="space-y-2">
-                                            <label className="text-[13px] font-bold text-muted-foreground uppercase tracking-wider ml-1">Custom Url</label>
+                                            <label className="text-[13px] font-bold text-muted-foreground ml-1">Custom Url</label>
                                             <div className="relative">
                                                 <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-[14px] font-medium pointer-events-none">
                                                     https://request-portal.{companyName.toLowerCase().replace(/\s+/g, '')}.com/
@@ -4771,7 +4771,7 @@ export const RequestsPage = () => {
                                 {/* Section 2: Areas & Assets */}
                                 <section className="space-y-6">
                                     <div className="space-y-1">
-                                        <h3 className="text-[18px] font-black text-slate-800 tracking-tight">Areas & Assets</h3>
+                                        <h3 className="text-[18px] font-semibold text-slate-800 tracking-tight">Areas & Assets</h3>
                                         <p className="text-[14px] text-slate-400 font-medium">Specify the locations or assets for this portal.</p>
                                     </div>
                                     <div className="grid grid-cols-3 gap-4">
@@ -4825,7 +4825,7 @@ export const RequestsPage = () => {
                                                         <item.icon className={cn("w-6 h-6 transition-colors", portalFormData.type === item.id ? item.iconActive : item.iconBase)} />
                                                     </div>
                                                     <div className="space-y-1">
-                                                        <h4 className={cn("text-[15px] font-black transition-colors", portalFormData.type === item.id ? item.textActive : item.textBase)}>{item.label}</h4>
+                                                        <h4 className={cn("text-[15px] font-semibold transition-colors", portalFormData.type === item.id ? item.textActive : item.textBase)}>{item.label}</h4>
                                                         <p className="text-[12px] text-slate-500 font-medium leading-tight">{item.desc}</p>
                                                     </div>
                                                 </button>
@@ -4898,7 +4898,7 @@ export const RequestsPage = () => {
                                 {/* Section 3: Request Options */}
                                 <section className="space-y-6">
                                     <div className="space-y-1">
-                                        <h3 className="text-[18px] font-black text-slate-800 tracking-tight">Request Options</h3>
+                                        <h3 className="text-[18px] font-semibold text-slate-800 tracking-tight">Request Options</h3>
                                         <p className="text-[14px] text-slate-400 font-medium">Enable or disable optional fields.</p>
                                     </div>
                                     <div className="space-y-3">
@@ -4924,7 +4924,7 @@ export const RequestsPage = () => {
                                                     className="w-6 h-6 rounded-lg border-border text-primary focus:ring-primary/20"
                                                 />
                                                 <div className="flex-1">
-                                                    <h4 className="text-[15px] font-black text-foreground/90">{option.label}</h4>
+                                                    <h4 className="text-[15px] font-semibold text-foreground/90">{option.label}</h4>
                                                     <p className="text-[13px] text-slate-400 font-medium">{option.desc}</p>
                                                 </div>
                                                 <div className="flex items-center gap-3 pr-2">
@@ -4961,7 +4961,7 @@ export const RequestsPage = () => {
                                 {/* Section 4: Custom Fields */}
                                 <section className="space-y-6">
                                     <div className="space-y-1">
-                                        <h3 className="text-[18px] font-black text-slate-800 tracking-tight">Custom Fields</h3>
+                                        <h3 className="text-[18px] font-semibold text-slate-800 tracking-tight">Custom Fields</h3>
                                         <p className="text-[14px] text-slate-400 font-medium">Add extra fields to collect specific details when someone submits a request.</p>
                                     </div>
                                     <div className="space-y-4">
@@ -4969,7 +4969,7 @@ export const RequestsPage = () => {
                                             <div key={index} className="p-8 bg-card rounded-3xl border border-slate-100 shadow-sm space-y-6 relative group">
                                                 <div className="grid grid-cols-2 gap-8">
                                                     <div className="space-y-2">
-                                                        <label className="text-[13px] font-bold text-muted-foreground uppercase tracking-wider ml-1">Field Type</label>
+                                                        <label className="text-[13px] font-bold text-muted-foreground ml-1">Field Type</label>
                                                         <select 
                                                             value={field.type}
                                                             onChange={(e) => {
@@ -4986,7 +4986,7 @@ export const RequestsPage = () => {
                                                         </select>
                                                     </div>
                                                     <div className="space-y-2">
-                                                        <label className="text-[13px] font-bold text-muted-foreground uppercase tracking-wider ml-1">Label</label>
+                                                        <label className="text-[13px] font-bold text-muted-foreground ml-1">Label</label>
                                                         <input 
                                                             value={field.label}
                                                             onChange={(e) => {
@@ -5001,7 +5001,7 @@ export const RequestsPage = () => {
                                                 </div>
                                                 <div className="flex items-center justify-between">
                                                     <div className="space-y-2">
-                                                        <label className="text-[13px] font-bold text-muted-foreground uppercase tracking-wider ml-1 block">Required</label>
+                                                        <label className="text-[13px] font-bold text-muted-foreground ml-1 block">Required</label>
                                                         <button 
                                                             onClick={() => {
                                                                 const newFields = [...portalFormData.customFields];
@@ -5054,7 +5054,7 @@ export const RequestsPage = () => {
                                 </button>
                                 <button 
                                     onClick={handleCreatePortal}
-                                    className="px-10 py-3 bg-primary text-white text-[14px] font-black rounded-2xl shadow-xl shadow-primary/20 hover:bg-primary/90 transition-all"
+                                    className="px-10 py-3 bg-primary text-white text-[14px] font-semibold rounded-2xl shadow-xl shadow-primary/20 hover:bg-primary/90 transition-all"
                                 >
                                     Create Request Portal
                                 </button>
@@ -5081,7 +5081,7 @@ export const RequestsPage = () => {
                         >
                             <div className="p-8 border-b border-gray-100 flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                    <h2 className="text-[20px] font-black text-slate-800 tracking-tight">Upload Logo</h2>
+                                    <h2 className="text-[20px] font-semibold text-slate-800 tracking-tight">Upload Logo</h2>
                                     <span className="text-[14px] text-slate-400 font-bold">Step 1 of 2</span>
                                 </div>
                                 <button onClick={() => setIsBrandingModalOpen(false)} className="p-2 hover:bg-muted rounded-full transition-colors">
@@ -5091,7 +5091,7 @@ export const RequestsPage = () => {
 
                             <div className="p-20 space-y-12">
                                 <div className="text-center space-y-3">
-                                    <h3 className="text-[32px] font-black text-slate-800 tracking-tight leading-tight">Upload your company logo</h3>
+                                    <h3 className="text-[32px] font-bold text-slate-800 tracking-tight leading-tight">Upload your company logo</h3>
                                     <p className="text-[16px] text-slate-400 font-medium">We'll automatically extract your brand colors from the logo</p>
                                 </div>
 
@@ -5100,7 +5100,7 @@ export const RequestsPage = () => {
                                         <UploadCloud className="w-8 h-8 text-slate-300 group-hover:text-primary/80 transition-colors" />
                                     </div>
                                     <div className="space-y-1">
-                                        <h4 className="text-[18px] font-black text-slate-600 group-hover:text-slate-800 transition-colors">Drop your logo here, or click to browse</h4>
+                                        <h4 className="text-[18px] font-semibold text-slate-600 group-hover:text-slate-800 transition-colors">Drop your logo here, or click to browse</h4>
                                         <p className="text-[14px] text-slate-400 font-medium">PNG, JPG, or SVG · Max 2MB</p>
                                     </div>
                                 </div>
@@ -5448,7 +5448,7 @@ export const RequestsPage = () => {
                             <div className="px-8 py-5 border-b border-gray-100 flex items-center justify-between shrink-0 bg-card">
                                 <div className="flex items-center gap-3">
                                     {!isReadOnly && (
-                                        <span className="px-3 py-1 bg-primary/10 text-primary/90 text-xs font-black uppercase tracking-wider rounded-md">
+                                        <span className="px-3 py-1 bg-primary/10 text-primary/90 text-xs font-semibold rounded-md">
                                             REQ-{selectedRequest.id.split('-')[0].toUpperCase()}
                                         </span>
                                     )}
@@ -5530,7 +5530,7 @@ export const RequestsPage = () => {
                                                     setIsDetailModalOpen(false);
                                                     setIsCreateModalOpen(true);
                                                 }}
-                                                className="px-4 py-2 bg-[#15803D] hover:bg-[#166534] text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-all shadow-sm flex items-center gap-2"
+                                                className="px-4 py-2 bg-[#15803D] hover:bg-[#166534] text-white text-xs font-bold rounded-lg transition-all shadow-sm flex items-center gap-2"
                                             >
                                                 <RotateCcw className="w-4 h-4" />
                                                 <span>Raise Repeat Request</span>
@@ -5557,7 +5557,7 @@ export const RequestsPage = () => {
                                                     type="button"
                                                     onClick={() => selectedRequestId && transitionStage.mutate({ id: selectedRequestId, stage: 'RESOLVED' })}
                                                     disabled={transitionStage.isPending}
-                                                    className="px-4 py-2 bg-[#22C55E] hover:bg-[#16A34A] text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-all shrink-0 active:scale-95 disabled:opacity-50"
+                                                    className="px-4 py-2 bg-[#22C55E] hover:bg-[#16A34A] text-white text-xs font-bold rounded-lg transition-all shrink-0 active:scale-95 disabled:opacity-50"
                                                 >
                                                     Mark as Resolved
                                                 </button>
@@ -5887,7 +5887,7 @@ export const RequestsPage = () => {
                                         </label>
                                         <div className="relative flex gap-3 items-center">
                                             {detailPrimaryWorkerId ? (
-                                                <div className="w-9 h-9 rounded-full bg-primary/10 border border-primary/10 flex items-center justify-center text-xs font-bold text-primary/90 uppercase shrink-0">
+                                                <div className="w-9 h-9 rounded-full bg-primary/10 border border-primary/10 flex items-center justify-center text-xs font-bold text-primary/90 shrink-0">
                                                     {users.find(u => u.userOrgId === detailPrimaryWorkerId)?.name?.charAt(0) || 'U'}
                                                 </div>
                                             ) : (
@@ -6073,7 +6073,7 @@ export const RequestsPage = () => {
                                 <div className="w-[40%] flex flex-col bg-transparent min-h-0">
                                     {/* Sidebar Header */}
                                     <div className="px-6 py-4 border-b border-gray-200/60 bg-card">
-                                        <h3 className="text-sm font-black uppercase tracking-wider text-foreground/90">
+                                        <h3 className="text-sm font-semibold text-foreground/90">
                                             Internal Updates
                                         </h3>
                                     </div>
@@ -6096,12 +6096,12 @@ export const RequestsPage = () => {
                                             requestComments[selectedRequestId || ''].map((comment) => (
                                                 <div key={comment.id} className="bg-card border border-gray-200/60 rounded-xl p-4 shadow-sm space-y-3 animate-in fade-in slide-in-from-bottom duration-350">
                                                     <div className="flex items-center gap-3">
-                                                        <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/10 flex items-center justify-center text-xs font-bold text-primary/90 uppercase shrink-0">
+                                                        <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/10 flex items-center justify-center text-xs font-bold text-primary/90 shrink-0">
                                                             {getInitials(comment.sender)}
                                                         </div>
                                                         <div className="flex-1 flex items-center justify-between">
                                                             <span className="text-xs font-bold text-foreground/90 lowercase">{comment.sender}</span>
-                                                            <span className="text-[10px] text-gray-400 font-bold">
+                                                            <span className="text-[11px] text-gray-400 font-bold">
                                                                 {new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(comment.timestamp))}
                                                             </span>
                                                         </div>
@@ -6170,7 +6170,7 @@ export const RequestsPage = () => {
                                                         setIsDissatisfied(false);
                                                         setDissatisfiedReasonInput('');
                                                     }}
-                                                    className="px-4 py-2 bg-card border border-gray-300 text-foreground/80 rounded-lg text-xs font-bold uppercase tracking-wider hover:bg-muted/50"
+                                                    className="px-4 py-2 bg-card border border-gray-300 text-foreground/80 rounded-lg text-xs font-bold hover:bg-muted/50"
                                                 >
                                                     Back
                                                 </button>
@@ -6186,7 +6186,7 @@ export const RequestsPage = () => {
                                                         }
                                                     }}
                                                     disabled={!dissatisfiedReasonInput.trim() || transitionStage.isPending}
-                                                    className="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-all shadow-sm disabled:opacity-50"
+                                                    className="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg transition-all shadow-sm disabled:opacity-50"
                                                 >
                                                     {transitionStage.isPending ? 'Submitting...' : 'Return to Allocated'}
                                                 </button>
@@ -6208,7 +6208,7 @@ export const RequestsPage = () => {
                                                         setIsCancelling(false);
                                                         setCancelReasonInput('');
                                                     }}
-                                                    className="px-4 py-2 bg-card border border-gray-300 text-foreground/80 rounded-lg text-xs font-bold uppercase tracking-wider hover:bg-muted/50"
+                                                    className="px-4 py-2 bg-card border border-gray-300 text-foreground/80 rounded-lg text-xs font-bold hover:bg-muted/50"
                                                 >
                                                     Back
                                                 </button>
@@ -6224,7 +6224,7 @@ export const RequestsPage = () => {
                                                         }
                                                     }}
                                                     disabled={!cancelReasonInput.trim() || transitionStage.isPending}
-                                                    className="px-5 py-2 bg-slate-600 hover:bg-slate-700 text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-all shadow-sm disabled:opacity-50"
+                                                    className="px-5 py-2 bg-slate-600 hover:bg-slate-700 text-white text-xs font-bold rounded-lg transition-all shadow-sm disabled:opacity-50"
                                                 >
                                                     {transitionStage.isPending ? 'Cancelling...' : 'Confirm Cancel'}
                                                 </button>
@@ -6237,7 +6237,7 @@ export const RequestsPage = () => {
                                                     <button
                                                         type="button"
                                                         onClick={() => setIsCancelling(true)}
-                                                        className="px-4 py-2.5 bg-slate-600 hover:bg-slate-700 text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-all shadow-md active:scale-95"
+                                                        className="px-4 py-2.5 bg-slate-600 hover:bg-slate-700 text-white text-xs font-bold rounded-lg transition-all shadow-md active:scale-95"
                                                     >
                                                         Cancel Request
                                                     </button>
@@ -6247,7 +6247,7 @@ export const RequestsPage = () => {
                                                         type="button"
                                                         onClick={() => selectedRequestId && handleDeleteSingle(selectedRequestId, detailTitle || selectedRequest?.title)}
                                                         disabled={deleteRequest.isPending}
-                                                        className="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold uppercase tracking-wider rounded-lg transition-all flex items-center gap-1.5 shadow-sm active:scale-95 disabled:opacity-50"
+                                                        className="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 shadow-sm active:scale-95 disabled:opacity-50"
                                                     >
                                                         <Trash2 className="w-4 h-4" />
                                                         Delete Request
@@ -6262,7 +6262,7 @@ export const RequestsPage = () => {
                                                         type="button"
                                                         onClick={() => selectedRequestId && transitionStage.mutate({ id: selectedRequestId, stage: 'CLOSED' })}
                                                         disabled={transitionStage.isPending}
-                                                        className="px-5 py-2.5 bg-[#15803D] hover:bg-[#166534] text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-all shadow-md active:scale-95 flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                                                        className="px-5 py-2.5 bg-[#15803D] hover:bg-[#166534] text-white text-xs font-bold rounded-lg transition-all shadow-md active:scale-95 flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
                                                     >
                                                         <CheckCircle2 className="w-4 h-4" />
                                                         {transitionStage.isPending ? 'Closing...' : 'Accept & Close'}
@@ -6275,7 +6275,7 @@ export const RequestsPage = () => {
                                                         type="button"
                                                         onClick={() => setIsDissatisfied(true)}
                                                         disabled={transitionStage.isPending}
-                                                        className="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800 text-xs font-bold uppercase tracking-wider rounded-lg transition-all shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
+                                                        className="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800 text-xs font-bold rounded-lg transition-all shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
                                                     >
                                                         Not Satisfied
                                                     </button>
@@ -6283,7 +6283,7 @@ export const RequestsPage = () => {
 
                                                 {/* Non-requester notice when request is Resolved */}
                                                 {!canAcceptSelectedRequest && normalizedDetailStatus === 'RESOLVED' && (
-                                                    <div className="flex items-center gap-2 px-3 py-2 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 rounded-lg text-emerald-800 dark:text-emerald-300 text-xs font-bold uppercase tracking-wider">
+                                                    <div className="flex items-center gap-2 px-3 py-2 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 rounded-lg text-emerald-800 dark:text-emerald-300 text-xs font-bold">
                                                         <Clock className="w-3.5 h-3.5" />
                                                         <span>Resolved — Awaiting Requester Acceptance (or 7-day auto-close)</span>
                                                     </div>
@@ -6295,7 +6295,7 @@ export const RequestsPage = () => {
                                                         type="button"
                                                         onClick={() => selectedRequestId && transitionStage.mutate({ id: selectedRequestId, stage: 'RESOLVED' })}
                                                         disabled={transitionStage.isPending}
-                                                        className="px-5 py-2.5 bg-[#22C55E] hover:bg-[#16A34A] text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-all shadow-md active:scale-95 disabled:opacity-50 cursor-pointer"
+                                                        className="px-5 py-2.5 bg-[#22C55E] hover:bg-[#16A34A] text-white text-xs font-bold rounded-lg transition-all shadow-md active:scale-95 disabled:opacity-50 cursor-pointer"
                                                     >
                                                         Mark as Resolved
                                                     </button>
@@ -6307,7 +6307,7 @@ export const RequestsPage = () => {
                                                         type="button"
                                                         onClick={() => selectedRequestId && transitionStage.mutate({ id: selectedRequestId, stage: 'ALLOCATED' })}
                                                         disabled={transitionStage.isPending}
-                                                        className="px-4 py-2.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-bold uppercase tracking-wider rounded-lg transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+                                                        className="px-4 py-2.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-bold rounded-lg transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
                                                         title="If fault returns during observation, return to Allocated"
                                                     >
                                                         Return to Allocated
@@ -6317,7 +6317,7 @@ export const RequestsPage = () => {
                                                 {/* Admin Stage Dropdown Selector */}
                                                 {isOwnerOrAdmin && normalizedDetailStatus !== 'CLOSED' && (
                                                     <div className="flex items-center gap-2 mr-1">
-                                                        <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                                                        <span className="text-xs font-bold text-muted-foreground">
                                                             Stage:
                                                         </span>
                                                         <StageSelect
@@ -6334,7 +6334,7 @@ export const RequestsPage = () => {
                                                     </div>
                                                 )}
                                                 {normalizedDetailStatus === 'CLOSED' && (
-                                                    <div className="flex items-center gap-1.5 px-3 py-2 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 rounded-lg text-emerald-800 dark:text-emerald-300 text-xs font-bold uppercase tracking-wider">
+                                                    <div className="flex items-center gap-1.5 px-3 py-2 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 rounded-lg text-emerald-800 dark:text-emerald-300 text-xs font-bold">
                                                         <Lock className="w-3.5 h-3.5" />
                                                         <span>Closed (Final Close)</span>
                                                     </div>
@@ -6359,7 +6359,7 @@ export const RequestsPage = () => {
                                                             }
                                                         }}
                                                         disabled={updateRequest.isPending || !detailTitle.trim()}
-                                                        className="px-5 py-2.5 bg-card border border-gray-300 text-foreground/90 hover:bg-muted/50 text-xs font-bold uppercase tracking-wider rounded-lg transition-all shadow-sm active:scale-95 disabled:opacity-50"
+                                                        className="px-5 py-2.5 bg-card border border-gray-300 text-foreground/90 hover:bg-muted/50 text-xs font-bold rounded-lg transition-all shadow-sm active:scale-95 disabled:opacity-50"
                                                     >
                                                         Save Changes
                                                     </button>
@@ -6400,7 +6400,7 @@ export const RequestsPage = () => {
                                                             }
                                                         }}
                                                         disabled={approveRequest.isPending || !detailTitle.trim()}
-                                                        className="px-6 py-2.5 bg-primary hover:bg-primary/90 text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-all shadow-md hover:shadow-primary/20 active:scale-95 disabled:opacity-50"
+                                                        className="px-6 py-2.5 bg-primary hover:bg-primary/90 text-white text-xs font-bold rounded-lg transition-all shadow-md hover:shadow-primary/20 active:scale-95 disabled:opacity-50"
                                                     >
                                                         {approveRequest.isPending ? 'Allocating...' : 'Allocate & Dispatch'}
                                                     </button>
@@ -6412,7 +6412,7 @@ export const RequestsPage = () => {
                                                         type="button"
                                                         onClick={() => selectedRequestId && transitionStage.mutate({ id: selectedRequestId, stage: 'UNDER_OBSERVATION' })}
                                                         disabled={transitionStage.isPending}
-                                                        className="px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-all shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
+                                                        className="px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-lg transition-all shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
                                                     >
                                                         Mark Under Observation
                                                     </button>
@@ -6495,13 +6495,13 @@ export const RequestsPage = () => {
                                             return (
                                                 <div key={index} className="flex items-center gap-4 p-4 bg-muted/20 rounded-2xl border border-border/80 group transition-all hover:border-primary/40 focus-within:border-primary/60 focus-within:bg-card">
                                                     <div className="flex-1">
-                                                        <span className="text-[11px] font-black uppercase tracking-wider text-muted-foreground block mb-1">
+                                                        <span className="text-[11px] font-semibold text-muted-foreground block mb-1">
                                                             {filter.field} {isPeriodField && '(From – To Calendar)'}
                                                         </span>
                                                         {isPeriodField ? (
                                                             <div className="flex items-center gap-2 pt-1">
                                                                 <div className="flex-1">
-                                                                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-0.5">From</span>
+                                                                    <span className="text-[11px] font-bold text-muted-foreground block mb-0.5">From</span>
                                                                     <input 
                                                                         type="date"
                                                                         aria-label="Filter period from"
@@ -6518,7 +6518,7 @@ export const RequestsPage = () => {
                                                                 </div>
                                                                 <span className="text-muted-foreground font-bold text-xs mt-3">to</span>
                                                                 <div className="flex-1">
-                                                                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-0.5">To</span>
+                                                                    <span className="text-[11px] font-bold text-muted-foreground block mb-0.5">To</span>
                                                                     <input 
                                                                         type="date"
                                                                         aria-label="Filter period to"
@@ -6624,8 +6624,8 @@ export const RequestsPage = () => {
                                                 className="absolute bottom-full left-0 mb-2 w-72 bg-card rounded-2xl shadow-2xl border border-border z-20 py-2 overflow-hidden"
                                             >
                                                     <div className="px-4 py-2 border-b border-border/50 flex items-center justify-between">
-                                                        <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Select or Add Field</span>
-                                                        <span className="text-[10px] font-bold text-muted-foreground">{filterOptions.length} available</span>
+                                                        <span className="text-[11px] font-semibold text-muted-foreground">Select or Add Field</span>
+                                                        <span className="text-[11px] font-bold text-muted-foreground">{filterOptions.length} available</span>
                                                     </div>
 
                                                     {/* Search and create input */}
@@ -6670,7 +6670,7 @@ export const RequestsPage = () => {
                                                                 <Plus className="w-3.5 h-3.5 shrink-0" />
                                                                 <span>Create &quot;{filterFieldSearch.trim()}&quot;</span>
                                                             </span>
-                                                            <span className="text-[10px] uppercase font-black tracking-wider text-primary/70">New Field</span>
+                                                            <span className="text-[11px] font-semibold text-primary/70">New Field</span>
                                                         </button>
                                                     )}
 
@@ -6701,7 +6701,7 @@ export const RequestsPage = () => {
                                                                         <span className="truncate">{option.label}</span>
                                                                         <div className="flex items-center gap-1.5 shrink-0">
                                                                             {isAlreadyActive ? (
-                                                                                <span className="text-[10px] font-bold text-muted-foreground bg-muted px-1.5 py-0.5 rounded">Active</span>
+                                                                                <span className="text-[11px] font-bold text-muted-foreground bg-muted px-1.5 py-0.5 rounded">Active</span>
                                                                             ) : (
                                                                                 <Plus className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity text-primary" />
                                                                             )}
@@ -6735,7 +6735,7 @@ export const RequestsPage = () => {
                                     <button 
                                         type="button"
                                         onClick={() => setIsFiltersModalOpen(false)}
-                                        className="px-6 py-2 bg-primary text-white font-black text-[14px] rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all"
+                                        className="px-6 py-2 bg-primary text-white font-semibold text-[14px] rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all"
                                     >
                                         Apply
                                     </button>

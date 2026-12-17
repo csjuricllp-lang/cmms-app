@@ -100,7 +100,7 @@ export const RequestAssetPreviewDrawer: React.FC<RequestAssetPreviewDrawerProps>
                                     <Box className="w-5 h-5" />
                                 </div>
                                 <div className="min-w-0">
-                                    <span className="text-[10px] font-black uppercase tracking-widest text-primary block">
+                                    <span className="text-[11px] font-semibold text-primary block">
                                         Asset Preview
                                     </span>
                                     <h3
@@ -164,7 +164,7 @@ export const RequestAssetPreviewDrawer: React.FC<RequestAssetPreviewDrawerProps>
                                     {/* Status & Criticality */}
                                     <div className="grid grid-cols-2 gap-3">
                                         <div className="p-3.5 rounded-xl bg-muted/30 border border-border">
-                                            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">
+                                            <span className="text-[11px] font-bold text-muted-foreground block mb-1.5">
                                                 Status
                                             </span>
                                             <span
@@ -178,10 +178,10 @@ export const RequestAssetPreviewDrawer: React.FC<RequestAssetPreviewDrawerProps>
                                             </span>
                                         </div>
                                         <div className="p-3.5 rounded-xl bg-muted/30 border border-border">
-                                            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">
+                                            <span className="text-[11px] font-bold text-muted-foreground block mb-1.5">
                                                 Criticality
                                             </span>
-                                            <span className="text-xs font-bold text-foreground uppercase">
+                                            <span className="text-xs font-bold text-foreground">
                                                 {asset.criticality || 'MEDIUM'}
                                             </span>
                                         </div>
@@ -212,7 +212,7 @@ export const RequestAssetPreviewDrawer: React.FC<RequestAssetPreviewDrawerProps>
                                     {/* Description */}
                                     {asset.description && (
                                         <div className="p-4 rounded-xl bg-muted/20 border border-border space-y-1">
-                                            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                                            <span className="text-[11px] font-bold text-muted-foreground block">
                                                 Description
                                             </span>
                                             <p className="text-xs text-foreground/90 leading-relaxed whitespace-pre-wrap">
@@ -227,7 +227,7 @@ export const RequestAssetPreviewDrawer: React.FC<RequestAssetPreviewDrawerProps>
                                             <div className="p-3 rounded-xl bg-muted/20 border border-border flex items-center gap-2.5">
                                                 <Wrench className="w-4 h-4 text-primary shrink-0" />
                                                 <div>
-                                                    <span className="text-[10px] text-muted-foreground font-bold uppercase block">
+                                                    <span className="text-[11px] text-muted-foreground font-bold block">
                                                         Recent WOs
                                                     </span>
                                                     <span className="font-bold text-foreground">
@@ -238,7 +238,7 @@ export const RequestAssetPreviewDrawer: React.FC<RequestAssetPreviewDrawerProps>
                                             <div className="p-3 rounded-xl bg-muted/20 border border-border flex items-center gap-2.5">
                                                 <Gauge className="w-4 h-4 text-primary shrink-0" />
                                                 <div>
-                                                    <span className="text-[10px] text-muted-foreground font-bold uppercase block">
+                                                    <span className="text-[11px] text-muted-foreground font-bold block">
                                                         Meters
                                                     </span>
                                                     <span className="font-bold text-foreground">

@@ -58,7 +58,7 @@ export const CustomerInspector = ({ customer, onClose }: CustomerInspectorProps)
                         <div>
                             <h2 className="text-2xl font-bold text-foreground tracking-tight">{customer.name}</h2>
                             <div className="flex items-center gap-3 mt-1.5">
-                                <span className="text-[12px] font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full border border-primary/10 uppercase tracking-widest">
+                                <span className="text-[12px] font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full border border-primary/10">
                                     {customer.type || 'Internal'}
                                 </span>
                             </div>
@@ -98,7 +98,7 @@ export const CustomerInspector = ({ customer, onClose }: CustomerInspectorProps)
                                 <DollarSign className="w-5 h-5" />
                             </div>
                             <div>
-                                <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-1">Hourly Rate</p>
+                                <p className="text-[11px] font-semibold text-slate-400 mb-1">Hourly Rate</p>
                                 <p className="text-[14px] font-bold text-foreground">
                                     {customer.hourlyRate ? `$${customer.hourlyRate}/hr` : 'Not Set'}
                                 </p>
@@ -109,7 +109,7 @@ export const CustomerInspector = ({ customer, onClose }: CustomerInspectorProps)
                                 <CreditCard className="w-5 h-5" />
                             </div>
                             <div>
-                                <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-1">Currency</p>
+                                <p className="text-[11px] font-semibold text-slate-400 mb-1">Currency</p>
                                 <p className="text-[14px] font-bold text-foreground truncate max-w-[150px]">
                                     {customer.currency || 'USD'}
                                 </p>
@@ -119,7 +119,7 @@ export const CustomerInspector = ({ customer, onClose }: CustomerInspectorProps)
 
                     {/* Contact Information */}
                     <div>
-                        <h3 className="text-[12px] font-black text-slate-400 uppercase tracking-[0.15em] border-b border-slate-100 pb-3 mb-4 flex items-center gap-2">
+                        <h3 className="text-[12px] font-semibold text-slate-400 border-b border-slate-100 pb-3 mb-4 flex items-center gap-2">
                             Contact Dossier
                         </h3>
                         <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
@@ -172,16 +172,16 @@ export const CustomerInspector = ({ customer, onClose }: CustomerInspectorProps)
 
                     {/* Billing Information */}
                     <div>
-                        <h3 className="text-[12px] font-black text-slate-400 uppercase tracking-[0.15em] border-b border-slate-100 pb-3 mb-4 flex items-center gap-2">
+                        <h3 className="text-[12px] font-semibold text-slate-400 border-b border-slate-100 pb-3 mb-4 flex items-center gap-2">
                             Billing Profile
                         </h3>
                         <div className="bg-card border border-border rounded-2xl p-6 shadow-sm space-y-6">
                             <div>
-                                <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Billing Name</p>
+                                <p className="text-[11px] font-semibold text-slate-400 mb-1.5">Billing Name</p>
                                 <p className="text-[14px] font-medium text-foreground">{customer.billingName || <span className="text-slate-300 italic">Same as Customer Name</span>}</p>
                             </div>
                             <div>
-                                <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Billing Address</p>
+                                <p className="text-[11px] font-semibold text-slate-400 mb-1.5">Billing Address</p>
                                 <p className="text-[14px] font-medium text-foreground leading-relaxed">
                                     {customer.billingAddress || <span className="text-slate-300 italic">Not Provided</span>}
                                     {customer.addressLine2 && <><br />{customer.addressLine2}</>}
@@ -194,7 +194,7 @@ export const CustomerInspector = ({ customer, onClose }: CustomerInspectorProps)
                     {/* Operational Details */}
                     {customer.description && (
                         <div>
-                            <h3 className="text-[12px] font-black text-slate-400 uppercase tracking-[0.15em] border-b border-slate-100 pb-3 mb-4">
+                            <h3 className="text-[12px] font-semibold text-slate-400 border-b border-slate-100 pb-3 mb-4">
                                 Additional Details
                             </h3>
                             <div className="bg-card border border-border rounded-2xl p-6 shadow-sm">
@@ -210,7 +210,7 @@ export const CustomerInspector = ({ customer, onClose }: CustomerInspectorProps)
                 <div className="px-8 py-5 border-t border-slate-100 bg-muted/50 flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-2 text-slate-400">
                         <Clock className="w-4 h-4" />
-                        <span className="text-[11px] font-bold uppercase tracking-widest">
+                        <span className="text-[11px] font-bold">
                             Added: {new Date(customer.createdAt).toLocaleDateString()}
                         </span>
                     </div>

@@ -122,7 +122,7 @@ const RoleSelect = ({ value, onChange, roles }: { value: string, onChange: (opti
                         {selected ? selected.title : "Select designation"}
                     </span>
                     {selected && hasDollarBadge(selected.roleName) && (
-                        <div className="flex-shrink-0 bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded text-[10px] font-black flex items-center">
+                        <div className="flex-shrink-0 bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded text-[11px] font-semibold flex items-center">
                             <IndianRupee className="w-3 h-3" />
                         </div>
                     )}
@@ -147,7 +147,7 @@ const RoleSelect = ({ value, onChange, roles }: { value: string, onChange: (opti
                         <div className="max-h-[300px] overflow-y-auto custom-scrollbar">
                             {roleGroups.map((group) => (
                                 <div key={group.label}>
-                                    <div className="px-4 pt-2 pb-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                                    <div className="px-4 pt-2 pb-1 text-[11px] font-bold text-slate-400">
                                         {group.label}
                                     </div>
                                     {group.options.map((option) => (
@@ -167,7 +167,7 @@ const RoleSelect = ({ value, onChange, roles }: { value: string, onChange: (opti
                                                 <div className="flex items-center gap-2">
                                                     <span className="font-bold text-slate-800 text-[14px]">{option.title}</span>
                                                     {hasDollarBadge(option.roleName) && (
-                                                        <div className="bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded text-[10px] font-black flex items-center">
+                                                        <div className="bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded text-[11px] font-semibold flex items-center">
                                                             <IndianRupee className="w-3 h-3" />
                                                         </div>
                                                     )}

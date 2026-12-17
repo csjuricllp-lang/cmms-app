@@ -796,7 +796,7 @@ export const Scheduler = () => {
                             <div className="w-16 h-16 rounded-2xl bg-orange-100 flex items-center justify-center mb-6">
                                 <AlertTriangle className="w-8 h-8 text-orange-600" />
                             </div>
-                            <h2 className="text-[24px] font-black italic uppercase tracking-tight text-slate-800 mb-2">Missing Fields</h2>
+                            <h2 className="text-[24px] font-bold tracking-tight text-slate-800 mb-2">Missing Fields</h2>
                             <p className="text-muted-foreground text-[15px] font-medium leading-relaxed mb-6">
                                 This work order is missing the following recommended fields:
                             </p>
@@ -817,7 +817,7 @@ export const Scheduler = () => {
                                         setAutoOpenEditModal(true);
                                         setSelectedWo(missingFieldsWo);
                                     }}
-                                    className="w-full py-4 bg-primary hover:bg-blue-700 text-white rounded-2xl font-bold uppercase tracking-tight transition-all shadow-lg shadow-primary/20"
+                                    className="w-full py-4 bg-primary hover:bg-blue-700 text-white rounded-2xl font-bold tracking-tight transition-all shadow-lg shadow-primary/20"
                                 >
                                     Add Selected Fields
                                 </button>
@@ -835,7 +835,7 @@ export const Scheduler = () => {
                                             });
                                         }
                                     }}
-                                    className="w-full py-4 bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-2xl font-bold uppercase tracking-tight transition-all"
+                                    className="w-full py-4 bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-2xl font-bold tracking-tight transition-all"
                                 >
                                     Ignore & Schedule Anyway
                                 </button>
@@ -895,7 +895,7 @@ export const Scheduler = () => {
                         >
                             <div className="flex items-start justify-between gap-3">
                                 <div className="min-w-0">
-                                    <h3 className="text-[16px] font-black text-foreground">Confirm Schedule Time</h3>
+                                    <h3 className="text-[16px] font-semibold text-foreground">Confirm Schedule Time</h3>
                                     <p className="text-[12px] text-muted-foreground truncate mt-0.5">
                                         {quickConfirmDrop.wo.title}
                                     </p>
@@ -924,7 +924,7 @@ export const Scheduler = () => {
 
                             <div className="space-y-3">
                                 <div>
-                                    <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
+                                    <label className="block text-[11px] font-bold text-muted-foreground mb-1">
                                         Date
                                     </label>
                                     <input
@@ -937,7 +937,7 @@ export const Scheduler = () => {
                                 </div>
                                 <div className="grid grid-cols-2 gap-3">
                                     <div>
-                                        <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
+                                        <label className="block text-[11px] font-bold text-muted-foreground mb-1">
                                             Start Time
                                         </label>
                                         <input
@@ -949,7 +949,7 @@ export const Scheduler = () => {
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
+                                        <label className="block text-[11px] font-bold text-muted-foreground mb-1">
                                             Duration (hrs)
                                         </label>
                                         <input
@@ -989,7 +989,7 @@ export const Scheduler = () => {
                 <DragOverlay>
                     {draggedWoId ? (
                         <div className="bg-card border-2 border-primary/30 rounded-2xl p-5 shadow-2xl scale-105 opacity-90 w-64">
-                            <div className="text-[14px] font-black text-slate-800">
+                            <div className="text-[14px] font-semibold text-slate-800">
                                 {workOrders?.find((w: WorkOrderSync) => w.id === String(draggedWoId).replace(/^scheduled-/, ''))?.title || "Moving..."}
                             </div>
                         </div>

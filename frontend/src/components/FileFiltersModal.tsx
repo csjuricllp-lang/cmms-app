@@ -128,9 +128,9 @@ export const FileFiltersModal: React.FC<FileFiltersModalProps> = ({
                     {/* Header */}
                     <div className="px-6 py-4.5 flex items-center justify-between border-b border-slate-100 bg-white">
                         <div className="flex items-center gap-2.5">
-                            <h2 className="text-[17px] font-black text-slate-800 tracking-tight">Filter Files</h2>
+                            <h2 className="text-[17px] font-semibold text-slate-800 tracking-tight">Filter Files</h2>
                             {activeCount > 0 && (
-                                <span className="text-[11px] font-black bg-primary/10 text-primary px-2.5 py-0.5 rounded-full border border-primary/20">
+                                <span className="text-[11px] font-semibold bg-primary/10 text-primary px-2.5 py-0.5 rounded-full border border-primary/20">
                                     {activeCount} active
                                 </span>
                             )}
@@ -149,7 +149,7 @@ export const FileFiltersModal: React.FC<FileFiltersModalProps> = ({
                         <div>
                             <div className="flex items-center gap-2 mb-3">
                                 <FileText className="w-4 h-4 text-slate-500" />
-                                <h3 className="text-[13px] font-bold text-slate-700 uppercase tracking-wider">File Type</h3>
+                                <h3 className="text-[13px] font-bold text-slate-700">File Type</h3>
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 {fileTypeOptions.map(opt => {
@@ -186,7 +186,7 @@ export const FileFiltersModal: React.FC<FileFiltersModalProps> = ({
                             <div>
                                 <div className="flex items-center gap-2 mb-3">
                                     <Tags className="w-4 h-4 text-slate-500" />
-                                    <h3 className="text-[13px] font-bold text-slate-700 uppercase tracking-wider">Tags</h3>
+                                    <h3 className="text-[13px] font-bold text-slate-700">Tags</h3>
                                 </div>
                                 <div className="flex flex-wrap gap-2">
                                     {availableTags.map(tag => {
@@ -216,7 +216,7 @@ export const FileFiltersModal: React.FC<FileFiltersModalProps> = ({
                         <div>
                             <div className="flex items-center gap-2 mb-3">
                                 <HardDrive className="w-4 h-4 text-slate-500" />
-                                <h3 className="text-[13px] font-bold text-slate-700 uppercase tracking-wider">File Size</h3>
+                                <h3 className="text-[13px] font-bold text-slate-700">File Size</h3>
                             </div>
                             <div className="flex flex-wrap gap-2">
                                 {sizeOptions.map(opt => {
@@ -244,7 +244,7 @@ export const FileFiltersModal: React.FC<FileFiltersModalProps> = ({
                         <div>
                             <div className="flex items-center gap-2 mb-3">
                                 <Calendar className="w-4 h-4 text-slate-500" />
-                                <h3 className="text-[13px] font-bold text-slate-700 uppercase tracking-wider">Upload Date</h3>
+                                <h3 className="text-[13px] font-bold text-slate-700">Upload Date</h3>
                             </div>
                             <div className="flex flex-wrap gap-2">
                                 {dateOptions.map(opt => {
@@ -273,7 +273,7 @@ export const FileFiltersModal: React.FC<FileFiltersModalProps> = ({
                             <div>
                                 <div className="flex items-center gap-2 mb-3">
                                     <User className="w-4 h-4 text-slate-500" />
-                                    <h3 className="text-[13px] font-bold text-slate-700 uppercase tracking-wider">Uploaded By</h3>
+                                    <h3 className="text-[13px] font-bold text-slate-700">Uploaded By</h3>
                                 </div>
                                 <div className="flex flex-wrap gap-2 max-h-36 overflow-y-auto">
                                     {availableUploaders.map(uploader => {

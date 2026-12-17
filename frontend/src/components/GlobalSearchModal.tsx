@@ -57,7 +57,7 @@ function ResultRow({ result, isActive, onClick, onHover }: ResultRowProps) {
             </div>
             <div className="flex items-center gap-2 shrink-0">
                 {result.meta && (
-                    <span className={cn('text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide border', cfg.bg, cfg.color, cfg.border)}>
+                    <span className={cn('text-[11px] font-bold px-2 py-0.5 rounded-full tracking-wide border', cfg.bg, cfg.color, cfg.border)}>
                         {result.meta}
                     </span>
                 )}
@@ -80,7 +80,7 @@ function Section({ label, results, activeIdx, globalOffset, onSelect, onHover }:
     if (results.length === 0) return null;
     return (
         <div>
-            <p className="px-5 py-2 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 select-none">
+            <p className="px-5 py-2 text-[11px] font-semibold text-slate-400 select-none">
                 {label}
             </p>
             {results.map((r, i) => (
@@ -280,7 +280,7 @@ export function GlobalSearchModal() {
                                         )}
                                         <kbd
                                             onClick={() => setOpen(false)}
-                                            className="px-2 py-1 text-[10px] font-bold text-slate-400 bg-muted rounded border border-border cursor-pointer hover:bg-slate-200 transition-colors font-mono"
+                                            className="px-2 py-1 text-[11px] font-bold text-slate-400 bg-muted rounded border border-border cursor-pointer hover:bg-slate-200 transition-colors font-mono"
                                         >
                                             ESC
                                         </kbd>
@@ -335,7 +335,7 @@ export function GlobalSearchModal() {
 
                                     {/* Footer */}
                                     {hasResults && (
-                                        <div className="px-4 py-2.5 border-t border-slate-100 flex items-center gap-4 text-[10px] text-slate-400 font-medium bg-slate-50/70">
+                                        <div className="px-4 py-2.5 border-t border-slate-100 flex items-center gap-4 text-[11px] text-slate-400 font-medium bg-slate-50/70">
                                             <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 bg-card rounded border border-border font-mono shadow-sm">↑↓</kbd> navigate</span>
                                             <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 bg-card rounded border border-border font-mono shadow-sm">↵</kbd> open</span>
                                             <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 bg-card rounded border border-border font-mono shadow-sm">ESC</kbd> close</span>

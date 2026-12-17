@@ -49,13 +49,13 @@ export const AddSavedFileModal: React.FC<AddSavedFileModalProps> = ({ isOpen, on
                     <div className="flex items-center justify-end gap-4 pt-6 border-t border-gray-50">
                         <button
                             onClick={onClose}
-                            className="px-8 py-2.5 border border-border text-slate-600 rounded-xl text-[15px] font-black hover:bg-muted/50 transition-all active:scale-95"
+                            className="px-8 py-2.5 border border-border text-slate-600 rounded-xl text-[15px] font-semibold hover:bg-muted/50 transition-all active:scale-95"
                         >
                             Cancel
                         </button>
                         <button
                             disabled
-                            className="px-10 py-3 bg-primary text-white rounded-xl text-[15px] font-black transition-all active:scale-95 disabled:opacity-50 shadow-lg shadow-primary/20"
+                            className="px-10 py-3 bg-primary text-white rounded-xl text-[15px] font-semibold transition-all active:scale-95 disabled:opacity-50 shadow-lg shadow-primary/20"
                         >
                             Add Files
                         </button>

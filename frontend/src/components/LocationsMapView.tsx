@@ -147,7 +147,7 @@ export const LocationsMapView: React.FC<LocationsMapViewProps> = ({ locations, i
                                 <h4 className="font-bold text-foreground text-[14px]">{loc.name}</h4>
                                 <p className="text-muted-foreground text-[12px] mt-1">{loc.address || 'No address provided'}</p>
                                 <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between gap-4">
-                                    <span className="text-[11px] font-bold text-primary uppercase tracking-wider">{loc.type}</span>
+                                    <span className="text-[11px] font-bold text-primary">{loc.type}</span>
                                     <span className="text-[11px] text-slate-400">{loc._count?.assets || 0} Assets</span>
                                 </div>
                                 <div className="mt-2 pt-2 border-t border-slate-100 flex justify-end">

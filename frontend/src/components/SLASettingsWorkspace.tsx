@@ -154,7 +154,7 @@ export const SLASettingsWorkspace: React.FC = () => {
         <div className="space-y-6 pb-12 animate-in fade-in duration-500 slide-in-from-bottom-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <h2 className="text-2xl font-black text-foreground tracking-tight">SLA Configuration</h2>
+                    <h2 className="text-2xl font-bold text-foreground tracking-tight">SLA Configuration</h2>
                     <p className="text-muted-foreground font-medium mt-1 text-[14px]">
                         Define Service Level Agreements for work orders and configure escalation rules.
                     </p>
@@ -188,7 +188,7 @@ export const SLASettingsWorkspace: React.FC = () => {
             <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
                 <div className="p-5 border-b border-border/60 flex items-center justify-between">
                     <div>
-                        <h3 className="text-base font-black text-foreground">Priority Targets</h3>
+                        <h3 className="text-base font-semibold text-foreground">Priority Targets</h3>
                         <p className="text-[13px] text-muted-foreground font-medium">
                             Set response and resolution times based on priority (High = same day, Medium = 2 days, Low = 7 days).
                         </p>
@@ -205,9 +205,9 @@ export const SLASettingsWorkspace: React.FC = () => {
                         <table className="w-full text-left">
                             <thead>
                                 <tr className="border-b border-border/60">
-                                    <th className="pb-3 text-[11px] font-black uppercase tracking-widest text-muted-foreground">Priority Level</th>
-                                    <th className="pb-3 text-[11px] font-black uppercase tracking-widest text-muted-foreground">Response Time (Hours)</th>
-                                    <th className="pb-3 text-[11px] font-black uppercase tracking-widest text-muted-foreground">Resolution Time (Hours)</th>
+                                    <th className="pb-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Priority Level</th>
+                                    <th className="pb-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Response Time (Hours)</th>
+                                    <th className="pb-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Resolution Time (Hours)</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-border/40">
@@ -251,7 +251,7 @@ export const SLASettingsWorkspace: React.FC = () => {
             <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
                 <div className="p-5 border-b border-border/60 flex items-center justify-between">
                     <div>
-                        <h3 className="text-base font-black text-foreground">Escalation &amp; Alerts</h3>
+                        <h3 className="text-base font-semibold text-foreground">Escalation &amp; Alerts</h3>
                         <p className="text-[13px] text-muted-foreground font-medium">Configure what happens when an SLA is breached.</p>
                     </div>
                 </div>

@@ -164,10 +164,10 @@ export const LOTOWizard: React.FC<LOTOWizardProps> = ({
                                 <ShieldAlert className="w-7 h-7 text-white" />
                             </div>
                             <div className="min-w-0">
-                                <h2 className="text-[22px] font-black italic text-foreground tracking-tight leading-none uppercase">
+                                <h2 className="text-[22px] font-semibold text-foreground tracking-tight leading-none">
                                     LOTO SAFETY AUDIT ({step}/{steps.length})
                                 </h2>
-                                <p className="text-[12px] text-slate-400 font-bold uppercase tracking-widest mt-1 italic truncate">
+                                <p className="text-[12px] text-slate-400 font-bold mt-1 truncate">
                                     MANDATORY PROTOCOL: {workOrderTitle}
                                 </p>
                             </div>
@@ -179,7 +179,7 @@ export const LOTOWizard: React.FC<LOTOWizardProps> = ({
 
                     {lockoutProcedure && (
                         <div className="mb-6 p-3.5 rounded-2xl bg-amber-50 border border-amber-200/80 text-[12px] text-amber-900 font-medium">
-                            <span className="font-bold uppercase tracking-wider text-amber-700 mr-1.5">Isolation Note:</span>
+                            <span className="font-bold text-amber-700 mr-1.5">Isolation Note:</span>
                             {lockoutProcedure}
                         </div>
                     )}
@@ -197,7 +197,7 @@ export const LOTOWizard: React.FC<LOTOWizardProps> = ({
                                     <StepIcon className={`w-8 h-8 ${style.color}`} />
                                 </div>
                                 <div className="space-y-2">
-                                    <h3 className="text-[24px] font-black italic text-foreground tracking-tighter uppercase leading-tight">
+                                    <h3 className="text-[24px] font-bold text-foreground tracking-tight leading-tight">
                                         {currentStep.title}
                                     </h3>
                                     {currentStep.description && (
@@ -227,7 +227,7 @@ export const LOTOWizard: React.FC<LOTOWizardProps> = ({
                                     <CheckCircle2 className="w-7 h-7" />
                                 </div>
                                 <span
-                                    className={`text-[13px] font-black uppercase tracking-[0.2em] italic ${
+                                    className={`text-[13px] font-semibold ${
                                         isCurrentChecked ? 'text-emerald-700' : 'text-slate-400'
                                     }`}
                                 >
@@ -237,7 +237,7 @@ export const LOTOWizard: React.FC<LOTOWizardProps> = ({
 
                             {step === steps.length && (
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">
+                                    <label className="text-[11px] font-semibold text-slate-400 ml-1">
                                         Lock # / Safety Confirmation Note
                                     </label>
                                     <input
@@ -258,7 +258,7 @@ export const LOTOWizard: React.FC<LOTOWizardProps> = ({
                                 <button
                                     type="button"
                                     onClick={() => setStep(step - 1)}
-                                    className="px-4 py-3 rounded-2xl bg-muted text-slate-600 text-[12px] font-black uppercase tracking-wider hover:bg-muted/80 flex items-center gap-1.5 cursor-pointer"
+                                    className="px-4 py-3 rounded-2xl bg-muted text-slate-600 text-[12px] font-semibold hover:bg-muted/80 flex items-center gap-1.5 cursor-pointer"
                                 >
                                     <ArrowLeft className="w-4 h-4" />
                                     Back
@@ -287,7 +287,7 @@ export const LOTOWizard: React.FC<LOTOWizardProps> = ({
                             type="button"
                             onClick={handleNext}
                             disabled={step === steps.length ? !allStepsChecked : !isCurrentChecked}
-                            className={`px-8 py-4 rounded-2xl text-[13px] font-black uppercase tracking-widest italic flex items-center gap-3 transition-all ${
+                            className={`px-8 py-4 rounded-2xl text-[13px] font-semibold flex items-center gap-3 transition-all ${
                                 (step === steps.length ? allStepsChecked : isCurrentChecked)
                                     ? 'bg-red-600 text-white shadow-xl shadow-red-200 hover:bg-red-700 cursor-pointer'
                                     : 'bg-muted text-slate-300 cursor-not-allowed'

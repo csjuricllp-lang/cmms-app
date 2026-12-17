@@ -480,7 +480,7 @@ export const PMOverviewView: React.FC<PMOverviewViewProps> = ({
             {/* Top Control Bar */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1.5 border-b border-border/40">
                 <div className="flex items-center gap-2">
-                    <h2 className="text-base sm:text-lg font-black text-foreground tracking-tight">Overview</h2>
+                    <h2 className="text-base sm:text-lg font-semibold text-foreground tracking-tight">Overview</h2>
                     <span className="text-xs sm:text-sm font-semibold text-muted-foreground">
                         {period === 'day'
                             ? format(displayDate, 'EEE, d MMM yyyy')
@@ -501,7 +501,7 @@ export const PMOverviewView: React.FC<PMOverviewViewProps> = ({
                                 className={cn(
                                     "px-2.5 py-0.5 rounded-lg text-xs font-bold capitalize transition-all cursor-pointer",
                                     period === p 
-                                        ? "bg-card text-foreground shadow-xs font-black" 
+                                        ? "bg-card text-foreground shadow-xs font-semibold" 
                                         : "text-muted-foreground hover:text-foreground"
                                 )}
                             >
@@ -524,7 +524,7 @@ export const PMOverviewView: React.FC<PMOverviewViewProps> = ({
                     <button
                         type="button"
                         onClick={() => setDisplayDate(new Date())}
-                        className="px-2.5 py-1 border border-border rounded-lg text-xs font-black hover:bg-card transition-all cursor-pointer shadow-2xs text-foreground"
+                        className="px-2.5 py-1 border border-border rounded-lg text-xs font-semibold hover:bg-card transition-all cursor-pointer shadow-2xs text-foreground"
                     >
                         Today
                     </button>
@@ -542,7 +542,7 @@ export const PMOverviewView: React.FC<PMOverviewViewProps> = ({
                             <div className="flex items-start sm:items-center gap-3 min-w-0">
                                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20 shrink-0 mt-1 sm:mt-0" />
                                 <div className="min-w-0">
-                                    <div className="text-xs font-black text-emerald-900 dark:text-emerald-200">
+                                    <div className="text-xs font-semibold text-emerald-900 dark:text-emerald-200">
                                         Machine Back Active: {item.assetName} ({item.assetCode})
                                     </div>
                                     <div className="text-xs text-emerald-800/80 dark:text-emerald-300/80 font-medium">
@@ -563,7 +563,7 @@ export const PMOverviewView: React.FC<PMOverviewViewProps> = ({
 
                     {deferredAssets.length > 0 && (
                         <div className="px-2.5 py-1 rounded-lg border border-amber-200 dark:border-amber-900/50 bg-amber-50/60 dark:bg-amber-950/20 flex flex-wrap items-center gap-1.5">
-                            <span className="text-[10.5px] font-black uppercase tracking-wider text-amber-800 dark:text-amber-300 mr-0.5">
+                            <span className="text-[10.5px] font-semibold text-amber-800 dark:text-amber-300 mr-0.5">
                                 Deferred Machines ({deferredAssets.length}):
                             </span>
                             {deferredAssets.map((item) => (
@@ -573,10 +573,10 @@ export const PMOverviewView: React.FC<PMOverviewViewProps> = ({
                                     title={item.reason ? `Reason: ${item.reason}` : item.durationDetail}
                                 >
                                     <span className="font-bold">{item.assetName}</span>
-                                    <span className="px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-800 dark:text-amber-200 text-[10px] font-black">
+                                    <span className="px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-800 dark:text-amber-200 text-[11px] font-semibold">
                                         {item.badgeLabel}
                                     </span>
-                                    <span className="text-[10px] text-muted-foreground">
+                                    <span className="text-[11px] text-muted-foreground">
                                         · {item.durationDetail}
                                     </span>
                                 </span>
@@ -590,7 +590,7 @@ export const PMOverviewView: React.FC<PMOverviewViewProps> = ({
             <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2">
                 {/* 1. Job Cards */}
                 <div className="px-3 py-2 rounded-xl border border-border bg-card shadow-2xs flex flex-col justify-between">
-                    <div className="text-lg sm:text-xl font-black text-foreground tracking-tight leading-tight">
+                    <div className="text-lg sm:text-xl font-semibold text-foreground tracking-tight leading-tight">
                         {stats.workOrders}
                     </div>
                     <div className="text-[11px] font-semibold text-muted-foreground mt-0.5">
@@ -600,7 +600,7 @@ export const PMOverviewView: React.FC<PMOverviewViewProps> = ({
 
                 {/* 2. Completed */}
                 <div className="px-3 py-2 rounded-xl border border-border bg-card shadow-2xs flex flex-col justify-between">
-                    <div className="text-lg sm:text-xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight leading-tight">
+                    <div className="text-lg sm:text-xl font-semibold text-emerald-600 dark:text-emerald-400 tracking-tight leading-tight">
                         {stats.completionRate}%
                     </div>
                     <div className="text-[11px] font-semibold text-muted-foreground mt-0.5">
@@ -610,7 +610,7 @@ export const PMOverviewView: React.FC<PMOverviewViewProps> = ({
 
                 {/* 3. Overdue */}
                 <div className="px-3 py-2 rounded-xl border border-border bg-card shadow-2xs flex flex-col justify-between">
-                    <div className="text-lg sm:text-xl font-black text-rose-600 dark:text-rose-400 tracking-tight leading-tight">
+                    <div className="text-lg sm:text-xl font-semibold text-rose-600 dark:text-rose-400 tracking-tight leading-tight">
                         {stats.overdueCount}
                     </div>
                     <div className="text-[11px] font-semibold text-muted-foreground mt-0.5">
@@ -620,7 +620,7 @@ export const PMOverviewView: React.FC<PMOverviewViewProps> = ({
 
                 {/* 4. Unassigned */}
                 <div className="px-3 py-2 rounded-xl border border-border bg-card shadow-2xs flex flex-col justify-between">
-                    <div className="text-lg sm:text-xl font-black text-foreground tracking-tight leading-tight">
+                    <div className="text-lg sm:text-xl font-semibold text-foreground tracking-tight leading-tight">
                         {stats.unassignedCount}
                     </div>
                     <div className="text-[11px] font-semibold text-muted-foreground mt-0.5">
@@ -630,7 +630,7 @@ export const PMOverviewView: React.FC<PMOverviewViewProps> = ({
 
                 {/* 5. Technicians assigned */}
                 <div className="px-3 py-2 rounded-xl border border-border bg-card shadow-2xs flex flex-col justify-between">
-                    <div className="text-lg sm:text-xl font-black text-foreground tracking-tight leading-tight">
+                    <div className="text-lg sm:text-xl font-semibold text-foreground tracking-tight leading-tight">
                         {stats.techniciansAssigned} <span className="text-sm text-muted-foreground font-semibold">/ {stats.totalTechnicians}</span>
                     </div>
                     <div className="text-[11px] font-semibold text-muted-foreground mt-0.5">
@@ -640,7 +640,7 @@ export const PMOverviewView: React.FC<PMOverviewViewProps> = ({
 
                 {/* 6. Planned Work & Bundling */}
                 <div className="px-3 py-2 rounded-xl border border-border bg-card shadow-2xs flex flex-col justify-between">
-                    <div className="text-lg sm:text-xl font-black text-foreground tracking-tight leading-tight">
+                    <div className="text-lg sm:text-xl font-semibold text-foreground tracking-tight leading-tight">
                         {stats.plannedWorkHours}h
                     </div>
                     <div className="text-[11px] font-semibold text-muted-foreground mt-0.5 truncate" title={`Planned work · across ${stats.pmTasks} schedules`}>
@@ -653,7 +653,7 @@ export const PMOverviewView: React.FC<PMOverviewViewProps> = ({
             <div className="rounded-xl border border-border bg-card shadow-2xs overflow-hidden">
                 <div className="px-3.5 py-2 border-b border-border/80 flex items-center justify-between">
                     <div>
-                        <h3 className="text-sm sm:text-base font-black text-foreground inline">Technician workload</h3>
+                        <h3 className="text-sm sm:text-base font-semibold text-foreground inline">Technician workload</h3>
                         <span className="text-xs text-muted-foreground font-normal ml-2">
                             how many PM tasks each technician received, by frequency
                         </span>
@@ -663,25 +663,25 @@ export const PMOverviewView: React.FC<PMOverviewViewProps> = ({
                 <div className="overflow-x-auto custom-scrollbar">
                     <table className="w-full text-left border-collapse min-w-[900px]">
                         <thead>
-                            <tr className="border-b border-border/60 bg-muted/20 text-[11.5px] uppercase font-black tracking-wider text-muted-foreground">
+                            <tr className="border-b border-border/60 bg-muted/20 text-[11.5px] font-semibold text-muted-foreground">
                                 <th className="py-3 px-4 sm:px-6 w-60">TECHNICIAN</th>
                                 <th className="py-3 px-2 text-center w-10">
-                                    <span className="inline-flex w-4 h-4 rounded-[4px] bg-[#507fe6] text-white items-center justify-center text-[9px] font-black">D</span>
+                                    <span className="inline-flex w-4 h-4 rounded-[4px] bg-[#507fe6] text-white items-center justify-center text-[11px] font-semibold">D</span>
                                 </th>
                                 <th className="py-3 px-2 text-center w-10">
-                                    <span className="inline-flex w-4 h-4 rounded-[4px] bg-[#539b5c] text-white items-center justify-center text-[9px] font-black">W</span>
+                                    <span className="inline-flex w-4 h-4 rounded-[4px] bg-[#539b5c] text-white items-center justify-center text-[11px] font-semibold">W</span>
                                 </th>
                                 <th className="py-3 px-2 text-center w-10">
-                                    <span className="inline-flex w-4 h-4 rounded-[4px] bg-[#dd903a] text-white items-center justify-center text-[9px] font-black">M</span>
+                                    <span className="inline-flex w-4 h-4 rounded-[4px] bg-[#dd903a] text-white items-center justify-center text-[11px] font-semibold">M</span>
                                 </th>
                                 <th className="py-3 px-2 text-center w-10">
-                                    <span className="inline-flex w-4 h-4 rounded-[4px] bg-[#8460ee] text-white items-center justify-center text-[9px] font-black">Q</span>
+                                    <span className="inline-flex w-4 h-4 rounded-[4px] bg-[#8460ee] text-white items-center justify-center text-[11px] font-semibold">Q</span>
                                 </th>
                                 <th className="py-3 px-2 text-center w-10">
-                                    <span className="inline-flex w-4 h-4 rounded-[4px] bg-[#54a1a2] text-white items-center justify-center text-[9px] font-black">H</span>
+                                    <span className="inline-flex w-4 h-4 rounded-[4px] bg-[#54a1a2] text-white items-center justify-center text-[11px] font-semibold">H</span>
                                 </th>
                                 <th className="py-3 px-2 text-center w-10">
-                                    <span className="inline-flex w-4 h-4 rounded-[4px] bg-[#ce5352] text-white items-center justify-center text-[9px] font-black">Y</span>
+                                    <span className="inline-flex w-4 h-4 rounded-[4px] bg-[#ce5352] text-white items-center justify-center text-[11px] font-semibold">Y</span>
                                 </th>
                                 <th className="py-3 px-3 text-center">PM TASKS</th>
                                 <th className="py-3 px-3 text-center">JOB CARDS</th>
@@ -703,19 +703,19 @@ export const PMOverviewView: React.FC<PMOverviewViewProps> = ({
                                     <td className="py-3 px-4 sm:px-6">
                                         <div className="flex items-center gap-3">
                                             {tech.id === 'unassigned' ? (
-                                                <div className="w-6 h-6 rounded-full border-2 border-dashed border-muted-foreground/40 text-muted-foreground flex items-center justify-center text-[10px] shrink-0">
+                                                <div className="w-6 h-6 rounded-full border-2 border-dashed border-muted-foreground/40 text-muted-foreground flex items-center justify-center text-[11px] shrink-0">
                                                     <User className="w-3.5 h-3.5" />
                                                 </div>
                                             ) : (
                                                 <div 
-                                                    className="w-6 h-6 rounded-full text-white font-black text-[10px] flex items-center justify-center shrink-0 shadow-2xs"
+                                                    className="w-6 h-6 rounded-full text-white font-semibold text-[11px] flex items-center justify-center shrink-0 shadow-2xs"
                                                     style={{ backgroundColor: tech.color }}
                                                 >
                                                     {tech.initials}
                                                 </div>
                                             )}
                                             <div className="min-w-0">
-                                                <div className="font-black text-foreground truncate">{tech.name}</div>
+                                                <div className="font-semibold text-foreground truncate">{tech.name}</div>
                                                 <div className="text-xs text-muted-foreground truncate">{tech.specialties}</div>
                                             </div>
                                         </div>
@@ -724,7 +724,7 @@ export const PMOverviewView: React.FC<PMOverviewViewProps> = ({
                                     {/* Frequency Count Pills (D, W, M, Q, H, Y) */}
                                     <td className="py-3 px-2 text-center">
                                         {tech.frequencies.D > 0 ? (
-                                            <span className="inline-flex w-5 h-5 rounded-[5px] bg-[#507fe6] text-white items-center justify-center text-[10px] font-black shadow-2xs">
+                                            <span className="inline-flex w-5 h-5 rounded-[5px] bg-[#507fe6] text-white items-center justify-center text-[11px] font-semibold shadow-2xs">
                                                 {tech.frequencies.D}
                                             </span>
                                         ) : (
@@ -733,7 +733,7 @@ export const PMOverviewView: React.FC<PMOverviewViewProps> = ({
                                     </td>
                                     <td className="py-3 px-2 text-center">
                                         {tech.frequencies.W > 0 ? (
-                                            <span className="inline-flex w-5 h-5 rounded-[5px] bg-[#539b5c] text-white items-center justify-center text-[10px] font-black shadow-2xs">
+                                            <span className="inline-flex w-5 h-5 rounded-[5px] bg-[#539b5c] text-white items-center justify-center text-[11px] font-semibold shadow-2xs">
                                                 {tech.frequencies.W}
                                             </span>
                                         ) : (
@@ -742,7 +742,7 @@ export const PMOverviewView: React.FC<PMOverviewViewProps> = ({
                                     </td>
                                     <td className="py-3 px-2 text-center">
                                         {tech.frequencies.M > 0 ? (
-                                            <span className="inline-flex w-5 h-5 rounded-[5px] bg-[#dd903a] text-white items-center justify-center text-[10px] font-black shadow-2xs">
+                                            <span className="inline-flex w-5 h-5 rounded-[5px] bg-[#dd903a] text-white items-center justify-center text-[11px] font-semibold shadow-2xs">
                                                 {tech.frequencies.M}
                                             </span>
                                         ) : (
@@ -751,7 +751,7 @@ export const PMOverviewView: React.FC<PMOverviewViewProps> = ({
                                     </td>
                                     <td className="py-3 px-2 text-center">
                                         {tech.frequencies.Q > 0 ? (
-                                            <span className="inline-flex w-5 h-5 rounded-[5px] bg-[#8460ee] text-white items-center justify-center text-[10px] font-black shadow-2xs">
+                                            <span className="inline-flex w-5 h-5 rounded-[5px] bg-[#8460ee] text-white items-center justify-center text-[11px] font-semibold shadow-2xs">
                                                 {tech.frequencies.Q}
                                             </span>
                                         ) : (
@@ -760,7 +760,7 @@ export const PMOverviewView: React.FC<PMOverviewViewProps> = ({
                                     </td>
                                     <td className="py-3 px-2 text-center">
                                         {tech.frequencies.H > 0 ? (
-                                            <span className="inline-flex w-5 h-5 rounded-[5px] bg-[#54a1a2] text-white items-center justify-center text-[10px] font-black shadow-2xs">
+                                            <span className="inline-flex w-5 h-5 rounded-[5px] bg-[#54a1a2] text-white items-center justify-center text-[11px] font-semibold shadow-2xs">
                                                 {tech.frequencies.H}
                                             </span>
                                         ) : (
@@ -769,7 +769,7 @@ export const PMOverviewView: React.FC<PMOverviewViewProps> = ({
                                     </td>
                                     <td className="py-3 px-2 text-center">
                                         {tech.frequencies.Y > 0 ? (
-                                            <span className="inline-flex w-5 h-5 rounded-[5px] bg-[#ce5352] text-white items-center justify-center text-[10px] font-black shadow-2xs">
+                                            <span className="inline-flex w-5 h-5 rounded-[5px] bg-[#ce5352] text-white items-center justify-center text-[11px] font-semibold shadow-2xs">
                                                 {tech.frequencies.Y}
                                             </span>
                                         ) : (
@@ -778,10 +778,10 @@ export const PMOverviewView: React.FC<PMOverviewViewProps> = ({
                                     </td>
 
                                     {/* Summary Numbers */}
-                                    <td className="py-3 px-3 text-center font-black text-foreground">{tech.pmTasks}</td>
+                                    <td className="py-3 px-3 text-center font-semibold text-foreground">{tech.pmTasks}</td>
                                     <td className="py-3 px-3 text-center font-semibold text-foreground/90">{tech.workOrders}</td>
                                     <td className="py-3 px-3 text-center font-semibold text-foreground/90">{tech.done}</td>
-                                    <td className="py-3 px-3 text-center font-black text-rose-600 dark:text-rose-400">
+                                    <td className="py-3 px-3 text-center font-semibold text-rose-600 dark:text-rose-400">
                                         {tech.overdue > 0 ? tech.overdue : <span className="text-slate-400 dark:text-slate-600 font-normal">0</span>}
                                     </td>
                                     <td className="py-3 px-3 text-right font-bold text-foreground">{tech.hours.toFixed(1)}h</td>
@@ -910,7 +910,7 @@ export const PMOverviewView: React.FC<PMOverviewViewProps> = ({
                 {/* 3A. By Frequency Distribution */}
                 <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xs flex flex-col justify-between space-y-4">
                     <div>
-                        <h3 className="text-sm sm:text-base font-black text-foreground">By frequency</h3>
+                        <h3 className="text-sm sm:text-base font-semibold text-foreground">By frequency</h3>
                         <div className="mt-4 space-y-3.5">
                             {frequencyDistribution.map((item) => (
                                 <div key={item.name} className="flex items-center gap-3">
@@ -936,7 +936,7 @@ export const PMOverviewView: React.FC<PMOverviewViewProps> = ({
                 {/* 3B. Live Operational Alerts */}
                 <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xs flex flex-col justify-between space-y-4">
                     <div>
-                        <h3 className="text-sm sm:text-base font-black text-foreground">Alerts</h3>
+                        <h3 className="text-sm sm:text-base font-semibold text-foreground">Alerts</h3>
                         
                         <div className="mt-4 space-y-2.5">
                             {/* Capacity Check Item */}
@@ -963,8 +963,8 @@ export const PMOverviewView: React.FC<PMOverviewViewProps> = ({
                                     <div className="flex items-center gap-2.5 min-w-0">
                                         <span className="w-1.5 h-4 rounded-full bg-rose-500 shrink-0" />
                                         <span className="text-xs font-bold text-foreground truncate">
-                                            Overdue: <span className="font-black text-rose-600 dark:text-rose-400">{alert.assetCode}</span>{' '}
-                                            <span className="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black ml-1">{alert.frequency} +{alert.overdueDays}d</span>{' '}
+                                            Overdue: <span className="font-semibold text-rose-600 dark:text-rose-400">{alert.assetCode}</span>{' '}
+                                            <span className="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[11px] font-semibold ml-1">{alert.frequency} +{alert.overdueDays}d</span>{' '}
                                             · {alert.dateStr}
                                         </span>
                                     </div>

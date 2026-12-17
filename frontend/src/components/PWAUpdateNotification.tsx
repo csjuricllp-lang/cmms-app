@@ -32,7 +32,7 @@ export const PWAUpdateNotification: React.FC = () => {
                 </div>
               </div>
               <div className="ml-3 flex-1">
-                <p className="text-[14px] font-black italic text-white uppercase tracking-tight">
+                <p className="text-[14px] font-semibold text-white tracking-tight">
                   System Update Available
                 </p>
                 <p className="mt-1 text-[12px] text-white/50 font-medium">
@@ -44,13 +44,13 @@ export const PWAUpdateNotification: React.FC = () => {
           <div className="flex border-l border-white/5">
             <button
               onClick={() => updateServiceWorker(true)}
-              className="w-full border border-transparent rounded-none p-4 flex items-center justify-center text-[11px] font-black uppercase tracking-widest text-primary hover:bg-white/5 transition-all"
+              className="w-full border border-transparent rounded-none p-4 flex items-center justify-center text-[11px] font-semibold text-primary hover:bg-white/5 transition-all"
             >
               Update
             </button>
             <button
               onClick={close}
-              className="w-full border border-transparent rounded-none p-4 flex items-center justify-center text-[11px] font-black uppercase tracking-widest text-white/30 hover:text-white hover:bg-white/5 transition-all"
+              className="w-full border border-transparent rounded-none p-4 flex items-center justify-center text-[11px] font-semibold text-white/30 hover:text-white hover:bg-white/5 transition-all"
             >
               Later
             </button>

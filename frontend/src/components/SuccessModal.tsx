@@ -37,7 +37,7 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
                             <CircleCheck className="w-10 h-10" />
                         </div>
                         
-                        <h3 className="text-[22px] font-black text-foreground tracking-tight mb-2">
+                        <h3 className="text-[22px] font-semibold text-foreground tracking-tight mb-2">
                             {title}
                         </h3>
                         
@@ -47,7 +47,7 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
                         
                         <button 
                             onClick={onClose}
-                            className="w-full px-8 py-4 bg-gray-950 text-white rounded-2xl text-[14px] font-black hover:bg-gray-800 transition-all shadow-lg shadow-gray-950/20 active:scale-95"
+                            className="w-full px-8 py-4 bg-gray-950 text-white rounded-2xl text-[14px] font-semibold hover:bg-gray-800 transition-all shadow-lg shadow-gray-950/20 active:scale-95"
                         >
                             Dismiss
                         </button>

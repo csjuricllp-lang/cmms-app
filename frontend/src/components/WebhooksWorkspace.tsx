@@ -62,7 +62,7 @@ export const WebhooksWorkspace = () => {
                     {/* Header */}
                     <div className="flex items-center justify-between">
                         <div>
-                            <h2 className="text-2xl font-black text-slate-800 tracking-tight">Webhooks</h2>
+                            <h2 className="text-2xl font-bold text-slate-800 tracking-tight">Webhooks</h2>
                             <p className="text-[14px] text-slate-500 mt-1.5 leading-relaxed max-w-2xl">
                                 Configure webhooks to receive real-time HTTP requests to your custom endpoints when events occur in your CMMS instance.
                             </p>
@@ -91,7 +91,7 @@ export const WebhooksWorkspace = () => {
                                 <div key={webhook.id} className="p-5 bg-white rounded-2xl border border-slate-200 shadow-sm flex items-start justify-between group">
                                     <div className="space-y-3 flex-1 mr-8">
                                         <div className="flex items-center gap-3">
-                                            <div className="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[11px] font-black uppercase tracking-wider rounded-lg border border-emerald-100">
+                                            <div className="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[11px] font-semibold rounded-lg border border-emerald-100">
                                                 {webhook.event}
                                             </div>
                                             <span className={`text-[12px] font-bold flex items-center gap-1.5 ${webhook.isActive ? 'text-emerald-600' : 'text-slate-400'}`}>
@@ -100,12 +100,12 @@ export const WebhooksWorkspace = () => {
                                             </span>
                                         </div>
                                         <div className="space-y-1">
-                                            <p className="text-[13px] font-black uppercase tracking-widest text-slate-400">Payload URL</p>
+                                            <p className="text-[13px] font-semibold text-slate-400">Payload URL</p>
                                             <p className="font-mono text-[14px] text-slate-700 font-medium break-all">{webhook.url}</p>
                                         </div>
                                         {webhook.secret && (
                                             <div className="space-y-1">
-                                                <p className="text-[13px] font-black uppercase tracking-widest text-slate-400">Secret Token</p>
+                                                <p className="text-[13px] font-semibold text-slate-400">Secret Token</p>
                                                 <div className="flex items-center gap-2">
                                                     <code className="font-mono text-[12px] text-slate-500 bg-slate-50 px-2 py-1 rounded">
                                                         {showSecretId === webhook.id ? webhook.secret : '••••••••••••••••••••••••'}
@@ -136,11 +136,11 @@ export const WebhooksWorkspace = () => {
                 <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/20 backdrop-blur-sm">
                     <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
                         <div className="px-6 py-4 border-b border-slate-100">
-                            <h2 className="text-lg font-black text-slate-800">Add Webhook</h2>
+                            <h2 className="text-lg font-semibold text-slate-800">Add Webhook</h2>
                         </div>
                         <div className="p-6 space-y-4">
                             <div className="space-y-1.5">
-                                <label className="text-[11px] font-black uppercase tracking-widest text-slate-500">Payload URL</label>
+                                <label className="text-[11px] font-semibold text-slate-500">Payload URL</label>
                                 <input 
                                     type="url" 
                                     value={newUrl}
@@ -150,7 +150,7 @@ export const WebhooksWorkspace = () => {
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[11px] font-black uppercase tracking-widest text-slate-500">Event</label>
+                                <label className="text-[11px] font-semibold text-slate-500">Event</label>
                                 <select 
                                     value={newEvent}
                                     onChange={e => setNewEvent(e.target.value)}
@@ -165,7 +165,7 @@ export const WebhooksWorkspace = () => {
                                 </select>
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[11px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
+                                <label className="text-[11px] font-semibold text-slate-500 flex items-center gap-2">
                                     Secret (Optional)
                                     <span className="text-slate-400 font-normal lowercase tracking-normal">for HMAC signature validation</span>
                                 </label>

@@ -80,7 +80,7 @@ export const ImportChecklistsModal: React.FC<ImportChecklistsModalProps> = ({
             >
                 <div className="p-8 space-y-6">
                     <div className="flex items-center justify-between">
-                        <h2 className="text-[20px] font-black text-slate-800 tracking-tight">Import Checklists</h2>
+                        <h2 className="text-[20px] font-semibold text-slate-800 tracking-tight">Import Checklists</h2>
                         <button 
                             onClick={onClose}
                             className="p-2 hover:bg-muted/50 rounded-xl transition-all"
@@ -132,7 +132,7 @@ export const ImportChecklistsModal: React.FC<ImportChecklistsModalProps> = ({
                                 <button 
                                     disabled={!file || isUploading}
                                     onClick={handleUpload}
-                                    className="px-8 py-3 bg-primary text-white text-[14px] font-black rounded-2xl shadow-xl shadow-primary/20 hover:bg-primary/90 disabled:opacity-50 disabled:shadow-none transition-all flex items-center gap-2"
+                                    className="px-8 py-3 bg-primary text-white text-[14px] font-semibold rounded-2xl shadow-xl shadow-primary/20 hover:bg-primary/90 disabled:opacity-50 disabled:shadow-none transition-all flex items-center gap-2"
                                 >
                                     {isUploading ? (
                                         <>
@@ -176,7 +176,7 @@ export const ImportChecklistsModal: React.FC<ImportChecklistsModalProps> = ({
                             <div className="flex justify-end pt-2">
                                 <button 
                                     onClick={onClose}
-                                    className="px-8 py-3 bg-slate-800 hover:bg-slate-900 text-white text-[14px] font-black rounded-2xl transition-all"
+                                    className="px-8 py-3 bg-slate-800 hover:bg-slate-900 text-white text-[14px] font-semibold rounded-2xl transition-all"
                                 >
                                     Done
                                 </button>

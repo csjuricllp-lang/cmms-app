@@ -154,7 +154,7 @@ export const MobilePreventiveMaintenanceDetail: React.FC<MobilePreventiveMainten
                     
                     <button
                         onClick={() => setIsEditModalOpen(true)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 bg-muted hover:bg-muted/80 rounded-xl text-[12px] font-black uppercase tracking-tight text-foreground transition-all active:scale-95"
+                        className="flex items-center gap-1.5 px-3 py-1.5 bg-muted hover:bg-muted/80 rounded-xl text-[12px] font-semibold tracking-tight text-foreground transition-all active:scale-95"
                     >
                         <Edit2 className="w-3.5 h-3.5" />
                         Edit
@@ -163,12 +163,12 @@ export const MobilePreventiveMaintenanceDetail: React.FC<MobilePreventiveMainten
 
                 {/* Title & Status */}
                 <div className="px-4 pb-3 space-y-1">
-                    <h1 className="text-lg font-black leading-tight text-foreground">{pm.name}</h1>
+                    <h1 className="text-lg font-semibold leading-tight text-foreground">{pm.name}</h1>
                     <div className="flex items-center gap-2">
-                        <span className={cn("text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded border", getStatusStyle(pm.status))}>
+                        <span className={cn("text-[11px] font-semibold px-2 py-0.5 rounded border", getStatusStyle(pm.status))}>
                             {pm.status || 'ACTIVE'}
                         </span>
-                        <span className="text-[10px] font-medium text-muted-foreground">
+                        <span className="text-[11px] font-medium text-muted-foreground">
                             Created {format(new Date(pm.createdAt), 'MMM d, yyyy')}
                         </span>
                     </div>
@@ -181,7 +181,7 @@ export const MobilePreventiveMaintenanceDetail: React.FC<MobilePreventiveMainten
                             key={tab.id}
                             onClick={() => setActiveTab(tab.id as any)}
                             className={cn(
-                                "flex-1 min-w-[70px] flex items-center justify-center gap-1 py-2.5 text-[11px] font-black uppercase tracking-tight border-b-2 transition-all whitespace-nowrap px-2",
+                                "flex-1 min-w-[70px] flex items-center justify-center gap-1 py-2.5 text-[11px] font-semibold tracking-tight border-b-2 transition-all whitespace-nowrap px-2",
                                 activeTab === tab.id
                                     ? "border-primary text-primary bg-primary/5"
                                     : "border-transparent text-muted-foreground hover:text-foreground"
@@ -208,7 +208,7 @@ export const MobilePreventiveMaintenanceDetail: React.FC<MobilePreventiveMainten
                         >
                             {/* Scheduling Card */}
                             <div className="bg-card rounded-2xl border border-border p-5 space-y-4">
-                                <h3 className="text-[13px] font-black uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                                <h3 className="text-[13px] font-semibold text-muted-foreground flex items-center gap-1.5">
                                     <Settings className="w-4 h-4 text-primary" />
                                     Scheduling Strategy
                                 </h3>
@@ -230,7 +230,7 @@ export const MobilePreventiveMaintenanceDetail: React.FC<MobilePreventiveMainten
                                     <div className="flex items-center justify-between text-[13px] py-2.5">
                                         <span className="text-muted-foreground font-medium">Assigned To</span>
                                         <div className="flex items-center gap-1.5">
-                                            <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center text-[9px] font-black text-primary">
+                                            <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center text-[11px] font-semibold text-primary">
                                                 {pm.assignedTo?.user?.name?.[0] || 'U'}
                                             </div>
                                             <span className="font-bold text-foreground text-[12px]">{pm.assignedTo?.user?.name || 'Unassigned'}</span>
@@ -247,33 +247,33 @@ export const MobilePreventiveMaintenanceDetail: React.FC<MobilePreventiveMainten
 
                             {/* Work Order Template Card */}
                             <div className="bg-card rounded-2xl border border-border p-5 space-y-4">
-                                <h3 className="text-[13px] font-black uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                                <h3 className="text-[13px] font-semibold text-muted-foreground flex items-center gap-1.5">
                                     <FileText className="w-4 h-4 text-primary" />
                                     Work Order Template
                                 </h3>
                                 <div className="space-y-4">
                                     <div>
-                                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-1">Generated Title</label>
+                                        <label className="text-[11px] font-semibold text-muted-foreground block mb-1">Generated Title</label>
                                         <div className="text-[14px] font-bold text-foreground bg-muted/30 px-3 py-2.5 rounded-xl border border-border">
                                             {pm.woTitle || '—'}
                                         </div>
                                     </div>
                                     <div>
-                                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-1">Instructions / Description</label>
+                                        <label className="text-[11px] font-semibold text-muted-foreground block mb-1">Instructions / Description</label>
                                         <div className="text-[13px] font-medium text-muted-foreground bg-muted/20 px-3 py-2.5 rounded-xl border border-border whitespace-pre-wrap leading-relaxed min-h-[60px]">
                                             {pm.woDescription || pm.description || 'No description provided.'}
                                         </div>
                                     </div>
                                     <div className="grid grid-cols-2 gap-3">
                                         <div>
-                                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-1">Category</label>
+                                            <label className="text-[11px] font-semibold text-muted-foreground block mb-1">Category</label>
                                             <div className="text-[12px] font-bold text-foreground bg-muted/30 px-3 py-2 rounded-xl border border-border flex items-center gap-1.5">
                                                 <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: pm.category?.color || '#cbd5e1' }} />
                                                 <span className="truncate">{pm.category?.name || 'General'}</span>
                                             </div>
                                         </div>
                                         <div>
-                                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-1">Priority</label>
+                                            <label className="text-[11px] font-semibold text-muted-foreground block mb-1">Priority</label>
                                             <div className="bg-muted/30 px-3 py-2 rounded-xl border border-border flex items-center justify-center">
                                                 <PriorityBadge priority={pm.priority || 'MEDIUM'} />
                                             </div>
@@ -281,7 +281,7 @@ export const MobilePreventiveMaintenanceDetail: React.FC<MobilePreventiveMainten
                                     </div>
                                     {pm.checklist && (
                                         <div>
-                                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-1">Checklist</label>
+                                            <label className="text-[11px] font-semibold text-muted-foreground block mb-1">Checklist</label>
                                             <div className="text-[13px] font-bold text-foreground bg-muted/30 px-3 py-2.5 rounded-xl border border-border">
                                                 {pm.checklist?.title || '—'}
                                             </div>
@@ -290,7 +290,7 @@ export const MobilePreventiveMaintenanceDetail: React.FC<MobilePreventiveMainten
                                     {/* Images & Attachments */}
                                     {((pm.files && pm.files.length > 0) || pm.imageUrl) && (
                                         <div className="space-y-3 pt-2">
-                                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block">Attachments & Photos</label>
+                                            <label className="text-[11px] font-semibold text-muted-foreground block">Attachments & Photos</label>
                                             {pm.imageUrl && (
                                                 <img src={getMediaUrl(pm.imageUrl)} alt="PM" className="w-full h-44 object-cover rounded-xl border border-border" />
                                             )}
@@ -336,12 +336,12 @@ export const MobilePreventiveMaintenanceDetail: React.FC<MobilePreventiveMainten
                         >
                             {/* Header + search */}
                             <div className="flex items-center justify-between">
-                                <span className="text-[11px] font-black text-muted-foreground uppercase tracking-widest">
+                                <span className="text-[11px] font-semibold text-muted-foreground">
                                     <span className="text-foreground">{filteredAssets.length}</span> / {allAssets.length} Assets
                                 </span>
                                 <button
                                     onClick={() => setIsAddAssetModalOpen(true)}
-                                    className="flex items-center gap-1 px-3 py-1.5 bg-primary/10 text-primary rounded-xl text-[11px] font-black uppercase tracking-wider transition-all active:scale-95"
+                                    className="flex items-center gap-1 px-3 py-1.5 bg-primary/10 text-primary rounded-xl text-[11px] font-semibold transition-all active:scale-95"
                                 >
                                     <Plus className="w-3.5 h-3.5" />
                                     Add Asset
@@ -377,12 +377,12 @@ export const MobilePreventiveMaintenanceDetail: React.FC<MobilePreventiveMainten
                                             className="bg-card rounded-2xl border border-border p-4 space-y-3 cursor-pointer active:scale-[0.99] transition-all hover:border-primary/40"
                                         >
                                             <div className="flex items-center justify-between">
-                                                <span className="text-[14px] font-black text-foreground flex items-center gap-1.5">
+                                                <span className="text-[14px] font-semibold text-foreground flex items-center gap-1.5">
                                                     {assetItem.asset?.name || 'Global'}
                                                     {assetItem.asset?.id && <ArrowUpRight className="w-3.5 h-3.5 text-primary" />}
                                                 </span>
                                                 {assetItem.isPrimary && (
-                                                    <span className="text-[9px] bg-primary/10 text-primary border border-primary/20 font-black uppercase tracking-widest px-2 py-0.5 rounded">
+                                                    <span className="text-[11px] bg-primary/10 text-primary border border-primary/20 font-semibold px-2 py-0.5 rounded">
                                                         Primary
                                                     </span>
                                                 )}
@@ -413,10 +413,10 @@ export const MobilePreventiveMaintenanceDetail: React.FC<MobilePreventiveMainten
                             ) : (
                                 <div className="flex flex-col items-center justify-center py-12 gap-3 border-2 border-dashed border-border rounded-3xl">
                                     <AlertCircle className="w-8 h-8 text-muted-foreground opacity-30" />
-                                    <span className="text-[12px] font-black text-muted-foreground uppercase tracking-widest">No assets linked</span>
+                                    <span className="text-[12px] font-semibold text-muted-foreground">No assets linked</span>
                                     <button
                                         onClick={() => setIsAddAssetModalOpen(true)}
-                                        className="flex items-center gap-1.5 px-4 py-2 bg-primary text-white rounded-xl text-[12px] font-black uppercase tracking-tight shadow-md shadow-primary/20 active:scale-95 transition-all"
+                                        className="flex items-center gap-1.5 px-4 py-2 bg-primary text-white rounded-xl text-[12px] font-semibold tracking-tight shadow-md shadow-primary/20 active:scale-95 transition-all"
                                     >
                                         <Plus className="w-4 h-4" />
                                         Add Asset
@@ -459,7 +459,7 @@ export const MobilePreventiveMaintenanceDetail: React.FC<MobilePreventiveMainten
                                         key={s}
                                         onClick={() => setWoStatusFilter(s)}
                                         className={cn(
-                                            "px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all shrink-0 border",
+                                            "px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap transition-all shrink-0 border",
                                             woStatusFilter === s
                                                 ? "bg-primary text-white border-primary shadow-sm"
                                                 : "bg-card text-muted-foreground border-border"
@@ -470,14 +470,14 @@ export const MobilePreventiveMaintenanceDetail: React.FC<MobilePreventiveMainten
                                 ))}
                             </div>
 
-                            <div className="text-[11px] font-black text-muted-foreground uppercase">
+                            <div className="text-[11px] font-semibold text-muted-foreground">
                                 <span className="text-foreground">{filteredWOs.length}</span> / {workOrders.length} Work Orders
                             </div>
 
                             {isWOLoading ? (
                                 <div className="flex flex-col items-center justify-center py-12 gap-3">
                                     <div className="w-8 h-8 border-2 border-primary/20 border-t-primary rounded-full animate-spin" />
-                                    <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Fetching work orders...</span>
+                                    <span className="text-[11px] font-semibold text-muted-foreground">Fetching work orders...</span>
                                 </div>
                             ) : filteredWOs.length > 0 ? (
                                 <div className="space-y-3">
@@ -492,10 +492,10 @@ export const MobilePreventiveMaintenanceDetail: React.FC<MobilePreventiveMainten
                                                     <span className="text-[11px] font-bold text-muted-foreground font-mono">
                                                         #{wo.woNumber || wo.id.substring(0, 8).toUpperCase()}
                                                     </span>
-                                                    <h4 className="text-[14px] font-black text-foreground truncate mt-0.5">{wo.title}</h4>
+                                                    <h4 className="text-[14px] font-semibold text-foreground truncate mt-0.5">{wo.title}</h4>
                                                 </div>
                                                 <div className="flex flex-col items-end gap-1 shrink-0">
-                                                    <span className={cn("text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded border", getWOStatusStyle((wo.deferredUntilDate || wo.status === 'Deferred') ? 'DEFERRED' : wo.status))}>
+                                                    <span className={cn("text-[11px] font-semibold px-2 py-0.5 rounded border", getWOStatusStyle((wo.deferredUntilDate || wo.status === 'Deferred') ? 'DEFERRED' : wo.status))}>
                                                         {(wo.deferredUntilDate || wo.status === 'Deferred') ? 'DEFERRED' : (wo.status?.replace('_', ' ') || 'OPEN')}
                                                     </span>
                                                     <ArrowUpRight className="w-3.5 h-3.5 text-muted-foreground" />
@@ -511,7 +511,7 @@ export const MobilePreventiveMaintenanceDetail: React.FC<MobilePreventiveMainten
                             ) : (
                                 <div className="flex flex-col items-center justify-center py-12 gap-3 border-2 border-dashed border-border rounded-3xl">
                                     <AlertCircle className="w-8 h-8 text-muted-foreground opacity-30" />
-                                    <span className="text-[12px] font-black text-muted-foreground uppercase tracking-widest">No work orders found</span>
+                                    <span className="text-[12px] font-semibold text-muted-foreground">No work orders found</span>
                                 </div>
                             )}
                         </motion.div>

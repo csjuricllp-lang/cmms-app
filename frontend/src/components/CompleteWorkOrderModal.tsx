@@ -76,7 +76,7 @@ export const CompleteWorkOrderModal = ({ workOrderId, onClose, onSuccess }: Comp
                 {error && (
                     <div className="mb-6 p-4 rounded-2xl bg-red-500/10 border border-red-500/20 flex gap-3 text-red-500 animate-in fade-in slide-in-from-top-2">
                         <AlertCircle className="w-5 h-5 shrink-0" />
-                        <p className="text-xs font-bold leading-tight uppercase tracking-wide">{error}</p>
+                        <p className="text-xs font-bold leading-tight tracking-wide">{error}</p>
                     </div>
                 )}
 
@@ -84,7 +84,7 @@ export const CompleteWorkOrderModal = ({ workOrderId, onClose, onSuccess }: Comp
                     {/* Closeout Notes — controlled by wo.conf.complete.closeoutNotes */}
                     {closeoutNotesConf !== 'Hidden' && (
                         <div>
-                            <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.2em] mb-3 block">
+                            <label className="text-[11px] font-bold text-muted-foreground mb-3 block">
                                 Resolution / Closeout Notes
                                 {closeoutNotesConf === 'Required' && <span className="text-red-400 ml-1">*</span>}
                             </label>
@@ -113,7 +113,7 @@ export const CompleteWorkOrderModal = ({ workOrderId, onClose, onSuccess }: Comp
                     <div className="flex gap-3">
                         <button
                             onClick={onClose}
-                            className="flex-1 px-6 py-3 rounded-2xl border border-white/5 font-bold text-xs uppercase tracking-widest hover:bg-white/5 transition-all"
+                            className="flex-1 px-6 py-3 rounded-2xl border border-white/5 font-bold text-xs hover:bg-white/5 transition-all"
                         >
                             Cancel
                         </button>

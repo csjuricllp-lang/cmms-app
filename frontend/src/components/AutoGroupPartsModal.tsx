@@ -59,7 +59,7 @@ export const AutoGroupPartsModal: React.FC<AutoGroupPartsModalProps> = ({ isOpen
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="flex items-center justify-between">
-                            <h2 className="text-[24px] font-black text-slate-800 tracking-tight">Auto Group Parts</h2>
+                            <h2 className="text-[24px] font-bold text-slate-800 tracking-tight">Auto Group Parts</h2>
                             <button 
                                 onClick={onClose} 
                                 disabled={groupMutation.isPending}
@@ -106,7 +106,7 @@ export const AutoGroupPartsModal: React.FC<AutoGroupPartsModalProps> = ({ isOpen
                             <button 
                                 onClick={onClose}
                                 disabled={groupMutation.isPending}
-                                className="px-8 py-3 bg-card border border-border text-muted-foreground text-[14px] font-black rounded-xl hover:bg-muted/50 transition-all disabled:opacity-50"
+                                className="px-8 py-3 bg-card border border-border text-muted-foreground text-[14px] font-semibold rounded-xl hover:bg-muted/50 transition-all disabled:opacity-50"
                             >
                                 Cancel
                             </button>
@@ -114,7 +114,7 @@ export const AutoGroupPartsModal: React.FC<AutoGroupPartsModalProps> = ({ isOpen
                                 onClick={handleContinue}
                                 disabled={!hasPartNumbers || groupMutation.isPending}
                                 className={cn(
-                                    "px-8 py-3 text-[14px] font-black rounded-xl transition-all flex items-center justify-center gap-2",
+                                    "px-8 py-3 text-[14px] font-semibold rounded-xl transition-all flex items-center justify-center gap-2",
                                     hasPartNumbers && !groupMutation.isPending
                                         ? "bg-slate-900 text-white shadow-xl shadow-slate-200 hover:bg-black" 
                                         : "bg-muted text-gray-300 cursor-not-allowed"

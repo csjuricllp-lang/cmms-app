@@ -778,14 +778,14 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                             <X className="w-5 h-5" />
                         </button>
                         <div className="flex items-center gap-3 min-w-0">
-                            <h2 className="text-[18px] font-black text-foreground truncate">
+                            <h2 className="text-[18px] font-semibold text-foreground truncate">
                                 {assetDesc.trim() || (schedule ? 'Edit PM Routine' : 'Create PM Routine')}
                             </h2>
 
                             {/* Dynamic Plant PM NO Badge */}
                             <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 bg-primary/10 border border-primary/20 rounded-xl">
-                                <span className="text-[10px] font-black uppercase tracking-widest text-primary shrink-0">PM NO:</span>
-                                <span className="text-[12px] font-mono font-black text-primary truncate max-w-[150px]">
+                                <span className="text-[11px] font-semibold text-primary shrink-0">PM NO:</span>
+                                <span className="text-[12px] font-mono font-semibold text-primary truncate max-w-[150px]">
                                     {pmNo.trim() || dynamicPmCode}
                                 </span>
                             </div>
@@ -799,7 +799,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                         <button
                             onClick={handleCreate}
                             disabled={schedule ? updatePM.isPending : createPM.isPending}
-                            className="px-6 py-2.5 bg-primary text-white rounded-xl text-[13px] font-black uppercase tracking-wider shadow-lg shadow-primary/25 hover:opacity-95 active:scale-[0.98] transition-all flex items-center gap-2 disabled:opacity-50"
+                            className="px-6 py-2.5 bg-primary text-white rounded-xl text-[13px] font-semibold shadow-lg shadow-primary/25 hover:opacity-95 active:scale-[0.98] transition-all flex items-center gap-2 disabled:opacity-50"
                         >
                             {(schedule ? updatePM.isPending : createPM.isPending) && (
                                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -818,7 +818,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                     ══════════════════════════════════════════════════════════ */}
                     <div className="bg-card border border-primary/20 rounded-2xl p-4 space-y-3.5 shadow-xs">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/60 pb-2.5">
-                            <h3 className="text-[15px] font-black text-foreground flex items-center gap-2">
+                            <h3 className="text-[15px] font-semibold text-foreground flex items-center gap-2">
                                 <Layers className="w-4 h-4 text-primary" />
                                 Equipment &amp; Routine Identification
                             </h3>
@@ -836,7 +836,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                         {/* ROW 1: Select Machine / Asset (Required) */}
                         <div className="space-y-1.5" ref={primaryAssetRef}>
                             <div className="flex items-center justify-between">
-                                <label className="text-[12px] font-black text-foreground uppercase tracking-wider flex items-center gap-1.5">
+                                <label className="text-[12px] font-semibold text-foreground flex items-center gap-1.5">
                                     SELECT MACHINE / ASSET *
                                 </label>
                                 <span className="text-[11px] text-primary font-medium">Auto-fills Asset No, Description, LOTO &amp; Linked Tools</span>
@@ -854,7 +854,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                         <div className="flex items-center gap-2 min-w-0 flex-1">
                                             <Box className="w-4 h-4 text-primary shrink-0" />
                                             {currentAsset.barCode && (
-                                                <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[11px] font-black shrink-0">
+                                                <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[11px] font-semibold shrink-0">
                                                     {currentAsset.barCode}
                                                 </span>
                                             )}
@@ -933,7 +933,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                                                         <span className="text-[11px] text-muted-foreground/60 font-mono shrink-0">└</span>
                                                                     )}
                                                                     <span className={cn(
-                                                                        "text-[9.5px] font-extrabold px-1.5 py-0.5 rounded shrink-0",
+                                                                        "text-[9.5px] font-semibold px-1.5 py-0.5 rounded shrink-0",
                                                                         depth === 0
                                                                             ? "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
                                                                             : depth === 1
@@ -947,7 +947,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                                                             {asset.barCode}
                                                                         </span>
                                                                     )}
-                                                                    <span className={cn("text-[13px] truncate", isSelected ? "font-black text-primary" : "font-bold text-foreground")}>
+                                                                    <span className={cn("text-[13px] truncate", isSelected ? "font-semibold text-primary" : "font-bold text-foreground")}>
                                                                         {asset.name}
                                                                     </span>
                                                                 </div>
@@ -984,7 +984,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                             {/* PM NO */}
                             <div className="sm:col-span-3 space-y-1">
                                 <div className="flex items-center justify-between">
-                                    <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                                    <label className="text-[11px] font-bold text-muted-foreground">
                                         PM No
                                     </label>
                                     <button
@@ -1002,13 +1002,13 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                         value={pmNo}
                                         onChange={(e) => setPmNo(e.target.value)}
                                         placeholder={dynamicPmCode}
-                                        className="w-full px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-mono font-black text-primary outline-none focus:border-primary shadow-2xs"
+                                        className="w-full px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-mono font-semibold text-primary outline-none focus:border-primary shadow-2xs"
                                     />
                                     {pmNo && pmNo !== dynamicPmCode && (
                                         <button
                                             type="button"
                                             onClick={() => setPmNo(dynamicPmCode)}
-                                            className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-primary/70 bg-primary/10 px-1.5 py-0.5 rounded hover:bg-primary/20"
+                                            className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-bold text-primary/70 bg-primary/10 px-1.5 py-0.5 rounded hover:bg-primary/20"
                                         >
                                             Reset
                                         </button>
@@ -1018,7 +1018,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
 
                             {/* ASSET NO */}
                             <div className="sm:col-span-3 space-y-1">
-                                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+                                <label className="text-[11px] font-bold text-muted-foreground block">
                                     Asset No
                                 </label>
                                 <input
@@ -1036,7 +1036,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
 
                             {/* ASSET DESCRIPTION */}
                             <div className="sm:col-span-6 space-y-1">
-                                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+                                <label className="text-[11px] font-bold text-muted-foreground block">
                                     Asset Description / Routine Name
                                 </label>
                                 <input
@@ -1056,7 +1056,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                         {/* ROW 3: ASSET OWNED BY and SEGMENT */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div className="space-y-1">
-                                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+                                <label className="text-[11px] font-bold text-muted-foreground block">
                                     Asset Owned By (Department)
                                 </label>
                                 <div className="flex gap-2">
@@ -1084,7 +1084,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                             </div>
 
                             <div className="space-y-1">
-                                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+                                <label className="text-[11px] font-bold text-muted-foreground block">
                                     Segment / Classification
                                 </label>
                                 <div className="flex gap-2">
@@ -1124,15 +1124,15 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                         {currentAsset && (
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3 bg-muted/20 border border-border rounded-xl text-[12px]">
                                 <div>
-                                    <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block">Plant Location</span>
+                                    <span className="text-[11px] font-semibold text-muted-foreground block">Plant Location</span>
                                     <span className="font-bold text-foreground">{currentAsset.location?.name || 'Main Plant'}</span>
                                 </div>
                                 <div>
-                                    <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block">Model / Serial</span>
+                                    <span className="text-[11px] font-semibold text-muted-foreground block">Model / Serial</span>
                                     <span className="font-mono font-bold text-foreground">{currentAsset.model || currentAsset.serialNumber || 'N/A'}</span>
                                 </div>
                                 <div>
-                                    <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block">Equipment Status</span>
+                                    <span className="text-[11px] font-semibold text-muted-foreground block">Equipment Status</span>
                                     <span className="font-bold text-emerald-600">● Operational</span>
                                 </div>
                             </div>
@@ -1146,7 +1146,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                     <div className="bg-muted/30 border border-border rounded-2xl p-4 space-y-3.5">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-2.5">
                             <div>
-                                <h3 className="text-[15px] font-black text-foreground flex items-center gap-2">
+                                <h3 className="text-[15px] font-semibold text-foreground flex items-center gap-2">
                                     <Sparkles className="w-4 h-4 text-primary" />
                                     Trigger Strategy
                                 </h3>
@@ -1159,7 +1159,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                     type="button"
                                     onClick={() => { setTriggerStrategy('TIME'); setFreqType('MONTHS'); }}
                                     className={cn(
-                                        "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11.5px] font-black uppercase tracking-wider transition-all cursor-pointer",
+                                        "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11.5px] font-semibold transition-all cursor-pointer",
                                         triggerStrategy === 'TIME' 
                                             ? "bg-primary text-white shadow-sm" 
                                             : "text-muted-foreground hover:text-foreground"
@@ -1172,7 +1172,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                     type="button"
                                     onClick={() => { setTriggerStrategy('METER'); setFreqType('METER'); }}
                                     className={cn(
-                                        "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11.5px] font-black uppercase tracking-wider transition-all cursor-pointer",
+                                        "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11.5px] font-semibold transition-all cursor-pointer",
                                         triggerStrategy === 'METER' 
                                             ? "bg-amber-500 text-white shadow-sm" 
                                             : "text-muted-foreground hover:text-foreground"
@@ -1185,7 +1185,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                     type="button"
                                     onClick={() => { setTriggerStrategy('HYBRID'); if (freqType === 'METER' || freqType === 'HYBRID') setFreqType('MONTHS'); }}
                                     className={cn(
-                                        "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11.5px] font-black uppercase tracking-wider transition-all cursor-pointer",
+                                        "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11.5px] font-semibold transition-all cursor-pointer",
                                         triggerStrategy === 'HYBRID' 
                                             ? "bg-purple-600 text-white shadow-sm" 
                                             : "text-muted-foreground hover:text-foreground"
@@ -1201,12 +1201,12 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                         {(triggerStrategy === 'TIME' || triggerStrategy === 'HYBRID') && (
                             <div className="space-y-3.5 bg-card p-4 rounded-xl border border-border">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-[12px] font-black uppercase tracking-wider text-primary flex items-center gap-1.5">
+                                    <span className="text-[12px] font-semibold text-primary flex items-center gap-1.5">
                                         <CalendarIcon className="w-3.5 h-3.5" />
                                         Calendar Recurrence Parameters
                                     </span>
                                     {triggerStrategy === 'HYBRID' && (
-                                        <span className="text-[10.5px] font-black uppercase tracking-widest px-2 py-0.5 bg-purple-50 text-purple-700 rounded-full border border-purple-200">
+                                        <span className="text-[10.5px] font-semibold px-2 py-0.5 bg-purple-50 text-purple-700 rounded-full border border-purple-200">
                                             Condition A
                                         </span>
                                     )}
@@ -1234,7 +1234,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                             )}
                                         >
                                             <span 
-                                                className="w-3.5 h-3.5 rounded-[4px] flex items-center justify-center text-[9px] font-black text-white shrink-0"
+                                                className="w-3.5 h-3.5 rounded-[4px] flex items-center justify-center text-[11px] font-semibold text-white shrink-0"
                                                 style={{ backgroundColor: item.hex }}
                                             >
                                                 {item.badge}
@@ -1247,7 +1247,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                 {/* Custom Interval / Anchor date / Execution Dates (Balanced 4-col rows) */}
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
                                     <div className="space-y-1">
-                                        <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">Repeat Every</label>
+                                        <label className="text-[11px] font-bold text-muted-foreground block">Repeat Every</label>
                                         <div className="flex items-center gap-1.5">
                                             <input
                                                 type="number"
@@ -1276,7 +1276,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                     </div>
 
                                     <div className="space-y-1">
-                                        <label className="text-[11px] font-bold text-primary uppercase tracking-wider flex items-center gap-1">
+                                        <label className="text-[11px] font-bold text-primary flex items-center gap-1">
                                             <CalendarIcon className="w-3 h-3" />
                                             Proposed PM Date
                                         </label>
@@ -1288,7 +1288,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                         />
                                         {isDateRescheduled && (
                                             <div className="mt-1 space-y-1">
-                                                <label className="text-[10px] font-black text-rose-600 uppercase tracking-wider block">
+                                                <label className="text-[11px] font-semibold text-rose-600 block">
                                                     Reason for Reschedule *
                                                 </label>
                                                 <input
@@ -1305,7 +1305,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
 
                                     <div className="space-y-1">
                                         <div className="flex items-center justify-between">
-                                            <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1" title="Leave blank to repeat forever. Stops generating after this date.">
+                                            <label className="text-[11px] font-bold text-muted-foreground flex items-center gap-1" title="Leave blank to repeat forever. Stops generating after this date.">
                                                 <CalendarIcon className="w-3 h-3" />
                                                 End Date (Optional)
                                             </label>
@@ -1313,7 +1313,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                                 <button
                                                     type="button"
                                                     onClick={() => setEndDate('')}
-                                                    className="text-[10px] font-bold text-rose-500 hover:underline cursor-pointer"
+                                                    className="text-[11px] font-bold text-rose-500 hover:underline cursor-pointer"
                                                 >
                                                     Clear
                                                 </button>
@@ -1330,7 +1330,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                     </div>
 
                                     <div className="space-y-1">
-                                        <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
+                                        <label className="text-[11px] font-bold text-muted-foreground flex items-center gap-1">
                                             <Clock className="w-3 h-3" />
                                             Last Performed
                                         </label>
@@ -1345,7 +1345,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                                     <div className="space-y-1">
-                                        <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
+                                        <label className="text-[11px] font-bold text-muted-foreground flex items-center gap-1">
                                             <UserIcon className="w-3 h-3" />
                                             Last Personnel
                                         </label>
@@ -1359,7 +1359,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                     </div>
 
                                     <div className="space-y-1">
-                                        <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
+                                        <label className="text-[11px] font-bold text-muted-foreground flex items-center gap-1">
                                             <Gauge className="w-3 h-3" />
                                             Usage Frequency
                                         </label>
@@ -1373,7 +1373,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <label className="text-[11px] font-black text-muted-foreground uppercase tracking-widest">Dispatch Time</label>
+                                        <label className="text-[11px] font-semibold text-muted-foreground">Dispatch Time</label>
                                         {(() => {
                                             const match = String(dueDateTime || '08:00 AM').match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
                                             let h24 = match ? parseInt(match[1], 10) : 8;
@@ -1403,7 +1403,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                                             <option key={h} value={h}>{h}</option>
                                                         ))}
                                                     </select>
-                                                    <span className="font-black text-muted-foreground">:</span>
+                                                    <span className="font-semibold text-muted-foreground">:</span>
                                                     <select
                                                         value={minVal}
                                                         onChange={(e) => update12h(hourStr, e.target.value, period)}
@@ -1421,7 +1421,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                                                 type="button"
                                                                 onClick={() => update12h(hourStr, minVal, p)}
                                                                 className={cn(
-                                                                    'px-2.5 py-2 text-[12px] font-black transition-colors cursor-pointer',
+                                                                    'px-2.5 py-2 text-[12px] font-semibold transition-colors cursor-pointer',
                                                                     period === p
                                                                         ? 'bg-primary text-white'
                                                                         : 'text-muted-foreground hover:text-foreground'
@@ -1437,7 +1437,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <label className="text-[11px] font-black text-muted-foreground uppercase tracking-widest">WO Advance Notice</label>
+                                        <label className="text-[11px] font-semibold text-muted-foreground">WO Advance Notice</label>
                                         <div className="flex items-center gap-2">
                                             <input
                                                 type="number"
@@ -1469,12 +1469,12 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                         {(triggerStrategy === 'METER' || triggerStrategy === 'HYBRID') && (
                             <div className="space-y-5 bg-card p-5 rounded-2xl border border-border">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-[13px] font-black uppercase tracking-wider text-amber-600 flex items-center gap-2">
+                                    <span className="text-[13px] font-semibold text-amber-600 flex items-center gap-2">
                                         <Gauge className="w-4 h-4" />
                                         Usage / Meter Trigger Parameters (ISO 55000)
                                     </span>
                                     {triggerStrategy === 'HYBRID' && (
-                                        <span className="text-[11px] font-black uppercase tracking-widest px-2.5 py-1 bg-amber-50 text-amber-700 rounded-full border border-amber-200">
+                                        <span className="text-[11px] font-semibold px-2.5 py-1 bg-amber-50 text-amber-700 rounded-full border border-amber-200">
                                             Condition B (Whichever First)
                                         </span>
                                     )}
@@ -1482,7 +1482,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
 
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                     <div className="space-y-1.5">
-                                        <label className="text-[11px] font-black text-muted-foreground uppercase tracking-widest">
+                                        <label className="text-[11px] font-semibold text-muted-foreground">
                                             Target Meter on Asset
                                         </label>
                                         <select
@@ -1500,7 +1500,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <label className="text-[11px] font-black text-muted-foreground uppercase tracking-widest">
+                                        <label className="text-[11px] font-semibold text-muted-foreground">
                                             Trigger Rule
                                         </label>
                                         <select
@@ -1515,7 +1515,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <label className="text-[11px] font-black text-muted-foreground uppercase tracking-widest">
+                                        <label className="text-[11px] font-semibold text-muted-foreground">
                                             Hours / Usage Units (e.g. 26280)
                                         </label>
                                         <div className="flex items-center gap-2">
@@ -1524,7 +1524,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                                 min="1"
                                                 value={meterInterval}
                                                 onChange={(e) => setMeterInterval(parseFloat(e.target.value) || 1)}
-                                                className="w-full px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-mono font-black text-foreground outline-none focus:border-amber-500"
+                                                className="w-full px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-mono font-semibold text-foreground outline-none focus:border-amber-500"
                                             />
                                             <span className="text-[12px] font-bold text-muted-foreground shrink-0">units</span>
                                         </div>
@@ -1550,7 +1550,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                     ══════════════════════════════════════════════════════════ */}
                     <div className="bg-card border border-border rounded-2xl p-4 space-y-3.5">
                         <div className="border-b border-border/60 pb-2.5">
-                            <h3 className="text-[15px] font-black text-foreground flex items-center gap-2">
+                            <h3 className="text-[15px] font-semibold text-foreground flex items-center gap-2">
                                 <Wrench className="w-4 h-4 text-primary" />
                                 Operational Classification &amp; Sizing
                             </h3>
@@ -1559,7 +1559,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                             {/* WHO Execution Responsibility */}
                             <div className="space-y-1">
-                                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+                                <label className="text-[11px] font-bold text-muted-foreground block">
                                     Responsibility (Who)
                                 </label>
                                 <select
@@ -1576,7 +1576,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                             {/* Estimated Duration in Hours */}
                             <div className="space-y-1">
                                 <div className="flex items-center justify-between">
-                                    <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                                    <label className="text-[11px] font-bold text-muted-foreground">
                                         Est. Time (Hrs)
                                     </label>
                                     <span className="text-primary text-[11px] font-bold">{formattedDuration}</span>
@@ -1594,7 +1594,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
 
                             {/* Complexity */}
                             <div className="space-y-1">
-                                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+                                <label className="text-[11px] font-bold text-muted-foreground block">
                                     Complexity
                                 </label>
                                 <select
@@ -1610,7 +1610,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
 
                             {/* Criticality */}
                             <div className="space-y-1">
-                                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+                                <label className="text-[11px] font-bold text-muted-foreground block">
                                     Criticality
                                 </label>
                                 <select
@@ -1628,7 +1628,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                         {/* Planned Consumables + Required Special Tools side-by-side */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <div className="space-y-1">
-                                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+                                <label className="text-[11px] font-bold text-muted-foreground block">
                                     Planned Consumables
                                 </label>
                                 <input
@@ -1673,7 +1673,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                         <Lock className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <h4 className={cn("text-[13px] font-black uppercase tracking-wide", requiresLOTO ? "text-rose-800" : "text-foreground")}>
+                                        <h4 className={cn("text-[13px] font-semibold tracking-wide", requiresLOTO ? "text-rose-800" : "text-foreground")}>
                                             LOTO Safety Required
                                         </h4>
                                         <p className="text-[11px] text-muted-foreground font-medium">
@@ -1705,7 +1705,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                     <div className="bg-card border border-border rounded-2xl p-4 space-y-3.5">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/60 pb-2.5">
                             <div>
-                                <h3 className="text-[15px] font-black text-foreground flex items-center gap-2">
+                                <h3 className="text-[15px] font-semibold text-foreground flex items-center gap-2">
                                     <Users className="w-4 h-4 text-primary" />
                                     Qualified Technicians &amp; Personnel
                                 </h3>
@@ -1715,14 +1715,14 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                 <button
                                     type="button"
                                     onClick={handleSelectAllWorkers}
-                                    className="px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-all cursor-pointer"
+                                    className="px-2.5 py-1 text-[11px] font-semibold text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-all cursor-pointer"
                                 >
                                     Select All Technicians
                                 </button>
                                 <button
                                     type="button"
                                     onClick={handleClearWorkers}
-                                    className="px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-muted-foreground hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-all cursor-pointer"
+                                    className="px-2.5 py-1 text-[11px] font-semibold text-muted-foreground hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-all cursor-pointer"
                                 >
                                     Clear
                                 </button>
@@ -1731,7 +1731,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
 
                         {/* Primary Assignee */}
                         <div className="space-y-1 max-w-md">
-                            <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+                            <label className="text-[11px] font-bold text-muted-foreground block">
                                 Primary Lead Assignee
                             </label>
                             <select
@@ -1751,7 +1751,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                         {/* Multi-Select Qualified Technicians Chips */}
                         <div className="space-y-2 pt-1">
                             <div className="flex items-center justify-between">
-                                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                                <span className="text-[11px] font-bold text-muted-foreground">
                                     Eligible Personnel (Certified Technicians)
                                 </span>
                                 <span className="text-[11px] font-bold text-primary">{selectedWorkerIds.length} Qualified</span>
@@ -1790,7 +1790,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                             )}
                                         >
                                             <span className={cn(
-                                                "w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black border shrink-0 transition-colors",
+                                                "w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-semibold border shrink-0 transition-colors",
                                                 isSelected
                                                     ? "bg-emerald-500 text-white border-emerald-500"
                                                     : colorCls
@@ -1812,10 +1812,10 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                     <div className="bg-card border border-border rounded-3xl p-6 space-y-6">
                         <div className="flex items-center justify-between border-b border-border/60 pb-4">
                             <div>
-                                <h3 className="text-[16px] font-black text-foreground flex items-center gap-2">
+                                <h3 className="text-[16px] font-semibold text-foreground flex items-center gap-2">
                                     <Package className="w-4 h-4 text-primary" />
                                     PLANNED SPARES (Parts)
-                                    <span className="text-[10px] text-primary font-bold bg-primary/10 px-1.5 py-0.2 rounded">Table Col</span>
+                                    <span className="text-[11px] text-primary font-bold bg-primary/10 px-1.5 py-0.2 rounded">Table Col</span>
                                 </h3>
                                 <p className="text-[12px] text-muted-foreground font-medium">Pre-allocated spare parts required for this preventive maintenance execution.</p>
                             </div>
@@ -1823,7 +1823,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                             <button
                                 type="button"
                                 onClick={() => setPlannedParts([...plannedParts, { partId: '', quantity: 1 }])}
-                                className="px-4 py-2 bg-primary/10 hover:bg-primary/20 text-primary rounded-xl text-[12px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5"
+                                className="px-4 py-2 bg-primary/10 hover:bg-primary/20 text-primary rounded-xl text-[12px] font-semibold transition-all flex items-center gap-1.5"
                             >
                                 <Plus className="w-3.5 h-3.5" />
                                 Add Spare Part
@@ -1852,7 +1852,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                     </select>
 
                                     <div className="flex items-center gap-2 bg-card border border-border rounded-xl px-2.5 py-1">
-                                        <span className="text-[11px] font-black text-muted-foreground uppercase">Qty:</span>
+                                        <span className="text-[11px] font-semibold text-muted-foreground">Qty:</span>
                                         <input
                                             type="number"
                                             min="1"
@@ -1862,7 +1862,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                                 next[idx].quantity = Math.max(1, parseInt(e.target.value) || 1);
                                                 setPlannedParts(next);
                                             }}
-                                            className="w-12 text-[13px] font-black text-foreground outline-none text-center bg-transparent"
+                                            className="w-12 text-[13px] font-semibold text-foreground outline-none text-center bg-transparent"
                                         />
                                     </div>
 
@@ -1891,7 +1891,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                     <div className="bg-card border border-border rounded-3xl p-6 space-y-6">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-4">
                             <div>
-                                <h3 className="text-[16px] font-black text-foreground flex items-center gap-2">
+                                <h3 className="text-[16px] font-semibold text-foreground flex items-center gap-2">
                                     <ClipboardList className="w-4 h-4 text-primary" />
                                     Standard Operating Checklist & Protocols
                                 </h3>
@@ -1952,7 +1952,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                 <button
                                     type="button"
                                     onClick={addTask}
-                                    className="px-4 py-2 bg-primary text-white rounded-xl text-[12px] font-black uppercase tracking-wider hover:opacity-95 transition-all flex items-center gap-1.5 shadow-sm"
+                                    className="px-4 py-2 bg-primary text-white rounded-xl text-[12px] font-semibold hover:opacity-95 transition-all flex items-center gap-1.5 shadow-sm"
                                 >
                                     <Plus className="w-3.5 h-3.5" /> Add Task
                                 </button>
@@ -1968,7 +1968,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                     <div className="flex items-center gap-3">
                                         <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                                         <div>
-                                            <span className="text-[13px] font-black uppercase text-emerald-900 block">Procedure Linked: {cl.title}</span>
+                                            <span className="text-[13px] font-semibold text-emerald-900 block">Procedure Linked: {cl.title}</span>
                                             <span className="text-[11px] font-medium text-emerald-700">Checklist items will be automatically locked and applied to every spawned Work Order.</span>
                                         </div>
                                     </div>
@@ -1983,7 +1983,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                         <div className="space-y-3">
                             {tasks.map((task, index) => (
                                 <div key={task.id} className="flex items-center gap-3 p-3 bg-muted/20 border border-border rounded-xl">
-                                    <span className="w-6 h-6 rounded-lg bg-primary/10 text-primary font-black text-[11px] flex items-center justify-center shrink-0">
+                                    <span className="w-6 h-6 rounded-lg bg-primary/10 text-primary font-semibold text-[11px] flex items-center justify-center shrink-0">
                                         {index + 1}
                                     </span>
                                     <input
@@ -1996,7 +1996,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                     <select
                                         value={task.type}
                                         onChange={(e) => updateTask(task.id, { type: e.target.value })}
-                                        className="px-2.5 py-1 bg-card border border-border rounded-lg text-[11px] font-black text-muted-foreground uppercase outline-none"
+                                        className="px-2.5 py-1 bg-card border border-border rounded-lg text-[11px] font-semibold text-muted-foreground outline-none"
                                     >
                                         <option value="Status">Pass / Fail</option>
                                         <option value="Text">Text Input</option>
@@ -2031,7 +2031,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                         });
                                     }
                                 }}
-                                className="px-4 py-2 bg-rose-50 border border-rose-200 text-rose-600 rounded-xl text-[12px] font-black uppercase tracking-wider hover:bg-rose-100 transition-all flex items-center gap-1.5"
+                                className="px-4 py-2 bg-rose-50 border border-rose-200 text-rose-600 rounded-xl text-[12px] font-semibold hover:bg-rose-100 transition-all flex items-center gap-1.5"
                             >
                                 <Trash2 className="w-3.5 h-3.5" />
                                 Delete PM
@@ -2042,7 +2042,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                             type="button"
                             onClick={handleCreate}
                             disabled={schedule ? updatePM.isPending : createPM.isPending}
-                            className="px-8 py-3 bg-primary text-white rounded-xl text-[13px] font-black uppercase tracking-wider shadow-lg shadow-primary/25 hover:opacity-95 active:scale-[0.98] transition-all flex items-center gap-2 disabled:opacity-50"
+                            className="px-8 py-3 bg-primary text-white rounded-xl text-[13px] font-semibold shadow-lg shadow-primary/25 hover:opacity-95 active:scale-[0.98] transition-all flex items-center gap-2 disabled:opacity-50"
                         >
                             {(schedule ? updatePM.isPending : createPM.isPending) && (
                                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -2057,7 +2057,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                     <div className="fixed inset-0 z-[1100] bg-black/60 flex items-center justify-center p-4">
                         <div className="bg-card w-full max-w-3xl rounded-3xl shadow-2xl flex flex-col max-h-[80vh] overflow-hidden border border-border">
                             <div className="px-6 py-4 border-b border-border flex items-center justify-between">
-                                <h3 className="text-[16px] font-black text-foreground">Select Equipment</h3>
+                                <h3 className="text-[16px] font-semibold text-foreground">Select Equipment</h3>
                                 <button onClick={() => setIsAssetPickerOpen(false)} className="p-1 text-muted-foreground hover:text-foreground">
                                     <X className="w-5 h-5" />
                                 </button>
@@ -2089,7 +2089,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                             className="w-full p-3 bg-muted/20 hover:bg-muted/50 rounded-2xl border border-border flex items-center justify-between text-left transition-all"
                                         >
                                             <div>
-                                                <span className="text-[13px] font-black text-foreground block">{a.name}</span>
+                                                <span className="text-[13px] font-semibold text-foreground block">{a.name}</span>
                                                 <span className="text-[11px] font-mono text-muted-foreground">{a.barCode || 'No Barcode'} · {a.location?.name || 'No Location'}</span>
                                             </div>
                                             <span className="text-[11px] font-bold text-primary px-3 py-1 bg-primary/10 rounded-lg">Select</span>

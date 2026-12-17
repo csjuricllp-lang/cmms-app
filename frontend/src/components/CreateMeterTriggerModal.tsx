@@ -431,14 +431,14 @@ export const CreateMeterTriggerModal = ({ isOpen, onClose, meter }: CreateMeterT
                                         <select className="w-full h-10 border border-slate-300 rounded-lg px-3 text-[13px] text-slate-400 bg-slate-50 outline-none appearance-none cursor-not-allowed" disabled title="Multiple worker assignment requires a database upgrade">
                                             <option>Not available</option>
                                         </select>
-                                        <p className="text-[10px] text-slate-400 mt-1">Requires database upgrade</p>
+                                        <p className="text-[11px] text-slate-400 mt-1">Requires database upgrade</p>
                                     </div>
                                     <div>
                                         <label className="text-[12px] font-semibold text-slate-600 mb-1 block">Team</label>
                                         <select className="w-full h-10 border border-slate-300 rounded-lg px-3 text-[13px] text-slate-400 bg-slate-50 outline-none appearance-none cursor-not-allowed" disabled title="Team assignment requires a database upgrade">
                                             <option>Not available</option>
                                         </select>
-                                        <p className="text-[10px] text-slate-400 mt-1">Requires database upgrade</p>
+                                        <p className="text-[11px] text-slate-400 mt-1">Requires database upgrade</p>
                                     </div>
                                 </div>
                             </div>
@@ -450,7 +450,7 @@ export const CreateMeterTriggerModal = ({ isOpen, onClose, meter }: CreateMeterT
                                     <select className="w-full h-10 border border-slate-300 rounded-lg px-3 text-[13px] text-slate-400 bg-slate-50 outline-none appearance-none cursor-not-allowed" disabled>
                                         <option>Not available</option>
                                     </select>
-                                    <p className="text-[10px] text-slate-400 mt-1">Requires database upgrade</p>
+                                    <p className="text-[11px] text-slate-400 mt-1">Requires database upgrade</p>
                                 </div>
                             </div>
 

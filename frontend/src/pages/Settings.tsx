@@ -58,7 +58,7 @@ export const SettingsPage = () => {
 
     const sections = [
         {
-            title: 'ORGANIZATION',
+            title: 'Organization',
             items: [
                 { id: 'general', label: 'Company Profile', icon: Building2 },
                 { id: 'billing', label: 'Billing & Subscription', icon: CreditCard },
@@ -68,7 +68,7 @@ export const SettingsPage = () => {
             ]
         },
         {
-            title: 'MODULES',
+            title: 'Modules',
             items: [
                 { id: 'assets', label: 'Assets', icon: Box },
                 { id: 'parts', label: 'Parts & Inventory', icon: Package },
@@ -80,7 +80,7 @@ export const SettingsPage = () => {
             ]
         },
         {
-            title: 'ADVANCED',
+            title: 'Advanced',
             items: [
                 { id: 'api', label: 'API', icon: Code2 },
                 { id: 'auth', label: 'Authentication', icon: Lock },
@@ -108,7 +108,7 @@ export const SettingsPage = () => {
                 
                 {sections.map((section) => (
                     <div key={section.title} className="space-y-1">
-                        <h2 className="text-[10px] font-black text-[#94A3B8] uppercase tracking-[0.1em] px-3 py-1">{section.title}</h2>
+                        <h2 className="text-[11px] font-semibold text-[#94A3B8] px-3 py-1">{section.title}</h2>
                         <div className="space-y-0.5">
                             {section.items.map((item) => (
                                 <button

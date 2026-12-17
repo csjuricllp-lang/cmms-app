@@ -128,14 +128,14 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClos
                         <button onClick={onClose} className="p-2 hover:bg-muted/50 rounded-lg transition-all text-gray-400">
                             <X className="w-5 h-5" />
                         </button>
-                        <h2 className="text-[22px] font-black text-foreground tracking-tight">
+                        <h2 className="text-[22px] font-semibold text-foreground tracking-tight">
                             {teamToEdit ? 'Edit Team' : 'Add Team'}
                         </h2>
                     </div>
                     <div className="flex items-center gap-3">
                         <button 
                             onClick={onClose}
-                            className="px-6 py-2.5 bg-card border border-border text-gray-600 rounded-xl text-[14px] font-black hover:bg-muted/50 transition-all shadow-sm active:scale-95"
+                            className="px-6 py-2.5 bg-card border border-border text-gray-600 rounded-xl text-[14px] font-semibold hover:bg-muted/50 transition-all shadow-sm active:scale-95"
                         >
                             Cancel
                         </button>
@@ -143,7 +143,7 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClos
                             onClick={handleCreate}
                             disabled={createOrUpdateTeam.isPending || !name}
                             className={cn(
-                                "px-6 py-2.5 rounded-xl text-[14px] font-black transition-all shadow-lg active:scale-95",
+                                "px-6 py-2.5 rounded-xl text-[14px] font-semibold transition-all shadow-lg active:scale-95",
                                 name ? "bg-primary hover:bg-primary/90 text-white shadow-primary/20" : "bg-muted text-gray-400 cursor-not-allowed"
                             )}
                         >
@@ -156,10 +156,10 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClos
                 <div className="p-10 space-y-10">
                     {/* Team Information */}
                     <div className="space-y-6">
-                        <h3 className="text-lg font-black text-foreground tracking-tight">Team Information</h3>
+                        <h3 className="text-lg font-semibold text-foreground tracking-tight">Team Information</h3>
                         
                         <div className="space-y-2">
-                            <label className="text-[13px] font-black text-gray-600 uppercase tracking-widest">Name <span className="text-red-500">*</span></label>
+                            <label className="text-[13px] font-semibold text-gray-600">Name <span className="text-red-500">*</span></label>
                             <input 
                                 type="text"
                                 placeholder="e.g. Mechanical Reliability Unit"
@@ -170,7 +170,7 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClos
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-[13px] font-black text-gray-600 uppercase tracking-widest">Description</label>
+                            <label className="text-[13px] font-semibold text-gray-600">Description</label>
                             <input 
                                 type="text"
                                 placeholder="Describe the team's primary objectives..."
@@ -183,10 +183,10 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClos
 
                     {/* Assigned To */}
                     <div className="space-y-6">
-                        <h3 className="text-lg font-black text-foreground tracking-tight">Assigned To</h3>
+                        <h3 className="text-lg font-semibold text-foreground tracking-tight">Assigned To</h3>
                         
                         <div className="space-y-2 relative">
-                            <label className="text-[13px] font-black text-gray-600 uppercase tracking-widest">Workers</label>
+                            <label className="text-[13px] font-semibold text-gray-600">Workers</label>
                             <button 
                                 ref={triggerRef}
                                 onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
@@ -242,12 +242,12 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClos
                                                 className="w-full flex items-center justify-between px-6 py-4 hover:bg-blue-50 transition-all border-b border-gray-50 last:border-0"
                                             >
                                                 <div className="flex items-center gap-3">
-                                                    <div className="w-8 h-8 rounded-full bg-blue-100 text-primary flex items-center justify-center text-[10px] font-black uppercase">
+                                                    <div className="w-8 h-8 rounded-full bg-blue-100 text-primary flex items-center justify-center text-[11px] font-semibold">
                                                         {user.name[0]}
                                                     </div>
                                                     <div className="flex flex-col items-start">
-                                                        <span className="text-sm font-black text-foreground">{user.name}</span>
-                                                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">{user.jobTitle || 'Technician'}</span>
+                                                        <span className="text-sm font-semibold text-foreground">{user.name}</span>
+                                                        <span className="text-[11px] font-bold text-gray-400 tracking-tighter">{user.jobTitle || 'Technician'}</span>
                                                     </div>
                                                 </div>
                                                 {selectedUserIds.includes(user.userOrgId || user.id) && (

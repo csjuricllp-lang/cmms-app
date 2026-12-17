@@ -74,7 +74,7 @@ export const AnalyticsSidebar = ({
                     >
                         {/* Header */}
                         <div className="p-6 border-b border-slate-100 flex items-center justify-between">
-                            <h2 className="text-[16px] font-black text-slate-800 tracking-tight italic uppercase">All Dashboards</h2>
+                            <h2 className="text-[16px] font-semibold text-slate-800 tracking-tight">All Dashboards</h2>
                             <button onClick={onClose} className="p-2 hover:bg-transparent rounded-lg transition-colors">
                                 <X className="w-5 h-5 text-slate-400" />
                             </button>
@@ -102,7 +102,7 @@ export const AnalyticsSidebar = ({
 
                                 return (
                                     <div key={cat.name} className="space-y-1">
-                                        <div className="px-3 py-2 flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest italic opacity-60">
+                                        <div className="px-3 py-2 flex items-center gap-2 text-[11px] font-semibold text-slate-400 opacity-60">
                                             <cat.icon className="w-3 h-3" />
                                             {cat.name}
                                         </div>

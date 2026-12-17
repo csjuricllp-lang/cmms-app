@@ -163,7 +163,7 @@ export const SubscriptionsPage = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
+              <tr className="bg-gray-50 text-gray-500 text-xs">
                 <th className="px-6 py-3 font-medium">Tenant</th>
                 <th className="px-6 py-3 font-medium">Plan / Status</th>
                 <th className="px-6 py-3 font-medium">MRR (30d)</th>
@@ -206,7 +206,7 @@ export const SubscriptionsPage = () => {
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
                           {org.plan || 'Enterprise'}
                         </span>
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold ${
                           org.status === 'ACTIVE' ? 'text-green-600 bg-green-50' :
                           org.status === 'SUSPENDED' ? 'text-red-600 bg-red-50' :
                           'text-gray-600 bg-gray-50'

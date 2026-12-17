@@ -95,7 +95,7 @@ const AddTimeModal: React.FC<AddTimeModalProps> = ({ isOpen, onClose, workOrderI
                             <label className="text-[14px] font-bold text-foreground/90">Worker <span className="text-rose-500">*</span></label>
                             <div className="relative group">
                                 <div className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center gap-2 pointer-events-none">
-                                    <div className="w-6 h-6 rounded-full bg-emerald-700 flex items-center justify-center text-[10px] font-black text-white uppercase">
+                                    <div className="w-6 h-6 rounded-full bg-emerald-700 flex items-center justify-center text-[11px] font-semibold text-white">
                                         {selectedWorker?.name?.charAt(0) || <UserIcon className="w-3 h-3" />}
                                     </div>
                                 </div>
@@ -158,7 +158,7 @@ const AddTimeModal: React.FC<AddTimeModalProps> = ({ isOpen, onClose, workOrderI
                                         value={durationHours}
                                         onChange={(e) => setDurationHours(Number(e.target.value))}
                                     />
-                                    <p className="text-[11px] font-bold text-slate-400 mt-1 uppercase text-center">Hours</p>
+                                    <p className="text-[11px] font-bold text-slate-400 mt-1 text-center">Hours</p>
                                 </div>
                                 <div className="flex-1">
                                     <input 
@@ -168,7 +168,7 @@ const AddTimeModal: React.FC<AddTimeModalProps> = ({ isOpen, onClose, workOrderI
                                         value={durationMinutes}
                                         onChange={(e) => setDurationMinutes(Number(e.target.value))}
                                     />
-                                    <p className="text-[11px] font-bold text-slate-400 mt-1 uppercase text-center">Minutes</p>
+                                    <p className="text-[11px] font-bold text-slate-400 mt-1 text-center">Minutes</p>
                                 </div>
                             </div>
                         </div>
@@ -198,7 +198,7 @@ const AddTimeModal: React.FC<AddTimeModalProps> = ({ isOpen, onClose, workOrderI
                     <div className="flex items-center justify-end gap-4 pt-6">
                         <button 
                             onClick={onClose}
-                            className="px-8 py-2.5 border border-border text-slate-600 rounded-xl text-[15px] font-black hover:bg-muted/50 transition-all active:scale-95"
+                            className="px-8 py-2.5 border border-border text-slate-600 rounded-xl text-[15px] font-semibold hover:bg-muted/50 transition-all active:scale-95"
                         >
                             Cancel
                         </button>
@@ -206,7 +206,7 @@ const AddTimeModal: React.FC<AddTimeModalProps> = ({ isOpen, onClose, workOrderI
                             onClick={handleSubmit}
                             disabled={addTimeLog.isPending || !workerId || !category || (durationHours === 0 && durationMinutes === 0)}
                             className={cn(
-                                "px-10 py-3 rounded-xl text-[15px] font-black transition-all active:scale-95 disabled:opacity-50",
+                                "px-10 py-3 rounded-xl text-[15px] font-semibold transition-all active:scale-95 disabled:opacity-50",
                                 workerId && category && (durationHours > 0 || durationMinutes > 0)
                                     ? "bg-primary text-white shadow-lg shadow-primary/20 hover:bg-primary/90"
                                     : "bg-muted text-slate-400"

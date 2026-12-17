@@ -86,7 +86,7 @@ export const AcceptInvitationPage = () => {
                 <div className="w-16 h-16 rounded-[2rem] glass-panel flex items-center justify-center animate-spin">
                     <Loader2 className="w-6 h-6 text-primary" />
                 </div>
-                <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground animate-pulse">Authenticating Invitation...</p>
+                <p className="mt-6 text-xs font-bold text-muted-foreground animate-pulse">Authenticating Invitation...</p>
             </div>
         );
     }
@@ -99,12 +99,12 @@ export const AcceptInvitationPage = () => {
                         <AlertCircle className="w-10 h-10 text-red-500" />
                     </div>
                     <div>
-                        <h2 className="text-2xl font-black tracking-tight text-white">Access Denied</h2>
+                        <h2 className="text-2xl font-bold tracking-tight text-white">Access Denied</h2>
                         <p className="text-muted-foreground mt-2">{error}</p>
                     </div>
                     <button
                         onClick={() => navigate('/')}
-                        className="w-full py-4 rounded-2xl bg-white/5 font-bold hover:bg-white/10 transition-all uppercase text-[10px] tracking-widest"
+                        className="w-full py-4 rounded-2xl bg-white/5 font-bold hover:bg-white/10 transition-all text-[11px]"
                     >
                         Back to Login
                     </button>
@@ -121,13 +121,13 @@ export const AcceptInvitationPage = () => {
                         <CircleCheck className="w-12 h-12 text-green-500" />
                     </div>
                     <div>
-                        <h2 className="text-3xl font-black tracking-tight text-white">Welcome Aboard!</h2>
+                        <h2 className="text-3xl font-bold tracking-tight text-white">Welcome Aboard!</h2>
                         <p className="text-muted-foreground mt-2 leading-relaxed">
                             Your account has been activated and you are now part of <span className="text-primary font-bold">@{invitation.organization.name}</span>.
                         </p>
                     </div>
                     <div className="space-y-4">
-                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Redirecting you to login...</p>
+                        <p className="text-[11px] font-bold text-muted-foreground">Redirecting you to login...</p>
                         <div className="w-full h-1.5 bg-white/5 rounded-full overflow-hidden">
                             <div className="h-full bg-primary animate-[progress_3s_ease-in-out]" />
                         </div>
@@ -145,8 +145,8 @@ export const AcceptInvitationPage = () => {
 
             <div className="max-w-lg w-full relative z-10">
                 <div className="text-center mb-10">
-                    <h1 className="text-4xl font-black tracking-tighter uppercase mb-2">Juric CMMS</h1>
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest">
+                    <h1 className="text-4xl font-bold tracking-tight mb-2">Juric CMMS</h1>
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[11px] font-semibold">
                         Staff Activation Engine
                     </div>
                 </div>
@@ -155,7 +155,7 @@ export const AcceptInvitationPage = () => {
                     <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
 
                     <div className="mb-8">
-                        <h2 className="text-2xl font-black text-white">Join the Force</h2>
+                        <h2 className="text-2xl font-bold text-white">Join the Force</h2>
                         <p className="text-muted-foreground mt-1 text-sm">
                             You've been invited by <span className="text-primary font-bold">{invitation.organization.name}</span> to manage critical infrastructure.
                         </p>
@@ -169,7 +169,7 @@ export const AcceptInvitationPage = () => {
 
                     <form onSubmit={handleAccept} className="space-y-6" autoComplete="off">
                         <div className="space-y-2">
-                            <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                            <label className="text-[11px] font-bold text-muted-foreground flex items-center gap-2">
                                 <User className="w-3 h-3 text-primary" />
                                 Full Legal Name
                             </label>
@@ -185,7 +185,7 @@ export const AcceptInvitationPage = () => {
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                            <label className="text-[11px] font-bold text-muted-foreground flex items-center gap-2">
                                 <Key className="w-3 h-3 text-primary" />
                                 Secure Password
                             </label>
@@ -202,7 +202,7 @@ export const AcceptInvitationPage = () => {
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                            <label className="text-[11px] font-bold text-muted-foreground flex items-center gap-2">
                                 <Shield className="w-3 h-3 text-primary" />
                                 Confirm Password
                             </label>
@@ -240,7 +240,7 @@ export const AcceptInvitationPage = () => {
                         <button
                             type="submit"
                             disabled={submitting}
-                            className="w-full btn-primary py-5 rounded-[1.5rem] font-bold text-sm tracking-widest uppercase flex items-center justify-center gap-3 group disabled:opacity-50"
+                            className="w-full btn-primary py-5 rounded-[1.5rem] font-bold text-sm flex items-center justify-center gap-3 group disabled:opacity-50"
                         >
                             {submitting ? (
                                 <Loader2 className="w-5 h-5 animate-spin" />
@@ -254,7 +254,7 @@ export const AcceptInvitationPage = () => {
                     </form>
                 </div>
 
-                <p className="text-center mt-10 text-[10px] font-bold text-muted-foreground uppercase tracking-[0.3em]">
+                <p className="text-center mt-10 text-[11px] font-bold text-muted-foreground">
                     Powered by Antigravity OS • Secure Infrastructure
                 </p>
             </div>

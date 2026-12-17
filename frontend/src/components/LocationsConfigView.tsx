@@ -795,7 +795,7 @@ export const LocationsConfigView: React.FC<LocationsConfigViewProps> = ({
                         <div className="flex items-center gap-3">
                             <div className="w-2.5 h-2.5 rounded-full bg-primary animate-ping" />
                             <span className="text-[13px] font-bold text-foreground">
-                                Pull & Connect Active: Select any target location below to make <span className="text-primary underline font-black">{linkingSource?.name}</span> its child.
+                                Pull & Connect Active: Select any target location below to make <span className="text-primary underline font-semibold">{linkingSource?.name}</span> its child.
                             </span>
                         </div>
                         <div className="flex items-center gap-2">
@@ -906,7 +906,7 @@ export const LocationsConfigView: React.FC<LocationsConfigViewProps> = ({
                                                     </div>
                                                 ) : (
                                                     <div className="flex items-center gap-1 group/th">
-                                                        <h3 className="text-[13px] font-black text-foreground truncate" title={tier.title}>
+                                                        <h3 className="text-[13px] font-semibold text-foreground truncate" title={tier.title}>
                                                             {tier.title}
                                                         </h3>
                                                         <button
@@ -920,10 +920,10 @@ export const LocationsConfigView: React.FC<LocationsConfigViewProps> = ({
                                                 )}
 
                                                 <div className="flex items-center gap-1.5 mt-0.5">
-                                                    <span className={cn("text-[9px] font-extrabold px-1.5 py-0.2 rounded uppercase tracking-wider shrink-0", theme.headerLevelPill)}>
+                                                    <span className={cn("text-[11px] font-semibold px-1.5 py-0.2 rounded shrink-0", theme.headerLevelPill)}>
                                                         Level {tierIndex + 1}
                                                     </span>
-                                                    <span className="text-[10px] text-muted-foreground font-semibold truncate">
+                                                    <span className="text-[11px] text-muted-foreground font-semibold truncate">
                                                         {isRootTier ? 'Main Parent (Default)' : (parentLoc ? `in ${parentLoc.name}` : '')} • {items.length} units
                                                     </span>
                                                 </div>
@@ -1070,7 +1070,7 @@ export const LocationsConfigView: React.FC<LocationsConfigViewProps> = ({
                                                             ) : (
                                                                 <div className="flex items-center gap-1 flex-1 min-w-0">
                                                                     <Move className={cn("w-3 h-3 text-muted-foreground/40 transition-colors shrink-0 cursor-grab", theme.cardDragIcon)} />
-                                                                    <span className="text-[12.5px] font-black text-foreground truncate">{loc.name}</span>
+                                                                    <span className="text-[12.5px] font-semibold text-foreground truncate">{loc.name}</span>
                                                                     <button
                                                                         type="button"
                                                                         onClick={e => handleStartRenameLocation(loc, e)}
@@ -1083,7 +1083,7 @@ export const LocationsConfigView: React.FC<LocationsConfigViewProps> = ({
                                                             )}
 
                                                             <div className="flex items-center gap-0.5 shrink-0">
-                                                                <span className={cn("text-[10px] font-bold px-1.5 py-0.5 rounded shadow-2xs whitespace-nowrap", theme.cardBadge)}>
+                                                                <span className={cn("text-[11px] font-bold px-1.5 py-0.5 rounded shadow-2xs whitespace-nowrap", theme.cardBadge)}>
                                                                     {childCount} {childCount === 1 ? 'unit' : 'units'}
                                                                 </span>
                                                                 {isSelected && (
@@ -1094,7 +1094,7 @@ export const LocationsConfigView: React.FC<LocationsConfigViewProps> = ({
 
                                                         {/* Explicit Inside Badge with matching column color */}
                                                         {parentLoc && (
-                                                            <div className={cn("text-[10px] flex items-center gap-1 mt-1 pl-4 font-semibold truncate", theme.cardInsideText)}>
+                                                            <div className={cn("text-[11px] flex items-center gap-1 mt-1 pl-4 font-semibold truncate", theme.cardInsideText)}>
                                                                 <CornerDownRight className={cn("w-3 h-3 shrink-0", theme.cardInsideIcon)} />
                                                                 <span className="truncate">Inside: <strong className="text-foreground">{parentLoc.name}</strong></span>
                                                             </div>
@@ -1166,7 +1166,7 @@ export const LocationsConfigView: React.FC<LocationsConfigViewProps> = ({
                         <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:scale-110 transition-transform">
                             <Plus className="w-5 h-5" />
                         </div>
-                        <h4 className="text-[13px] font-black text-foreground">Add More Units</h4>
+                        <h4 className="text-[13px] font-semibold text-foreground">Add More Units</h4>
                         <p className="text-[11px] text-muted-foreground leading-snug">
                             Add Level {tiers.length + 1} with custom unit names (e.g. Workstations, Lines, Racks).
                         </p>
@@ -1241,7 +1241,7 @@ export const LocationsConfigView: React.FC<LocationsConfigViewProps> = ({
                                             >
                                                 {/* Top row: Level badge + Collapse toggle */}
                                                 <div className="flex items-center justify-between gap-1.5 mb-1.5">
-                                                    <span className={cn("text-[9.5px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider", nodeTheme.treeNodeBadge)}>
+                                                    <span className={cn("text-[9.5px] font-bold px-1.5 py-0.5 rounded", nodeTheme.treeNodeBadge)}>
                                                         {depth === 0 ? 'Level 1 · Site' : `Level ${depth + 1}`}
                                                     </span>
                                                     <div className="flex items-center gap-1">
@@ -1257,7 +1257,7 @@ export const LocationsConfigView: React.FC<LocationsConfigViewProps> = ({
                                                                         return next;
                                                                     });
                                                                 }}
-                                                                className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-muted hover:bg-muted/80 text-[10px] font-bold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                                                                className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-muted hover:bg-muted/80 text-[11px] font-bold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                                                                 title={isCollapsed ? `Expand ${children.length} sub-locations` : `Collapse ${children.length} sub-locations`}
                                                             >
                                                                 <span>{children.length}</span>
@@ -1429,7 +1429,7 @@ export const LocationsConfigView: React.FC<LocationsConfigViewProps> = ({
                                     <Unlink className="w-6 h-6" />
                                 </div>
                                 <div className="space-y-1">
-                                    <h3 className="text-base font-black text-foreground">
+                                    <h3 className="text-base font-semibold text-foreground">
                                         Unassign Location
                                     </h3>
                                     <p className="text-xs text-muted-foreground leading-relaxed">

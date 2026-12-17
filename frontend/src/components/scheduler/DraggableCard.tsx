@@ -71,7 +71,7 @@ export const DraggableCard = ({ wo, onClick, onEdit, tagConfig, locationName, un
                         </div>
                     )}
                     {showStatus && wo.status && (
-                        <span className="px-2 py-0.5 bg-muted text-muted-foreground rounded-md text-[10px] font-bold uppercase tracking-wide border border-border/60">
+                        <span className="px-2 py-0.5 bg-muted text-muted-foreground rounded-md text-[11px] font-bold tracking-wide border border-border/60">
                             {wo.status}
                         </span>
                     )}
@@ -122,18 +122,18 @@ export const DraggableCard = ({ wo, onClick, onEdit, tagConfig, locationName, un
             {(showCategory || (wo as any).requiresLOTO || String((wo as any).progress || '').toLowerCase() === 'spares awaited' || unavailableTools.length > 0) && (
                 <div className="flex flex-wrap gap-1.5">
                     {showCategory && (
-                        <span className="px-2 py-0.5 bg-primary/10 text-primary rounded-md text-[10px] font-bold uppercase tracking-wide border border-primary/15 truncate max-w-[140px]">
+                        <span className="px-2 py-0.5 bg-primary/10 text-primary rounded-md text-[11px] font-bold tracking-wide border border-primary/15 truncate max-w-[140px]">
                             {wo.category}
                         </span>
                     )}
                     {(wo as any).requiresLOTO && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-rose-50 text-rose-700 rounded-md text-[10px] font-bold uppercase tracking-wide border border-rose-200">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-rose-50 text-rose-700 rounded-md text-[11px] font-bold tracking-wide border border-rose-200">
                             <Lock className="w-2.5 h-2.5" />
                             LOTO
                         </span>
                     )}
                     {String((wo as any).progress || '').toLowerCase() === 'spares awaited' && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-50 text-amber-800 rounded-md text-[10px] font-bold uppercase tracking-wide border border-amber-200">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-50 text-amber-800 rounded-md text-[11px] font-bold tracking-wide border border-amber-200">
                             <AlertTriangle className="w-2.5 h-2.5" />
                             Spares Awaited
                         </span>
@@ -141,7 +141,7 @@ export const DraggableCard = ({ wo, onClick, onEdit, tagConfig, locationName, un
                     {unavailableTools.length > 0 && (
                         <span
                             title={`Unavailable tools: ${unavailableTools.join(', ')}`}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 bg-rose-50 text-rose-700 rounded-md text-[10px] font-bold uppercase tracking-wide border border-rose-200 truncate max-w-[170px]"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 bg-rose-50 text-rose-700 rounded-md text-[11px] font-bold tracking-wide border border-rose-200 truncate max-w-[170px]"
                         >
                             <AlertTriangle className="w-2.5 h-2.5 shrink-0" />
                             Tool Unavailable

@@ -393,10 +393,10 @@ export const PMPlanView: React.FC<PMPlanViewProps> = ({
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pb-2 border-b border-border/60">
                     <div>
                         <div className="flex items-center gap-2">
-                            <h2 className="text-base font-black text-foreground tracking-tight">
+                            <h2 className="text-base font-semibold text-foreground tracking-tight">
                                 Plan — workload & capacity
                             </h2>
-                            <span className="px-2 py-0.5 rounded-full text-[10.5px] font-black bg-primary/10 text-primary border border-primary/20">
+                            <span className="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-primary/10 text-primary border border-primary/20">
                                 {activeSchedules.length} Active Protocols
                             </span>
                         </div>
@@ -419,7 +419,7 @@ export const PMPlanView: React.FC<PMPlanViewProps> = ({
                                 max={31}
                                 value={workingDaysPerMonth}
                                 onChange={e => setWorkingDaysPerMonth(Math.max(1, parseInt(e.target.value, 10) || 24))}
-                                className="w-11 px-1 py-0.5 bg-card border border-border rounded text-xs font-black text-foreground text-center focus:outline-none focus:ring-1 focus:ring-primary"
+                                className="w-11 px-1 py-0.5 bg-card border border-border rounded text-xs font-semibold text-foreground text-center focus:outline-none focus:ring-1 focus:ring-primary"
                             />
                         </div>
 
@@ -431,7 +431,7 @@ export const PMPlanView: React.FC<PMPlanViewProps> = ({
                                 max={12}
                                 value={monthsPerYear}
                                 onChange={e => setMonthsPerYear(Math.max(1, parseInt(e.target.value, 10) || 12))}
-                                className="w-10 px-1 py-0.5 bg-card border border-border rounded text-xs font-black text-foreground text-center focus:outline-none focus:ring-1 focus:ring-primary"
+                                className="w-10 px-1 py-0.5 bg-card border border-border rounded text-xs font-semibold text-foreground text-center focus:outline-none focus:ring-1 focus:ring-primary"
                             />
                         </div>
 
@@ -492,8 +492,8 @@ export const PMPlanView: React.FC<PMPlanViewProps> = ({
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-2 border-b border-border/60">
                     <div>
                         <div className="flex items-center gap-2">
-                            <span className="w-5 h-5 rounded-md bg-primary/10 text-primary flex items-center justify-center font-black text-[11px]">1</span>
-                            <h3 className="text-sm font-black text-foreground flex items-center gap-2">
+                            <span className="w-5 h-5 rounded-md bg-primary/10 text-primary flex items-center justify-center font-semibold text-[11px]">1</span>
+                            <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
                                 <span>Checklist sizing (DONT SMASH) — SCHEDULES are checklist items, not separate messages!</span>
                             </h3>
                         </div>
@@ -512,14 +512,14 @@ export const PMPlanView: React.FC<PMPlanViewProps> = ({
                             max={500}
                             value={customMachineCount}
                             onChange={e => setCustomMachineCount(Math.max(1, parseInt(e.target.value, 10) || 1))}
-                            className="w-14 px-1.5 py-0.5 bg-card border border-border rounded text-xs font-black text-primary text-center focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs"
+                            className="w-14 px-1.5 py-0.5 bg-card border border-border rounded text-xs font-semibold text-primary text-center focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs"
                             title="Total number of operating machines in your plant"
                         />
                         {assets.length > 0 && customMachineCount !== assets.length && (
                             <button
                                 type="button"
                                 onClick={() => setCustomMachineCount(assets.length)}
-                                className="text-[10px] font-bold text-primary hover:underline cursor-pointer"
+                                className="text-[11px] font-bold text-primary hover:underline cursor-pointer"
                                 title="Reset to your registered asset count"
                             >
                                 Reset ({assets.length})
@@ -532,14 +532,14 @@ export const PMPlanView: React.FC<PMPlanViewProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                     <div className="bg-muted/30 border border-border/70 rounded-xl px-3 py-2 flex flex-col justify-between">
                         <div className="flex items-center justify-between text-muted-foreground">
-                            <span className="text-[10.5px] font-bold uppercase tracking-wider">Annual Fleet Workload</span>
+                            <span className="text-[10.5px] font-bold">Annual Fleet Workload</span>
                             <Clock className="w-3.5 h-3.5 text-primary" />
                         </div>
                         <div className="mt-1">
-                            <div className="text-lg font-black text-foreground tracking-tight leading-tight">
+                            <div className="text-lg font-semibold text-foreground tracking-tight leading-tight">
                                 {fleetEstimations.totalFleetHours} <span className="text-xs font-bold text-muted-foreground">hrs / year</span>
                             </div>
-                            <div className="text-[10px] font-semibold text-muted-foreground mt-0.5 flex items-center gap-2">
+                            <div className="text-[11px] font-semibold text-muted-foreground mt-0.5 flex items-center gap-2">
                                 <span>{fleetEstimations.totalOperatorFleetHours}h Operator</span>
                                 <span>•</span>
                                 <span>{fleetEstimations.totalMaintFleetHours}h Tech</span>
@@ -549,14 +549,14 @@ export const PMPlanView: React.FC<PMPlanViewProps> = ({
 
                     <div className="bg-muted/30 border border-border/70 rounded-xl px-3 py-2 flex flex-col justify-between">
                         <div className="flex items-center justify-between text-muted-foreground">
-                            <span className="text-[10.5px] font-bold uppercase tracking-wider">Daily Work Orders</span>
+                            <span className="text-[10.5px] font-bold">Daily Work Orders</span>
                             <Calendar className="w-3.5 h-3.5 text-sky-500" />
                         </div>
                         <div className="mt-1">
-                            <div className="text-lg font-black text-foreground tracking-tight leading-tight">
+                            <div className="text-lg font-semibold text-foreground tracking-tight leading-tight">
                                 {fleetEstimations.totalJobsPerDay} <span className="text-xs font-bold text-muted-foreground">jobs / day</span>
                             </div>
-                            <div className="text-[10px] font-semibold text-muted-foreground mt-0.5">
+                            <div className="text-[11px] font-semibold text-muted-foreground mt-0.5">
                                 Across {workingDaysPerYear} working days
                             </div>
                         </div>
@@ -564,14 +564,14 @@ export const PMPlanView: React.FC<PMPlanViewProps> = ({
 
                     <div className="bg-muted/30 border border-border/70 rounded-xl px-3 py-2 flex flex-col justify-between">
                         <div className="flex items-center justify-between text-muted-foreground">
-                            <span className="text-[10.5px] font-bold uppercase tracking-wider">Technician Daily Load</span>
+                            <span className="text-[10.5px] font-bold">Technician Daily Load</span>
                             <Wrench className="w-3.5 h-3.5 text-emerald-500" />
                         </div>
                         <div className="mt-1">
-                            <div className="text-lg font-black text-foreground tracking-tight leading-tight">
+                            <div className="text-lg font-semibold text-foreground tracking-tight leading-tight">
                                 {fleetEstimations.maintHoursPerDay} <span className="text-xs font-bold text-muted-foreground">hrs / day</span>
                             </div>
-                            <div className="text-[10px] font-semibold text-muted-foreground mt-0.5">
+                            <div className="text-[11px] font-semibold text-muted-foreground mt-0.5">
                                 Monthly, Q, H &amp; Y overhauls
                             </div>
                         </div>
@@ -579,17 +579,17 @@ export const PMPlanView: React.FC<PMPlanViewProps> = ({
 
                     <div className="bg-muted/30 border border-border/70 rounded-xl px-3 py-2 flex flex-col justify-between">
                         <div className="flex items-center justify-between text-muted-foreground">
-                            <span className="text-[10.5px] font-bold uppercase tracking-wider">Recommended Staffing</span>
+                            <span className="text-[10.5px] font-bold">Recommended Staffing</span>
                             <Users className="w-3.5 h-3.5 text-amber-500" />
                         </div>
                         <div className="mt-1">
-                            <div className="text-lg font-black text-foreground tracking-tight leading-tight flex items-baseline gap-1.5">
+                            <div className="text-lg font-semibold text-foreground tracking-tight leading-tight flex items-baseline gap-1.5">
                                 <span>{fleetEstimations.maintFTE}</span>
                                 <span className="text-xs font-bold text-muted-foreground">Technicians</span>
                             </div>
                             <div className="mt-0.5">
                                 <span className={cn(
-                                    "px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider",
+                                    "px-1.5 py-0.5 rounded text-[11px] font-semibold",
                                     parseFloat(fleetEstimations.maintFTE) > 1.0
                                         ? "bg-amber-500/15 text-amber-600 border border-amber-500/30"
                                         : "bg-emerald-500/15 text-emerald-600 border border-emerald-500/30"
@@ -606,7 +606,7 @@ export const PMPlanView: React.FC<PMPlanViewProps> = ({
                     {/* Left Column: Frequency Distribution Chart */}
                     <div className="lg:col-span-4 space-y-2.5 bg-muted/20 p-2.5 rounded-xl border border-border/60">
                         <div className="flex items-center justify-between pb-1 border-b border-border/40">
-                            <span className="text-xs font-black text-foreground">
+                            <span className="text-xs font-semibold text-foreground">
                                 Active PMs by frequency ({activeSchedules.length} Total)
                             </span>
                             <span className="text-[11px] font-bold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/30">Live Database</span>
@@ -623,7 +623,7 @@ export const PMPlanView: React.FC<PMPlanViewProps> = ({
                                             />
                                             <span className="font-bold text-foreground">{f.label}</span>
                                         </div>
-                                        <div className="flex items-center gap-1.5 text-[11px] font-black text-muted-foreground">
+                                        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
                                             <span>{f.count}</span>
                                             <span>({f.pct}%)</span>
                                         </div>
@@ -648,7 +648,7 @@ export const PMPlanView: React.FC<PMPlanViewProps> = ({
                     <div className="lg:col-span-8 space-y-3">
                         <div className="flex items-center justify-between pb-1 border-b border-border/40">
                             <div>
-                                <span className="text-xs font-black text-foreground">Annual estimations for one machine</span>
+                                <span className="text-xs font-semibold text-foreground">Annual estimations for one machine</span>
                                 <span className="text-[11px] text-muted-foreground ml-2">(and scaled to your {fleetEstimations.machineCount} machines)</span>
                             </div>
                             <span className="text-[11px] font-bold text-primary">Editable Routine Checks</span>
@@ -657,14 +657,14 @@ export const PMPlanView: React.FC<PMPlanViewProps> = ({
                         <div className="overflow-x-auto">
                             <table className="w-full text-left text-xs border-collapse">
                                 <thead>
-                                    <tr className="border-b border-border text-[10px] font-black uppercase text-muted-foreground bg-muted/30">
+                                    <tr className="border-b border-border text-[11px] font-semibold text-muted-foreground bg-muted/30">
                                         <th className="py-2 px-2.5">Frequency</th>
                                         <th className="py-2 px-2 text-center">activities</th>
                                         <th className="py-2 px-2 text-center">hrs / check</th>
                                         <th className="py-2 px-2 text-right">/ 1 year</th>
-                                        <th className="py-2 px-2 text-right font-black text-foreground">HOURS/YEAR</th>
+                                        <th className="py-2 px-2 text-right font-semibold text-foreground">HOURS/YEAR</th>
                                         <th className="py-2 px-2 text-right font-bold text-primary bg-primary/5">FLEET JOBS/YR</th>
-                                        <th className="py-2 px-2 text-right font-black text-primary bg-primary/5">FLEET HRS/YR</th>
+                                        <th className="py-2 px-2 text-right font-semibold text-primary bg-primary/5">FLEET HRS/YR</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-border/40 font-medium">
@@ -674,7 +674,7 @@ export const PMPlanView: React.FC<PMPlanViewProps> = ({
                                                 <div className="flex items-center gap-1.5">
                                                     <span>{r.freq}</span>
                                                     <span className={cn(
-                                                        "text-[9px] font-bold px-1 rounded",
+                                                        "text-[11px] font-bold px-1 rounded",
                                                         r.isOperator ? "bg-sky-500/10 text-sky-600" : "bg-emerald-500/10 text-emerald-600"
                                                     )}>
                                                         {r.isOperator ? 'Opr' : 'Tech'}
@@ -694,7 +694,7 @@ export const PMPlanView: React.FC<PMPlanViewProps> = ({
                                                             [r.freq]: val
                                                         }));
                                                     }}
-                                                    className="w-12 px-1.5 py-0.5 bg-muted/50 border border-border rounded-md text-xs font-black text-center focus:outline-none focus:ring-1 focus:ring-primary"
+                                                    className="w-12 px-1.5 py-0.5 bg-muted/50 border border-border rounded-md text-xs font-semibold text-center focus:outline-none focus:ring-1 focus:ring-primary"
                                                     title="Number of tasks for this frequency per machine"
                                                 />
                                             </td>
@@ -713,30 +713,30 @@ export const PMPlanView: React.FC<PMPlanViewProps> = ({
                                                                 [r.freq]: val
                                                             }));
                                                         }}
-                                                        className="w-14 px-1.5 py-0.5 bg-muted/50 border border-border rounded-md text-xs font-black text-center focus:outline-none focus:ring-1 focus:ring-primary text-primary"
+                                                        className="w-14 px-1.5 py-0.5 bg-muted/50 border border-border rounded-md text-xs font-semibold text-center focus:outline-none focus:ring-1 focus:ring-primary text-primary"
                                                         title="Duration in hours for one inspection check"
                                                     />
-                                                    <span className="text-[10px] text-muted-foreground font-bold">h</span>
+                                                    <span className="text-[11px] text-muted-foreground font-bold">h</span>
                                                 </div>
                                             </td>
                                             <td className="py-2 px-2 text-right font-semibold text-muted-foreground">{r.perYearActivities}</td>
-                                            <td className="py-2 px-2 text-right font-black text-foreground">{r.hoursPerYear} h</td>
+                                            <td className="py-2 px-2 text-right font-semibold text-foreground">{r.hoursPerYear} h</td>
                                             <td className="py-2 px-2 text-right font-bold text-primary bg-primary/5">{r.fleetAnnualActivities}</td>
-                                            <td className="py-2 px-2 text-right font-black text-primary bg-primary/5">{r.fleetAnnualHours} h</td>
+                                            <td className="py-2 px-2 text-right font-semibold text-primary bg-primary/5">{r.fleetAnnualHours} h</td>
                                         </tr>
                                     ))}
-                                    <tr className="bg-muted/40 font-black border-t-2 border-border text-xs">
+                                    <tr className="bg-muted/40 font-semibold border-t-2 border-border text-xs">
                                         <td className="py-2 px-2.5 text-foreground" colSpan={3}>Total</td>
                                         <td className="py-2 px-2 text-right text-muted-foreground">
                                             {singleMachineEstimations.rows.reduce((sum, r) => sum + r.perYearActivities, 0)}
                                         </td>
-                                        <td className="py-2 px-2 text-right text-foreground font-black">
+                                        <td className="py-2 px-2 text-right text-foreground font-semibold">
                                             {singleMachineEstimations.totalAnnualHours} hrs
                                         </td>
-                                        <td className="py-2 px-2 text-right text-primary font-black bg-primary/10">
+                                        <td className="py-2 px-2 text-right text-primary font-semibold bg-primary/10">
                                             {fleetEstimations.totalFleetActivities}
                                         </td>
-                                        <td className="py-2 px-2 text-right text-primary font-black bg-primary/10">
+                                        <td className="py-2 px-2 text-right text-primary font-semibold bg-primary/10">
                                             {fleetEstimations.totalFleetHours} hrs
                                         </td>
                                     </tr>
@@ -753,7 +753,7 @@ export const PMPlanView: React.FC<PMPlanViewProps> = ({
             <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-xs shrink-0">
                 <div className="px-4 sm:px-6 py-3 border-b border-border bg-muted/20 flex items-center justify-between">
                     <div>
-                        <h3 className="text-sm font-black text-foreground">
+                        <h3 className="text-sm font-semibold text-foreground">
                             Live plan from your {activeSchedules.length} active PMs
                         </h3>
                         <p className="text-[11px] text-muted-foreground">
@@ -769,7 +769,7 @@ export const PMPlanView: React.FC<PMPlanViewProps> = ({
                 <div className="overflow-x-auto custom-scrollbar">
                     <table className="w-full text-left text-xs border-collapse">
                         <thead>
-                            <tr className="bg-muted/40 border-b border-border text-[10px] font-black uppercase tracking-wider text-muted-foreground">
+                            <tr className="bg-muted/40 border-b border-border text-[11px] font-semibold text-muted-foreground">
                                 <th className="px-4 py-2.5">DEPARTMENT</th>
                                 <th className="px-4 py-2.5 text-right">PM ACTIVITIES / YEAR</th>
                                 <th className="px-4 py-2.5 text-right">HOURS / YEAR</th>
@@ -781,57 +781,57 @@ export const PMPlanView: React.FC<PMPlanViewProps> = ({
                             {/* Operator Row */}
                             <tr className="hover:bg-muted/30 transition-colors">
                                 <td className="px-4 py-3 font-bold text-foreground flex items-center gap-2">
-                                    <span className="px-2 py-0.5 rounded-md text-[11px] font-black bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">
+                                    <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">
                                         User Department
                                     </span>
                                     <span className="text-[11px] text-muted-foreground font-normal hidden sm:inline">(Autonomous inspection &amp; lubrication)</span>
                                 </td>
                                 <td className="px-4 py-3 text-right text-foreground font-bold">{liveDepartmentMetrics.operator.activities}</td>
                                 <td className="px-4 py-3 text-right text-foreground font-bold">{liveDepartmentMetrics.operator.hours} h</td>
-                                <td className="px-4 py-3 text-right text-sky-600 dark:text-sky-400 font-black">{liveDepartmentMetrics.operator.jobsPerDay}</td>
+                                <td className="px-4 py-3 text-right text-sky-600 dark:text-sky-400 font-semibold">{liveDepartmentMetrics.operator.jobsPerDay}</td>
                                 <td className="px-4 py-3 text-right text-foreground font-bold">{liveDepartmentMetrics.operator.hoursPerDay} h</td>
                             </tr>
 
                             {/* MAINT Row */}
                             <tr className="hover:bg-muted/30 transition-colors">
                                 <td className="px-4 py-3 font-bold text-foreground flex items-center gap-2">
-                                    <span className="px-2 py-0.5 rounded-md text-[11px] font-black bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                                    <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                                         Maintenance
                                     </span>
                                     <span className="text-[11px] text-muted-foreground font-normal hidden sm:inline">(Technical maintenance &amp; periodic overhauls)</span>
                                 </td>
                                 <td className="px-4 py-3 text-right text-foreground font-bold">{liveDepartmentMetrics.maint.activities}</td>
                                 <td className="px-4 py-3 text-right text-foreground font-bold">{liveDepartmentMetrics.maint.hours} h</td>
-                                <td className="px-4 py-3 text-right text-emerald-600 dark:text-emerald-400 font-black">{liveDepartmentMetrics.maint.jobsPerDay}</td>
+                                <td className="px-4 py-3 text-right text-emerald-600 dark:text-emerald-400 font-semibold">{liveDepartmentMetrics.maint.jobsPerDay}</td>
                                 <td className="px-4 py-3 text-right text-foreground font-bold">{liveDepartmentMetrics.maint.hoursPerDay} h</td>
                             </tr>
 
                             {/* EXTERIOR Row */}
                             <tr className="hover:bg-muted/30 transition-colors">
                                 <td className="px-4 py-3 font-bold text-foreground flex items-center gap-2">
-                                    <span className="px-2 py-0.5 rounded-md text-[11px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                                    <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
                                         External
                                     </span>
                                     <span className="text-[11px] text-muted-foreground font-normal hidden sm:inline">(Third-party vendors &amp; certified contractors)</span>
                                 </td>
                                 <td className="px-4 py-3 text-right text-foreground font-bold">{liveDepartmentMetrics.exterior.activities}</td>
                                 <td className="px-4 py-3 text-right text-foreground font-bold">{liveDepartmentMetrics.exterior.hours} h</td>
-                                <td className="px-4 py-3 text-right text-amber-600 dark:text-amber-400 font-black">{liveDepartmentMetrics.exterior.jobsPerDay}</td>
+                                <td className="px-4 py-3 text-right text-amber-600 dark:text-amber-400 font-semibold">{liveDepartmentMetrics.exterior.jobsPerDay}</td>
                                 <td className="px-4 py-3 text-right text-foreground font-bold">{liveDepartmentMetrics.exterior.hoursPerDay} h</td>
                             </tr>
 
                             {/* TOTAL (Plant-wide) Row */}
-                            <tr className="bg-muted/40 border-t-2 border-border/80 font-black text-sm">
+                            <tr className="bg-muted/40 border-t-2 border-border/80 font-semibold text-sm">
                                 <td className="px-4 py-3 text-foreground flex items-center gap-2">
-                                    <span className="px-2 py-0.5 rounded-md text-[11px] font-black bg-primary text-primary-foreground shadow-2xs">
+                                    <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary text-primary-foreground shadow-2xs">
                                         TOTAL
                                     </span>
                                     <span className="text-xs font-bold text-foreground">Plant-wide PM Workload</span>
                                 </td>
-                                <td className="px-4 py-3 text-right font-black text-foreground">{liveDepartmentMetrics.total.activities}</td>
-                                <td className="px-4 py-3 text-right font-black text-foreground">{liveDepartmentMetrics.total.hours} h</td>
-                                <td className="px-4 py-3 text-right font-black text-primary">{liveDepartmentMetrics.total.jobsPerDay}</td>
-                                <td className="px-4 py-3 text-right font-black text-foreground">{liveDepartmentMetrics.total.hoursPerDay} h</td>
+                                <td className="px-4 py-3 text-right font-semibold text-foreground">{liveDepartmentMetrics.total.activities}</td>
+                                <td className="px-4 py-3 text-right font-semibold text-foreground">{liveDepartmentMetrics.total.hours} h</td>
+                                <td className="px-4 py-3 text-right font-semibold text-primary">{liveDepartmentMetrics.total.jobsPerDay}</td>
+                                <td className="px-4 py-3 text-right font-semibold text-foreground">{liveDepartmentMetrics.total.hoursPerDay} h</td>
                             </tr>
                         </tbody>
                     </table>
@@ -842,14 +842,14 @@ export const PMPlanView: React.FC<PMPlanViewProps> = ({
                     <div className="flex items-center gap-2">
                         <Wrench className="w-4 h-4 text-primary shrink-0" />
                         <span className="font-medium text-foreground">
-                            Maintenance team load = <strong className="text-primary font-black text-sm">{liveDepartmentMetrics.maintFTE} technicians</strong> (at 8 h/day for PM alone) on the basis: Operators carry <strong className="text-foreground">{liveDepartmentMetrics.operatorHoursPerDay} h/day</strong> of easier PM across the plant.
+                            Maintenance team load = <strong className="text-primary font-semibold text-sm">{liveDepartmentMetrics.maintFTE} technicians</strong> (at 8 h/day for PM alone) on the basis: Operators carry <strong className="text-foreground">{liveDepartmentMetrics.operatorHoursPerDay} h/day</strong> of easier PM across the plant.
                         </span>
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
                         <span className="text-[11px] font-bold text-muted-foreground">Team status:</span>
                         <span className={cn(
-                            "px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider",
+                            "px-2 py-0.5 rounded-full text-[11px] font-semibold",
                             parseFloat(liveDepartmentMetrics.maintFTE) > 1.0
                                 ? "bg-amber-500/15 text-amber-600 border border-amber-500/30"
                                 : "bg-emerald-500/15 text-emerald-600 border border-emerald-500/30"

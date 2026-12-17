@@ -102,7 +102,7 @@ const FulfillModal = ({ isOpen, onClose, order, onFulfill, isPending }: any) => 
                 {/* Header */}
                 <div className="flex items-start justify-between mb-2">
                     <div>
-                        <h3 className="text-[24px] font-black text-slate-800 tracking-tight leading-tight">Fulfill Purchase Order</h3>
+                        <h3 className="text-[24px] font-bold text-slate-800 tracking-tight leading-tight">Fulfill Purchase Order</h3>
                         <p className="text-[15px] font-bold text-slate-400 mt-2">Each item's quantity will be increased by the amount received</p>
                     </div>
                     <button onClick={onClose} className="p-2 hover:bg-muted/50 rounded-full text-slate-400 transition-colors -mt-2 -mr-2">
@@ -115,10 +115,10 @@ const FulfillModal = ({ isOpen, onClose, order, onFulfill, isPending }: any) => 
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="border-b border-slate-100">
-                                <th className="py-3 text-[13px] font-black text-slate-800 tracking-tight uppercase w-20">Number</th>
-                                <th className="py-3 text-[13px] font-black text-slate-800 tracking-tight uppercase">Item</th>
-                                <th className="py-3 text-[13px] font-black text-slate-800 tracking-tight uppercase text-center w-24">Ordered</th>
-                                <th className="py-3 text-[13px] font-black text-slate-800 tracking-tight uppercase w-36">Received</th>
+                                <th className="py-3 text-[13px] font-semibold text-slate-800 tracking-tight uppercase w-20">Number</th>
+                                <th className="py-3 text-[13px] font-semibold text-slate-800 tracking-tight uppercase">Item</th>
+                                <th className="py-3 text-[13px] font-semibold text-slate-800 tracking-tight uppercase text-center w-24">Ordered</th>
+                                <th className="py-3 text-[13px] font-semibold text-slate-800 tracking-tight uppercase w-36">Received</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 text-[14px]">
@@ -129,7 +129,7 @@ const FulfillModal = ({ isOpen, onClose, order, onFulfill, isPending }: any) => 
                                         <td className="py-4 pr-4">
                                             <span className="text-[15px] font-bold text-foreground/90 block leading-tight">{item.part?.name || 'Unknown Item'}</span>
                                             {item.part?.partNumber && (
-                                                <span className="text-[11px] font-black text-slate-400 block uppercase tracking-wider mt-0.5">{item.part.partNumber}</span>
+                                                <span className="text-[11px] font-semibold text-slate-400 block mt-0.5">{item.part.partNumber}</span>
                                             )}
                                         </td>
                                         <td className="py-4 text-[15px] font-bold text-slate-600 text-center">
@@ -644,19 +644,19 @@ export const POInspector = ({ order: initialOrder, onClose }: POInspectorProps) 
                 <div className="bg-card px-8 border-b border-border flex items-center shrink-0">
                     <button
                         onClick={() => setActiveTab('details')}
-                        className={`py-4 px-2 text-[14px] font-bold border-b-[3px] transition-all relative ${activeTab === 'details' ? 'border-primary text-primary font-extrabold' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
+                        className={`py-4 px-2 text-[14px] font-bold border-b-[3px] transition-all relative ${activeTab === 'details' ? 'border-primary text-primary font-semibold' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
                     >
                         Details
                     </button>
                     <button
                         onClick={() => setActiveTab('activity')}
-                        className={`py-4 px-2 ml-8 text-[14px] font-bold border-b-[3px] transition-all relative ${activeTab === 'activity' ? 'border-primary text-primary font-extrabold' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
+                        className={`py-4 px-2 ml-8 text-[14px] font-bold border-b-[3px] transition-all relative ${activeTab === 'activity' ? 'border-primary text-primary font-semibold' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
                     >
                         Activity
                     </button>
                     <button
                         onClick={() => setActiveTab('files')}
-                        className={`py-4 px-2 ml-8 text-[14px] font-bold border-b-[3px] transition-all relative ${activeTab === 'files' ? 'border-primary text-primary font-extrabold' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
+                        className={`py-4 px-2 ml-8 text-[14px] font-bold border-b-[3px] transition-all relative ${activeTab === 'files' ? 'border-primary text-primary font-semibold' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
                     >
                         Files
                     </button>
@@ -681,12 +681,12 @@ export const POInspector = ({ order: initialOrder, onClose }: POInspectorProps) 
                                             <table className="w-full text-left border-collapse">
                                                 <thead>
                                                     <tr className="bg-muted/50 border-b border-border">
-                                                        <th className="px-6 py-4 text-[12px] font-bold text-slate-400 uppercase tracking-wider">Item</th>
-                                                        <th className="px-6 py-4 text-[12px] font-bold text-slate-400 uppercase tracking-wider">Part Number</th>
-                                                        <th className="px-6 py-4 text-[12px] font-bold text-slate-400 uppercase tracking-wider">Cost</th>
-                                                        <th className="px-6 py-4 text-[12px] font-bold text-slate-400 uppercase tracking-wider">Quantity</th>
-                                                        <th className="px-6 py-4 text-[12px] font-bold text-slate-400 uppercase tracking-wider">Received</th>
-                                                        <th className="px-6 py-4 text-[12px] font-bold text-muted-foreground uppercase tracking-wider text-right">Total</th>
+                                                        <th className="px-6 py-4 text-[12px] font-bold text-slate-400 uppercase tracking-wide">Item</th>
+                                                        <th className="px-6 py-4 text-[12px] font-bold text-slate-400 uppercase tracking-wide">Part Number</th>
+                                                        <th className="px-6 py-4 text-[12px] font-bold text-slate-400 uppercase tracking-wide">Cost</th>
+                                                        <th className="px-6 py-4 text-[12px] font-bold text-slate-400 uppercase tracking-wide">Quantity</th>
+                                                        <th className="px-6 py-4 text-[12px] font-bold text-slate-400 uppercase tracking-wide">Received</th>
+                                                        <th className="px-6 py-4 text-[12px] font-bold text-muted-foreground uppercase tracking-wide text-right">Total</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody className="divide-y divide-border/60 text-[14px]">
@@ -739,7 +739,7 @@ export const POInspector = ({ order: initialOrder, onClose }: POInspectorProps) 
                                                     <span className="font-bold text-foreground/80">{formatCurrency(otherCosts)}</span>
                                                 </div>
                                                 <div className="h-px bg-border my-2" />
-                                                <div className="flex justify-between items-center text-foreground font-extrabold text-[15px]">
+                                                <div className="flex justify-between items-center text-foreground font-semibold text-[15px]">
                                                     <span>Total</span>
                                                     <span className="text-foreground">{formatCurrency(totalCost)}</span>
                                                 </div>
@@ -755,21 +755,21 @@ export const POInspector = ({ order: initialOrder, onClose }: POInspectorProps) 
                                         </h3>
                                         <div className="grid grid-cols-2 gap-6 text-[14px]">
                                             <div className="space-y-1">
-                                                <span className="text-[12px] font-bold text-muted-foreground uppercase tracking-wider block">Company Name</span>
+                                                <span className="text-[12px] font-bold text-muted-foreground block">Company Name</span>
                                                 <span className="font-bold text-foreground">{shippingDetails.companyName}</span>
                                             </div>
                                             <div className="space-y-1">
-                                                <span className="text-[12px] font-bold text-muted-foreground uppercase tracking-wider block">Phone Number</span>
+                                                <span className="text-[12px] font-bold text-muted-foreground block">Phone Number</span>
                                                 <span className="font-medium text-foreground/70">{shippingDetails.phone}</span>
                                             </div>
                                             <div className="space-y-1 col-span-2">
-                                                <span className="text-[12px] font-bold text-muted-foreground uppercase tracking-wider block">Address</span>
+                                                <span className="text-[12px] font-bold text-muted-foreground block">Address</span>
                                                 <span className="font-medium text-foreground/70 leading-relaxed">
                                                     {shippingDetails.address}
                                                 </span>
                                             </div>
                                             <div className="space-y-1">
-                                                <span className="text-[12px] font-bold text-muted-foreground uppercase tracking-wider block">Fax</span>
+                                                <span className="text-[12px] font-bold text-muted-foreground block">Fax</span>
                                                 <span className="font-medium text-muted-foreground">{shippingDetails.fax}</span>
                                             </div>
                                         </div>
@@ -783,23 +783,23 @@ export const POInspector = ({ order: initialOrder, onClose }: POInspectorProps) 
                                         </h3>
                                         <div className="grid grid-cols-2 gap-6 text-[14px]">
                                             <div className="space-y-1">
-                                                <span className="text-[12px] font-bold text-muted-foreground uppercase tracking-wider block">Purchase Date</span>
+                                                <span className="text-[12px] font-bold text-muted-foreground block">Purchase Date</span>
                                                 <span className="font-bold text-foreground">{formatDate(order.purchaseDate || order.createdAt)}</span>
                                             </div>
                                             <div className="space-y-1">
-                                                <span className="text-[12px] font-bold text-muted-foreground uppercase tracking-wider block">Shipping Method</span>
+                                                <span className="text-[12px] font-bold text-muted-foreground block">Shipping Method</span>
                                                 <span className="font-medium text-foreground/70">{order.shippingMethod || '3 day ground'}</span>
                                             </div>
                                             <div className="space-y-1">
-                                                <span className="text-[12px] font-bold text-muted-foreground uppercase tracking-wider block">Terms</span>
+                                                <span className="text-[12px] font-bold text-muted-foreground block">Terms</span>
                                                 <span className="font-medium text-foreground/70">{order.terms || 'Prepay'}</span>
                                             </div>
                                             <div className="space-y-1">
-                                                <span className="text-[12px] font-bold text-muted-foreground uppercase tracking-wider block">F.O.B. Shipping Point</span>
+                                                <span className="text-[12px] font-bold text-muted-foreground block">F.O.B. Shipping Point</span>
                                                 <span className="font-medium text-foreground/70">{order.fob || 'None'}</span>
                                             </div>
                                             <div className="space-y-1 col-span-2">
-                                                <span className="text-[12px] font-bold text-muted-foreground uppercase tracking-wider block">Notes</span>
+                                                <span className="text-[12px] font-bold text-muted-foreground block">Notes</span>
                                                 <span className="font-medium text-foreground/70 leading-relaxed">
                                                     {order.notes || 'Use corporate account'}
                                                 </span>
@@ -812,55 +812,55 @@ export const POInspector = ({ order: initialOrder, onClose }: POInspectorProps) 
                                 <div className="w-[380px] bg-card border-l border-border overflow-y-auto p-8 shrink-0 space-y-8 select-none custom-scrollbar">
                                     {/* Sidebar Card 1: Details */}
                                     <div className="space-y-5">
-                                        <h3 className="text-[12px] font-black text-muted-foreground uppercase tracking-[0.2em] border-b border-border pb-2.5">
+                                        <h3 className="text-[12px] font-semibold text-muted-foreground border-b border-border pb-2.5">
                                             Details
                                         </h3>
                                         <div className="space-y-5 text-[14px]">
                                             <div className="space-y-1.5">
-                                                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">Status</span>
+                                                <span className="text-[11px] font-bold text-muted-foreground block">Status</span>
                                                 <span className="block">{getStatusBadge(order.status)}</span>
                                             </div>
                                             <div className="space-y-1.5">
-                                                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">Vendor</span>
+                                                <span className="text-[11px] font-bold text-muted-foreground block">Vendor</span>
                                                 <span className="font-bold text-primary hover:underline cursor-pointer block">
                                                     {order.vendor?.name || 'McMaster-Carr'}
                                                 </span>
                                             </div>
                                             <div className="space-y-1.5">
-                                                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">Due Date</span>
+                                                <span className="text-[11px] font-bold text-muted-foreground block">Due Date</span>
                                                 <span className="font-bold text-foreground block">
                                                     {formatDate(order.expectedDeliveryDate)}
                                                 </span>
                                             </div>
                                             <div className="space-y-1.5">
-                                                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">Added By</span>
+                                                <span className="text-[11px] font-bold text-muted-foreground block">Added By</span>
                                                 <div className="flex items-center gap-2">
-                                                    <div className="w-6 h-6 rounded-full bg-muted text-muted-foreground font-bold text-[10px] flex items-center justify-center border border-border">
+                                                    <div className="w-6 h-6 rounded-full bg-muted text-muted-foreground font-bold text-[11px] flex items-center justify-center border border-border">
                                                         {order.user?.name?.[0]?.toUpperCase() || 'U'}
                                                     </div>
                                                     <span className="font-bold text-foreground">{order.user?.name || 'User'}</span>
                                                 </div>
                                             </div>
                                             <div className="space-y-1.5">
-                                                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">Date Added</span>
+                                                <span className="text-[11px] font-bold text-muted-foreground block">Date Added</span>
                                                 <span className="font-medium text-foreground/70 block">
                                                     {formatDate(order.createdAt)}
                                                 </span>
                                             </div>
                                             <div className="space-y-1.5">
-                                                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">Cost</span>
-                                                <span className="font-extrabold text-foreground block">
+                                                <span className="text-[11px] font-bold text-muted-foreground block">Cost</span>
+                                                <span className="font-semibold text-foreground block">
                                                     {formatCurrency(totalCost)}
                                                 </span>
                                             </div>
                                             <div className="space-y-1.5">
-                                                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">Category</span>
+                                                <span className="text-[11px] font-bold text-muted-foreground block">Category</span>
                                                 <span className="font-medium text-foreground/70 block">
                                                     {order.type || 'None'}
                                                 </span>
                                             </div>
                                             <div className="space-y-1.5">
-                                                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">Additional Details</span>
+                                                <span className="text-[11px] font-bold text-muted-foreground block">Additional Details</span>
                                                 <span className="font-medium text-foreground/70 block leading-relaxed">
                                                     {order.additionalDetails || 'No additional details provided.'}
                                                 </span>
@@ -870,30 +870,30 @@ export const POInspector = ({ order: initialOrder, onClose }: POInspectorProps) 
 
                                     {/* Sidebar Card 2: Requester Information */}
                                     <div className="space-y-5 border-t border-border pt-6">
-                                        <h3 className="text-[12px] font-black text-muted-foreground uppercase tracking-[0.2em] border-b border-border pb-2.5">
+                                        <h3 className="text-[12px] font-semibold text-muted-foreground border-b border-border pb-2.5">
                                             Requester Information
                                         </h3>
                                         <div className="space-y-5 text-[14px]">
                                             <div className="space-y-1">
-                                                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">Requisitioner</span>
+                                                <span className="text-[11px] font-bold text-muted-foreground block">Requisitioner</span>
                                                 <span className="font-bold text-foreground block">{order.requisitioner || order.shippingUserName || requisitionerName}</span>
                                             </div>
                                             <div className="space-y-1">
-                                                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">Company Name</span>
+                                                <span className="text-[11px] font-bold text-muted-foreground block">Company Name</span>
                                                 <span className="font-medium text-foreground/70 block">{billingDetails.companyName}</span>
                                             </div>
                                             <div className="space-y-1">
-                                                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">Address</span>
+                                                <span className="text-[11px] font-bold text-muted-foreground block">Address</span>
                                                 <span className="font-medium text-muted-foreground block leading-relaxed">
                                                     {billingDetails.address}
                                                 </span>
                                             </div>
                                             <div className="space-y-1">
-                                                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">Phone Number</span>
+                                                <span className="text-[11px] font-bold text-muted-foreground block">Phone Number</span>
                                                 <span className="font-medium text-foreground/70 block">{billingDetails.phone}</span>
                                             </div>
                                             <div className="space-y-1">
-                                                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">Fax</span>
+                                                <span className="text-[11px] font-bold text-muted-foreground block">Fax</span>
                                                 <span className="font-medium text-muted-foreground block">{billingDetails.fax}</span>
                                             </div>
                                         </div>
@@ -1035,7 +1035,7 @@ export const POInspector = ({ order: initialOrder, onClose }: POInspectorProps) 
                                     </div>
 
                                     <div className="space-y-3">
-                                        <h4 className="text-[13px] font-bold text-muted-foreground uppercase tracking-wider">File Attachments</h4>
+                                        <h4 className="text-[13px] font-bold text-muted-foreground">File Attachments</h4>
                                         {order.files && order.files.length > 0 ? (
                                             <div className="space-y-2.5">
                                                 {order.files.map((file: any) => (

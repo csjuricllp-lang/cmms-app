@@ -126,7 +126,7 @@ export const CreateCustomSegmentModal: React.FC<CreateCustomSegmentModalProps> =
                                 value={code}
                                 onChange={e => setCode(e.target.value.toUpperCase())}
                                 placeholder="e.g. S7"
-                                className="w-full h-10 px-3 bg-card border border-border rounded-xl text-[14px] font-black uppercase text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary shadow-2xs"
+                                className="w-full h-10 px-3 bg-card border border-border rounded-xl text-[14px] font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary shadow-2xs"
                                 maxLength={8}
                                 autoFocus
                                 required
@@ -180,7 +180,7 @@ export const CreateCustomSegmentModal: React.FC<CreateCustomSegmentModalProps> =
                                         className={cn(
                                             "flex items-center gap-2 p-2 rounded-xl border text-xs font-bold transition-all cursor-pointer",
                                             isSelected 
-                                                ? `${preset.badgeColor} ring-2 ring-primary/40 font-black shadow-xs` 
+                                                ? `${preset.badgeColor} ring-2 ring-primary/40 font-semibold shadow-xs` 
                                                 : "border-border/80 hover:bg-muted text-foreground/80"
                                         )}
                                     >
@@ -195,11 +195,11 @@ export const CreateCustomSegmentModal: React.FC<CreateCustomSegmentModalProps> =
 
                     {/* Live Preview Card */}
                     <div className="p-3.5 bg-muted/40 rounded-xl border border-border/80 space-y-1.5">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block">
+                        <span className="text-[11px] font-bold text-muted-foreground block">
                             Dropdown Preview
                         </span>
                         <div className="flex items-start gap-2.5 bg-card p-2.5 rounded-lg border border-border shadow-2xs">
-                            <span className={cn("px-2 py-0.5 rounded text-[11px] font-black uppercase tracking-wider border shrink-0 mt-0.5", selectedColor)}>
+                            <span className={cn("px-2 py-0.5 rounded text-[11px] font-semibold border shrink-0 mt-0.5", selectedColor)}>
                                 {code.trim() ? code.trim().toUpperCase() : 'CODE'}
                             </span>
                             <div className="flex flex-col min-w-0">

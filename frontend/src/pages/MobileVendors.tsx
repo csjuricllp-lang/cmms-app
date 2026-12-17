@@ -76,7 +76,7 @@ export const MobileVendors = ({
             <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/10 flex items-center justify-center text-primary">
               <Truck className="w-4 h-4" />
             </div>
-            <h1 className="text-[17px] font-black text-foreground tracking-tight">Providers & Network</h1>
+            <h1 className="text-[17px] font-semibold text-foreground tracking-tight">Providers & Network</h1>
           </div>
         </div>
 
@@ -132,7 +132,7 @@ export const MobileVendors = ({
               <Truck className="w-6 h-6" />
             </div>
             <div className="space-y-1">
-              <p className="text-[14px] font-black text-foreground/90">No Providers Found</p>
+              <p className="text-[14px] font-semibold text-foreground/90">No Providers Found</p>
               <p className="text-[11px] text-slate-400 font-medium">Try broadening your search or clear active filters.</p>
             </div>
           </div>
@@ -159,13 +159,13 @@ export const MobileVendors = ({
                       <div className="flex items-center justify-between gap-2">
                         <h3 
                           onClick={() => onSelectVendor(vendor)}
-                          className="text-[14px] font-black text-foreground leading-tight truncate hover:underline cursor-pointer"
+                          className="text-[14px] font-semibold text-foreground leading-tight truncate hover:underline cursor-pointer"
                         >
                           {vendor.name}
                         </h3>
                         
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="px-2 py-0.5 rounded text-[9px] font-extrabold bg-green-50 text-green-700 border border-green-200 uppercase tracking-wider">
+                          <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-green-50 text-green-700 border border-green-200">
                             {vendor.type || 'Vendor'}
                           </span>
                           
@@ -182,7 +182,7 @@ export const MobileVendors = ({
                       </div>
                       
                       {vendor.contactName && (
-                        <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-none mt-1">
+                        <p className="text-[11px] font-bold text-slate-400 leading-none mt-1">
                           {vendor.contactName}
                         </p>
                       )}
@@ -217,7 +217,7 @@ export const MobileVendors = ({
                       {specialties.map((spec: string, i: number) => (
                         <span 
                           key={i} 
-                          className="px-2 py-0.5 bg-transparent text-slate-600 border border-slate-200/50 rounded-md text-[10px] font-bold"
+                          className="px-2 py-0.5 bg-transparent text-slate-600 border border-slate-200/50 rounded-md text-[11px] font-bold"
                         >
                           {spec}
                         </span>

@@ -131,7 +131,7 @@ export const AlertSettingsModal: React.FC = () => {
                             <div className="flex items-center gap-2">
                                 <span className="font-bold text-foreground">Repeating Alert Engine</span>
                                 <span className={cn(
-                                    "text-[10px] uppercase font-black tracking-widest px-2 py-0.5 rounded-full border",
+                                    "text-[11px] font-semibold px-2 py-0.5 rounded-full border",
                                     settings.repeatEnabled
                                         ? "bg-primary/10 text-primary border-primary/20"
                                         : "bg-muted text-muted-foreground border-border"
@@ -159,7 +159,7 @@ export const AlertSettingsModal: React.FC = () => {
 
                     {/* Section: Repeat Interval */}
                     <div className="space-y-2.5">
-                        <label className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
+                        <label className="text-xs font-bold text-foreground flex items-center gap-2">
                             <Clock className="w-4 h-4 text-primary" />
                             Repeat Frequency (Seconds Between Rings)
                         </label>
@@ -187,7 +187,7 @@ export const AlertSettingsModal: React.FC = () => {
                                             </span>
                                             {isSelected && <Check className="w-3.5 h-3.5 text-primary stroke-[3]" />}
                                         </div>
-                                        <span className="text-[10px] font-medium text-muted-foreground mt-1">
+                                        <span className="text-[11px] font-medium text-muted-foreground mt-1">
                                             {item.badge}
                                         </span>
                                     </button>
@@ -199,7 +199,7 @@ export const AlertSettingsModal: React.FC = () => {
                     {/* Section: Sound Theme Selection */}
                     <div className="space-y-2.5">
                         <div className="flex items-center justify-between">
-                            <label className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
+                            <label className="text-xs font-bold text-foreground flex items-center gap-2">
                                 <Volume2 className="w-4 h-4 text-primary" />
                                 Audio Chime Tone
                             </label>
@@ -236,7 +236,7 @@ export const AlertSettingsModal: React.FC = () => {
                                             <span className="text-xl shrink-0 mt-0.5">{theme.icon}</span>
                                             <div className="min-w-0">
                                                 <div className="flex items-center gap-1.5">
-                                                    <span className={cn("font-bold text-xs", isSelected ? "text-primary font-black" : "text-foreground")}>
+                                                    <span className={cn("font-bold text-xs", isSelected ? "text-primary font-semibold" : "text-foreground")}>
                                                         {theme.name}
                                                     </span>
                                                     {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />}
@@ -282,7 +282,7 @@ export const AlertSettingsModal: React.FC = () => {
                                     onChange={(e) => updateSettings({ soundVolume: parseFloat(e.target.value) })}
                                     className="flex-1 accent-primary h-1.5 bg-muted-foreground/20 rounded-lg cursor-pointer"
                                 />
-                                <span className="text-xs font-black text-primary font-mono w-10 text-right">
+                                <span className="text-xs font-semibold text-primary font-mono w-10 text-right">
                                     {Math.round(settings.soundVolume * 100)}%
                                 </span>
                             </div>
@@ -291,7 +291,7 @@ export const AlertSettingsModal: React.FC = () => {
 
                     {/* Section: Multimodal Attention Hooks */}
                     <div className="space-y-3 pt-1">
-                        <label className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
+                        <label className="text-xs font-bold text-foreground flex items-center gap-2">
                             <Sparkles className="w-4 h-4 text-primary" />
                             Attention & Provenance Hooks
                         </label>
@@ -374,7 +374,7 @@ export const AlertSettingsModal: React.FC = () => {
                                 </div>
                                 {typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted' ? (
                                     <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
-                                        <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                                        <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                                             {settings.desktopNotifications ? 'Enabled' : 'Paused'}
                                         </span>
                                         <input
@@ -410,14 +410,14 @@ export const AlertSettingsModal: React.FC = () => {
                     <div className="space-y-4">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-[11px] font-black uppercase tracking-wider text-primary">
+                                <p className="text-[11px] font-semibold text-primary">
                                     Live Visual Preview
                                 </p>
                                 <p className="text-xs text-muted-foreground">
                                     How this alert behaves when triggered in real time
                                 </p>
                             </div>
-                            <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-card border border-border text-foreground capitalize">
+                            <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-card border border-border text-foreground capitalize">
                                 Focus: {previewFocus === 'tab' ? 'Tab Title' : previewFocus === 'vibrate' ? 'Haptics' : previewFocus === 'desktop' ? 'OS Popup' : previewFocus === 'sound' ? 'Audio Chime' : 'Repeat Popup'}
                             </span>
                         </div>
@@ -428,11 +428,11 @@ export const AlertSettingsModal: React.FC = () => {
                             previewFocus === 'tab' ? "border-indigo-400 shadow-md ring-2 ring-indigo-500/15" : "border-border opacity-85"
                         )}>
                             <div className="flex items-center justify-between mb-2">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                                <span className="text-[11px] font-bold text-muted-foreground">
                                     Browser Tab Preview
                                 </span>
                                 <span className={cn(
-                                    "text-[10px] font-semibold px-2 py-0.5 rounded-full",
+                                    "text-[11px] font-semibold px-2 py-0.5 rounded-full",
                                     settings.flashTabTitle ? "bg-indigo-50 text-indigo-700" : "bg-muted text-muted-foreground"
                                 )}>
                                     {settings.flashTabTitle ? 'Flashing Every 1s' : 'Static Title'}
@@ -450,7 +450,7 @@ export const AlertSettingsModal: React.FC = () => {
                                             : 'CMMS Juric'}
                                     </span>
                                 </div>
-                                <div className="px-2 py-1 text-[10px] text-muted-foreground truncate hidden sm:block">
+                                <div className="px-2 py-1 text-[11px] text-muted-foreground truncate hidden sm:block">
                                     Other Tab
                                 </div>
                             </div>
@@ -475,11 +475,11 @@ export const AlertSettingsModal: React.FC = () => {
                             <div className="h-1.5 w-full bg-red-600" />
                             <div className="p-4 space-y-3">
                                 <div className="flex items-center justify-between gap-2">
-                                    <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200">
+                                    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200">
                                         <span className="w-1.5 h-1.5 rounded-full bg-red-600" />
                                         Critical Alert
                                     </span>
-                                    <span className="text-[10px] font-semibold text-muted-foreground">
+                                    <span className="text-[11px] font-semibold text-muted-foreground">
                                         {settings.repeatEnabled
                                             ? `Ringing #${ringPulseCount} • Every ${settings.repeatInterval}s`
                                             : 'Single Alert (Repeat Idle)'}
@@ -499,10 +499,10 @@ export const AlertSettingsModal: React.FC = () => {
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-2 pt-1">
-                                    <span className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-[10px] font-semibold">
+                                    <span className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-[11px] font-semibold">
                                         Acknowledge &amp; Open
                                     </span>
-                                    <span className="px-2.5 py-1.5 bg-muted text-foreground rounded-lg text-[10px] font-medium">
+                                    <span className="px-2.5 py-1.5 bg-muted text-foreground rounded-lg text-[11px] font-medium">
                                         Snooze 5m
                                     </span>
                                 </div>
@@ -517,11 +517,11 @@ export const AlertSettingsModal: React.FC = () => {
                                 : settings.desktopNotifications ? "border-slate-700 opacity-90" : "border-slate-800 opacity-50"
                         )}>
                             <div className="flex items-center justify-between mb-1.5">
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                                <span className="text-[11px] font-bold text-slate-300 flex items-center gap-1.5">
                                     <Bell className="w-3 h-3 text-amber-400" />
                                     OS Desktop Notification
                                 </span>
-                                <span className="text-[10px] text-slate-400">
+                                <span className="text-[11px] text-slate-400">
                                     {settings.desktopNotifications ? 'Stays on screen' : 'Disabled'}
                                 </span>
                             </div>

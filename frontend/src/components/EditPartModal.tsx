@@ -429,7 +429,7 @@ export const EditPartModal = ({ isOpen, onClose, part }: EditPartModalProps) => 
                                                         )}
                                                         <div className="flex flex-col min-w-0">
                                                             <span className="text-xs font-bold text-foreground truncate max-w-[200px]">{file.filename}</span>
-                                                            <span className="text-[10px] text-muted-foreground uppercase font-semibold">
+                                                            <span className="text-[11px] text-muted-foreground font-semibold">
                                                                 {file.size ? `${(file.size / 1024).toFixed(1)} KB` : 'Ready'}
                                                             </span>
                                                         </div>

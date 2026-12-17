@@ -1438,7 +1438,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                                                         const segMeta = getSegMeta(category) || getAssetSegmentMeta(category);
                                                         if (segMeta) {
                                                             return (
-                                                                <span className={cn("px-2 py-0.5 rounded text-[11px] font-black border shrink-0", segMeta.badgeColor)}>
+                                                                <span className={cn("px-2 py-0.5 rounded text-[11px] font-semibold border shrink-0", segMeta.badgeColor)}>
                                                                     {segMeta.code}
                                                                 </span>
                                                             );
@@ -1495,9 +1495,9 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                                                             {/* Group 1: System Standard Segments (S1 to S6) */}
                                                             {filteredCategories.filter(c => c.isSegment && !c.isCustom).length > 0 && (
                                                                 <div>
-                                                                    <div className="px-3 py-1.5 bg-muted/60 text-[10px] font-black uppercase tracking-wider text-muted-foreground border-b border-border/40 flex items-center justify-between">
+                                                                    <div className="px-3 py-1.5 bg-muted/60 text-[11px] font-semibold text-muted-foreground border-b border-border/40 flex items-center justify-between">
                                                                         <span>System Standard Segments (S1–S6)</span>
-                                                                        <span className="text-[9px] font-semibold opacity-70">Industrial Classification</span>
+                                                                        <span className="text-[11px] font-semibold opacity-70">Industrial Classification</span>
                                                                     </div>
                                                                     {filteredCategories.filter(c => c.isSegment && !c.isCustom).map((c: any) => {
                                                                         const seg = getSegMeta(c.name) || getAssetSegmentMeta(c.name);
@@ -1518,7 +1518,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                                                                             >
                                                                                 <div className="flex items-start gap-2.5 min-w-0">
                                                                                     {seg ? (
-                                                                                        <span className={cn("px-2 py-0.5 rounded text-[10.5px] font-black uppercase tracking-wider border shrink-0 mt-0.5 shadow-2xs", seg.badgeColor)}>
+                                                                                        <span className={cn("px-2 py-0.5 rounded text-[10.5px] font-semibold border shrink-0 mt-0.5 shadow-2xs", seg.badgeColor)}>
                                                                                             {seg.code}
                                                                                         </span>
                                                                                     ) : null}
@@ -1541,9 +1541,9 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                                                             {/* Group 2: Customized Segments (Configured in Settings) */}
                                                             {filteredCategories.filter(c => c.isSegment && c.isCustom).length > 0 && (
                                                                 <div>
-                                                                    <div className="px-3 py-1.5 bg-muted/60 text-[10px] font-black uppercase tracking-wider text-muted-foreground border-b border-border/40 flex items-center justify-between mt-1">
+                                                                    <div className="px-3 py-1.5 bg-muted/60 text-[11px] font-semibold text-muted-foreground border-b border-border/40 flex items-center justify-between mt-1">
                                                                         <span>Customized Segments</span>
-                                                                        <span className="text-[9px] font-semibold text-primary">From Settings</span>
+                                                                        <span className="text-[11px] font-semibold text-primary">From Settings</span>
                                                                     </div>
                                                                     {filteredCategories.filter(c => c.isSegment && c.isCustom).map((c: any) => {
                                                                         const seg = getSegMeta(c.name) || getAssetSegmentMeta(c.name);
@@ -1563,7 +1563,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                                                                                 )}
                                                                             >
                                                                                 <div className="flex items-start gap-2.5 min-w-0">
-                                                                                    <span className={cn("px-2 py-0.5 rounded text-[10.5px] font-black uppercase tracking-wider border shrink-0 mt-0.5 shadow-2xs", c.badgeColor || seg?.badgeColor)}>
+                                                                                    <span className={cn("px-2 py-0.5 rounded text-[10.5px] font-semibold border shrink-0 mt-0.5 shadow-2xs", c.badgeColor || seg?.badgeColor)}>
                                                                                         {c.code}
                                                                                     </span>
                                                                                     <div className="flex flex-col min-w-0">
@@ -1585,7 +1585,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                                                             {/* Group 3: Legacy / Uncategorized (Only if existing asset has another value) */}
                                                             {filteredCategories.filter(c => !c.isSegment).length > 0 && (
                                                                 <div>
-                                                                    <div className="px-3 py-1.5 bg-muted/60 text-[10px] font-black uppercase tracking-wider text-muted-foreground border-b border-border/40 mt-1">
+                                                                    <div className="px-3 py-1.5 bg-muted/60 text-[11px] font-semibold text-muted-foreground border-b border-border/40 mt-1">
                                                                         Existing / Legacy Category
                                                                     </div>
                                                                     {filteredCategories.filter(c => !c.isSegment).map((c: any) => {
@@ -1984,7 +1984,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                                         <h5 className="text-[13px] font-bold text-slate-800">On-Site Contact Person</h5>
                                         <p className="text-[12px] text-slate-500 font-normal">Optional emergency or designated technician contact for this asset.</p>
                                     </div>
-                                    <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">Optional</span>
+                                    <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">Optional</span>
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
@@ -2176,8 +2176,8 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                                             </div>
                                             <div className="min-w-0 flex-1">
                                                 <div className="flex items-center gap-2">
-                                                    <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Warranty Document</span>
-                                                    <span className="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded font-medium">Active</span>
+                                                    <span className="text-[11px] font-bold text-emerald-700">Warranty Document</span>
+                                                    <span className="text-[11px] bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded font-medium">Active</span>
                                                 </div>
                                                 <p className="text-[13px] font-semibold text-slate-800 truncate mt-0.5">
                                                     {warrantyFileName || 'Warranty File Attached'}
@@ -2271,7 +2271,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                                 <div className="border border-border rounded-2xl overflow-hidden bg-card shadow-2xs">
                                     <div className="overflow-x-auto">
                                         <table className="w-full text-left text-[13px]">
-                                            <thead className="bg-slate-50 border-b border-border text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                            <thead className="bg-slate-50 border-b border-border text-[11px] font-bold text-slate-500 uppercase tracking-wide">
                                                 <tr>
                                                     <th className="px-4 py-3">Part Details</th>
                                                     <th className="px-4 py-3">Part #</th>
@@ -2369,7 +2369,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                             {/* Attached Files List */}
                             {attachedFiles.length > 0 && (
                                 <div className="space-y-2">
-                                    <h5 className="text-[12px] font-bold text-slate-700 uppercase tracking-wider">Attached Documents ({attachedFiles.length})</h5>
+                                    <h5 className="text-[12px] font-bold text-slate-700">Attached Documents ({attachedFiles.length})</h5>
                                     <div className="grid grid-cols-1 gap-2">
                                         {attachedFiles.map((file, idx) => {
                                             const fileUrl = getAssetImageUrl(file.url) || file.url;
@@ -2391,7 +2391,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                                                                     </span>
                                                                 ) : null}
                                                                 {file.isSavedDoc && (
-                                                                    <span className="text-[10px] font-medium px-1.5 py-0.2 bg-slate-100 text-slate-600 rounded">
+                                                                    <span className="text-[11px] font-medium px-1.5 py-0.2 bg-slate-100 text-slate-600 rounded">
                                                                         From Saved Files
                                                                     </span>
                                                                 )}
@@ -2510,7 +2510,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
 
                                     <div className="flex items-center justify-between gap-3">
                                         <div>
-                                            <h5 className="text-[12px] font-bold text-slate-700 uppercase tracking-wider">
+                                            <h5 className="text-[12px] font-bold text-slate-700">
                                                 Machine LOTO Checklist ({lotoChecklist.length})
                                             </h5>
                                             <p className="text-[11px] text-slate-400">
@@ -2672,7 +2672,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                                                 <h4 className="text-[15px] font-bold text-foreground">
                                                     Add Child Assets
                                                 </h4>
-                                                <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-[#FCE8E6] text-[#C8374D] dark:bg-rose-950 dark:text-rose-300 border border-[#F5B7B1] dark:border-rose-800">
+                                                <span className="text-[11px] font-semibold px-3 py-1 rounded-full bg-[#FCE8E6] text-[#C8374D] dark:bg-rose-950 dark:text-rose-300 border border-[#F5B7B1] dark:border-rose-800">
                                                     OPTIONAL CHILD ASSETS
                                                 </span>
                                             </div>
@@ -2724,7 +2724,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex items-center gap-2">
                                                     <h4 className="text-[14px] font-bold text-foreground">Equipment Breakdown Structure (EBS)</h4>
-                                                    <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/25">
+                                                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/25">
                                                         CHILD ASSET LINKING
                                                     </span>
                                                 </div>
@@ -2772,7 +2772,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                                             <div className="space-y-4">
                                                 {/* Level 1: Primary Machine Node configured above */}
                                                 <div className="relative pl-7 before:absolute before:left-3 before:top-4 before:bottom-0 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-800">
-                                                    <div className="absolute left-0 top-3 w-6 h-6 rounded-full text-white text-[11px] font-black flex items-center justify-center shadow-md bg-primary">
+                                                    <div className="absolute left-0 top-3 w-6 h-6 rounded-full text-white text-[11px] font-semibold flex items-center justify-center shadow-md bg-primary">
                                                         1
                                                     </div>
 
@@ -2782,7 +2782,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                                                                 <span className="text-[13px] font-bold text-foreground flex items-center gap-1.5">
                                                                     Level 1: System / Primary Machine (Parent Asset)
                                                                 </span>
-                                                                <span className="text-[10px] text-rose-600 dark:text-rose-400 font-semibold bg-rose-50 dark:bg-rose-950/50 px-2 py-0.5 rounded-full border border-rose-200 dark:border-rose-800">
+                                                                <span className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold bg-rose-50 dark:bg-rose-950/50 px-2 py-0.5 rounded-full border border-rose-200 dark:border-rose-800">
                                                                     Parent Machine
                                                                 </span>
                                                             </div>
@@ -2809,7 +2809,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                                                                 required
                                                             />
                                                             {!name.trim() && (
-                                                                <p className="text-[10px] text-amber-600 dark:text-amber-400 font-medium mt-1">
+                                                                <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium mt-1">
                                                                     Name required for this primary asset node (configured above)
                                                                 </p>
                                                             )}
@@ -2927,7 +2927,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                                             <div className="p-3.5 rounded-xl border border-primary/30 bg-primary/5 space-y-3 shadow-2xs">
                                                 <div className="flex items-start justify-between gap-2">
                                                     <div className="min-w-0">
-                                                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-primary flex items-center gap-1">
+                                                        <span className="text-[11px] font-semibold text-primary flex items-center gap-1">
                                                             <Layers className="w-3 h-3" />
                                                             Parent Machine
                                                         </span>
@@ -3037,7 +3037,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                                 <p className="text-[12px] text-slate-500 font-normal mt-0.5">Assign the physical site or facility room for this asset.</p>
                             </div>
                             {parentAssetId && lockLocationToParent && (
-                                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 flex items-center gap-1">
+                                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 flex items-center gap-1">
                                     <Lock className="w-2.5 h-2.5" />
                                     Locked to Parent
                                 </span>
@@ -3057,7 +3057,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                                         })()}
                                     </span>
                                 </div>
-                                <span className="text-[10px] text-slate-500 font-medium italic shrink-0">
+                                <span className="text-[11px] text-slate-500 font-medium italic shrink-0">
                                     (Same as Parent)
                                 </span>
                             </div>
@@ -3112,7 +3112,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                                                 <div className="flex flex-col min-w-0 pr-2">
                                                     <span className="font-semibold text-slate-800 truncate">{l.name}</span>
                                                     {l.hierarchyPath && (
-                                                        <span className="text-[10px] text-muted-foreground truncate">{l.hierarchyPath}</span>
+                                                        <span className="text-[11px] text-muted-foreground truncate">{l.hierarchyPath}</span>
                                                     )}
                                                 </div>
                                                 {selectedLocationId === l.id && <Check className="w-4 h-4 text-primary shrink-0" />}

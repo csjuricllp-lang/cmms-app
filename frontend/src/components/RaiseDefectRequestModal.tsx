@@ -89,7 +89,7 @@ export const RaiseDefectRequestModal: React.FC<RaiseDefectRequestModalProps> = (
                             <AlertTriangle className="w-4 h-4" />
                         </div>
                         <div>
-                            <h3 className="text-sm font-black text-foreground">
+                            <h3 className="text-sm font-semibold text-foreground">
                                 Raise Maintenance Request
                             </h3>
                             <p className="text-[11px] text-muted-foreground font-medium">
@@ -115,7 +115,7 @@ export const RaiseDefectRequestModal: React.FC<RaiseDefectRequestModalProps> = (
                     </div>
 
                     <div className="space-y-1">
-                        <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block">
+                        <label className="text-[11px] font-bold text-muted-foreground block">
                             Defect / Issue Title *
                         </label>
                         <input
@@ -129,7 +129,7 @@ export const RaiseDefectRequestModal: React.FC<RaiseDefectRequestModalProps> = (
                     </div>
 
                     <div className="space-y-1">
-                        <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block">
+                        <label className="text-[11px] font-bold text-muted-foreground block">
                             Priority
                         </label>
                         <select
@@ -145,7 +145,7 @@ export const RaiseDefectRequestModal: React.FC<RaiseDefectRequestModalProps> = (
                     </div>
 
                     <div className="space-y-1">
-                        <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block">
+                        <label className="text-[11px] font-bold text-muted-foreground block">
                             Observation Details
                         </label>
                         <textarea

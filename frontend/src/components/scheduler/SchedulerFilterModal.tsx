@@ -92,7 +92,7 @@ export const SchedulerFilterModal: React.FC<SchedulerFilterModalProps> = ({
             <div className="relative w-full max-w-4xl bg-white rounded-[24px] shadow-2xl flex flex-col max-h-[90vh] overflow-hidden animate-in fade-in zoom-in duration-300">
                 {/* Header */}
                 <div className="px-8 py-6 flex items-center justify-between border-b border-gray-100">
-                    <h2 className="text-[22px] font-black text-slate-800 tracking-tight">Filters</h2>
+                    <h2 className="text-[22px] font-semibold text-slate-800 tracking-tight">Filters</h2>
                     <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-xl text-slate-400 transition-colors">
                         <X className="w-5 h-5" />
                     </button>

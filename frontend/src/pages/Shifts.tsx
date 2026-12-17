@@ -148,7 +148,7 @@ export const ShiftsPage = () => {
                                     key={view}
                                     onClick={() => setCurrentView(view as any)}
                                     className={cn(
-                                        "flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider transition-all",
+                                        "flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold transition-all",
                                         currentView === view ? "bg-card text-primary shadow-2xs" : "text-slate-400 hover:text-slate-600"
                                     )}
                                 >
@@ -197,11 +197,11 @@ export const ShiftsPage = () => {
                             <table className="w-full text-left border-collapse">
                                 <thead className="bg-primary text-white">
                                     <tr className="border-b border-primary/20">
-                                        <th className="px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-white/95">Shift Name</th>
-                                        <th className="px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-white/95">Schedule</th>
-                                        <th className="px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-white/95">Work Days</th>
-                                        <th className="px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-white/95">Assigned Users</th>
-                                        <th className="px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-white/95 text-right">Actions</th>
+                                        <th className="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-white/95">Shift Name</th>
+                                        <th className="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-white/95">Schedule</th>
+                                        <th className="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-white/95">Work Days</th>
+                                        <th className="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-white/95">Assigned Users</th>
+                                        <th className="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-white/95 text-right">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
@@ -230,7 +230,7 @@ export const ShiftsPage = () => {
                                                             <div 
                                                                 key={day} 
                                                                 className={cn(
-                                                                    "w-6 h-6 rounded flex items-center justify-center text-[10px] font-black transition-colors",
+                                                                    "w-6 h-6 rounded flex items-center justify-center text-[11px] font-semibold transition-colors",
                                                                     shift.workDays.includes(index) ? "bg-primary/15 text-primary/90 border border-primary/20" : "bg-transparent text-slate-300 border border-slate-100"
                                                                 )}
                                                             >
@@ -243,7 +243,7 @@ export const ShiftsPage = () => {
                                                     <div className="flex items-center gap-2">
                                                         <div className="flex -space-x-2">
                                                             {[...Array(Math.min(3, shift.usersCount))].map((_, i) => (
-                                                                <div key={i} className="w-6 h-6 rounded-full bg-slate-200 border-2 border-white flex items-center justify-center text-[8px] font-bold text-slate-600">
+                                                                <div key={i} className="w-6 h-6 rounded-full bg-slate-200 border-2 border-white flex items-center justify-center text-[11px] font-bold text-slate-600">
                                                                     U{i+1}
                                                                 </div>
                                                             ))}
@@ -280,7 +280,7 @@ export const ShiftsPage = () => {
                     <div className="flex-1 p-6 overflow-hidden flex flex-col">
                         <div className="bg-card rounded-2xl border border-border shadow-sm flex-1 flex flex-col overflow-hidden">
                             <div className="p-4 border-b border-slate-100 bg-transparent flex items-center justify-between">
-                                <h2 className="text-[14px] font-black text-slate-800">Weekly Shift Coverage</h2>
+                                <h2 className="text-[14px] font-semibold text-slate-800">Weekly Shift Coverage</h2>
                                 <div className="flex items-center gap-4 text-[12px] font-bold text-muted-foreground">
                                     <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded bg-primary/80" /> Coverage</div>
                                 </div>
@@ -292,7 +292,7 @@ export const ShiftsPage = () => {
                                         <div className="h-10 border-b border-slate-100 bg-transparent" />
                                         {hours.map(h => (
                                             <div key={h} className="h-12 border-b border-slate-50 relative">
-                                                <span className="absolute -top-2.5 right-2 text-[10px] font-black text-slate-400">{String(h).padStart(2, '0')}:00</span>
+                                                <span className="absolute -top-2.5 right-2 text-[11px] font-semibold text-slate-400">{String(h).padStart(2, '0')}:00</span>
                                             </div>
                                         ))}
                                     </div>
@@ -302,7 +302,7 @@ export const ShiftsPage = () => {
                                         {DAYS.map((day, index) => (
                                             <div key={day} className="flex-1 border-r border-slate-100 relative min-w-[120px]">
                                                 <div className="h-10 border-b border-slate-100 bg-transparent flex items-center justify-center sticky top-0 z-10">
-                                                    <span className="text-[12px] font-black text-slate-600 uppercase tracking-wider">{day}</span>
+                                                    <span className="text-[12px] font-semibold text-slate-600">{day}</span>
                                                 </div>
                                                 <div className="relative h-[1152px]">
                                                     {filteredShifts.map((shift, sIdx) => {
@@ -331,8 +331,8 @@ export const ShiftsPage = () => {
                                                                 style={{ top: `${top}px`, height: `${height}px` }}
                                                                 onClick={() => handleEditClick(shift)}
                                                             >
-                                                                <span className="text-[11px] font-black leading-tight truncate">{shift.name}</span>
-                                                                <span className="text-[9px] font-bold opacity-80">{shift.startTime} - {shift.endTime}</span>
+                                                                <span className="text-[11px] font-semibold leading-tight truncate">{shift.name}</span>
+                                                                <span className="text-[11px] font-bold opacity-80">{shift.startTime} - {shift.endTime}</span>
                                                             </div>
                                                         );
                                                     })}
@@ -363,7 +363,7 @@ export const ShiftsPage = () => {
                             className="bg-card rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-border"
                         >
                             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-transparent">
-                                <h2 className="text-lg font-black text-slate-800">
+                                <h2 className="text-lg font-semibold text-slate-800">
                                     {selectedShift ? 'Edit Shift' : 'Create New Shift'}
                                 </h2>
                                 <button 
@@ -375,7 +375,7 @@ export const ShiftsPage = () => {
                             </div>
                             <div className="p-6 space-y-5">
                                 <div className="space-y-1.5">
-                                    <label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Shift Name</label>
+                                    <label className="text-[11px] font-semibold text-muted-foreground">Shift Name</label>
                                     <input 
                                         type="text" 
                                         value={name}
@@ -387,7 +387,7 @@ export const ShiftsPage = () => {
 
                                 <div className="grid grid-cols-2 gap-4">
                                     <div className="space-y-1.5">
-                                        <label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Start Time</label>
+                                        <label className="text-[11px] font-semibold text-muted-foreground">Start Time</label>
                                         <input 
                                             type="time" 
                                             value={startTime}
@@ -396,7 +396,7 @@ export const ShiftsPage = () => {
                                         />
                                     </div>
                                     <div className="space-y-1.5">
-                                        <label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">End Time</label>
+                                        <label className="text-[11px] font-semibold text-muted-foreground">End Time</label>
                                         <input 
                                             type="time" 
                                             value={endTime}
@@ -407,14 +407,14 @@ export const ShiftsPage = () => {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Work Days</label>
+                                    <label className="text-[11px] font-semibold text-muted-foreground">Work Days</label>
                                     <div className="flex gap-2">
                                         {DAYS.map((day, i) => (
                                             <button 
                                                 key={day}
                                                 onClick={() => handleToggleDay(i)}
                                                 className={cn(
-                                                    "w-10 h-10 rounded-xl flex items-center justify-center text-[12px] font-black transition-colors",
+                                                    "w-10 h-10 rounded-xl flex items-center justify-center text-[12px] font-semibold transition-colors",
                                                     workDays.includes(i) ? "bg-primary text-white" : "bg-muted text-slate-400 hover:bg-slate-200"
                                                 )}
                                             >
@@ -426,7 +426,7 @@ export const ShiftsPage = () => {
 
                                 {/* Team Members */}
                                 <div className="space-y-2 relative border-t border-slate-100 pt-4">
-                                    <label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Team Members</label>
+                                    <label className="text-[11px] font-semibold text-muted-foreground">Team Members</label>
                                     
                                     {/* Selected Members Chips */}
                                     {selectedUserIds.length > 0 && (
@@ -488,7 +488,7 @@ export const ShiftsPage = () => {
                             <div className="p-4 bg-transparent border-t border-slate-100 flex items-center justify-end gap-3">
                                 <button 
                                     onClick={() => { setIsCreateModalOpen(false); setSelectedShift(null); }}
-                                    className="px-4 py-2 text-[13px] font-black text-slate-600 hover:bg-slate-200 rounded-xl transition-colors"
+                                    className="px-4 py-2 text-[13px] font-semibold text-slate-600 hover:bg-slate-200 rounded-xl transition-colors"
                                 >
                                     Cancel
                                 </button>
@@ -496,7 +496,7 @@ export const ShiftsPage = () => {
                                     <button 
                                         onClick={() => handleSave(true)}
                                         disabled={createShift.isPending || updateShift.isPending}
-                                        className="px-4 py-2 bg-slate-100 text-slate-600 hover:bg-slate-200 text-[13px] font-black rounded-xl shadow-sm transition-colors disabled:opacity-50"
+                                        className="px-4 py-2 bg-slate-100 text-slate-600 hover:bg-slate-200 text-[13px] font-semibold rounded-xl shadow-sm transition-colors disabled:opacity-50"
                                     >
                                         Save & Add Another
                                     </button>
@@ -504,7 +504,7 @@ export const ShiftsPage = () => {
                                 <button 
                                     onClick={() => handleSave(false)}
                                     disabled={createShift.isPending || updateShift.isPending}
-                                    className="px-6 py-2 bg-primary hover:bg-primary/90 text-white text-[13px] font-black rounded-xl shadow-sm transition-colors disabled:opacity-50"
+                                    className="px-6 py-2 bg-primary hover:bg-primary/90 text-white text-[13px] font-semibold rounded-xl shadow-sm transition-colors disabled:opacity-50"
                                 >
                                     {selectedShift ? 'Save Changes' : 'Create Shift'}
                                 </button>

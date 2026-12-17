@@ -56,7 +56,7 @@ export const WebhookSettingsWorkspace: React.FC = () => {
             {/* Header Section */}
             <div className="flex items-start justify-between">
                 <div className="space-y-2">
-                    <h1 className="text-[36px] font-black text-slate-800 tracking-tight">Webhooks</h1>
+                    <h1 className="text-[36px] font-bold text-slate-800 tracking-tight">Webhooks</h1>
                     <div className="flex items-center gap-2 text-[16px] text-slate-400 font-medium">
                         Webhooks allows you to do two way data sync with your platform.
                         <button className="text-primary hover:underline">Learn more about webhooks</button>
@@ -87,16 +87,16 @@ export const WebhookSettingsWorkspace: React.FC = () => {
                                     </div>
                                     <div className="space-y-1.5">
                                         <div className="flex items-center gap-3">
-                                            <h3 className="text-[17px] font-black text-slate-800">{webhook.url}</h3>
+                                            <h3 className="text-[17px] font-semibold text-slate-800">{webhook.url}</h3>
                                             <div className={cn(
-                                                "px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest",
+                                                "px-3 py-1 rounded-full text-[11px] font-semibold",
                                                 webhook.isActive ? "bg-emerald-50 text-emerald-600" : "bg-muted text-slate-400"
                                             )}>
                                                 {webhook.isActive ? 'Active' : 'Paused'}
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-4 text-[13px] font-medium text-slate-400">
-                                            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-muted/50 px-2 py-0.5 rounded">
+                                            <div className="flex items-center gap-1.5 text-[11px] font-bold bg-muted/50 px-2 py-0.5 rounded">
                                                 {webhook.event}
                                             </div>
                                             <div className="w-1 h-1 bg-slate-200 rounded-full" />
@@ -172,7 +172,7 @@ export const WebhookSettingsWorkspace: React.FC = () => {
                             <LinkIcon className="w-10 h-10 text-slate-200" />
                         </div>
                         <div className="text-center space-y-2">
-                            <h3 className="text-[20px] font-black text-slate-800">No Webhooks Enabled</h3>
+                            <h3 className="text-[20px] font-semibold text-slate-800">No Webhooks Enabled</h3>
                             <p className="text-[14px] text-slate-400 font-medium max-w-xs leading-relaxed">
                                 Connect external systems with real-time event triggers to synchronize your platform.
                             </p>

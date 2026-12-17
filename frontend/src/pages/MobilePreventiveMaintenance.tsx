@@ -180,7 +180,7 @@ export const MobilePreventiveMaintenance: React.FC<MobilePreventiveMaintenancePr
             <div className="sticky top-0 z-40 bg-background/95 backdrop-blur-md border-b border-border">
                 {/* Title row */}
                 <div className="flex items-center justify-between px-4 py-3">
-                    <h1 className="text-xl font-black italic uppercase tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-foreground to-foreground/70">
+                    <h1 className="text-xl font-semibold text-foreground">
                         PM Protocols
                     </h1>
                     <div className="flex items-center gap-2">
@@ -231,7 +231,7 @@ export const MobilePreventiveMaintenance: React.FC<MobilePreventiveMaintenancePr
                             <SlidersHorizontal className="w-3.5 h-3.5" />
                             Filters
                             {totalActiveFilters > 0 && (
-                                <span className="ml-0.5 min-w-[16px] h-4 flex items-center justify-center bg-primary text-white text-[9px] font-black rounded-full px-1">
+                                <span className="ml-0.5 min-w-[16px] h-4 flex items-center justify-center bg-primary text-white text-[10px] font-semibold rounded-full px-1">
                                     {totalActiveFilters}
                                 </span>
                             )}
@@ -270,19 +270,19 @@ export const MobilePreventiveMaintenance: React.FC<MobilePreventiveMaintenancePr
                             <div className={cn("w-5 h-5 rounded-md flex items-center justify-center", stat.color, "bg-current/10")}>
                                 <span className={stat.color}>{stat.icon}</span>
                             </div>
-                            <div className={cn("text-[13px] font-black leading-none", stat.color)}>{stat.value}</div>
-                            <div className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">{stat.label}</div>
+                            <div className={cn("text-[13px] font-semibold leading-none", stat.color)}>{stat.value}</div>
+                            <div className="text-[11px] font-bold text-muted-foreground">{stat.label}</div>
                         </div>
                     ))}
                 </div>
 
                 {/* Result count + active filter chips */}
                 <div className="px-4 pb-2 flex items-center justify-between">
-                    <span className="text-[11px] font-black text-muted-foreground uppercase tracking-widest">
+                    <span className="text-[11px] font-semibold text-muted-foreground">
                         <span className="text-foreground">{filteredSchedules.length}</span> Results
                     </span>
                     {(totalActiveFilters > 0 || searchQuery) && (
-                        <button onClick={clearFilters} className="text-[11px] font-black text-primary underline underline-offset-2">
+                        <button onClick={clearFilters} className="text-[11px] font-semibold text-primary underline underline-offset-2">
                             Reset All
                         </button>
                     )}
@@ -294,7 +294,7 @@ export const MobilePreventiveMaintenance: React.FC<MobilePreventiveMaintenancePr
                 {isLoading ? (
                     <div className="flex flex-col items-center justify-center py-20 gap-3">
                         <Loader2 className="w-8 h-8 text-primary animate-spin" />
-                        <span className="text-[12px] font-bold text-muted-foreground uppercase tracking-widest">Loading PMs...</span>
+                        <span className="text-[12px] font-bold text-muted-foreground">Loading PMs...</span>
                     </div>
                 ) : filteredSchedules.length > 0 ? (
                     <div className="space-y-3">
@@ -312,14 +312,14 @@ export const MobilePreventiveMaintenance: React.FC<MobilePreventiveMaintenancePr
                                     {/* Title and Status */}
                                     <div className="flex items-start justify-between gap-2">
                                         <div className="min-w-0">
-                                            <h3 className="text-[15px] font-black leading-tight text-foreground truncate">
+                                            <h3 className="text-[15px] font-semibold leading-tight text-foreground truncate">
                                                 {schedule.name}
                                             </h3>
-                                            <p className="text-[10px] font-bold text-muted-foreground uppercase mt-0.5 tracking-tight">
+                                            <p className="text-[11px] font-bold text-muted-foreground mt-0.5 tracking-tight">
                                                 ID: {schedule.id.substring(0, 8).toUpperCase()}
                                             </p>
                                         </div>
-                                        <span className={cn("text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded border shrink-0", getStatusStyle(schedule.status))}>
+                                        <span className={cn("text-[11px] font-semibold px-2 py-0.5 rounded border shrink-0", getStatusStyle(schedule.status))}>
                                             {schedule.status || 'ACTIVE'}
                                         </span>
                                     </div>
@@ -332,7 +332,7 @@ export const MobilePreventiveMaintenance: React.FC<MobilePreventiveMaintenancePr
                                                 Every {schedule.frequencyValue} {schedule.frequencyType?.toLowerCase()}
                                             </span>
                                             {schedule.isFloating && (
-                                                <span className="text-[10px] bg-primary/10 text-primary font-bold px-1.5 rounded">Floating</span>
+                                                <span className="text-[11px] bg-primary/10 text-primary font-bold px-1.5 rounded">Floating</span>
                                             )}
                                         </div>
                                         {schedule.woTitle && (
@@ -421,9 +421,9 @@ export const MobilePreventiveMaintenance: React.FC<MobilePreventiveMaintenancePr
                 ) : (
                     <div className="flex flex-col items-center justify-center py-20 gap-3 border-2 border-dashed border-border rounded-3xl">
                         <AlertCircle className="w-8 h-8 text-muted-foreground opacity-30" />
-                        <span className="text-[12px] font-black text-muted-foreground uppercase tracking-widest">No matching schedules</span>
+                        <span className="text-[12px] font-semibold text-muted-foreground">No matching schedules</span>
                         {(totalActiveFilters > 0 || searchQuery) && (
-                            <button onClick={clearFilters} className="text-xs font-black text-primary underline">Clear Filters</button>
+                            <button onClick={clearFilters} className="text-xs font-semibold text-primary underline">Clear Filters</button>
                         )}
                     </div>
                 )}
@@ -450,7 +450,7 @@ export const MobilePreventiveMaintenance: React.FC<MobilePreventiveMaintenancePr
                         >
                             {/* Drawer Header */}
                             <div className="px-4 py-4 border-b border-border bg-card flex items-center justify-between shrink-0">
-                                <h2 className="text-[17px] font-black uppercase tracking-wider text-foreground flex items-center gap-2">
+                                <h2 className="text-[17px] font-semibold text-foreground flex items-center gap-2">
                                     <SlidersHorizontal className="w-5 h-5 text-primary" />
                                     Filter Registry
                                 </h2>
@@ -463,7 +463,7 @@ export const MobilePreventiveMaintenance: React.FC<MobilePreventiveMaintenancePr
                             <div className="flex-1 overflow-y-auto p-5 space-y-6 min-h-0">
                                 {/* Priority */}
                                 <div className="space-y-2">
-                                    <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider flex items-center gap-1.5">
+                                    <label className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
                                         <Flag className="w-3.5 h-3.5" /> Priority
                                     </label>
                                     <div className="grid grid-cols-2 gap-2">
@@ -487,7 +487,7 @@ export const MobilePreventiveMaintenance: React.FC<MobilePreventiveMaintenancePr
 
                                 {/* Location */}
                                 <div className="space-y-2">
-                                    <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider flex items-center gap-1.5">
+                                    <label className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
                                         <MapPin className="w-3.5 h-3.5" /> Location
                                     </label>
                                     <div className="space-y-1 max-h-40 overflow-y-auto custom-scrollbar">
@@ -512,7 +512,7 @@ export const MobilePreventiveMaintenance: React.FC<MobilePreventiveMaintenancePr
                                     </div>
                                 </div>                                 {/* Assigned To */}
                                 <div className="space-y-2">
-                                    <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                    <label className="text-[11px] font-semibold text-muted-foreground">
                                         Assigned To
                                     </label>
                                     <div className="space-y-1 max-h-40 overflow-y-auto custom-scrollbar">
@@ -531,7 +531,7 @@ export const MobilePreventiveMaintenance: React.FC<MobilePreventiveMaintenancePr
                                                 )}
                                             >
                                                 <div className="flex items-center gap-2">
-                                                    <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-[10px] font-black text-muted-foreground shrink-0">
+                                                    <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-[11px] font-semibold text-muted-foreground shrink-0">
                                                         {(u.name || '?')[0].toUpperCase()}
                                                     </div>
                                                     <span>{u.name || 'Unknown User'}</span>
@@ -547,7 +547,7 @@ export const MobilePreventiveMaintenance: React.FC<MobilePreventiveMaintenancePr
 
                                 {/* Asset */}
                                 <div className="space-y-2">
-                                    <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                    <label className="text-[11px] font-semibold text-muted-foreground">
                                         Asset
                                     </label>
                                     <div className="space-y-1 max-h-40 overflow-y-auto custom-scrollbar">
@@ -574,7 +574,7 @@ export const MobilePreventiveMaintenance: React.FC<MobilePreventiveMaintenancePr
 
                                 {/* Category */}
                                 <div className="space-y-2">
-                                    <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                    <label className="text-[11px] font-semibold text-muted-foreground">
                                         Category
                                     </label>
                                     <div className="space-y-1 max-h-40 overflow-y-auto custom-scrollbar">
@@ -601,7 +601,7 @@ export const MobilePreventiveMaintenance: React.FC<MobilePreventiveMaintenancePr
 
                                 {/* Team */}
                                 <div className="space-y-2">
-                                    <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                    <label className="text-[11px] font-semibold text-muted-foreground">
                                         Team
                                     </label>
                                     <div className="space-y-1 max-h-40 overflow-y-auto custom-scrollbar">
@@ -638,13 +638,13 @@ export const MobilePreventiveMaintenance: React.FC<MobilePreventiveMaintenancePr
                                         setStagedCategoryIds([]);
                                         setStagedTeamIds([]);
                                     }}
-                                    className="flex-1 py-3 bg-muted border border-border text-foreground text-xs font-black uppercase tracking-wider rounded-xl transition-all"
+                                    className="flex-1 py-3 bg-muted border border-border text-foreground text-xs font-semibold rounded-xl transition-all"
                                 >
                                     Clear All
                                 </button>
                                 <button
                                     onClick={applyFilters}
-                                    className="flex-1 py-3 bg-primary text-white text-xs font-black uppercase tracking-wider rounded-xl shadow-md shadow-primary/20 transition-all"
+                                    className="flex-1 py-3 bg-primary text-white text-xs font-semibold rounded-xl shadow-md shadow-primary/20 transition-all"
                                 >
                                     Apply Filters
                                 </button>

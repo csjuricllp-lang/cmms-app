@@ -106,7 +106,7 @@ export const AssetSettingsWorkspace: React.FC = () => {
                         <div className="relative">
                             <button 
                                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                                className="px-6 py-2.5 bg-primary text-white text-[13px] font-black rounded-xl shadow-xl shadow-primary/20 hover:bg-primary/90 transition-all flex items-center gap-2"
+                                className="px-6 py-2.5 bg-primary text-white text-[13px] font-semibold rounded-xl shadow-xl shadow-primary/20 hover:bg-primary/90 transition-all flex items-center gap-2"
                             >
                                 <span>Create Field</span>
                                 <ChevronDown className={cn("w-4 h-4 transition-transform duration-300", isDropdownOpen && "rotate-180")} />
@@ -161,9 +161,9 @@ export const AssetSettingsWorkspace: React.FC = () => {
                         <table className="w-full border-collapse">
                             <thead>
                                 <tr className="border-b border-gray-50 bg-slate-50/30 sticky top-0 z-10">
-                                    <th className="px-8 py-4 text-left text-[11px] font-black uppercase tracking-widest text-slate-400 sticky top-0 bg-muted/50 z-10">Name</th>
-                                    <th className="px-8 py-4 text-left text-[11px] font-black uppercase tracking-widest text-slate-400 sticky top-0 bg-muted/50 z-10">Type</th>
-                                    <th className="px-8 py-4 text-left text-[11px] font-black uppercase tracking-widest text-slate-400 text-right sticky top-0 bg-muted/50 z-10">Source</th>
+                                    <th className="px-8 py-4 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-400 sticky top-0 bg-muted/50 z-10">Name</th>
+                                    <th className="px-8 py-4 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-400 sticky top-0 bg-muted/50 z-10">Type</th>
+                                    <th className="px-8 py-4 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-400 text-right sticky top-0 bg-muted/50 z-10">Source</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-50">
@@ -176,7 +176,7 @@ export const AssetSettingsWorkspace: React.FC = () => {
                                             <span className="text-[13px] font-medium text-muted-foreground">{field.type}</span>
                                         </td>
                                         <td className="px-8 py-5 text-right">
-                                            <span className="px-3 py-1 bg-muted text-muted-foreground text-[10px] font-black uppercase tracking-widest rounded-lg">
+                                            <span className="px-3 py-1 bg-muted text-muted-foreground text-[11px] font-semibold rounded-lg">
                                                 {field.source}
                                             </span>
                                         </td>
@@ -209,7 +209,7 @@ export const AssetSettingsWorkspace: React.FC = () => {
                                                 <span className="text-[13px] font-medium text-muted-foreground">{field.type}</span>
                                             </td>
                                             <td className="px-8 py-5 text-right">
-                                                <span className="px-3 py-1 bg-primary/10 text-primary text-[10px] font-black uppercase tracking-widest rounded-lg border border-primary/10">
+                                                <span className="px-3 py-1 bg-primary/10 text-primary text-[11px] font-semibold rounded-lg border border-primary/10">
                                                     Custom
                                                 </span>
                                             </td>
@@ -260,7 +260,7 @@ export const AssetSettingsWorkspace: React.FC = () => {
                             <span className="text-[14px] font-bold text-slate-400">{schedules.data?.length || 0} Schedules</span>
                             <button 
                                 onClick={() => setShowCreateSchedule(true)}
-                                className="px-6 py-2.5 bg-primary text-white text-[13px] font-black rounded-xl shadow-xl shadow-primary/20 hover:bg-primary/90 transition-all font-bold"
+                                className="px-6 py-2.5 bg-primary text-white text-[13px] font-semibold rounded-xl shadow-xl shadow-primary/20 hover:bg-primary/90 transition-all font-bold"
                             >
                                 Create Schedule
                             </button>
@@ -277,7 +277,7 @@ export const AssetSettingsWorkspace: React.FC = () => {
                     {/* Header + Add Custom Segment Action */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
                         <div>
-                            <h2 className="text-[17px] font-black text-foreground/90 tracking-tight">Machine Segments & Classification</h2>
+                            <h2 className="text-[17px] font-semibold text-foreground/90 tracking-tight">Machine Segments & Classification</h2>
                             <p className="text-[13px] text-slate-500 font-medium mt-0.5">
                                 Define and manage standard machine segments (S1–S6) and customized segments for asset categorization.
                             </p>
@@ -297,17 +297,17 @@ export const AssetSettingsWorkspace: React.FC = () => {
                     {/* Standard System Segments (S1 - S6) */}
                     <div className="space-y-3">
                         <div className="flex items-center gap-2">
-                            <span className="text-[11px] font-black uppercase tracking-widest text-slate-500">System Standard Segments (S1–S6)</span>
+                            <span className="text-[11px] font-semibold text-slate-500">System Standard Segments (S1–S6)</span>
                             <span className="text-[11px] text-slate-400 font-bold bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">Predefined</span>
                         </div>
                         <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
                             <table className="w-full border-collapse">
                                 <thead>
                                     <tr className="border-b border-border/60 bg-muted/40">
-                                        <th className="px-6 py-3.5 text-left text-[11px] font-black uppercase tracking-wider text-slate-500">Code & Badge</th>
-                                        <th className="px-6 py-3.5 text-left text-[11px] font-black uppercase tracking-wider text-slate-500">Classification Name</th>
-                                        <th className="px-6 py-3.5 text-left text-[11px] font-black uppercase tracking-wider text-slate-500">Equipment Examples / Scope</th>
-                                        <th className="px-6 py-3.5 text-right text-[11px] font-black uppercase tracking-wider text-slate-500">Status</th>
+                                        <th className="px-6 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500">Code & Badge</th>
+                                        <th className="px-6 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500">Classification Name</th>
+                                        <th className="px-6 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500">Equipment Examples / Scope</th>
+                                        <th className="px-6 py-3.5 text-right text-[11px] font-semibold uppercase tracking-wide text-slate-500">Status</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-border/50 text-[13px]">
@@ -316,7 +316,7 @@ export const AssetSettingsWorkspace: React.FC = () => {
                                             <td className="px-6 py-4 whitespace-nowrap">
                                                 <span 
                                                     className={cn(
-                                                        "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-black tracking-wider border shadow-2xs",
+                                                        "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border shadow-2xs",
                                                         seg.badgeColor
                                                     )}
                                                 >
@@ -347,7 +347,7 @@ export const AssetSettingsWorkspace: React.FC = () => {
                     <div className="space-y-3 pt-2">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                                <span className="text-[11px] font-black uppercase tracking-widest text-slate-500">Customized Segments</span>
+                                <span className="text-[11px] font-semibold text-slate-500">Customized Segments</span>
                                 <span className="text-[11px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">{customSegments.length} Configured</span>
                             </div>
                         </div>
@@ -379,10 +379,10 @@ export const AssetSettingsWorkspace: React.FC = () => {
                                 <table className="w-full border-collapse">
                                     <thead>
                                         <tr className="border-b border-border/60 bg-muted/40">
-                                            <th className="px-6 py-3.5 text-left text-[11px] font-black uppercase tracking-wider text-slate-500">Code & Badge</th>
-                                            <th className="px-6 py-3.5 text-left text-[11px] font-black uppercase tracking-wider text-slate-500">Classification Name</th>
-                                            <th className="px-6 py-3.5 text-left text-[11px] font-black uppercase tracking-wider text-slate-500">Equipment Examples / Scope</th>
-                                            <th className="px-6 py-3.5 text-right text-[11px] font-black uppercase tracking-wider text-slate-500">Actions</th>
+                                            <th className="px-6 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500">Code & Badge</th>
+                                            <th className="px-6 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500">Classification Name</th>
+                                            <th className="px-6 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500">Equipment Examples / Scope</th>
+                                            <th className="px-6 py-3.5 text-right text-[11px] font-semibold uppercase tracking-wide text-slate-500">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-border/50 text-[13px]">
@@ -391,7 +391,7 @@ export const AssetSettingsWorkspace: React.FC = () => {
                                                 <td className="px-6 py-4 whitespace-nowrap">
                                                     <span 
                                                         className={cn(
-                                                            "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-black tracking-wider border shadow-2xs",
+                                                            "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border shadow-2xs",
                                                             seg.badgeColor
                                                         )}
                                                     >

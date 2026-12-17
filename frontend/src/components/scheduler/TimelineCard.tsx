@@ -101,7 +101,7 @@ export const TimelineCard = ({
             )}
         >
             {/* Header: WO Number & Title */}
-            <div className="flex items-center gap-1.5 text-[11px] font-black text-slate-800 truncate leading-tight pr-5">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-800 truncate leading-tight pr-5">
                 {hasConflict && (
                     <span title="Scheduling Conflict: Overlapping assignments">
                         <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
@@ -112,7 +112,7 @@ export const TimelineCard = ({
 
             {/* Compact meta row for multi-card view */}
             {total > 1 ? (
-                <div className="flex items-center gap-1.5 text-[9px] font-bold text-slate-500 uppercase tracking-wider truncate mt-0.5">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 truncate mt-0.5">
                     {parsedStart && (
                         <span className="flex items-center gap-1 shrink-0">
                             <Clock className="w-2.5 h-2.5 text-slate-400" />
@@ -120,17 +120,17 @@ export const TimelineCard = ({
                         </span>
                     )}
                     {wo.status && (
-                        <span className="text-slate-600 dark:text-slate-400 font-extrabold truncate">
+                        <span className="text-slate-600 dark:text-slate-400 font-semibold truncate">
                             • {wo.status}
                         </span>
                     )}
                     {resolvedLoc && (
-                        <span className="text-teal-600 dark:text-teal-400 font-extrabold truncate">
+                        <span className="text-teal-600 dark:text-teal-400 font-semibold truncate">
                             • {resolvedLoc}
                         </span>
                     )}
                     {wo.category && (
-                        <span className="text-purple-600 dark:text-purple-400 font-extrabold truncate">
+                        <span className="text-purple-600 dark:text-purple-400 font-semibold truncate">
                             • {wo.category}
                         </span>
                     )}
@@ -139,7 +139,7 @@ export const TimelineCard = ({
                 /* Full meta section for single-card view */
                 <div className="flex flex-col gap-0.5 mt-1">
                     {parsedStart && (
-                        <div className="text-[9px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-1 mb-0.5">
+                        <div className="text-[11px] font-bold text-slate-500 flex items-center gap-1 mb-0.5">
                             <Clock className="w-2.5 h-2.5" />
                             {format(parsedStart, 'h:mm a')}
                             {parsedEnd ? ` - ${format(parsedEnd, 'h:mm a')}` : ''}
@@ -147,16 +147,16 @@ export const TimelineCard = ({
                     )}
                     {(tagConfig || []).filter(t => t?.visible).map(tag => {
                         if (tag.id === 'asset' && resolvedAsset) {
-                            return <div key={tag.id} className="text-[9px] font-bold text-slate-500 uppercase tracking-widest truncate">{resolvedAsset}</div>;
+                            return <div key={tag.id} className="text-[11px] font-bold text-slate-500 truncate">{resolvedAsset}</div>;
                         }
                         if (tag.id === 'status' && wo.status) {
-                            return <div key={tag.id} className="text-[9px] font-bold text-slate-500 uppercase tracking-widest truncate">{wo.status}</div>;
+                            return <div key={tag.id} className="text-[11px] font-bold text-slate-500 truncate">{wo.status}</div>;
                         }
                         if (tag.id === 'location' && resolvedLoc) {
-                            return <div key={tag.id} className="text-[9px] font-bold text-teal-600 dark:text-teal-400 uppercase tracking-widest truncate">{resolvedLoc}</div>;
+                            return <div key={tag.id} className="text-[11px] font-bold text-teal-600 dark:text-teal-400 truncate">{resolvedLoc}</div>;
                         }
                         if (tag.id === 'category' && wo.category) {
-                            return <div key={tag.id} className="text-[9px] font-bold text-purple-600 dark:text-purple-400 uppercase tracking-widest truncate">{wo.category}</div>;
+                            return <div key={tag.id} className="text-[11px] font-bold text-purple-600 dark:text-purple-400 truncate">{wo.category}</div>;
                         }
                         return null;
                     })}

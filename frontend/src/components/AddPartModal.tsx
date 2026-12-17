@@ -122,7 +122,7 @@ const AddPartModal: React.FC<AddPartModalProps> = ({ isOpen, onClose, workOrderI
                                 key={tab}
                                 onClick={() => setActiveTab(tab as any)}
                                 className={cn(
-                                    "pb-4 text-[14px] font-black transition-all relative px-2",
+                                    "pb-4 text-[14px] font-semibold transition-all relative px-2",
                                     activeTab === tab ? "text-primary" : "text-slate-400 hover:text-slate-600"
                                 )}
                             >
@@ -168,19 +168,19 @@ const AddPartModal: React.FC<AddPartModalProps> = ({ isOpen, onClose, workOrderI
                                     </th>
                                     <th className="p-5 text-left min-w-[200px] border-r border-gray-100">
                                         <div className="flex items-center gap-2 group cursor-pointer">
-                                            <span className="text-[12px] font-black text-foreground/90 uppercase tracking-tight">Name</span>
+                                            <span className="text-[12px] font-semibold text-foreground/90 tracking-tight">Name</span>
                                             <ChevronDown className="w-4 h-4 text-slate-400 group-hover:text-slate-800 transition-colors" />
                                         </div>
                                     </th>
-                                    <th className="p-5 text-left text-[12px] font-black text-foreground/90 uppercase tracking-tight">ID</th>
-                                    <th className="p-5 text-left text-[12px] font-black text-foreground/90 uppercase tracking-tight">Location</th>
-                                    <th className="p-5 text-left text-[12px] font-black text-foreground/90 uppercase tracking-tight">Area</th>
-                                    <th className="p-5 text-left text-[12px] font-black text-foreground/90 uppercase tracking-tight">Cost (₹)</th>
-                                    <th className="p-5 text-left text-[12px] font-black text-foreground/90 uppercase tracking-tight">Available Qty</th>
-                                    <th className="p-5 text-left text-[12px] font-black text-foreground/90 uppercase tracking-tight">Maximum Qty</th>
-                                    <th className="p-5 text-left text-[12px] font-black text-foreground/90 uppercase tracking-tight">Status</th>
-                                    <th className="p-5 text-left text-[12px] font-black text-foreground/90 uppercase tracking-tight">Part Number</th>
-                                    <th className="p-5 text-left text-[12px] font-black text-foreground/90 uppercase tracking-tight">Barcode</th>
+                                    <th className="p-5 text-left text-[12px] font-semibold text-foreground/90 uppercase tracking-tight">ID</th>
+                                    <th className="p-5 text-left text-[12px] font-semibold text-foreground/90 uppercase tracking-tight">Location</th>
+                                    <th className="p-5 text-left text-[12px] font-semibold text-foreground/90 uppercase tracking-tight">Area</th>
+                                    <th className="p-5 text-left text-[12px] font-semibold text-foreground/90 uppercase tracking-tight">Cost (₹)</th>
+                                    <th className="p-5 text-left text-[12px] font-semibold text-foreground/90 uppercase tracking-tight">Available Qty</th>
+                                    <th className="p-5 text-left text-[12px] font-semibold text-foreground/90 uppercase tracking-tight">Maximum Qty</th>
+                                    <th className="p-5 text-left text-[12px] font-semibold text-foreground/90 uppercase tracking-tight">Status</th>
+                                    <th className="p-5 text-left text-[12px] font-semibold text-foreground/90 uppercase tracking-tight">Part Number</th>
+                                    <th className="p-5 text-left text-[12px] font-semibold text-foreground/90 uppercase tracking-tight">Barcode</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100">
@@ -211,11 +211,11 @@ const AddPartModal: React.FC<AddPartModalProps> = ({ isOpen, onClose, workOrderI
                                                     <span className="text-[14px] font-bold text-foreground/90">{part.name}</span>
                                                     {selectedParts[part.id] !== undefined && (
                                                         <div className="mt-2 flex items-center gap-2 animate-in fade-in slide-in-from-left-2 duration-200">
-                                                            <span className="text-[11px] font-black text-primary uppercase">Quantity:</span>
+                                                            <span className="text-[11px] font-semibold text-primary">Quantity:</span>
                                                             <input 
                                                                 type="number"
                                                                 min="1"
-                                                                className="w-16 px-2 py-1 bg-blue-50 border border-blue-100 rounded text-[12px] font-black text-primary/90 outline-none focus:ring-2 focus:ring-blue-200"
+                                                                className="w-16 px-2 py-1 bg-blue-50 border border-blue-100 rounded text-[12px] font-semibold text-primary/90 outline-none focus:ring-2 focus:ring-blue-200"
                                                                 value={selectedParts[part.id]}
                                                                 onClick={(e) => e.stopPropagation()}
                                                                 onChange={(e) => {
@@ -248,7 +248,7 @@ const AddPartModal: React.FC<AddPartModalProps> = ({ isOpen, onClose, workOrderI
                                             </td>
                                             <td className="p-5">
                                                 <span className={cn(
-                                                    "px-3 py-1 rounded-full text-[11px] font-black tracking-tight",
+                                                    "px-3 py-1 rounded-full text-[11px] font-semibold tracking-tight",
                                                     part.quantity <= 0 ? "bg-muted text-muted-foreground" :
                                                     part.quantity <= (part.minQuantity || 5) ? "bg-orange-100 text-orange-600" :
                                                     "bg-blue-50 text-primary"
@@ -257,7 +257,7 @@ const AddPartModal: React.FC<AddPartModalProps> = ({ isOpen, onClose, workOrderI
                                                      part.quantity <= (part.minQuantity || 5) ? 'Low stock' : 'Non-stock'}
                                                 </span>
                                             </td>
-                                            <td className="p-5 uppercase tracking-tighter">
+                                            <td className="p-5 tracking-tighter">
                                                 <span className="text-[13px] font-bold text-muted-foreground opacity-80">{part.partNumber || 'N/A'}</span>
                                             </td>
                                             <td className="p-5">
@@ -274,11 +274,11 @@ const AddPartModal: React.FC<AddPartModalProps> = ({ isOpen, onClose, workOrderI
                                 <div className="w-16 h-16 rounded-2xl bg-blue-100 flex items-center justify-center text-primary mb-2">
                                     <Info className="w-8 h-8" />
                                 </div>
-                                <h3 className="text-[18px] font-black text-slate-800">No sets available</h3>
+                                <h3 className="text-[18px] font-semibold text-slate-800">No sets available</h3>
                                 <p className="text-[14px] font-bold text-muted-foreground leading-relaxed">
                                     Part sets allow you to group multiple inventory items together and add them to a mission in a single action. You haven't created any sets yet.
                                 </p>
-                                <div className="pt-4 flex items-center gap-2 text-primary font-black text-[13px] uppercase tracking-widest cursor-pointer hover:underline">
+                                <div className="pt-4 flex items-center gap-2 text-primary font-semibold text-[13px] cursor-pointer hover:underline">
                                     <AlertCircle className="w-4 h-4" />
                                     Learn about sets
                                 </div>
@@ -295,14 +295,14 @@ const AddPartModal: React.FC<AddPartModalProps> = ({ isOpen, onClose, workOrderI
                     <div className="flex items-center gap-3">
                         <button 
                             onClick={onClose}
-                            className="px-8 py-2.5 border border-border text-slate-600 rounded-lg text-[15px] font-black hover:bg-muted/50 transition-all active:scale-95"
+                            className="px-8 py-2.5 border border-border text-slate-600 rounded-lg text-[15px] font-semibold hover:bg-muted/50 transition-all active:scale-95"
                         >
                             Cancel
                         </button>
                         <button 
                             onClick={handleAdd}
                             disabled={selectedCount === 0 || consumeParts.isPending}
-                            className="px-8 py-2.5 bg-primary hover:bg-primary/90 disabled:opacity-50 text-white rounded-lg text-[15px] font-black shadow-lg shadow-primary/20 transition-all active:scale-95"
+                            className="px-8 py-2.5 bg-primary hover:bg-primary/90 disabled:opacity-50 text-white rounded-lg text-[15px] font-semibold shadow-lg shadow-primary/20 transition-all active:scale-95"
                         >
                             {consumeParts.isPending ? 'Adding...' : 'Add'}
                         </button>

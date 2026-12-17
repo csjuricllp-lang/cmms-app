@@ -200,7 +200,7 @@ export const UserInspector = ({ user, onClose }: UserInspectorProps) => {
                 <div className="bg-muted/40 px-7 py-6 border-b border-border flex items-start justify-between shrink-0">
                     <div className="flex items-center gap-4">
                         <div className={cn(
-                            "w-14 h-14 rounded-2xl flex items-center justify-center text-white text-[20px] font-black shadow-lg",
+                            "w-14 h-14 rounded-2xl flex items-center justify-center text-white text-[20px] font-semibold shadow-lg",
                             isInvitation 
                                 ? "bg-gradient-to-tr from-amber-500 to-orange-500 shadow-amber-500/20"
                                 : isUserOwner
@@ -224,35 +224,35 @@ export const UserInspector = ({ user, onClose }: UserInspectorProps) => {
                             </div>
                             <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                                 {isUserOwner ? (
-                                    <span className="flex items-center gap-1 text-[11px] font-black text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/60 border border-amber-300/60 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                                    <span className="flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/60 border border-amber-300/60 px-2.5 py-0.5 rounded-full">
                                         <Crown className="w-3 h-3 text-amber-600" />
                                         OWNER
                                     </span>
                                 ) : (
-                                    <span className="text-[11px] font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full border border-primary/20 uppercase tracking-widest">
+                                    <span className="text-[11px] font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full border border-primary/20">
                                         {activeUser.jobTitle || activeUser.roleName || activeUser.role || 'Member'}
                                     </span>
                                 )}
                                 
                                 {isInvitation ? (
                                     remainingHours !== null && remainingHours > 0 ? (
-                                        <span className="flex items-center gap-1 text-[11px] font-bold text-amber-600 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                                        <span className="flex items-center gap-1 text-[11px] font-bold text-amber-600 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
                                             <div className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
                                             Pending ({remainingHours}h left)
                                         </span>
                                     ) : (
-                                        <span className="flex items-center gap-1 text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                                        <span className="flex items-center gap-1 text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full">
                                             <div className="w-1.5 h-1.5 rounded-full bg-rose-500" />
                                             Invite Expired
                                         </span>
                                     )
                                 ) : activeUser.isActive ? (
-                                    <span className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 px-2.5 py-0.5 rounded-full uppercase tracking-widest">
+                                    <span className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 px-2.5 py-0.5 rounded-full">
                                         <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                                         Active
                                     </span>
                                 ) : (
-                                    <span className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 border border-slate-200 px-2.5 py-0.5 rounded-full uppercase tracking-widest">
+                                    <span className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 border border-slate-200 px-2.5 py-0.5 rounded-full">
                                         <div className="w-1.5 h-1.5 rounded-full bg-slate-400" />
                                         Inactive
                                     </span>
@@ -390,7 +390,7 @@ export const UserInspector = ({ user, onClose }: UserInspectorProps) => {
                             <Wrench className="w-4 h-4" />
                             Active Tasks
                             {totalActiveTasks > 0 && (
-                                <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-black bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">
+                                <span className="ml-1 px-1.5 py-0.2 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">
                                     {totalActiveTasks}
                                 </span>
                             )}
@@ -448,7 +448,7 @@ export const UserInspector = ({ user, onClose }: UserInspectorProps) => {
                                             <Crown className="w-5 h-5 text-amber-500 shrink-0" />
                                             Primary Organization Owner
                                         </div>
-                                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-900 dark:text-amber-200 border border-amber-500/30">
+                                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-900 dark:text-amber-200 border border-amber-500/30">
                                             Top Governance
                                         </span>
                                     </div>
@@ -482,7 +482,7 @@ export const UserInspector = ({ user, onClose }: UserInspectorProps) => {
                                             <ArrowRightLeft className="w-4 h-4 text-blue-600 shrink-0" />
                                             <span>Personnel Handover & Replacement</span>
                                         </div>
-                                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200 border border-blue-300/40">
+                                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200 border border-blue-300/40">
                                             {user.jobTitle || user.roleName || user.role || 'Member'}
                                         </span>
                                     </div>
@@ -504,38 +504,38 @@ export const UserInspector = ({ user, onClose }: UserInspectorProps) => {
 
                             {/* Live Workload Metrics Grid */}
                             <div>
-                                <h3 className="text-[12px] font-black text-muted-foreground uppercase tracking-[0.15em] border-b border-border pb-2.5 mb-3 flex items-center justify-between">
+                                <h3 className="text-[12px] font-semibold text-muted-foreground border-b border-border pb-2.5 mb-3 flex items-center justify-between">
                                     <span>Operational Workload Overview</span>
                                     {isSummaryLoading && <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />}
                                 </h3>
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                                     <div className="bg-muted/40 border border-border rounded-xl p-3 text-center">
-                                        <div className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-0.5">Work Orders</div>
-                                        <div className="text-[18px] font-black text-foreground">
+                                        <div className="text-[11px] font-bold text-muted-foreground mb-0.5">Work Orders</div>
+                                        <div className="text-[18px] font-semibold text-foreground">
                                             {summary?.counts?.openWorkOrders ?? (user.activeWoCount || 0)}
                                         </div>
-                                        <div className="text-[10px] text-blue-600 dark:text-blue-400 font-semibold">Active Assigned</div>
+                                        <div className="text-[11px] text-blue-600 dark:text-blue-400 font-semibold">Active Assigned</div>
                                     </div>
                                     <div className="bg-muted/40 border border-border rounded-xl p-3 text-center">
-                                        <div className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-0.5">PM Schedules</div>
-                                        <div className="text-[18px] font-black text-foreground">
+                                        <div className="text-[11px] font-bold text-muted-foreground mb-0.5">PM Schedules</div>
+                                        <div className="text-[18px] font-semibold text-foreground">
                                             {summary?.counts?.activePMSchedules ?? 0}
                                         </div>
-                                        <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">Recurring PMs</div>
+                                        <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">Recurring PMs</div>
                                     </div>
                                     <div className="bg-muted/40 border border-border rounded-xl p-3 text-center">
-                                        <div className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-0.5">Requests</div>
-                                        <div className="text-[18px] font-black text-foreground">
+                                        <div className="text-[11px] font-bold text-muted-foreground mb-0.5">Requests</div>
+                                        <div className="text-[18px] font-semibold text-foreground">
                                             {summary?.counts?.pendingRequests ?? 0}
                                         </div>
-                                        <div className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">Pending Tickets</div>
+                                        <div className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold">Pending Tickets</div>
                                     </div>
                                     <div className="bg-muted/40 border border-border rounded-xl p-3 text-center">
-                                        <div className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-0.5">Teams</div>
-                                        <div className="text-[18px] font-black text-foreground">
+                                        <div className="text-[11px] font-bold text-muted-foreground mb-0.5">Teams</div>
+                                        <div className="text-[18px] font-semibold text-foreground">
                                             {summary?.counts?.teamsCount ?? (user.teams?.length || 0)}
                                         </div>
-                                        <div className="text-[10px] text-purple-600 dark:text-purple-400 font-semibold">Assigned Teams</div>
+                                        <div className="text-[11px] text-purple-600 dark:text-purple-400 font-semibold">Assigned Teams</div>
                                     </div>
                                 </div>
                             </div>
@@ -547,7 +547,7 @@ export const UserInspector = ({ user, onClose }: UserInspectorProps) => {
                                         <IndianRupee className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <p className="text-[11px] font-black text-muted-foreground uppercase tracking-widest mb-1">Labor Cost (H)</p>
+                                        <p className="text-[11px] font-semibold text-muted-foreground mb-1">Labor Cost (H)</p>
                                         <p className="text-[16px] font-bold text-foreground">
                                             {activeUser.hourlyRate ? `₹${Number(activeUser.hourlyRate).toFixed(2)}/hr` : 'Not Set'}
                                         </p>
@@ -558,7 +558,7 @@ export const UserInspector = ({ user, onClose }: UserInspectorProps) => {
                                         <Building className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <p className="text-[11px] font-black text-muted-foreground uppercase tracking-widest mb-1">Billing Rate (H)</p>
+                                        <p className="text-[11px] font-semibold text-muted-foreground mb-1">Billing Rate (H)</p>
                                         <p className="text-[16px] font-bold text-foreground">
                                             {activeUser.companyRate ? `$${Number(activeUser.companyRate).toFixed(2)}/hr` : 'Not Set'}
                                         </p>
@@ -568,7 +568,7 @@ export const UserInspector = ({ user, onClose }: UserInspectorProps) => {
 
                             {/* Work Shift & Roster Schedule Card */}
                             <div>
-                                <h3 className="text-[12px] font-black text-muted-foreground uppercase tracking-[0.15em] border-b border-border pb-2.5 mb-3 flex items-center justify-between">
+                                <h3 className="text-[12px] font-semibold text-muted-foreground border-b border-border pb-2.5 mb-3 flex items-center justify-between">
                                     <span>Work Shift & Roster Schedule</span>
                                     {activeUser.shift && (
                                         <span className="text-[11px] font-bold text-muted-foreground">
@@ -583,7 +583,7 @@ export const UserInspector = ({ user, onClose }: UserInspectorProps) => {
                                             <div className="flex items-center justify-between">
                                                 <div className="flex items-center gap-3">
                                                     <div 
-                                                        className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-black text-sm shrink-0 shadow-sm"
+                                                        className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-semibold text-sm shrink-0 shadow-sm"
                                                         style={{ backgroundColor: activeUser.shift.color || '#3B82F6' }}
                                                     >
                                                         <Clock className="w-5 h-5" />
@@ -627,7 +627,7 @@ export const UserInspector = ({ user, onClose }: UserInspectorProps) => {
 
                             {/* Contact Info */}
                             <div>
-                                <h3 className="text-[12px] font-black text-muted-foreground uppercase tracking-[0.15em] border-b border-border pb-2.5 mb-3">
+                                <h3 className="text-[12px] font-semibold text-muted-foreground border-b border-border pb-2.5 mb-3">
                                     Contact & Identity
                                 </h3>
                                 <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-xs divide-y divide-border">
@@ -675,7 +675,7 @@ export const UserInspector = ({ user, onClose }: UserInspectorProps) => {
 
                             {/* Facility Access (LBAC) */}
                             <div>
-                                <h3 className="text-[12px] font-black text-muted-foreground uppercase tracking-[0.15em] border-b border-border pb-2.5 mb-3 flex items-center justify-between">
+                                <h3 className="text-[12px] font-semibold text-muted-foreground border-b border-border pb-2.5 mb-3 flex items-center justify-between">
                                     <span>Facility Access (LBAC)</span>
                                     <span className="text-[11px] font-semibold text-muted-foreground normal-case tracking-normal">
                                         {activeUser.locationRefs && activeUser.locationRefs.length > 0 
@@ -708,7 +708,7 @@ export const UserInspector = ({ user, onClose }: UserInspectorProps) => {
                             {/* Categories & Skills */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
-                                    <h3 className="text-[12px] font-black text-muted-foreground uppercase tracking-[0.15em] border-b border-border pb-2.5 mb-3 flex items-center gap-1.5">
+                                    <h3 className="text-[12px] font-semibold text-muted-foreground border-b border-border pb-2.5 mb-3 flex items-center gap-1.5">
                                         <Tag className="w-3.5 h-3.5 text-primary" />
                                         <span>Worker Categories</span>
                                     </h3>
@@ -731,7 +731,7 @@ export const UserInspector = ({ user, onClose }: UserInspectorProps) => {
                                 </div>
 
                                 <div>
-                                    <h3 className="text-[12px] font-black text-muted-foreground uppercase tracking-[0.15em] border-b border-border pb-2.5 mb-3 flex items-center gap-1.5">
+                                    <h3 className="text-[12px] font-semibold text-muted-foreground border-b border-border pb-2.5 mb-3 flex items-center gap-1.5">
                                         <Award className="w-3.5 h-3.5 text-amber-500" />
                                         <span>Skills & Certifications</span>
                                     </h3>
@@ -858,7 +858,7 @@ export const UserInspector = ({ user, onClose }: UserInspectorProps) => {
                                                     <span className="text-[11px] text-muted-foreground">Status: {wo.status}</span>
                                                 </div>
                                                 <span className={cn(
-                                                    "px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider",
+                                                    "px-2 py-0.5 rounded-full text-[11px] font-semibold",
                                                     wo.priority === 'CRITICAL' || wo.priority === 'HIGH' ? "bg-red-100 text-red-700" : "bg-blue-100 text-blue-700"
                                                 )}>
                                                     {wo.priority}
@@ -889,7 +889,7 @@ export const UserInspector = ({ user, onClose }: UserInspectorProps) => {
                                         {summary.activePMSchedules.map((pm: any) => (
                                             <div key={pm.id} className="bg-card border border-border rounded-xl p-3 flex items-center justify-between shadow-xs">
                                                 <h4 className="text-[13px] font-bold text-foreground">{pm.title}</h4>
-                                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 uppercase tracking-wider">
+                                                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
                                                     {pm.frequency || 'Scheduled'}
                                                 </span>
                                             </div>
@@ -929,7 +929,7 @@ export const UserInspector = ({ user, onClose }: UserInspectorProps) => {
                 <div className="px-7 py-4 border-t border-border bg-muted/30 flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-2 text-muted-foreground">
                         <Clock className="w-3.5 h-3.5" />
-                        <span className="text-[11px] font-bold uppercase tracking-widest">
+                        <span className="text-[11px] font-bold">
                             {isInvitation 
                                 ? `Invited: ${user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'}` 
                                 : `Onboarded: ${user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'}`}
@@ -1036,7 +1036,7 @@ export const UserInspector = ({ user, onClose }: UserInspectorProps) => {
                 isLoading={toggleStatusMutation.isPending}
             >
                 <div className="space-y-2">
-                    <label className="text-[12px] font-bold text-foreground/80 uppercase tracking-widest">
+                    <label className="text-[12px] font-bold text-foreground/80">
                         Reason (Optional)
                     </label>
                     <textarea

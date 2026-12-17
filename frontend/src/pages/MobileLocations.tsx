@@ -134,7 +134,7 @@ export const MobileLocations = ({
               <MapPin className="w-4.5 h-4.5" />
             </div>
             <div className="flex items-center gap-1 cursor-pointer" onClick={() => setIsSavedViewsOpen(!isSavedViewsOpen)}>
-              <h1 className="text-[17px] font-black text-foreground tracking-tight">Locations</h1>
+              <h1 className="text-[17px] font-semibold text-foreground tracking-tight">Locations</h1>
               <ChevronDown className={cn("w-4 h-4 text-slate-400 transition-transform pt-0.5", isSavedViewsOpen && "rotate-180")} />
             </div>
 
@@ -142,7 +142,7 @@ export const MobileLocations = ({
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setIsSavedViewsOpen(false)} />
                 <div className="absolute top-full left-0 mt-2 w-48 bg-card border border-slate-100 rounded-2xl shadow-xl z-50 p-1.5 animate-in fade-in slide-in-from-top-2">
-                  <div className="px-3 py-1.5 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-50 mb-1">Saved Views</div>
+                  <div className="px-3 py-1.5 text-[11px] font-semibold text-slate-400 border-b border-slate-50 mb-1">Saved Views</div>
                   <button
                     onClick={() => {
                       setIsSavedViewsOpen(false);
@@ -171,7 +171,7 @@ export const MobileLocations = ({
                     </button>
                   ))}
                   {(!savedViews || savedViews.length === 0) && (
-                    <div className="px-3 py-2 text-[10px] text-slate-400 font-bold italic">No custom views.</div>
+                    <div className="px-3 py-2 text-[11px] text-slate-400 font-bold italic">No custom views.</div>
                   )}
                 </div>
               </>
@@ -270,7 +270,7 @@ export const MobileLocations = ({
                   <MapPin className="w-6 h-6" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-[14px] font-black text-foreground/90">No Locations Found</p>
+                  <p className="text-[14px] font-semibold text-foreground/90">No Locations Found</p>
                   <p className="text-[11px] text-slate-400 font-medium">Try broadening your search or clear active filters.</p>
                 </div>
               </div>
@@ -298,11 +298,11 @@ export const MobileLocations = ({
                       <div className="flex-1 min-w-0 space-y-2">
                         <div className="flex items-start justify-between gap-2">
                           <div className="space-y-0.5 min-w-0">
-                            <h3 className="text-[14px] font-black text-foreground leading-snug truncate">
+                            <h3 className="text-[14px] font-semibold text-foreground leading-snug truncate">
                               {loc.name}
                             </h3>
                             {visibleColumnIds.includes('Hierarchy') && (
-                              <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                              <p className="text-[11px] font-bold text-slate-400">
                                 {parentName}
                               </p>
                             )}
@@ -327,32 +327,32 @@ export const MobileLocations = ({
 
                         <div className="flex flex-wrap items-center gap-2 pt-1">
                           {totalSub > 0 && visibleColumnIds.includes('No. of Children') && (
-                            <span className="flex items-center gap-1 bg-transparent text-[10px] font-bold text-muted-foreground border border-slate-150 px-2 py-0.5 rounded-lg">
+                            <span className="flex items-center gap-1 bg-transparent text-[11px] font-bold text-muted-foreground border border-slate-150 px-2 py-0.5 rounded-lg">
                               <Network className="w-3.5 h-3.5 text-slate-400" /> {totalSub} sub-areas
                             </span>
                           )}
                           {totalWorkers > 0 && visibleColumnIds.includes('Workers') && (
-                            <span className="flex items-center gap-1 bg-primary/10/50 text-[10px] font-bold text-primary border border-primary/10 px-2 py-0.5 rounded-lg">
+                            <span className="flex items-center gap-1 bg-primary/10/50 text-[11px] font-bold text-primary border border-primary/10 px-2 py-0.5 rounded-lg">
                               <Users className="w-3.5 h-3.5 text-indigo-400" /> {totalWorkers} workers
                             </span>
                           )}
                           {totalTeams > 0 && visibleColumnIds.includes('Teams') && (
-                            <span className="flex items-center gap-1 bg-emerald-50/50 text-[10px] font-bold text-emerald-600 border border-emerald-100 px-2 py-0.5 rounded-lg">
+                            <span className="flex items-center gap-1 bg-emerald-50/50 text-[11px] font-bold text-emerald-600 border border-emerald-100 px-2 py-0.5 rounded-lg">
                               <Shield className="w-3.5 h-3.5 text-emerald-400" /> {totalTeams} {totalTeams === 1 ? 'team' : 'teams'}
                             </span>
                           )}
                           {totalCustomers > 0 && visibleColumnIds.includes('Customers') && (
-                            <span className="flex items-center gap-1 bg-amber-50/50 text-[10px] font-bold text-amber-600 border border-amber-100 px-2 py-0.5 rounded-lg">
+                            <span className="flex items-center gap-1 bg-amber-50/50 text-[11px] font-bold text-amber-600 border border-amber-100 px-2 py-0.5 rounded-lg">
                               <UserCheck className="w-3.5 h-3.5 text-amber-400" /> {totalCustomers} {totalCustomers === 1 ? 'customer' : 'customers'}
                             </span>
                           )}
                           {totalVendors > 0 && visibleColumnIds.includes('Vendors') && (
-                            <span className="flex items-center gap-1 bg-rose-50/50 text-[10px] font-bold text-rose-600 border border-rose-100 px-2 py-0.5 rounded-lg">
+                            <span className="flex items-center gap-1 bg-rose-50/50 text-[11px] font-bold text-rose-600 border border-rose-100 px-2 py-0.5 rounded-lg">
                               <Briefcase className="w-3.5 h-3.5 text-rose-450" /> {totalVendors} {totalVendors === 1 ? 'vendor' : 'vendors'}
                             </span>
                           )}
                           {visibleColumnIds.includes('Date Created') && loc.createdAt && (
-                            <span className="flex items-center gap-1 bg-transparent text-[10px] font-bold text-muted-foreground border border-slate-150 px-2 py-0.5 rounded-lg">
+                            <span className="flex items-center gap-1 bg-transparent text-[11px] font-bold text-muted-foreground border border-slate-150 px-2 py-0.5 rounded-lg">
                               <Calendar className="w-3.5 h-3.5 text-slate-400" /> Created: {format(new Date(loc.createdAt), 'MM/dd/yy')}
                             </span>
                           )}
@@ -385,7 +385,7 @@ export const MobileLocations = ({
             >
               {/* Drawer Header */}
               <div className="px-4 py-4 border-b border-border bg-card flex items-center justify-between shrink-0">
-                <h2 className="text-[17px] font-black uppercase tracking-wider text-foreground flex items-center gap-2">
+                <h2 className="text-[17px] font-semibold text-foreground flex items-center gap-2">
                   <SlidersHorizontal className="w-5 h-5 text-indigo-650" />
                   Filter Locations
                 </h2>
@@ -402,7 +402,7 @@ export const MobileLocations = ({
                 
                 {/* 1. Worker Filter */}
                 <div className="space-y-1.5 relative">
-                  <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider block">Assigned Worker</label>
+                  <label className="text-[11px] font-semibold text-muted-foreground block">Assigned Worker</label>
                   <button
                     type="button"
                     onClick={() => {
@@ -430,7 +430,7 @@ export const MobileLocations = ({
                         }}
                         className={cn(
                           "w-full text-left px-4 py-3 text-xs font-bold transition-colors border-b border-border/30 last:border-0",
-                          activeFilters.selectedAssignees?.length === 0 ? "bg-primary/10/20 text-primary font-black" : "text-muted-foreground hover:bg-muted/10"
+                          activeFilters.selectedAssignees?.length === 0 ? "bg-primary/10/20 text-primary font-semibold" : "text-muted-foreground hover:bg-muted/10"
                         )}
                       >
                         All Workers
@@ -448,7 +448,7 @@ export const MobileLocations = ({
                         }}
                         className={cn(
                           "w-full text-left px-4 py-3 text-xs font-bold transition-colors border-b border-border/30 last:border-0",
-                          activeFilters.selectedAssignees?.includes('unassigned') ? "bg-primary/10/20 text-primary font-black" : "text-muted-foreground hover:bg-muted/10 hover:text-foreground"
+                          activeFilters.selectedAssignees?.includes('unassigned') ? "bg-primary/10/20 text-primary font-semibold" : "text-muted-foreground hover:bg-muted/10 hover:text-foreground"
                         )}
                       >
                         Unassigned
@@ -469,7 +469,7 @@ export const MobileLocations = ({
                             }}
                             className={cn(
                               "w-full text-left px-4 py-3 text-xs font-bold transition-colors border-b border-border/30 last:border-0",
-                              isSelected ? "bg-primary/10/20 text-primary font-black" : "text-muted-foreground hover:bg-muted/10 hover:text-foreground"
+                              isSelected ? "bg-primary/10/20 text-primary font-semibold" : "text-muted-foreground hover:bg-muted/10 hover:text-foreground"
                             )}
                           >
                             {u.name}
@@ -482,7 +482,7 @@ export const MobileLocations = ({
 
                 {/* 2. Team Filter */}
                 <div className="space-y-1.5 relative">
-                  <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider block">Assigned Team</label>
+                  <label className="text-[11px] font-semibold text-muted-foreground block">Assigned Team</label>
                   <button
                     type="button"
                     onClick={() => {
@@ -510,7 +510,7 @@ export const MobileLocations = ({
                         }}
                         className={cn(
                           "w-full text-left px-4 py-3 text-xs font-bold transition-colors border-b border-border/30 last:border-0",
-                          activeFilters.selectedTeams?.length === 0 ? "bg-primary/10/20 text-primary font-black" : "text-muted-foreground hover:bg-muted/10"
+                          activeFilters.selectedTeams?.length === 0 ? "bg-primary/10/20 text-primary font-semibold" : "text-muted-foreground hover:bg-muted/10"
                         )}
                       >
                         All Teams
@@ -531,7 +531,7 @@ export const MobileLocations = ({
                             }}
                             className={cn(
                               "w-full text-left px-4 py-3 text-xs font-bold transition-colors border-b border-border/30 last:border-0",
-                              isSelected ? "bg-primary/10/20 text-primary font-black" : "text-muted-foreground hover:bg-muted/10 hover:text-foreground"
+                              isSelected ? "bg-primary/10/20 text-primary font-semibold" : "text-muted-foreground hover:bg-muted/10 hover:text-foreground"
                             )}
                           >
                             {t.name}
@@ -544,7 +544,7 @@ export const MobileLocations = ({
 
                 {/* 3. Customer Filter */}
                 <div className="space-y-1.5 relative">
-                  <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider block">Customer</label>
+                  <label className="text-[11px] font-semibold text-muted-foreground block">Customer</label>
                   <button
                     type="button"
                     onClick={() => {
@@ -572,7 +572,7 @@ export const MobileLocations = ({
                         }}
                         className={cn(
                           "w-full text-left px-4 py-3 text-xs font-bold transition-colors border-b border-border/30 last:border-0",
-                          !activeFilters.customerId ? "bg-primary/10/20 text-primary font-black" : "text-muted-foreground hover:bg-muted/10"
+                          !activeFilters.customerId ? "bg-primary/10/20 text-primary font-semibold" : "text-muted-foreground hover:bg-muted/10"
                         )}
                       >
                         All Customers
@@ -587,7 +587,7 @@ export const MobileLocations = ({
                           }}
                           className={cn(
                             "w-full text-left px-4 py-3 text-xs font-bold transition-colors border-b border-border/30 last:border-0",
-                            activeFilters.customerId === c.id ? "bg-primary/10/20 text-primary font-black" : "text-muted-foreground hover:bg-muted/10 hover:text-foreground"
+                            activeFilters.customerId === c.id ? "bg-primary/10/20 text-primary font-semibold" : "text-muted-foreground hover:bg-muted/10 hover:text-foreground"
                           )}
                         >
                           {c.name}
@@ -599,7 +599,7 @@ export const MobileLocations = ({
 
                 {/* 4. Vendor Filter */}
                 <div className="space-y-1.5 relative">
-                  <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider block">Vendor</label>
+                  <label className="text-[11px] font-semibold text-muted-foreground block">Vendor</label>
                   <button
                     type="button"
                     onClick={() => {
@@ -627,7 +627,7 @@ export const MobileLocations = ({
                         }}
                         className={cn(
                           "w-full text-left px-4 py-3 text-xs font-bold transition-colors border-b border-border/30 last:border-0",
-                          activeFilters.vendorIds?.length === 0 ? "bg-primary/10/20 text-primary font-black" : "text-muted-foreground hover:bg-muted/10"
+                          activeFilters.vendorIds?.length === 0 ? "bg-primary/10/20 text-primary font-semibold" : "text-muted-foreground hover:bg-muted/10"
                         )}
                       >
                         All Vendors
@@ -648,7 +648,7 @@ export const MobileLocations = ({
                             }}
                             className={cn(
                               "w-full text-left px-4 py-3 text-xs font-bold transition-colors border-b border-border/30 last:border-0",
-                              isSelected ? "bg-primary/10/20 text-primary font-black" : "text-muted-foreground hover:bg-muted/10 hover:text-foreground"
+                              isSelected ? "bg-primary/10/20 text-primary font-semibold" : "text-muted-foreground hover:bg-muted/10 hover:text-foreground"
                             )}
                           >
                             {v.name}
@@ -661,7 +661,7 @@ export const MobileLocations = ({
 
                 {/* 5. Visible Columns Selector */}
                 <div className="space-y-1.5 border-t border-border/40 pt-4">
-                  <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider block">Visible Columns</label>
+                  <label className="text-[11px] font-semibold text-muted-foreground block">Visible Columns</label>
                   <div className="grid grid-cols-2 gap-2">
                     {ALL_COLUMNS.map((col) => {
                       const isVisible = visibleColumnIds.includes(col.id);
@@ -695,7 +695,7 @@ export const MobileLocations = ({
 
                 {/* 6. Sort By & Sort Order */}
                 <div className="space-y-3 border-t border-border/40 pt-4">
-                  <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider block">Sort Results</label>
+                  <label className="text-[11px] font-semibold text-muted-foreground block">Sort Results</label>
                   <div className="space-y-2">
                     <div className="flex flex-wrap gap-1.5">
                       {[
@@ -756,13 +756,13 @@ export const MobileLocations = ({
                 <div className="flex gap-3">
                   <button 
                     onClick={handleResetFilters}
-                    className="flex-1 py-3 bg-muted border border-border text-foreground hover:bg-card text-xs font-black uppercase tracking-wider rounded-xl transition-all active:scale-95"
+                    className="flex-1 py-3 bg-muted border border-border text-foreground hover:bg-card text-xs font-semibold rounded-xl transition-all active:scale-95"
                   >
                     Reset Filters
                   </button>
                   <button 
                     onClick={() => setIsFiltersDrawerOpen(false)}
-                    className="flex-1 py-3 bg-primary hover:bg-primary/90 text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all shadow-md active:scale-95"
+                    className="flex-1 py-3 bg-primary hover:bg-primary/90 text-white text-xs font-semibold rounded-xl transition-all shadow-md active:scale-95"
                   >
                     Apply
                   </button>
@@ -772,7 +772,7 @@ export const MobileLocations = ({
                     setIsFiltersDrawerOpen(false);
                     onSaveView();
                   }}
-                  className="w-full py-2.5 bg-transparent border border-border text-slate-650 hover:bg-muted text-xs font-black uppercase tracking-wider rounded-xl transition-all active:scale-95 text-center flex items-center justify-center gap-1.5"
+                  className="w-full py-2.5 bg-transparent border border-border text-slate-650 hover:bg-muted text-xs font-semibold rounded-xl transition-all active:scale-95 text-center flex items-center justify-center gap-1.5"
                 >
                   Save Current View
                 </button>
@@ -808,10 +808,10 @@ export const MobileLocations = ({
               {/* Drawer Header */}
               <div className="flex items-center justify-between pb-2 border-b border-slate-50">
                 <div className="min-w-0">
-                  <h2 className="text-[15px] font-black text-foreground truncate">
+                  <h2 className="text-[15px] font-semibold text-foreground truncate">
                     {selectedLocationForActions.name}
                   </h2>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
+                  <p className="text-[11px] font-bold text-slate-400 mt-0.5">
                     Location Actions
                   </p>
                 </div>
@@ -864,7 +864,7 @@ export const MobileLocations = ({
                     </div>
                     <div className="flex-1 min-w-0">
                       <span className="text-[13px] font-bold text-slate-750 block">Print QR Code</span>
-                      <span className="text-[10px] text-muted-foreground font-medium">Scannable location QR badge</span>
+                      <span className="text-[11px] text-muted-foreground font-medium">Scannable location QR badge</span>
                     </div>
                   </button>
                 )}

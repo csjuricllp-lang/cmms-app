@@ -59,7 +59,7 @@ export const SuperAdminLayout = () => {
                     maxLength={6}
                     value={code}
                     onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-                    className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-center text-2xl tracking-widest font-mono"
+                    className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-center text-2xl font-mono"
                     placeholder="000000"
                   />
                 </div>
@@ -94,7 +94,7 @@ export const SuperAdminLayout = () => {
         <nav className="flex-1 py-4 px-4 space-y-6 overflow-y-auto custom-scrollbar" onClickCapture={handleNavClick}>
           
           <div>
-            <div className="mb-2 px-2 text-[10px] font-bold tracking-wider text-gray-500 uppercase">Dashboard</div>
+            <div className="mb-2 px-2 text-[11px] font-bold text-gray-500">Dashboard</div>
             <div className="space-y-1">
               <NavLink to="/super-admin" end className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
                 <LayoutDashboard size={18} />
@@ -104,7 +104,7 @@ export const SuperAdminLayout = () => {
           </div>
 
           <div>
-            <div className="mb-2 px-2 text-[10px] font-bold tracking-wider text-gray-500 uppercase">Customers</div>
+            <div className="mb-2 px-2 text-[11px] font-bold text-gray-500">Customers</div>
             <div className="space-y-1">
               <NavLink to="/super-admin/organizations" className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
                 <Building2 size={18} />
@@ -122,7 +122,7 @@ export const SuperAdminLayout = () => {
           </div>
 
           <div>
-            <div className="mb-2 px-2 text-[10px] font-bold tracking-wider text-gray-500 uppercase">Platform</div>
+            <div className="mb-2 px-2 text-[11px] font-bold text-gray-500">Platform</div>
             <div className="space-y-1">
               <NavLink to="/super-admin/settings" className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
                 <Settings size={18} />
@@ -140,7 +140,7 @@ export const SuperAdminLayout = () => {
           </div>
 
           <div>
-            <div className="mb-2 px-2 text-[10px] font-bold tracking-wider text-gray-500 uppercase">Operations</div>
+            <div className="mb-2 px-2 text-[11px] font-bold text-gray-500">Operations</div>
             <div className="space-y-1">
               <NavLink to="/super-admin/system-health" className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
                 <Activity size={18} />
@@ -154,7 +154,7 @@ export const SuperAdminLayout = () => {
           </div>
 
           <div>
-            <div className="mb-2 px-2 text-[10px] font-bold tracking-wider text-gray-500 uppercase">Security</div>
+            <div className="mb-2 px-2 text-[11px] font-bold text-gray-500">Security</div>
             <div className="space-y-1">
               <NavLink to="/super-admin/security" className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
                 <Lock size={18} />
@@ -168,7 +168,7 @@ export const SuperAdminLayout = () => {
           </div>
 
           <div>
-            <div className="mb-2 px-2 text-[10px] font-bold tracking-wider text-gray-500 uppercase">Data & Support</div>
+            <div className="mb-2 px-2 text-[11px] font-bold text-gray-500">Data & Support</div>
             <div className="space-y-1">
               <NavLink to="/super-admin/data" className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
                 <Database size={18} />
@@ -182,7 +182,7 @@ export const SuperAdminLayout = () => {
           </div>
 
           <div>
-            <div className="mb-2 px-2 text-[10px] font-bold tracking-wider text-gray-500 uppercase">Internal</div>
+            <div className="mb-2 px-2 text-[11px] font-bold text-gray-500">Internal</div>
             <div className="space-y-1">
               <NavLink to="/super-admin/internal" className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
                 <Code size={18} />

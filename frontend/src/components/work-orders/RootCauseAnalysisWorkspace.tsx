@@ -134,14 +134,14 @@ export const RootCauseAnalysisWorkspace: React.FC<RootCauseAnalysisWorkspaceProp
                         </div>
                         <div>
                             <div className="flex items-center gap-2 flex-wrap">
-                                <h3 className="text-[18px] font-black tracking-tight text-slate-900 dark:text-slate-100">
+                                <h3 className="text-[18px] font-semibold tracking-tight text-slate-900 dark:text-slate-100">
                                     Root Cause Analysis (Why-Why Analysis)
                                 </h3>
-                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30">
+                                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30">
                                     TPM & ISO 9001
                                 </span>
                                 {isComplete && (
-                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                                         <Check className="w-3 h-3" /> RCA Complete
                                     </span>
                                 )}
@@ -157,7 +157,7 @@ export const RootCauseAnalysisWorkspace: React.FC<RootCauseAnalysisWorkspaceProp
                             type="button"
                             onClick={handleSave}
                             disabled={isSaving}
-                            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/95 text-primary-foreground font-black text-xs uppercase tracking-wider rounded-xl shadow-md transition-all active:scale-95 disabled:opacity-50 shrink-0"
+                            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/95 text-primary-foreground font-semibold text-xs rounded-xl shadow-md transition-all active:scale-95 disabled:opacity-50 shrink-0"
                         >
                             <Save className="w-4 h-4" />
                             {isSaving ? 'Saving...' : 'Save RCA'}
@@ -170,10 +170,10 @@ export const RootCauseAnalysisWorkspace: React.FC<RootCauseAnalysisWorkspaceProp
             <div className="bg-card border border-border rounded-2xl p-6 shadow-sm space-y-4">
                 <div className="flex items-center justify-between border-b border-border/60 pb-3">
                     <div className="flex items-center gap-2">
-                        <span className="w-6 h-6 rounded-lg bg-primary/10 text-primary flex items-center justify-center text-xs font-black">
+                        <span className="w-6 h-6 rounded-lg bg-primary/10 text-primary flex items-center justify-center text-xs font-semibold">
                             1
                         </span>
-                        <h4 className="text-[14px] font-black uppercase tracking-wider text-foreground">
+                        <h4 className="text-[14px] font-semibold text-foreground">
                             Problem Statement (Phenomenon)
                         </h4>
                     </div>
@@ -186,7 +186,7 @@ export const RootCauseAnalysisWorkspace: React.FC<RootCauseAnalysisWorkspaceProp
                 </div>
 
                 <div className="space-y-2">
-                    <label className="text-[11px] font-black text-muted-foreground uppercase tracking-wider">
+                    <label className="text-[11px] font-semibold text-muted-foreground">
                         Describe the observed failure symptom / breakdown condition:
                     </label>
                     <textarea
@@ -201,7 +201,7 @@ export const RootCauseAnalysisWorkspace: React.FC<RootCauseAnalysisWorkspaceProp
 
                 {/* Standard Failure Code Selector */}
                 <div className="pt-2">
-                    <label className="text-[11px] font-black text-muted-foreground uppercase tracking-wider block mb-1.5">
+                    <label className="text-[11px] font-semibold text-muted-foreground block mb-1.5">
                         Standard Failure / Root Cause Classification:
                     </label>
                     <select
@@ -224,10 +224,10 @@ export const RootCauseAnalysisWorkspace: React.FC<RootCauseAnalysisWorkspaceProp
             <div className="bg-card border border-border rounded-2xl p-6 shadow-sm space-y-4">
                 <div className="flex items-center justify-between border-b border-border/60 pb-3">
                     <div className="flex items-center gap-2">
-                        <span className="w-6 h-6 rounded-lg bg-primary/10 text-primary flex items-center justify-center text-xs font-black">
+                        <span className="w-6 h-6 rounded-lg bg-primary/10 text-primary flex items-center justify-center text-xs font-semibold">
                             2
                         </span>
-                        <h4 className="text-[14px] font-black uppercase tracking-wider text-foreground">
+                        <h4 className="text-[14px] font-semibold text-foreground">
                             Why-Why Analysis (5-Why Drill-down)
                         </h4>
                     </div>
@@ -241,7 +241,7 @@ export const RootCauseAnalysisWorkspace: React.FC<RootCauseAnalysisWorkspaceProp
                         <div key={step.num} className="relative">
                             <div className="flex items-start gap-3">
                                 <div className="flex flex-col items-center">
-                                    <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs font-black text-slate-700 dark:text-slate-300 shrink-0">
+                                    <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs font-semibold text-slate-700 dark:text-slate-300 shrink-0">
                                         W{step.num}
                                     </div>
                                     {idx < whySteps.length - 1 && (
@@ -250,7 +250,7 @@ export const RootCauseAnalysisWorkspace: React.FC<RootCauseAnalysisWorkspaceProp
                                 </div>
                                 <div className="flex-1 space-y-1">
                                     <div className="flex items-center justify-between">
-                                        <span className="text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                                        <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                                             {step.label}
                                         </span>
                                     </div>
@@ -269,7 +269,7 @@ export const RootCauseAnalysisWorkspace: React.FC<RootCauseAnalysisWorkspaceProp
                 </div>
 
                 <div className="pt-2 border-t border-border/60">
-                    <label className="text-[11px] font-black text-muted-foreground uppercase tracking-wider block mb-1">
+                    <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
                         Final Root Cause Conclusion:
                     </label>
                     <input
@@ -288,14 +288,14 @@ export const RootCauseAnalysisWorkspace: React.FC<RootCauseAnalysisWorkspaceProp
                 {/* Corrective Action */}
                 <div className="bg-card border border-border rounded-2xl p-6 shadow-sm space-y-3">
                     <div className="flex items-center gap-2 border-b border-border/60 pb-3">
-                        <span className="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs font-black">
+                        <span className="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs font-semibold">
                             3
                         </span>
                         <div>
-                            <h4 className="text-[13px] font-black uppercase tracking-wider text-foreground">
+                            <h4 className="text-[13px] font-semibold text-foreground">
                                 Corrective Action (Immediate)
                             </h4>
-                            <p className="text-[10px] text-muted-foreground font-medium">
+                            <p className="text-[11px] text-muted-foreground font-medium">
                                 Action taken to fix symptom & restore operation
                             </p>
                         </div>
@@ -313,14 +313,14 @@ export const RootCauseAnalysisWorkspace: React.FC<RootCauseAnalysisWorkspaceProp
                 {/* Preventive Action */}
                 <div className="bg-card border border-border rounded-2xl p-6 shadow-sm space-y-3">
                     <div className="flex items-center gap-2 border-b border-border/60 pb-3">
-                        <span className="w-6 h-6 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-black">
+                        <span className="w-6 h-6 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-semibold">
                             4
                         </span>
                         <div>
-                            <h4 className="text-[13px] font-black uppercase tracking-wider text-foreground">
+                            <h4 className="text-[13px] font-semibold text-foreground">
                                 Preventive Action (CAPA / Long-Term)
                             </h4>
-                            <p className="text-[10px] text-muted-foreground font-medium">
+                            <p className="text-[11px] text-muted-foreground font-medium">
                                 Systemic action to eliminate root cause permanently
                             </p>
                         </div>
@@ -335,7 +335,7 @@ export const RootCauseAnalysisWorkspace: React.FC<RootCauseAnalysisWorkspaceProp
                     />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                         <div>
-                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-wider block mb-1">
+                            <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
                                 Assigned Owner:
                             </label>
                             <input
@@ -348,7 +348,7 @@ export const RootCauseAnalysisWorkspace: React.FC<RootCauseAnalysisWorkspaceProp
                             />
                         </div>
                         <div>
-                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-wider block mb-1">
+                            <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
                                 Target Date:
                             </label>
                             <input
@@ -370,7 +370,7 @@ export const RootCauseAnalysisWorkspace: React.FC<RootCauseAnalysisWorkspaceProp
                         type="button"
                         onClick={handleSave}
                         disabled={isSaving}
-                        className="inline-flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary/95 text-primary-foreground font-black text-xs uppercase tracking-wider rounded-xl shadow-lg transition-all active:scale-95 disabled:opacity-50"
+                        className="inline-flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary/95 text-primary-foreground font-semibold text-xs rounded-xl shadow-lg transition-all active:scale-95 disabled:opacity-50"
                     >
                         <Save className="w-4 h-4" />
                         {isSaving ? 'Saving...' : 'Save Root Cause Analysis'}

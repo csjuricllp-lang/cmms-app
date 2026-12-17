@@ -40,7 +40,7 @@ export const TimeAndCostDashboard = ({ data }: { data: AnalyticsData }) => {
             <div className="bg-[#FEFCE8] border border-amber-100 p-4 rounded-xl flex items-center gap-3">
                 <div className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
                 <p className="text-[11px] font-bold text-amber-900 leading-relaxed">
-                    <span className="font-black">Aug 31, 2023 Update:</span> The "Worker Time" tile reflects the total time logged by each worker across completed work orders, replacing the previous tile which grouped all labor under the primary assignee.
+                    <span className="font-semibold">Aug 31, 2023 Update:</span> The "Worker Time" tile reflects the total time logged by each worker across completed work orders, replacing the previous tile which grouped all labor under the primary assignee.
                 </p>
             </div>
 
@@ -55,8 +55,8 @@ export const TimeAndCostDashboard = ({ data }: { data: AnalyticsData }) => {
                         { label: 'Total Cost', value: Number(summarySafe.totalCost ?? 0).toFixed(2), prefix: '$' },
                     ].map((stat, i) => (
                         <div key={i} className="p-8 flex flex-col items-center justify-center text-center group hover:bg-transparent transition-colors">
-                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">{stat.label}</span>
-                            <span className="text-[32px] font-black text-slate-800 tracking-tighter">
+                            <span className="text-[11px] font-semibold text-slate-400 mb-3">{stat.label}</span>
+                            <span className="text-[32px] font-bold text-slate-800 tracking-tight">
                                 {stat.prefix}{stat.value}
                             </span>
                         </div>
@@ -72,7 +72,7 @@ export const TimeAndCostDashboard = ({ data }: { data: AnalyticsData }) => {
                             <thead className="text-white/90 bg-primary sticky top-0 z-10">
                                 <tr className="border-b border-primary/20">
                                     {['Worker Full Name', 'Work Orders', 'Total Time Logged (Hrs)', 'Total Labor Cost'].map((h, i) => (
-                                        <th key={i} className="px-4 py-3 text-[11px] font-black text-white/90 uppercase tracking-widest">{h}</th>
+                                        <th key={i} className="px-4 py-3 text-[11px] font-semibold text-white/90 uppercase tracking-wide">{h}</th>
                                     ))}
                                 </tr>
                             </thead>
@@ -83,7 +83,7 @@ export const TimeAndCostDashboard = ({ data }: { data: AnalyticsData }) => {
                                             <td className="px-4 py-4 text-[13px] font-bold text-foreground/90">{row.name}</td>
                                             <td className="px-4 py-4 text-[13px] text-muted-foreground">{row.workOrders}</td>
                                             <td className="px-4 py-4 text-[13px] font-bold text-slate-800">{row.time} hrs</td>
-                                            <td className="px-4 py-4 text-[13px] font-black text-emerald-600">${row.cost}</td>
+                                            <td className="px-4 py-4 text-[13px] font-semibold text-emerald-600">${row.cost}</td>
                                         </tr>
                                     ))
                                 ) : (
@@ -91,7 +91,7 @@ export const TimeAndCostDashboard = ({ data }: { data: AnalyticsData }) => {
                                         <td colSpan={4} className="py-20 text-center">
                                             <div className="flex flex-col items-center gap-4 text-slate-300">
                                                 <Info className="w-8 h-8 opacity-20" />
-                                                <span className="text-[12px] font-bold uppercase tracking-widest text-slate-400">No worker hours recorded</span>
+                                                <span className="text-[12px] font-bold text-slate-400">No worker hours recorded</span>
                                             </div>
                                         </td>
                                     </tr>
@@ -124,7 +124,7 @@ export const TimeAndCostDashboard = ({ data }: { data: AnalyticsData }) => {
                             ) : (
                                 <div className="h-full flex flex-col items-center justify-center gap-6">
                                     <div className="text-center">
-                                        <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest">No cost data found for this period</span>
+                                        <span className="text-[11px] font-semibold text-slate-400">No cost data found for this period</span>
                                     </div>
                                 </div>
                             )}
@@ -174,7 +174,7 @@ export const TimeAndCostDashboard = ({ data }: { data: AnalyticsData }) => {
                     ) : (
                         <div className="h-full flex flex-col items-center justify-center text-center gap-3 text-slate-300">
                             <Info className="w-8 h-8 opacity-40 text-slate-400" />
-                            <span className="text-[12px] font-bold uppercase tracking-widest text-slate-400">
+                            <span className="text-[12px] font-bold text-slate-400">
                                 No asset hours recorded in this period
                             </span>
                         </div>

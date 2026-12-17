@@ -284,7 +284,7 @@ export const SmartScheduleModal: React.FC<SmartScheduleModalProps> = ({ isOpen, 
                         <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
                             <Zap className="w-4 h-4 fill-current" />
                         </div>
-                        <h2 className="text-lg font-black text-foreground">Smart Schedule</h2>
+                        <h2 className="text-lg font-semibold text-foreground">Smart Schedule</h2>
                     </div>
                     <button onClick={onClose} className="p-1.5 hover:bg-muted/60 rounded-full transition-colors text-muted-foreground hover:text-foreground">
                         <X className="w-5 h-5" />
@@ -297,7 +297,7 @@ export const SmartScheduleModal: React.FC<SmartScheduleModalProps> = ({ isOpen, 
                     {/* Section 1: When should the work be scheduled? */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="space-y-1.5">
-                                    <label className="text-[11px] font-black text-muted-foreground uppercase tracking-wider">Date Range</label>
+                                    <label className="text-[11px] font-semibold text-muted-foreground">Date Range</label>
                                     <div className="flex items-center gap-2 border border-border rounded-xl px-3 py-2 bg-card">
                                         <input 
                                             type="date" 
@@ -316,7 +316,7 @@ export const SmartScheduleModal: React.FC<SmartScheduleModalProps> = ({ isOpen, 
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label className="text-[11px] font-black text-muted-foreground uppercase tracking-wider">Shift</label>
+                                    <label className="text-[11px] font-semibold text-muted-foreground">Shift</label>
                                     <div className="relative">
                                         <select 
                                             value={selectedShiftId} 
@@ -342,7 +342,7 @@ export const SmartScheduleModal: React.FC<SmartScheduleModalProps> = ({ isOpen, 
                             <div className="flex items-center gap-2.5">
                                 <ChevronDown className={cn("w-4 h-4 text-muted-foreground transition-transform", expandedSections.who && "rotate-180")} />
                                 <Users className="w-4 h-4 text-primary" />
-                                <span className="text-sm font-extrabold text-foreground">Who should be considered for the schedule?</span>
+                                <span className="text-sm font-semibold text-foreground">Who should be considered for the schedule?</span>
                             </div>
                             <span className={cn(
                                 "text-xs font-bold pr-1",
@@ -356,8 +356,8 @@ export const SmartScheduleModal: React.FC<SmartScheduleModalProps> = ({ isOpen, 
                             <div className="p-4 sm:p-5 space-y-3 animate-in slide-in-from-top-2 duration-200">
                                 <div className="flex items-center justify-between border-b border-border/50 pb-2.5">
                                     <div className="flex items-center gap-2">
-                                        <span className="text-xs font-extrabold text-foreground">Team Members</span>
-                                        <span className="bg-primary/10 text-primary px-2 py-0.5 rounded-full text-[11px] font-black">{(users || []).length}</span>
+                                        <span className="text-xs font-semibold text-foreground">Team Members</span>
+                                        <span className="bg-primary/10 text-primary px-2 py-0.5 rounded-full text-[11px] font-semibold">{(users || []).length}</span>
                                     </div>
                                     <button 
                                         type="button"
@@ -386,7 +386,7 @@ export const SmartScheduleModal: React.FC<SmartScheduleModalProps> = ({ isOpen, 
                                             >
                                                 {/* Avatar */}
                                                 <div className={cn(
-                                                    "w-8 h-8 rounded-full flex items-center justify-center text-xs font-black shrink-0 border",
+                                                    "w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 border",
                                                     isSelected
                                                         ? "bg-primary text-white border-primary"
                                                         : "bg-primary/10 text-primary border-primary/20"
@@ -430,7 +430,7 @@ export const SmartScheduleModal: React.FC<SmartScheduleModalProps> = ({ isOpen, 
                             <div className="flex items-center gap-2.5">
                                 <ChevronDown className={cn("w-4 h-4 text-muted-foreground transition-transform", expandedSections.what && "rotate-180")} />
                                 <ClipboardList className="w-4 h-4 text-primary" />
-                                <span className="text-sm font-extrabold text-foreground">Which work orders should be scheduled?</span>
+                                <span className="text-sm font-semibold text-foreground">Which work orders should be scheduled?</span>
                             </div>
                             <span className={cn(
                                 "text-xs font-bold pr-1",
@@ -444,8 +444,8 @@ export const SmartScheduleModal: React.FC<SmartScheduleModalProps> = ({ isOpen, 
                             <div className="p-4 sm:p-5 space-y-3 animate-in slide-in-from-top-2 duration-200">
                                 <div className="flex flex-wrap items-center justify-between border-b border-border/50 pb-2.5 gap-3">
                                     <div className="flex items-center gap-2">
-                                        <span className="text-xs font-extrabold text-foreground">Work Orders</span>
-                                        <span className="bg-primary/10 text-primary px-2 py-0.5 rounded-full text-[11px] font-black">{candidateWorkOrders.length}</span>
+                                        <span className="text-xs font-semibold text-foreground">Work Orders</span>
+                                        <span className="bg-primary/10 text-primary px-2 py-0.5 rounded-full text-[11px] font-semibold">{candidateWorkOrders.length}</span>
                                         <div className="flex items-center bg-muted/70 p-0.5 rounded-xl border border-border/60 text-[11px] font-bold ml-1">
                                             <button
                                                 type="button"
@@ -522,7 +522,7 @@ export const SmartScheduleModal: React.FC<SmartScheduleModalProps> = ({ isOpen, 
                                             <CheckCircle2 className="w-5 h-5" />
                                         </div>
                                         <div className="space-y-1">
-                                            <p className="text-[14px] font-black text-foreground">
+                                            <p className="text-[14px] font-semibold text-foreground">
                                                 {openCount > 0 ? "All Open Work Orders Are Already Scheduled" : "No Open Work Orders Found"}
                                             </p>
                                             <p className="text-[12px] text-muted-foreground max-w-md mx-auto leading-relaxed">
@@ -536,7 +536,7 @@ export const SmartScheduleModal: React.FC<SmartScheduleModalProps> = ({ isOpen, 
                                             <button
                                                 type="button"
                                                 onClick={() => { setShowAllOpen(true); setWoPage(1); }}
-                                                className="mt-1 px-4 py-2 bg-primary text-white hover:bg-primary/90 rounded-xl text-[12px] font-black transition-all shadow-sm"
+                                                className="mt-1 px-4 py-2 bg-primary text-white hover:bg-primary/90 rounded-xl text-[12px] font-semibold transition-all shadow-sm"
                                             >
                                                 Show All Open Work Orders ({openCount})
                                             </button>
@@ -579,7 +579,7 @@ export const SmartScheduleModal: React.FC<SmartScheduleModalProps> = ({ isOpen, 
                                                             </span>
                                                             {hasPriority && (
                                                                 <span className={cn(
-                                                                    "px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide",
+                                                                    "px-2 py-0.5 rounded-md text-[11px] font-bold tracking-wide",
                                                                     String(wo.priority).toUpperCase() === 'HIGH' || String(wo.priority).toUpperCase() === 'CRITICAL' ? "bg-rose-50 text-rose-600 border border-rose-200/60" :
                                                                     String(wo.priority).toUpperCase() === 'MEDIUM' ? "bg-orange-50 text-orange-600 border border-orange-200/60" :
                                                                     "bg-emerald-50 text-emerald-600 border border-emerald-200/60"
@@ -666,7 +666,7 @@ export const SmartScheduleModal: React.FC<SmartScheduleModalProps> = ({ isOpen, 
                                     <AlertTriangle className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h3 className="text-[17px] font-black text-foreground">Missing Fields in Selected Work Orders</h3>
+                                    <h3 className="text-[17px] font-semibold text-foreground">Missing Fields in Selected Work Orders</h3>
                                     <p className="text-[12px] font-medium text-muted-foreground">
                                         {incompleteWos.length} work order(s) are missing recommended details. Add them below or ignore and schedule.
                                     </p>
@@ -692,12 +692,12 @@ export const SmartScheduleModal: React.FC<SmartScheduleModalProps> = ({ isOpen, 
                                         <div className="flex items-start justify-between gap-3">
                                             <div>
                                                 <div className="flex items-center gap-2 mb-1">
-                                                    <span className="text-[13px] font-black text-primary">#{String(item.woNumber || '---').padStart(3, '0')}</span>
-                                                    <h4 className="text-[14px] font-black text-foreground">{item.title}</h4>
+                                                    <span className="text-[13px] font-semibold text-primary">#{String(item.woNumber || '---').padStart(3, '0')}</span>
+                                                    <h4 className="text-[14px] font-semibold text-foreground">{item.title}</h4>
                                                 </div>
                                                 <div className="flex flex-wrap gap-1.5 mt-1.5">
                                                     {item.missingFields.map((mf) => (
-                                                        <span key={mf.key} className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200/80">
+                                                        <span key={mf.key} className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200/80">
                                                             Missing {mf.label}
                                                         </span>
                                                     ))}
@@ -706,7 +706,7 @@ export const SmartScheduleModal: React.FC<SmartScheduleModalProps> = ({ isOpen, 
                                             <button
                                                 type="button"
                                                 onClick={() => handleSaveSingleWo(item.id)}
-                                                className="flex items-center gap-1.5 px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-xl text-[12px] font-black transition-colors"
+                                                className="flex items-center gap-1.5 px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-xl text-[12px] font-semibold transition-colors"
                                             >
                                                 <Save className="w-3.5 h-3.5" />
                                                 <span>Save Item</span>

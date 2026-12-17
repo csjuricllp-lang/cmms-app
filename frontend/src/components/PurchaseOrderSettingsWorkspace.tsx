@@ -60,7 +60,7 @@ export const PurchaseOrderSettingsWorkspace: React.FC = () => {
                 {activeTab === 'Categories' && (
                     <button 
                         onClick={() => setIsAddModalOpen(true)}
-                        className="mb-4 px-6 py-2 bg-primary text-white text-[13px] font-black rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all flex items-center gap-2"
+                        className="mb-4 px-6 py-2 bg-primary text-white text-[13px] font-semibold rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all flex items-center gap-2"
                     >
                         <Plus className="w-4 h-4" />
                         Add
@@ -89,7 +89,7 @@ export const PurchaseOrderSettingsWorkspace: React.FC = () => {
                                 </div>
                                 <div className="p-6">
                                     <div className="space-y-2">
-                                        <label className="text-[12px] font-black uppercase tracking-widest text-slate-400 ml-1">Start count number</label>
+                                        <label className="text-[12px] font-semibold text-slate-400 ml-1">Start count number</label>
                                         <input 
                                             type="number"
                                             value={getVal('startNumber') || '1'}
@@ -110,7 +110,7 @@ export const PurchaseOrderSettingsWorkspace: React.FC = () => {
                                 </div>
                                 <div className="p-6">
                                     <div className="space-y-2">
-                                        <label className="text-[12px] font-black uppercase tracking-widest text-slate-400 ml-1">Purchase order prefix</label>
+                                        <label className="text-[12px] font-semibold text-slate-400 ml-1">Purchase order prefix</label>
                                         <input 
                                             type="text"
                                             placeholder="e.g. PO-"
@@ -170,7 +170,7 @@ export const PurchaseOrderSettingsWorkspace: React.FC = () => {
                                     </div>
                                     <button 
                                         onClick={() => setIsAddModalOpen(true)}
-                                        className="px-10 py-3 bg-card border border-border text-slate-600 text-[14px] font-black rounded-2xl hover:bg-muted/50 hover:border-slate-300 transition-all shadow-sm"
+                                        className="px-10 py-3 bg-card border border-border text-slate-600 text-[14px] font-semibold rounded-2xl hover:bg-muted/50 hover:border-slate-300 transition-all shadow-sm"
                                     >
                                         Add
                                     </button>
@@ -190,7 +190,7 @@ export const PurchaseOrderSettingsWorkspace: React.FC = () => {
                             <div className="max-w-4xl mx-auto">
                                 <div className="bg-card border border-gray-100 rounded-[32px] overflow-hidden shadow-sm">
                                     <div className="p-8 border-b border-gray-50 bg-slate-50/30">
-                                        <h2 className="text-[20px] font-black text-slate-800 tracking-tight">Purchase Order Requests</h2>
+                                        <h2 className="text-[20px] font-semibold text-slate-800 tracking-tight">Purchase Order Requests</h2>
                                     </div>
                                     <div className="p-10 space-y-8">
                                         <div className="flex items-start justify-between gap-12">
@@ -246,7 +246,7 @@ export const PurchaseOrderSettingsWorkspace: React.FC = () => {
                         >
                             <div className="p-8 space-y-8">
                                 <div className="flex items-center justify-between">
-                                    <h2 className="text-[20px] font-black text-slate-800 tracking-tight">Add Category</h2>
+                                    <h2 className="text-[20px] font-semibold text-slate-800 tracking-tight">Add Category</h2>
                                     <button 
                                         onClick={() => setIsAddModalOpen(false)}
                                         className="p-2 hover:bg-muted/50 rounded-xl transition-all"
@@ -277,7 +277,7 @@ export const PurchaseOrderSettingsWorkspace: React.FC = () => {
                                     <button 
                                         disabled={!newCategoryName.trim() || createCategory.isPending}
                                         onClick={handleAddCategory}
-                                        className="px-10 py-3 bg-primary text-white text-[14px] font-black rounded-2xl shadow-xl shadow-primary/20 hover:bg-primary/90 hover:shadow-primary/20 disabled:opacity-50 disabled:shadow-none transition-all"
+                                        className="px-10 py-3 bg-primary text-white text-[14px] font-semibold rounded-2xl shadow-xl shadow-primary/20 hover:bg-primary/90 hover:shadow-primary/20 disabled:opacity-50 disabled:shadow-none transition-all"
                                     >
                                         {createCategory.isPending ? 'Adding...' : 'Confirm'}
                                     </button>

@@ -103,7 +103,7 @@ export const SingleChildTierCard: React.FC<SingleChildTierCardProps> = ({
         <div className="relative pl-7 before:absolute before:left-3 before:top-4 before:bottom-0 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-800 last:before:hidden">
             {/* Step Pill */}
             <div className={cn(
-                "absolute left-0 top-3 w-6 h-6 rounded-full text-white text-[11px] font-black flex items-center justify-center shadow-md",
+                "absolute left-0 top-3 w-6 h-6 rounded-full text-white text-[11px] font-semibold flex items-center justify-center shadow-md",
                 levelNum === 2 ? "bg-blue-600" : levelNum === 3 ? "bg-amber-600" : levelNum === 4 ? "bg-purple-600" : "bg-emerald-600"
             )}>
                 {levelNum}
@@ -180,7 +180,7 @@ export const SingleChildTierCard: React.FC<SingleChildTierCardProps> = ({
                                     <ChevronDown className="w-3.5 h-3.5" />
                                     <span>Configure All Fields</span>
                                     {configuredCount > 0 && (
-                                        <span className="ml-1 px-1.5 py-0.2 rounded-full bg-primary/20 text-primary text-[10px] font-black">
+                                        <span className="ml-1 px-1.5 py-0.2 rounded-full bg-primary/20 text-primary text-[11px] font-semibold">
                                             {configuredCount}
                                         </span>
                                     )}
@@ -216,7 +216,7 @@ export const SingleChildTierCard: React.FC<SingleChildTierCardProps> = ({
                         required
                     />
                     {!tier.name.trim() && (
-                        <p className="text-[10px] text-amber-600 dark:text-amber-400 font-medium mt-1">
+                        <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium mt-1">
                             Name required for this child asset
                         </p>
                     )}
@@ -313,11 +313,11 @@ export const SingleChildTierCard: React.FC<SingleChildTierCardProps> = ({
                         </label>
 
                         {isLockedToParent ? (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
                                 Co-located with Parent
                             </span>
                         ) : (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800 flex items-center gap-1">
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800 flex items-center gap-1">
                                 <Globe className="w-3 h-3" />
                                 Independent Room
                             </span>
@@ -354,37 +354,37 @@ export const SingleChildTierCard: React.FC<SingleChildTierCardProps> = ({
                 {!tier.isExpanded && configuredCount > 0 && (
                     <div className="flex flex-wrap gap-1.5 pt-1">
                         {tier.imageUrl && (
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center gap-1">
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center gap-1">
                                 <Camera className="w-3 h-3" /> Image attached
                             </span>
                         )}
                         {tier.barCode && (
-                            <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700 flex items-center gap-1">
+                            <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700 flex items-center gap-1">
                                 <Barcode className="w-3 h-3" /> {tier.barCode}
                             </span>
                         )}
                         {tier.purchasePrice !== '' && (
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800 flex items-center gap-1">
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800 flex items-center gap-1">
                                 <DollarSign className="w-3 h-3" /> ${Number(tier.purchasePrice).toLocaleString()}
                             </span>
                         )}
                         {tier.assignedToId && (
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 border border-purple-200 dark:border-purple-800 flex items-center gap-1">
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 border border-purple-200 dark:border-purple-800 flex items-center gap-1">
                                 <Users className="w-3 h-3" /> {users.find(u => u.userOrgId === tier.assignedToId || u.id === tier.assignedToId)?.name || 'Assigned'}
                             </span>
                         )}
                         {tier.parts.length > 0 && (
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800 flex items-center gap-1">
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800 flex items-center gap-1">
                                 <Package className="w-3 h-3" /> {tier.parts.length} Spare Part{tier.parts.length !== 1 ? 's' : ''}
                             </span>
                         )}
                         {tier.attachments.length > 0 && (
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800 flex items-center gap-1">
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800 flex items-center gap-1">
                                 <Paperclip className="w-3 h-3" /> {tier.attachments.length} Document{tier.attachments.length !== 1 ? 's' : ''}
                             </span>
                         )}
                         {tier.warrantyFileUrl && (
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300 border border-teal-200 dark:border-teal-800 flex items-center gap-1">
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300 border border-teal-200 dark:border-teal-800 flex items-center gap-1">
                                 <ShieldCheck className="w-3 h-3" /> Warranty Attached
                             </span>
                         )}
@@ -433,7 +433,7 @@ export const SingleChildTierCard: React.FC<SingleChildTierCardProps> = ({
                                         <span>{tab.label}</span>
                                         {tab.badge !== undefined && (
                                             <span className={cn(
-                                                "px-1.5 py-0.2 rounded-full text-[9px] font-black",
+                                                "px-1.5 py-0.2 rounded-full text-[11px] font-semibold",
                                                 isActive ? "bg-white/20 text-white" : "bg-primary/10 text-primary"
                                             )}>
                                                 {tab.badge}
@@ -481,14 +481,14 @@ export const SingleChildTierCard: React.FC<SingleChildTierCardProps> = ({
                                                 <button
                                                     type="button"
                                                     onClick={() => onUpdate({ barCode: '' })}
-                                                    className="text-[10px] text-muted-foreground hover:text-foreground underline cursor-pointer"
+                                                    className="text-[11px] text-muted-foreground hover:text-foreground underline cursor-pointer"
                                                 >
                                                     Clear
                                                 </button>
                                                 <button
                                                     type="button"
                                                     onClick={onGenerateBarcode}
-                                                    className="text-[10px] text-primary font-semibold hover:underline cursor-pointer"
+                                                    className="text-[11px] text-primary font-semibold hover:underline cursor-pointer"
                                                 >
                                                     Generate
                                                 </button>
@@ -938,7 +938,7 @@ export const SingleChildTierCard: React.FC<SingleChildTierCardProps> = ({
                                             >
                                                 <div className="min-w-0">
                                                     <p className="font-semibold text-foreground truncate">{part.name}</p>
-                                                    <p className="text-[10px] text-muted-foreground font-mono">
+                                                    <p className="text-[11px] text-muted-foreground font-mono">
                                                         {part.partNumber ? `PN: ${part.partNumber} • ` : ''}In Stock: {part.inStock ?? 0}
                                                     </p>
                                                 </div>
@@ -1032,7 +1032,7 @@ export const SingleChildTierCard: React.FC<SingleChildTierCardProps> = ({
                                                     <div className="truncate">
                                                         <p className="font-semibold text-foreground truncate">{file.filename}</p>
                                                         {file.isSavedDoc && (
-                                                            <span className="text-[9.5px] uppercase font-bold text-primary">Saved Doc</span>
+                                                            <span className="text-[9.5px] font-bold text-primary">Saved Doc</span>
                                                         )}
                                                     </div>
                                                 </div>

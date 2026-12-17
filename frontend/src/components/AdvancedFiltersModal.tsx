@@ -71,7 +71,7 @@ export const AdvancedFiltersModal: React.FC<AdvancedFiltersModalProps> = ({
                 >
                     {/* Header */}
                     <div className="px-6 py-5 flex items-center justify-between border-b border-slate-100">
-                        <h2 className="text-[18px] font-black text-foreground tracking-tight">Advanced Filters</h2>
+                        <h2 className="text-[18px] font-semibold text-foreground tracking-tight">Advanced Filters</h2>
                         <button 
                             onClick={onClose}
                             className="p-1 text-slate-400 hover:text-slate-600 transition-colors"
@@ -95,10 +95,10 @@ export const AdvancedFiltersModal: React.FC<AdvancedFiltersModalProps> = ({
                                 {visibleRows.map((category) => (
                                     <div key={category} className="space-y-2 group animate-in slide-in-from-top-2">
                                         <div className="flex items-center justify-between">
-                                            <label className="text-[12px] font-black text-slate-400 uppercase tracking-widest">{category}</label>
+                                            <label className="text-[12px] font-semibold text-slate-400">{category}</label>
                                             <button 
                                                 onClick={() => removeRow(category)}
-                                                className="text-[11px] font-bold text-slate-300 hover:text-rose-500 transition-colors uppercase tracking-widest"
+                                                className="text-[11px] font-bold text-slate-300 hover:text-rose-500 transition-colors"
                                             >
                                                 Remove
                                             </button>
@@ -117,7 +117,7 @@ export const AdvancedFiltersModal: React.FC<AdvancedFiltersModalProps> = ({
                         <div className="relative">
                             <button 
                                 onClick={() => setIsAddFilterOpen(!isAddFilterOpen)}
-                                className="flex items-center gap-2.5 text-primary hover:text-primary/90 font-black text-[14px] transition-all px-3 py-2 rounded-xl hover:bg-blue-50/50"
+                                className="flex items-center gap-2.5 text-primary hover:text-primary/90 font-semibold text-[14px] transition-all px-3 py-2 rounded-xl hover:bg-blue-50/50"
                             >
                                 <Plus className="w-4 h-4" />
                                 Add Filter
@@ -134,7 +134,7 @@ export const AdvancedFiltersModal: React.FC<AdvancedFiltersModalProps> = ({
                                             exit={{ opacity: 0, y: -10, scale: 0.95 }}
                                             className="absolute bottom-full left-0 mb-2 w-56 bg-card border border-slate-100 rounded-2xl shadow-[0_20px_70px_-10px_rgba(0,0,0,0.15)] z-[120] py-2 ring-1 ring-black/5"
                                         >
-                                            <div className="px-4 py-2 text-[11px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-50 mb-1">Available Fields</div>
+                                            <div className="px-4 py-2 text-[11px] font-semibold text-slate-400 border-b border-slate-50 mb-1">Available Fields</div>
                                             {ALL_CATEGORIES.map(category => (
                                                 <button
                                                     key={category}
@@ -154,13 +154,13 @@ export const AdvancedFiltersModal: React.FC<AdvancedFiltersModalProps> = ({
                         <div className="flex items-center gap-3">
                             <button 
                                 onClick={onClose}
-                                className="h-10 px-6 border border-border bg-card rounded-lg text-[14px] font-black text-slate-600 hover:bg-muted/50 transition-all shadow-sm active:scale-95 uppercase tracking-widest"
+                                className="h-10 px-6 border border-border bg-card rounded-lg text-[14px] font-semibold text-slate-600 hover:bg-muted/50 transition-all shadow-sm active:scale-95"
                             >
                                 Cancel
                             </button>
                             <button 
                                 onClick={handleApply}
-                                className="h-10 px-8 bg-primary hover:bg-primary/90 text-white rounded-lg text-[14px] font-black transition-all shadow-lg shadow-primary/20 active:scale-95 uppercase tracking-[2px]"
+                                className="h-10 px-8 bg-primary hover:bg-primary/90 text-white rounded-lg text-[14px] font-semibold transition-all shadow-lg shadow-primary/20 active:scale-95"
                             >
                                 Apply
                             </button>

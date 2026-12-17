@@ -24,7 +24,7 @@ export const ConditionBadge: React.FC<ConditionBadgeProps> = ({
 
     const sizeClass =
         size === 'xs'
-            ? 'h-6 px-2 text-[10px] gap-1'
+            ? 'h-6 px-2 text-[11px] gap-1'
             : size === 'md'
               ? 'h-8 px-2.5 text-xs gap-1.5'
               : 'h-7 px-2.5 text-[11px] gap-1.5';
@@ -35,7 +35,7 @@ export const ConditionBadge: React.FC<ConditionBadgeProps> = ({
         <span
             data-hover-tooltip={withHoverTooltip ? condMeta.meaning : undefined}
             className={cn(
-                'inline-flex items-center justify-center rounded-md font-bold border whitespace-nowrap uppercase tracking-wider',
+                'inline-flex items-center justify-center rounded-md font-bold border whitespace-nowrap',
                 sizeClass,
                 condMeta.badgeClass,
                 className,
@@ -118,7 +118,7 @@ export const ConditionSelect: React.FC<ConditionSelectProps> = ({
                         <>
                             <span
                                 className={cn(
-                                    'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-bold border shrink-0 uppercase tracking-wider',
+                                    'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-bold border shrink-0',
                                     selectedMeta.badgeClass,
                                 )}
                             >
@@ -205,7 +205,7 @@ export const ConditionSelect: React.FC<ConditionSelectProps> = ({
                                 <div className="flex flex-col gap-1 min-w-0">
                                     <span
                                         className={cn(
-                                            'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold border w-fit uppercase tracking-wider',
+                                            'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold border w-fit',
                                             opt.badgeClass,
                                         )}
                                     >

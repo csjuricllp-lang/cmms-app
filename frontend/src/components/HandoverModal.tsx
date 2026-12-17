@@ -265,7 +265,7 @@ export const HandoverModal = ({ user, isOpen, onClose, onSuccess }: HandoverModa
                             <div className="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-300 text-emerald-600 mx-auto flex items-center justify-center shadow-lg shadow-emerald-500/10">
                                 <CheckCircle2 className="w-8 h-8" />
                             </div>
-                            <h3 className="text-xl font-black text-foreground">
+                            <h3 className="text-xl font-semibold text-foreground">
                                 Handover & Succession Complete!
                             </h3>
                             <p className="text-[13px] text-muted-foreground max-w-md mx-auto">
@@ -281,7 +281,7 @@ export const HandoverModal = ({ user, isOpen, onClose, onSuccess }: HandoverModa
                                         <Mail className="w-4 h-4 text-primary" />
                                         <span>Replacement Invitation Link</span>
                                     </div>
-                                    <span className="text-[11px] font-bold text-amber-700 bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                                    <span className="text-[11px] font-bold text-amber-700 bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300 px-2.5 py-0.5 rounded-full">
                                         48h Expiration
                                     </span>
                                 </div>
@@ -316,51 +316,51 @@ export const HandoverModal = ({ user, isOpen, onClose, onSuccess }: HandoverModa
 
                         {/* Reassignment Breakdown */}
                         <div className="bg-card border border-border rounded-xl p-4 space-y-3">
-                            <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+                            <span className="text-[11px] font-bold text-muted-foreground block">
                                 Reassigned Workload Breakdown
                             </span>
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                                 <div className="bg-muted/30 border border-border/70 rounded-lg p-2.5 text-center">
                                     <div className="text-[11px] font-bold text-blue-600 mb-0.5">Work Orders</div>
-                                    <div className="text-[16px] font-black text-foreground">
+                                    <div className="text-[16px] font-semibold text-foreground">
                                         {completionData.reassigned?.openWorkOrders || 0}
                                     </div>
-                                    <div className="text-[10px] text-muted-foreground">Open / In-Progress</div>
+                                    <div className="text-[11px] text-muted-foreground">Open / In-Progress</div>
                                 </div>
                                 <div className="bg-muted/30 border border-border/70 rounded-lg p-2.5 text-center">
                                     <div className="text-[11px] font-bold text-emerald-600 mb-0.5">PM Schedules</div>
-                                    <div className="text-[16px] font-black text-foreground">
+                                    <div className="text-[16px] font-semibold text-foreground">
                                         {completionData.reassigned?.activePMSchedules || 0}
                                     </div>
-                                    <div className="text-[10px] text-muted-foreground">Recurring Tasks</div>
+                                    <div className="text-[11px] text-muted-foreground">Recurring Tasks</div>
                                 </div>
                                 <div className="bg-muted/30 border border-border/70 rounded-lg p-2.5 text-center">
                                     <div className="text-[11px] font-bold text-amber-600 mb-0.5">Requests</div>
-                                    <div className="text-[16px] font-black text-foreground">
+                                    <div className="text-[16px] font-semibold text-foreground">
                                         {completionData.reassigned?.pendingRequests || 0}
                                     </div>
-                                    <div className="text-[10px] text-muted-foreground">Pending Tickets</div>
+                                    <div className="text-[11px] text-muted-foreground">Pending Tickets</div>
                                 </div>
                                 <div className="bg-muted/30 border border-border/70 rounded-lg p-2.5 text-center">
                                     <div className="text-[11px] font-bold text-purple-600 mb-0.5">Approvals</div>
-                                    <div className="text-[16px] font-black text-foreground">
+                                    <div className="text-[16px] font-semibold text-foreground">
                                         {completionData.reassigned?.pendingApprovals || 0}
                                     </div>
-                                    <div className="text-[10px] text-muted-foreground">PO Approvals</div>
+                                    <div className="text-[11px] text-muted-foreground">PO Approvals</div>
                                 </div>
                                 <div className="bg-muted/30 border border-border/70 rounded-lg p-2.5 text-center">
                                     <div className="text-[11px] font-bold text-indigo-600 mb-0.5">Assets</div>
-                                    <div className="text-[16px] font-black text-foreground">
+                                    <div className="text-[16px] font-semibold text-foreground">
                                         {completionData.reassigned?.managedAssets || 0}
                                     </div>
-                                    <div className="text-[10px] text-muted-foreground">Custodianships</div>
+                                    <div className="text-[11px] text-muted-foreground">Custodianships</div>
                                 </div>
                                 <div className="bg-muted/30 border border-border/70 rounded-lg p-2.5 text-center">
                                     <div className="text-[11px] font-bold text-rose-600 mb-0.5">Parts</div>
-                                    <div className="text-[16px] font-black text-foreground">
+                                    <div className="text-[16px] font-semibold text-foreground">
                                         {completionData.reassigned?.managedParts || 0}
                                     </div>
-                                    <div className="text-[10px] text-muted-foreground">Inventory Items</div>
+                                    <div className="text-[11px] text-muted-foreground">Inventory Items</div>
                                 </div>
                             </div>
                         </div>
@@ -402,11 +402,11 @@ export const HandoverModal = ({ user, isOpen, onClose, onSuccess }: HandoverModa
                                 {/* Workload Metric Pills */}
                                 <div className="bg-muted/30 border border-border rounded-xl p-4 space-y-3">
                                     <div className="flex items-center justify-between">
-                                        <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                                        <span className="text-[11px] font-bold text-muted-foreground">
                                             Current Workload Overview
                                         </span>
                                         <span className={cn(
-                                            "text-[11px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider",
+                                            "text-[11px] font-bold px-2 py-0.5 rounded-full",
                                             hasActiveWork ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300" : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
                                         )}>
                                             {hasActiveWork ? `${totalActiveTasks} Active Tasks` : 'Clean Workload (0 Tasks)'}
@@ -419,10 +419,10 @@ export const HandoverModal = ({ user, isOpen, onClose, onSuccess }: HandoverModa
                                                 <Wrench className="w-3.5 h-3.5" />
                                                 <span className="text-[11px] font-bold">Work Orders</span>
                                             </div>
-                                            <div className="text-[18px] font-black text-foreground">
+                                            <div className="text-[18px] font-semibold text-foreground">
                                                 {summary?.counts?.openWorkOrders || 0}
                                             </div>
-                                            <div className="text-[10px] text-muted-foreground">Open / In-Progress</div>
+                                            <div className="text-[11px] text-muted-foreground">Open / In-Progress</div>
                                         </div>
 
                                         <div className="bg-card border border-border/70 rounded-lg p-2.5 text-center">
@@ -430,10 +430,10 @@ export const HandoverModal = ({ user, isOpen, onClose, onSuccess }: HandoverModa
                                                 <Calendar className="w-3.5 h-3.5" />
                                                 <span className="text-[11px] font-bold">PM Schedules</span>
                                             </div>
-                                            <div className="text-[18px] font-black text-foreground">
+                                            <div className="text-[18px] font-semibold text-foreground">
                                                 {summary?.counts?.activePMSchedules || 0}
                                             </div>
-                                            <div className="text-[10px] text-muted-foreground">Recurring Tasks</div>
+                                            <div className="text-[11px] text-muted-foreground">Recurring Tasks</div>
                                         </div>
 
                                         <div className="bg-card border border-border/70 rounded-lg p-2.5 text-center">
@@ -441,10 +441,10 @@ export const HandoverModal = ({ user, isOpen, onClose, onSuccess }: HandoverModa
                                                 <FileText className="w-3.5 h-3.5" />
                                                 <span className="text-[11px] font-bold">Requests</span>
                                             </div>
-                                            <div className="text-[18px] font-black text-foreground">
+                                            <div className="text-[18px] font-semibold text-foreground">
                                                 {summary?.counts?.pendingRequests || 0}
                                             </div>
-                                            <div className="text-[10px] text-muted-foreground">Pending Tickets</div>
+                                            <div className="text-[11px] text-muted-foreground">Pending Tickets</div>
                                         </div>
 
                                         <div className="bg-card border border-border/70 rounded-lg p-2.5 text-center">
@@ -452,10 +452,10 @@ export const HandoverModal = ({ user, isOpen, onClose, onSuccess }: HandoverModa
                                                 <Shield className="w-3.5 h-3.5" />
                                                 <span className="text-[11px] font-bold">Approvals</span>
                                             </div>
-                                            <div className="text-[18px] font-black text-foreground">
+                                            <div className="text-[18px] font-semibold text-foreground">
                                                 {summary?.counts?.pendingApprovals || 0}
                                             </div>
-                                            <div className="text-[10px] text-muted-foreground">Waiting POs</div>
+                                            <div className="text-[11px] text-muted-foreground">Waiting POs</div>
                                         </div>
                                     </div>
                                 </div>
@@ -487,7 +487,7 @@ export const HandoverModal = ({ user, isOpen, onClose, onSuccess }: HandoverModa
                                 {/* Successor Options: Existing Team Member vs. + Invite New Replacement */}
                                 <div className="space-y-3">
                                     <div className="flex items-center justify-between">
-                                        <label className="text-[12px] font-bold text-foreground/80 uppercase tracking-wider block">
+                                        <label className="text-[12px] font-bold text-foreground/80 block">
                                             {requiresSuccessor ? "Choose Successor (Required)" : "Assign Successor (Optional)"}
                                         </label>
                                     </div>
@@ -552,7 +552,7 @@ export const HandoverModal = ({ user, isOpen, onClose, onSuccess }: HandoverModa
                                         /* Tab 2: Invite New Replacement via Email */
                                         <div className="space-y-3.5 pt-1 bg-muted/20 border border-border/80 rounded-xl p-4">
                                             <div className="space-y-1.5">
-                                                <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+                                                <label className="text-[11px] font-bold text-muted-foreground block">
                                                     Replacement Email <span className="text-rose-500">*</span>
                                                 </label>
                                                 <div className="relative">
@@ -570,7 +570,7 @@ export const HandoverModal = ({ user, isOpen, onClose, onSuccess }: HandoverModa
 
                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                 <div className="space-y-1.5">
-                                                    <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+                                                    <label className="text-[11px] font-bold text-muted-foreground block">
                                                         Full Name (Optional)
                                                     </label>
                                                     <input
@@ -583,7 +583,7 @@ export const HandoverModal = ({ user, isOpen, onClose, onSuccess }: HandoverModa
                                                 </div>
 
                                                 <div className="space-y-1.5">
-                                                    <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+                                                    <label className="text-[11px] font-bold text-muted-foreground block">
                                                         Assigned Role
                                                     </label>
                                                     {isUserOwner && transferOwnerRole ? (
@@ -640,7 +640,7 @@ export const HandoverModal = ({ user, isOpen, onClose, onSuccess }: HandoverModa
 
                                     {deactivate && (
                                         <div className="space-y-1.5 pt-1">
-                                            <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block">
+                                            <label className="text-[11px] font-bold text-muted-foreground block">
                                                 Departure Reason (Audit Record)
                                             </label>
                                             <input

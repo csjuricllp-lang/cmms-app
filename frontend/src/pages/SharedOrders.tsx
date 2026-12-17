@@ -46,7 +46,7 @@ export const SharedOrders = () => {
         <div className="space-y-8 p-8 max-w-7xl mx-auto">
             <button 
                 onClick={() => navigate('/work-orders')}
-                className="group flex items-center gap-3 px-6 py-3 rounded-2xl bg-card border border-slate-100 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5 transition-all text-[11px] font-black uppercase tracking-widest text-muted-foreground hover:text-primary active:scale-95"
+                className="group flex items-center gap-3 px-6 py-3 rounded-2xl bg-card border border-slate-100 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5 transition-all text-[11px] font-semibold text-muted-foreground hover:text-primary active:scale-95"
             >
                 <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
                 Back to Work Orders
@@ -54,16 +54,16 @@ export const SharedOrders = () => {
 
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-[32px] font-black italic tracking-tight uppercase text-slate-800">
+                    <h1 className="text-[32px] font-bold tracking-tight text-slate-800">
                         Shared Portfolio
                     </h1>
-                    <p className="text-[12px] font-bold uppercase tracking-widest text-slate-400 italic mt-1">
+                    <p className="text-[12px] font-bold text-slate-400 mt-1">
                         Active External Collaborations & Vendor Links
                     </p>
                 </div>
                 <div className="px-6 py-3 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl flex items-center gap-3">
                     <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    <span className="text-[11px] font-black uppercase tracking-widest text-emerald-600">
+                    <span className="text-[11px] font-semibold text-emerald-600">
                         {sharedOrders?.length || 0} External Missions Active
                     </span>
                 </div>
@@ -74,8 +74,8 @@ export const SharedOrders = () => {
                     <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-6">
                         <Share2 className="w-8 h-8 text-slate-300" />
                     </div>
-                    <h3 className="text-[20px] font-black italic tracking-tight uppercase text-slate-800">No Shared Missions</h3>
-                    <p className="max-w-xs text-[11px] font-black uppercase tracking-widest italic text-slate-400 mt-2 leading-relaxed">
+                    <h3 className="text-[20px] font-semibold tracking-tight text-slate-800">No Shared Missions</h3>
+                    <p className="max-w-xs text-[11px] font-semibold text-slate-400 mt-2 leading-relaxed">
                         Go to any Work Order and click 'Share with Vendor' to generate a secure external access bridge.
                     </p>
                 </div>
@@ -89,7 +89,7 @@ export const SharedOrders = () => {
 
                             <div className="relative space-y-6">
                                 <div className="flex items-center justify-between">
-                                    <span className="px-4 py-1.5 bg-slate-900 text-white rounded-full text-[10px] font-black uppercase tracking-widest italic">
+                                    <span className="px-4 py-1.5 bg-slate-900 text-white rounded-full text-[11px] font-semibold">
                                         WO #{wo.workOrderNo}
                                     </span>
                                     <div className="flex gap-2">
@@ -111,12 +111,12 @@ export const SharedOrders = () => {
                                 </div>
 
                                 <div>
-                                    <h3 className="text-[20px] font-black italic tracking-tight uppercase text-slate-800 line-clamp-1 group-hover:text-primary transition-colors">
+                                    <h3 className="text-[20px] font-semibold tracking-tight text-slate-800 line-clamp-1 group-hover:text-primary transition-colors">
                                         {wo.title}
                                     </h3>
                                     <div className="flex items-center gap-2 mt-2">
                                         <div className="w-1.5 h-1.5 rounded-full bg-slate-300" />
-                                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 italic">
+                                        <span className="text-[11px] font-semibold text-slate-400">
                                             {wo.location?.name || 'Main Facility'}
                                         </span>
                                     </div>
@@ -124,14 +124,14 @@ export const SharedOrders = () => {
 
                                 <div className="grid grid-cols-2 gap-4">
                                     <div className="p-4 rounded-3xl bg-transparent border border-slate-100">
-                                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Status</span>
-                                        <span className="text-[11px] font-black italic uppercase tracking-tight text-foreground/90">
+                                        <span className="text-[11px] font-semibold text-slate-400 block mb-1">Status</span>
+                                        <span className="text-[11px] font-semibold tracking-tight text-foreground/90">
                                             {wo.status}
                                         </span>
                                     </div>
                                     <div className="p-4 rounded-3xl bg-transparent border border-slate-100">
-                                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Due Date</span>
-                                        <span className="text-[11px] font-black italic uppercase tracking-tight text-foreground/90">
+                                        <span className="text-[11px] font-semibold text-slate-400 block mb-1">Due Date</span>
+                                        <span className="text-[11px] font-semibold tracking-tight text-foreground/90">
                                             {wo.dueDate ? format(new Date(wo.dueDate), 'MMM dd') : 'No Deadline'}
                                         </span>
                                     </div>
@@ -142,7 +142,7 @@ export const SharedOrders = () => {
                                         <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
                                             <Clock className="w-4 h-4 text-slate-400" />
                                         </div>
-                                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 italic">
+                                        <span className="text-[11px] font-semibold text-slate-400">
                                             Shared {format(new Date(), 'MMM dd')}
                                         </span>
                                     </div>
@@ -150,7 +150,7 @@ export const SharedOrders = () => {
                                         href={`/vendor-portal/${wo.shareToken}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="text-[10px] font-black uppercase tracking-widest text-primary flex items-center gap-2 hover:translate-x-1 transition-transform"
+                                        className="text-[11px] font-semibold text-primary flex items-center gap-2 hover:translate-x-1 transition-transform"
                                     >
                                         Inspect Portal <ArrowRight className="w-4 h-4" />
                                     </a>

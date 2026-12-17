@@ -122,8 +122,8 @@ export const QRScannerModal: React.FC<Props> = ({ isOpen, onClose, onScan }) => 
                                 <Maximize className="w-6 h-6 text-primary-foreground" />
                             </div>
                             <div>
-                                <h2 className="text-xl font-black italic text-white uppercase tracking-tight leading-none">Asset Scanner</h2>
-                                <p className="text-white/40 text-[11px] font-bold uppercase tracking-widest mt-1">Field Node Identification</p>
+                                <h2 className="text-xl font-semibold text-white tracking-tight leading-none">Asset Scanner</h2>
+                                <p className="text-white/40 text-[11px] font-bold mt-1">Field Node Identification</p>
                             </div>
                         </div>
                         <button 
@@ -142,7 +142,7 @@ export const QRScannerModal: React.FC<Props> = ({ isOpen, onClose, onScan }) => 
                             {!isCameraActive && !error && (
                                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-slate-900/40">
                                     <Loader2 className="w-10 h-10 text-primary animate-spin" />
-                                    <p className="text-white/40 text-[11px] font-black uppercase tracking-widest">Warming Sensors...</p>
+                                    <p className="text-white/40 text-[11px] font-semibold">Warming Sensors...</p>
                                 </div>
                             )}
 
@@ -152,7 +152,7 @@ export const QRScannerModal: React.FC<Props> = ({ isOpen, onClose, onScan }) => 
                                     <p className="text-destructive font-bold text-sm leading-relaxed">{error}</p>
                                     <button 
                                         onClick={() => startScanner()}
-                                        className="mt-6 px-6 py-3 bg-white/5 hover:bg-white/10 text-white rounded-2xl text-[11px] font-black uppercase tracking-widest"
+                                        className="mt-6 px-6 py-3 bg-white/5 hover:bg-white/10 text-white rounded-2xl text-[11px] font-semibold"
                                     >
                                         Try Again
                                     </button>
@@ -177,7 +177,7 @@ export const QRScannerModal: React.FC<Props> = ({ isOpen, onClose, onScan }) => 
                                 <input 
                                     type="text"
                                     placeholder="OR ENTER ASSET TAG ID MANUALLY"
-                                    className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-[11px] font-black text-white placeholder:text-white/20 focus:outline-none focus:border-primary/40 transition-all uppercase tracking-widest"
+                                    className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-[11px] font-semibold text-white placeholder:text-white/20 focus:outline-none focus:border-primary/40 transition-all"
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter') {
                                             onScan((e.target as HTMLInputElement).value);
@@ -203,7 +203,7 @@ export const QRScannerModal: React.FC<Props> = ({ isOpen, onClose, onScan }) => 
                             
                             <button 
                                 onClick={onClose}
-                                className="px-10 py-5 bg-white/5 hover:bg-white/10 text-white rounded-2xl text-[12px] font-black uppercase tracking-widest italic transition-all active:scale-95"
+                                className="px-10 py-5 bg-white/5 hover:bg-white/10 text-white rounded-2xl text-[12px] font-semibold transition-all active:scale-95"
                             >
                                 Cancel
                             </button>

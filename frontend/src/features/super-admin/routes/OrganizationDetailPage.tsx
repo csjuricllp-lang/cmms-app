@@ -118,7 +118,7 @@ export const OrganizationDetailPage = () => {
           <div>
             <div className="flex items-center gap-3">
               <h1 className="text-2xl font-bold text-gray-900">{org.name}</h1>
-              <span className={`px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
+              <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${
                 org.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : 
                 org.status === 'TRIAL' ? 'bg-blue-100 text-blue-800' :
                 org.status === 'PAST_DUE' ? 'bg-amber-100 text-amber-800' :
@@ -164,43 +164,43 @@ export const OrganizationDetailPage = () => {
       {/* Summary Stat Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Users</p>
+          <p className="text-xs font-bold text-gray-400 mb-1">Users</p>
           <p className="text-2xl font-bold text-gray-900">{org._count?.members || 0}</p>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Assets</p>
+          <p className="text-xs font-bold text-gray-400 mb-1">Assets</p>
           <p className="text-2xl font-bold text-gray-900">{org._count?.assets || 0}</p>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Work Orders</p>
+          <p className="text-xs font-bold text-gray-400 mb-1">Work Orders</p>
           <p className="text-2xl font-bold text-gray-900">{org._count?.workOrders || 0}</p>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Locations</p>
+          <p className="text-xs font-bold text-gray-400 mb-1">Locations</p>
           <p className="text-2xl font-bold text-gray-900">{org._count?.locations || 0}</p>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Parts</p>
+          <p className="text-xs font-bold text-gray-400 mb-1">Parts</p>
           <p className="text-2xl font-bold text-gray-900">{org._count?.parts || 0}</p>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Vendors</p>
+          <p className="text-xs font-bold text-gray-400 mb-1">Vendors</p>
           <p className="text-2xl font-bold text-gray-900">{org._count?.vendors || 0}</p>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Customers</p>
+          <p className="text-xs font-bold text-gray-400 mb-1">Customers</p>
           <p className="text-2xl font-bold text-gray-900">{org._count?.customers || 0}</p>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">PM Schedules</p>
+          <p className="text-xs font-bold text-gray-400 mb-1">PM Schedules</p>
           <p className="text-2xl font-bold text-gray-900">{org._count?.pmSchedules || 0}</p>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Meters</p>
+          <p className="text-xs font-bold text-gray-400 mb-1">Meters</p>
           <p className="text-2xl font-bold text-gray-900">{org._count?.meters || 0}</p>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-          <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Storage</p>
+          <p className="text-xs font-bold text-gray-400 mb-1">Storage</p>
           <p className="text-2xl font-bold text-gray-900">{((org.totalStorageBytes || 0) / (1024 * 1024 * 1024)).toFixed(2)} GB</p>
         </div>
       </div>
@@ -286,14 +286,14 @@ const OverviewTab = ({ org, onUpdate }: { org: any, onUpdate: () => void }) => {
 
   return (
     <div className="max-w-2xl">
-      <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4">Subscription Status & Renewal</h3>
+      <h3 className="text-sm font-bold text-gray-400 mb-4">Subscription Status & Renewal</h3>
       
       {!isEditing ? (
         <div className="bg-gray-50 p-5 rounded-xl border border-gray-200 flex items-center justify-between">
           <div className="grid grid-cols-2 gap-8 flex-1">
             <div>
               <span className="block text-xs font-medium text-gray-500 mb-1">Status</span>
-              <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider ${
+              <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
                 status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-200 text-gray-800'
               }`}>{status}</span>
             </div>
@@ -353,12 +353,12 @@ const OverviewTab = ({ org, onUpdate }: { org: any, onUpdate: () => void }) => {
       )}
 
       <div className="mt-8 pt-8 border-t border-gray-100">
-        <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4">Workflow & Policy Governance</h3>
+        <h3 className="text-sm font-bold text-gray-400 mb-4">Workflow & Policy Governance</h3>
         <div className="flex items-center justify-between p-4 bg-gray-50 border border-gray-200 rounded-xl">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span className="text-sm font-bold text-gray-900">Direct Job Card Creation (+ Job Card)</span>
-              <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+              <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
                 (!org.modules || org.modules.length === 0 || org.modules.includes('direct_job_cards'))
                   ? 'bg-emerald-100 text-emerald-800'
                   : 'bg-rose-100 text-rose-800'
@@ -399,7 +399,7 @@ const OverviewTab = ({ org, onUpdate }: { org: any, onUpdate: () => void }) => {
       </div>
 
       <div className="mt-8 pt-8 border-t border-gray-100">
-        <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4">Account Information</h3>
+        <h3 className="text-sm font-bold text-gray-400 mb-4">Account Information</h3>
         <dl className="grid grid-cols-2 gap-y-6">
           <div>
             <dt className="text-xs text-gray-500 font-medium">Signup Date</dt>
@@ -559,8 +559,8 @@ const BillingTab = ({ org, onUpdate }: { org: any, onUpdate: () => void }) => {
       {/* Subscription Management Panel */}
       <div>
         <div className="flex justify-between items-end mb-4">
-          <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider">Subscription Management</h3>
-          <span className={`px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
+          <h3 className="text-sm font-bold text-gray-400">Subscription Management</h3>
+          <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${
                 sub.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : 
                 sub.status === 'TRIAL' ? 'bg-blue-100 text-blue-800' :
                 sub.status === 'CANCELLED' ? 'bg-red-100 text-red-800' : 'bg-gray-100 text-gray-800'
@@ -629,7 +629,7 @@ const BillingTab = ({ org, onUpdate }: { org: any, onUpdate: () => void }) => {
       </div>
       {/* Action Form */}
       <div>
-        <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4">Issue Credit / Refund</h3>
+        <h3 className="text-sm font-bold text-gray-400 mb-4">Issue Credit / Refund</h3>
         <div className="bg-gray-50 p-5 border border-gray-200 rounded-xl max-w-3xl">
           <div className="flex flex-col sm:flex-row gap-6">
             <div className="space-y-3">
@@ -664,7 +664,7 @@ const BillingTab = ({ org, onUpdate }: { org: any, onUpdate: () => void }) => {
 
       <div>
         <div className="flex justify-between items-end mb-4">
-          <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider">Invoices & Payment History</h3>
+          <h3 className="text-sm font-bold text-gray-400">Invoices & Payment History</h3>
           <div className="text-sm font-medium bg-emerald-50 text-emerald-800 px-3 py-1 rounded-md border border-emerald-200">
             Lifetime total paid: ${totalPaid.toFixed(2)}
           </div>
@@ -688,7 +688,7 @@ const BillingTab = ({ org, onUpdate }: { org: any, onUpdate: () => void }) => {
                   <td className="px-4 py-4 text-gray-500">{new Date(inv.issueDate || inv.createdAt).toLocaleDateString()}</td>
                   <td className="px-4 py-4 font-medium">${Number(inv.amount || 0).toFixed(2)} {inv.currency || 'USD'}</td>
                   <td className="px-4 py-4">
-                    <span className={`px-2.5 py-1 rounded-full text-xs font-bold tracking-wider uppercase ${
+                    <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${
                       inv.status === 'PAID' ? 'bg-emerald-100 text-emerald-800' :
                       inv.status === 'FAILED' ? 'bg-red-100 text-red-800' :
                       inv.status === 'REFUNDED' ? 'bg-purple-100 text-purple-800' :
@@ -1002,7 +1002,7 @@ const ModulesTab = ({ org, onUpdate }: { org: any; onUpdate: () => void }) => {
 
         {/* Quick Presets */}
         <div className="flex items-center gap-2 flex-wrap shrink-0">
-          <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Presets:</span>
+          <span className="text-[11px] font-bold text-gray-400">Presets:</span>
           <button
             disabled={saving}
             onClick={() => applyPreset('all')}
@@ -1086,7 +1086,7 @@ const ModulesTab = ({ org, onUpdate }: { org: any; onUpdate: () => void }) => {
                       <Icon size={18} />
                     </div>
                     <div>
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${mod.badgeColor}`}>
+                      <span className={`px-2 py-0.5 rounded text-[11px] font-bold border ${mod.badgeColor}`}>
                         {mod.category}
                       </span>
                     </div>
@@ -1108,7 +1108,7 @@ const ModulesTab = ({ org, onUpdate }: { org: any; onUpdate: () => void }) => {
                 {/* Module Title & Description */}
                 <h4 className="font-bold text-sm text-gray-900 mb-1 flex items-center justify-between">
                   <span>{mod.name}</span>
-                  <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded uppercase ${
+                  <span className={`text-[11px] font-bold px-1.5 py-0.2 rounded ${
                     active ? 'text-emerald-700 bg-emerald-50' : 'text-gray-400 bg-gray-100'
                   }`}>
                     {active ? 'Unlocked' : 'Locked'}
@@ -1122,7 +1122,7 @@ const ModulesTab = ({ org, onUpdate }: { org: any; onUpdate: () => void }) => {
               {/* Sub-features list */}
               <div className="pt-2.5 border-t border-gray-100 flex flex-wrap gap-1">
                 {mod.features.map((feat, idx) => (
-                  <span key={idx} className="text-[10px] px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded">
+                  <span key={idx} className="text-[11px] px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded">
                     • {feat}
                   </span>
                 ))}

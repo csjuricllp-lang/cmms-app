@@ -1742,17 +1742,17 @@ export const ImportDataModal: React.FC<ImportDataModalProps> = ({
                             {/* Summary Bar */}
                             <div className="flex items-center gap-4">
                                 <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex-1 text-center">
-                                    <p className="text-[11px] font-bold uppercase text-slate-500">Total Rows</p>
+                                    <p className="text-[11px] font-bold text-slate-500">Total Rows</p>
                                     <p className="text-[18px] font-bold text-slate-800">{editableRows.length}</p>
                                 </div>
                                 <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex-1 text-center">
-                                    <p className="text-[11px] font-bold uppercase text-emerald-600">Valid Rows</p>
+                                    <p className="text-[11px] font-bold text-emerald-600">Valid Rows</p>
                                     <p className="text-[18px] font-bold text-emerald-700">
                                         {editableRows.filter(r => getRowErrors(r).length === 0).length}
                                     </p>
                                 </div>
                                 <div className={`p-3 rounded-xl flex-1 text-center border ${emailErrorCount > 0 ? 'bg-amber-50 border-amber-200' : 'bg-slate-50 border-slate-200'}`}>
-                                    <p className={`text-[11px] font-bold uppercase ${emailErrorCount > 0 ? 'text-amber-700' : 'text-slate-500'}`}>Issues</p>
+                                    <p className={`text-[11px] font-bold ${emailErrorCount > 0 ? 'text-amber-700' : 'text-slate-500'}`}>Issues</p>
                                     <p className={`text-[18px] font-bold ${emailErrorCount > 0 ? 'text-amber-800' : 'text-slate-800'}`}>
                                         {emailErrorCount}
                                     </p>
@@ -2058,7 +2058,7 @@ export const ImportDataModal: React.FC<ImportDataModalProps> = ({
 
                                                             {/* Red Error Badge on Header (Matching Image: ⚠️ 2) */}
                                                             {hasEmailErrors && (
-                                                                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700 border border-red-200 flex items-center gap-0.5 shrink-0 ml-1">
+                                                                <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700 border border-red-200 flex items-center gap-0.5 shrink-0 ml-1">
                                                                     <AlertCircle className="w-2.5 h-2.5 text-red-600" />
                                                                     {emailErrorCount}
                                                                 </span>
@@ -2228,17 +2228,17 @@ export const ImportDataModal: React.FC<ImportDataModalProps> = ({
                                 {selectedDataSet.id === 'people' ? (
                                     <>
                                         <div className="p-4 bg-muted/40 rounded-xl border border-border/60 min-w-[130px] flex-1">
-                                            <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">People Created</p>
+                                            <p className="text-[11px] font-bold text-muted-foreground">People Created</p>
                                             <p className="text-[20px] font-bold text-emerald-600 mt-1">{results.usersCreated || 0}</p>
                                         </div>
                                         <div className="p-4 bg-muted/40 rounded-xl border border-border/60 min-w-[130px] flex-1">
-                                            <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Teams Created</p>
+                                            <p className="text-[11px] font-bold text-muted-foreground">Teams Created</p>
                                             <p className="text-[20px] font-bold text-primary mt-1">{results.teamsCreated || 0}</p>
                                         </div>
                                     </>
                                 ) : (
                                     <div className="p-4 bg-muted/40 rounded-xl border border-border/60 min-w-[160px] flex-1">
-                                        <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">{selectedDataSet.resultLabel}</p>
+                                        <p className="text-[11px] font-bold text-muted-foreground">{selectedDataSet.resultLabel}</p>
                                         <p className="text-[20px] font-bold text-emerald-600 mt-1">
                                             {results[selectedDataSet.resultKey] || 0}
                                         </p>

@@ -110,12 +110,12 @@ export const TeamDetail: React.FC<TeamDetailProps> = ({ team, onClose, onEdit })
                             {team.name}
                         </h2>
                         {team.isActive ? (
-                            <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-500 uppercase tracking-widest bg-emerald-50 px-2 py-1 rounded-lg">
+                            <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-500 bg-emerald-50 px-2 py-1 rounded-lg">
                                 <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                                 Active
                             </span>
                         ) : (
-                            <span className="flex items-center gap-1 text-[11px] font-bold text-slate-400 uppercase tracking-widest bg-muted/50 px-2 py-1 rounded-lg">
+                            <span className="flex items-center gap-1 text-[11px] font-bold text-slate-400 bg-muted/50 px-2 py-1 rounded-lg">
                                 <div className="w-1.5 h-1.5 rounded-full bg-slate-400" />
                                 Inactive
                             </span>
@@ -125,7 +125,7 @@ export const TeamDetail: React.FC<TeamDetailProps> = ({ team, onClose, onEdit })
                 <div className="flex items-center gap-3">
                     <button 
                         onClick={() => onEdit(team)}
-                        className="flex items-center gap-2 px-5 py-2 border border-border rounded-xl text-[14px] font-black text-foreground/90 hover:bg-muted/50 transition-all shadow-sm active:scale-95"
+                        className="flex items-center gap-2 px-5 py-2 border border-border rounded-xl text-[14px] font-semibold text-foreground/90 hover:bg-muted/50 transition-all shadow-sm active:scale-95"
                     >
                         Edit
                     </button>
@@ -145,7 +145,7 @@ export const TeamDetail: React.FC<TeamDetailProps> = ({ team, onClose, onEdit })
                                 <button 
                                     onClick={() => toggleStatusMutation.mutate()}
                                     disabled={toggleStatusMutation.isPending}
-                                    className="w-full flex items-center gap-3 px-5 py-4 text-left text-foreground/90 hover:bg-muted/50 transition-all font-black text-[13px] border-b border-gray-100"
+                                    className="w-full flex items-center gap-3 px-5 py-4 text-left text-foreground/90 hover:bg-muted/50 transition-all font-semibold text-[13px] border-b border-gray-100"
                                 >
                                     <Power className="w-4 h-4" />
                                     {team.isActive ? 'Deactivate Team' : 'Activate Team'}
@@ -156,7 +156,7 @@ export const TeamDetail: React.FC<TeamDetailProps> = ({ team, onClose, onEdit })
                                         setIsMenuOpen(false);
                                     }}
                                     disabled={deleteTeam.isPending}
-                                    className="w-full flex items-center gap-3 px-5 py-4 text-left text-red-600 hover:bg-red-50 transition-all font-black text-[13px]"
+                                    className="w-full flex items-center gap-3 px-5 py-4 text-left text-red-600 hover:bg-red-50 transition-all font-semibold text-[13px]"
                                 >
                                     <Trash2 className="w-4 h-4" />
                                     Delete Team
@@ -193,7 +193,7 @@ export const TeamDetail: React.FC<TeamDetailProps> = ({ team, onClose, onEdit })
                     <button 
                         onClick={() => setActiveTab('details')}
                         className={cn(
-                            "text-[13px] font-black py-4 uppercase tracking-widest transition-all",
+                            "text-[13px] font-semibold py-4 transition-all",
                             activeTab === 'details' ? "text-foreground border-b-2 border-primary" : "text-gray-400 hover:text-gray-600"
                         )}
                     >
@@ -202,7 +202,7 @@ export const TeamDetail: React.FC<TeamDetailProps> = ({ team, onClose, onEdit })
                     <button 
                         onClick={() => setActiveTab('resources')}
                         className={cn(
-                            "text-[13px] font-black py-4 uppercase tracking-widest transition-all",
+                            "text-[13px] font-semibold py-4 transition-all",
                             activeTab === 'resources' ? "text-foreground border-b-2 border-primary" : "text-gray-400 hover:text-gray-600"
                         )}
                     >
@@ -225,7 +225,7 @@ export const TeamDetail: React.FC<TeamDetailProps> = ({ team, onClose, onEdit })
                             {/* Team Information Card */}
                             <div className="bg-card rounded-[32px] border border-gray-100 shadow-xl shadow-gray-200/50 overflow-hidden">
                                 <div className="px-10 py-8 border-b border-gray-50">
-                                    <h3 className="text-[17px] font-black text-foreground tracking-tight flex items-center gap-3">
+                                    <h3 className="text-[17px] font-semibold text-foreground tracking-tight flex items-center gap-3">
                                         <Shield className="w-5 h-5 text-primary" />
                                         Team Information
                                     </h3>
@@ -247,8 +247,8 @@ export const TeamDetail: React.FC<TeamDetailProps> = ({ team, onClose, onEdit })
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="bg-card p-8 rounded-[32px] border border-gray-100 shadow-lg shadow-gray-200/40">
                                     <div className="flex items-center justify-between mb-6">
-                                        <h4 className="text-[15px] font-black text-gray-800 uppercase tracking-widest">Personnel List</h4>
-                                        <span className="bg-blue-50 text-primary px-3 py-1 rounded-full text-[11px] font-black">{team.users?.length || 0} Members</span>
+                                        <h4 className="text-[15px] font-semibold text-gray-800">Personnel List</h4>
+                                        <span className="bg-blue-50 text-primary px-3 py-1 rounded-full text-[11px] font-semibold">{team.users?.length || 0} Members</span>
                                     </div>
                                     <div className="space-y-4">
                                         {team.users?.map((user: any, i: number) => {
@@ -256,7 +256,7 @@ export const TeamDetail: React.FC<TeamDetailProps> = ({ team, onClose, onEdit })
                                             return (
                                                 <div key={i} className="flex items-center justify-between group cursor-pointer hover:bg-muted/50 p-2 rounded-2xl transition-all">
                                                     <div className="flex items-center gap-3">
-                                                        <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-gray-100 to-gray-200 flex items-center justify-center text-[12px] font-black text-muted-foreground">
+                                                        <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-gray-100 to-gray-200 flex items-center justify-center text-[12px] font-semibold text-muted-foreground">
                                                             {userData.name?.[0] || 'U'}
                                                         </div>
                                                         <div>
@@ -272,16 +272,16 @@ export const TeamDetail: React.FC<TeamDetailProps> = ({ team, onClose, onEdit })
                                 </div>
 
                                 <div className="bg-gradient-to-br from-blue-600 to-indigo-700 p-8 rounded-[32px] text-white shadow-xl shadow-primary/20">
-                                    <h4 className="text-[15px] font-black uppercase tracking-widest opacity-80 mb-2">Operational Status</h4>
-                                    <p className="text-3xl font-black italic tracking-tighter mb-6">DEPLOYED</p>
+                                    <h4 className="text-[15px] font-semibold opacity-80 mb-2">Operational Status</h4>
+                                    <p className="text-3xl font-bold tracking-tight mb-6">DEPLOYED</p>
                                     <div className="space-y-4">
                                         <div className="bg-white/10 rounded-2xl p-4 backdrop-blur-md border border-white/10">
-                                            <p className="text-[11px] font-black uppercase tracking-[0.2em] opacity-60 mb-1">Active Work Orders</p>
-                                            <p className="text-2xl font-black italic">14</p>
+                                            <p className="text-[11px] font-semibold opacity-60 mb-1">Active Work Orders</p>
+                                            <p className="text-2xl font-bold">14</p>
                                         </div>
                                         <div className="bg-white/10 rounded-2xl p-4 backdrop-blur-md border border-white/10">
-                                            <p className="text-[11px] font-black uppercase tracking-[0.2em] opacity-60 mb-1">Response Velocity</p>
-                                            <p className="text-2xl font-black italic">2.4 hrs</p>
+                                            <p className="text-[11px] font-semibold opacity-60 mb-1">Response Velocity</p>
+                                            <p className="text-2xl font-bold">2.4 hrs</p>
                                         </div>
                                     </div>
                                 </div>
@@ -296,13 +296,13 @@ export const TeamDetail: React.FC<TeamDetailProps> = ({ team, onClose, onEdit })
                             className="max-w-6xl mx-auto"
                         >
                             <div className="flex items-center justify-between mb-8">
-                                <h3 className="text-[17px] font-black text-foreground tracking-tight flex items-center gap-3">
+                                <h3 className="text-[17px] font-semibold text-foreground tracking-tight flex items-center gap-3">
                                     <Shield className="w-5 h-5 text-primary" />
                                     Managed Assets & Equipment
                                 </h3>
                                 <button 
                                     onClick={() => setShowAssetPicker(true)}
-                                    className="px-6 py-2.5 bg-gray-900 text-white rounded-xl text-[12px] font-black hover:bg-gray-800 transition-all active:scale-95 flex items-center gap-2"
+                                    className="px-6 py-2.5 bg-gray-900 text-white rounded-xl text-[12px] font-semibold hover:bg-gray-800 transition-all active:scale-95 flex items-center gap-2"
                                 >
                                     Link New Resource
                                 </button>
@@ -317,15 +317,15 @@ export const TeamDetail: React.FC<TeamDetailProps> = ({ team, onClose, onEdit })
                                                     <div className="w-6 h-6 border-2 border-current rounded" />
                                                 </div>
                                                 <div>
-                                                    <p className="text-[15px] font-black text-foreground">{asset.name}</p>
+                                                    <p className="text-[15px] font-semibold text-foreground">{asset.name}</p>
                                                     <p className="text-[12px] font-medium text-gray-400">{asset.description || "Industrial equipment"}</p>
                                                 </div>
                                             </div>
                                             <div className="flex items-center gap-6">
                                                 <div className="text-right">
-                                                    <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest mb-1">Status</p>
+                                                    <p className="text-[11px] font-semibold text-gray-400 mb-1">Status</p>
                                                     <span className={cn(
-                                                        "px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider",
+                                                        "px-3 py-1 rounded-full text-[11px] font-semibold",
                                                         asset.status === 'OPERATIONAL' ? "bg-emerald-50 text-emerald-600" : "bg-amber-50 text-amber-600"
                                                     )}>
                                                         {asset.status || 'OPERATIONAL'}
@@ -342,14 +342,14 @@ export const TeamDetail: React.FC<TeamDetailProps> = ({ team, onClose, onEdit })
                                         <Shield className="w-12 h-12 opacity-20" />
                                     </div>
                                     <div className="space-y-2">
-                                        <h3 className="text-[20px] font-black text-foreground tracking-tight uppercase tracking-widest">No Resources Assigned</h3>
+                                        <h3 className="text-[20px] font-semibold text-foreground tracking-tight">No Resources Assigned</h3>
                                         <p className="text-[15px] font-medium text-muted-foreground max-w-sm mx-auto">
                                             Link this team to assets, specialized tools, or service vehicles to track their operational equipment.
                                         </p>
                                     </div>
                                     <button 
                                         onClick={() => setShowAssetPicker(true)}
-                                        className="px-8 py-3.5 bg-primary text-white rounded-2xl text-[14px] font-black shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all active:scale-95"
+                                        className="px-8 py-3.5 bg-primary text-white rounded-2xl text-[14px] font-semibold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all active:scale-95"
                                     >
                                         Assign Equipment
                                     </button>

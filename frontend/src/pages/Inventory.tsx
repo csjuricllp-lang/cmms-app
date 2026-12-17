@@ -393,13 +393,13 @@ export const InventoryPage = () => {
                         data-hover-tooltip={`Available Quantity: ${qty.toFixed(2)} units ready for work orders${allocated > 0 ? ` (${allocated.toFixed(2)} allocated)` : ''}`}
                         className="flex items-center gap-2 cursor-pointer"
                     >
-                        <span className={cn("text-[13px] font-black", isLow ? "text-red-600" : "text-foreground")}>
+                        <span className={cn("text-[13px] font-semibold", isLow ? "text-red-600" : "text-foreground")}>
                             {qty.toFixed(2)}
                         </span>
                         {isLow && (
                             <div className="flex items-center gap-1 bg-red-50 text-red-600 px-1.5 py-0.5 rounded border border-red-100">
                                 <AlertTriangle className="w-3 h-3" />
-                                <span className="text-[9px] font-black uppercase tracking-tighter">Low</span>
+                                <span className="text-[11px] font-semibold tracking-tight">Low</span>
                             </div>
                         )}
                     </div>
@@ -431,13 +431,13 @@ export const InventoryPage = () => {
                         data-hover-tooltip={`On Hand Physical Stock: ${qty.toFixed(2)} units currently in storeroom (Min threshold: ${min.toFixed(2)})`}
                         className="flex items-center gap-2 cursor-pointer"
                     >
-                        <span className={cn("text-[13px] font-black", isLow ? "text-red-600" : "text-foreground")}>
+                        <span className={cn("text-[13px] font-semibold", isLow ? "text-red-600" : "text-foreground")}>
                             {qty.toFixed(2)}
                         </span>
                         {isLow && (
                             <div className="flex items-center gap-1 bg-red-50 text-red-600 px-1.5 py-0.5 rounded border border-red-100">
                                 <AlertTriangle className="w-3 h-3" />
-                                <span className="text-[9px] font-black uppercase tracking-tighter">Low</span>
+                                <span className="text-[11px] font-semibold tracking-tight">Low</span>
                             </div>
                         )}
                     </div>
@@ -934,7 +934,7 @@ export const InventoryPage = () => {
                                         exit={{ opacity: 0, y: 10, scale: 0.95 }}
                                         className="absolute top-full left-0 w-[240px] bg-card rounded-xl shadow-2xl border border-border z-[1001] py-2 overflow-hidden mt-1"
                                     >
-                                        <div className="px-4 py-2 text-[11px] font-black uppercase tracking-widest text-muted-foreground">Sort By</div>
+                                        <div className="px-4 py-2 text-[11px] font-semibold text-muted-foreground">Sort By</div>
                                         <div className="max-h-[240px] overflow-y-auto custom-scrollbar">
                                             {['Name', 'Allocated Qty', 'Incoming Qty', 'Barcode', 'Area', 'Category', 'Date Created', 'Critical'].map(field => (
                                                 <button
@@ -948,7 +948,7 @@ export const InventoryPage = () => {
                                             ))}
                                         </div>
                                         <div className="mt-2 pt-2 border-t border-border/50">
-                                            <div className="px-4 py-2 text-[11px] font-black uppercase tracking-widest text-muted-foreground">Order</div>
+                                            <div className="px-4 py-2 text-[11px] font-semibold text-muted-foreground">Order</div>
                                             {[
                                                 { label: 'Descending', value: 'desc' },
                                                 { label: 'Ascending', value: 'asc' }
@@ -1072,7 +1072,7 @@ export const InventoryPage = () => {
                         >
                             Status
                             {selectedStatuses.length > 0 && (
-                                <span className="px-1.5 py-0.2 bg-primary text-white rounded-full text-[10px] font-black">
+                                <span className="px-1.5 py-0.2 bg-primary text-white rounded-full text-[11px] font-semibold">
                                     {selectedStatuses.length}
                                 </span>
                             )}
@@ -1091,7 +1091,7 @@ export const InventoryPage = () => {
                                         className="absolute top-full left-0 mt-2 w-[280px] bg-card rounded-xl shadow-2xl border border-border z-[1001] overflow-hidden"
                                     >
                                         <div className="p-5 flex items-center justify-between border-b border-border/50">
-                                            <span className="font-black text-foreground text-[15px]">Status</span>
+                                            <span className="font-semibold text-foreground text-[15px]">Status</span>
                                             <X
                                                 className="w-4 h-4 text-slate-400 cursor-pointer hover:text-slate-600"
                                                 onClick={() => setIsStatusPopoverOpen(false)}
@@ -1177,7 +1177,7 @@ export const InventoryPage = () => {
                                         className="absolute top-full left-0 mt-2 w-[320px] bg-card rounded-xl shadow-2xl border border-border z-[1001] overflow-hidden"
                                     >
                                         <div className="p-5 flex items-center justify-between border-b border-border/50">
-                                            <span className="font-black text-foreground text-[15px]">Incoming Qty</span>
+                                            <span className="font-semibold text-foreground text-[15px]">Incoming Qty</span>
                                             <X
                                                 className="w-4 h-4 text-slate-400 cursor-pointer hover:text-slate-600"
                                                 onClick={() => setIsIncomingQtyPopoverOpen(false)}
@@ -1242,7 +1242,7 @@ export const InventoryPage = () => {
                         >
                             Location
                             {selectedLocations.length > 0 && (
-                                <span className="px-1.5 py-0.2 bg-primary text-white rounded-full text-[10px] font-black">
+                                <span className="px-1.5 py-0.2 bg-primary text-white rounded-full text-[11px] font-semibold">
                                     {selectedLocations.length}
                                 </span>
                             )}
@@ -1261,7 +1261,7 @@ export const InventoryPage = () => {
                                         className="absolute top-full left-0 mt-2 w-[340px] bg-card rounded-xl shadow-2xl border border-border z-[1001] overflow-hidden"
                                     >
                                         <div className="p-5 flex items-center justify-between border-b border-border/50">
-                                            <span className="font-black text-foreground text-[15px]">Location</span>
+                                            <span className="font-semibold text-foreground text-[15px]">Location</span>
                                             <X
                                                 className="w-4 h-4 text-slate-400 cursor-pointer hover:text-slate-600"
                                                 onClick={() => setIsLocationPopoverOpen(false)}
@@ -1319,7 +1319,7 @@ export const InventoryPage = () => {
                                                                 <span className="text-[13px] font-bold text-foreground">{loc.name}</span>
                                                             </div>
                                                             {loc.children?.length > 0 && (
-                                                                <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{loc.children.length} Sub</span>
+                                                                <span className="text-[11px] font-semibold text-muted-foreground">{loc.children.length} Sub</span>
                                                             )}
                                                         </div>
                                                     ))}
@@ -1366,7 +1366,7 @@ export const InventoryPage = () => {
                         >
                             Tags
                             {selectedTags.length > 0 && (
-                                <span className="px-1.5 py-0.2 bg-primary text-white rounded-full text-[10px] font-black">
+                                <span className="px-1.5 py-0.2 bg-primary text-white rounded-full text-[11px] font-semibold">
                                     {selectedTags.length}
                                 </span>
                             )}
@@ -1385,7 +1385,7 @@ export const InventoryPage = () => {
                                         className="absolute top-full left-0 mt-2 w-[300px] bg-card rounded-xl shadow-2xl border border-border z-[1001] overflow-hidden"
                                     >
                                         <div className="p-5 flex items-center justify-between border-b border-border/50">
-                                            <span className="font-black text-foreground text-[15px]">Tags</span>
+                                            <span className="font-semibold text-foreground text-[15px]">Tags</span>
                                             <X
                                                 className="w-4 h-4 text-slate-400 cursor-pointer hover:text-slate-600"
                                                 onClick={() => setIsTagsPopoverOpen(false)}
@@ -1485,7 +1485,7 @@ export const InventoryPage = () => {
                         >
                             Category
                             {selectedCategories.length > 0 && (
-                                <span className="px-1.5 py-0.2 bg-primary text-white rounded-full text-[10px] font-black">
+                                <span className="px-1.5 py-0.2 bg-primary text-white rounded-full text-[11px] font-semibold">
                                     {selectedCategories.length}
                                 </span>
                             )}
@@ -1504,7 +1504,7 @@ export const InventoryPage = () => {
                                         className="absolute top-full left-0 mt-2 w-[300px] bg-card rounded-xl shadow-2xl border border-border z-[1001] overflow-hidden"
                                     >
                                         <div className="p-5 flex items-center justify-between border-b border-border/50">
-                                            <span className="font-black text-foreground text-[15px]">Category</span>
+                                            <span className="font-semibold text-foreground text-[15px]">Category</span>
                                             <X
                                                 className="w-4 h-4 text-slate-400 cursor-pointer hover:text-slate-600"
                                                 onClick={() => setIsCategoryPopoverOpen(false)}
@@ -1626,7 +1626,7 @@ export const InventoryPage = () => {
                                     className="absolute top-full right-0 w-[280px] bg-card rounded-2xl shadow-2xl border border-border z-[1001] p-4 mt-1 space-y-3"
                                 >
                                     <div className="flex items-center justify-between border-b border-border/50 pb-2">
-                                        <span className="text-[14px] font-black text-foreground">Save Current View</span>
+                                        <span className="text-[14px] font-semibold text-foreground">Save Current View</span>
                                         <button onClick={() => setIsSaveViewPopoverOpen(false)} className="text-slate-400 hover:text-slate-600">
                                             <X className="w-4 h-4" />
                                         </button>
@@ -1642,14 +1642,14 @@ export const InventoryPage = () => {
                                         <button
                                             onClick={handleSaveView}
                                             disabled={!newViewName.trim()}
-                                            className="w-full py-2 bg-primary text-white rounded-xl text-[12px] font-black hover:bg-primary/90 disabled:opacity-40 transition-colors"
+                                            className="w-full py-2 bg-primary text-white rounded-xl text-[12px] font-semibold hover:bg-primary/90 disabled:opacity-40 transition-colors"
                                         >
                                             Save View
                                         </button>
                                     </div>
                                     {savedViewsList.length > 0 && (
                                         <div className="pt-2 border-t border-border/50 space-y-1">
-                                            <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Saved Presets</span>
+                                            <span className="text-[11px] font-semibold text-muted-foreground">Saved Presets</span>
                                             <div className="max-h-[140px] overflow-y-auto space-y-1">
                                                 {savedViewsList.map((v: any) => (
                                                     <div
@@ -1707,7 +1707,7 @@ export const InventoryPage = () => {
                                             <th
                                                 key={col}
                                                 className={cn(
-                                                    "px-3 py-2.5 text-[11px] font-black uppercase tracking-wider text-white/90 whitespace-nowrap",
+                                                    "px-3 py-2.5 text-[11px] font-semibold text-white/90 whitespace-nowrap",
                                                     config.align === 'center' ? "text-center" : "text-left"
                                                 )}
                                             >
@@ -1813,7 +1813,7 @@ export const InventoryPage = () => {
                                         )}
                                     </div>
                                     <div className="p-6">
-                                        <h3 className="text-[15px] font-black text-foreground mb-4 group-hover:text-primary transition-colors">
+                                        <h3 className="text-[15px] font-semibold text-foreground mb-4 group-hover:text-primary transition-colors">
                                             {part.name}
                                         </h3>
                                         <div className="space-y-3">
@@ -1861,10 +1861,10 @@ export const InventoryPage = () => {
                         className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-6 px-8 py-4 bg-slate-900 text-white rounded-[24px] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.5)] border border-white/10 backdrop-blur-xl"
                     >
                         <div className="flex items-center gap-4 pr-6 border-r border-white/10">
-                            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-[14px] font-black text-white">
+                            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-[14px] font-semibold text-white">
                                 {selectedRows.length}
                             </div>
-                            <span className="text-[14px] font-black uppercase tracking-widest italic opacity-80 whitespace-nowrap">
+                            <span className="text-[14px] font-semibold opacity-80 whitespace-nowrap">
                                 Selected
                             </span>
                         </div>
@@ -1874,7 +1874,7 @@ export const InventoryPage = () => {
                                 type="button"
                                 data-testid="dock-delete-button"
                                 onClick={() => setIsBulkDeleteModalOpen(true)}
-                                className="flex items-center gap-2 px-5 py-2.5 bg-rose-500 hover:bg-rose-600 rounded-xl text-[12px] font-black uppercase tracking-widest text-white shadow-lg shadow-rose-500/20 active:scale-95 transition-all cursor-pointer"
+                                className="flex items-center gap-2 px-5 py-2.5 bg-rose-500 hover:bg-rose-600 rounded-xl text-[12px] font-semibold text-white shadow-lg shadow-rose-500/20 active:scale-95 transition-all cursor-pointer"
                             >
                                 <Trash2 className="w-4 h-4" />
                                 Delete Selected

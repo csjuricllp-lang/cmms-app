@@ -152,7 +152,7 @@ export const AssetStatusDropdown: React.FC<AssetStatusDropdownProps> = ({
                 className={cn(
                     "font-bold transition-all flex items-center justify-between gap-1 active:scale-95 cursor-pointer shadow-2xs group select-none",
                     size === 'sm' 
-                        ? "text-[10px] px-2 py-0.5 rounded-full border" 
+                        ? "text-[11px] px-2 py-0.5 rounded-full border" 
                         : "text-[12px] px-3 py-1.5 rounded-xl border shadow-xs",
                     activeDef.badgeClass,
                     isUpdating && "opacity-70 cursor-wait"
@@ -182,7 +182,7 @@ export const AssetStatusDropdown: React.FC<AssetStatusDropdownProps> = ({
                     {pendingDeferralStatus ? (
                         <div className="space-y-2.5">
                             <div className="flex items-center justify-between border-b border-border pb-1.5">
-                                <span className="text-[11px] font-black uppercase tracking-wider text-foreground">
+                                <span className="text-[11px] font-semibold text-foreground">
                                     Defer Machine ({pendingDeferralStatus})
                                 </span>
                                 <button
@@ -195,7 +195,7 @@ export const AssetStatusDropdown: React.FC<AssetStatusDropdownProps> = ({
                             </div>
 
                             <div className="space-y-1.5">
-                                <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                                <label className="text-[11px] font-bold text-muted-foreground block">
                                     Expected Deferral Duration
                                 </label>
                                 <div className="grid grid-cols-2 gap-1.5">
@@ -277,7 +277,7 @@ export const AssetStatusDropdown: React.FC<AssetStatusDropdownProps> = ({
                         </div>
                     ) : (
                         <>
-                            <div className="px-2 py-1 border-b border-border text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                            <div className="px-2 py-1 border-b border-border text-[11px] font-semibold text-muted-foreground">
                                 Change Machine Status
                             </div>
                             {STATUS_DEFINITIONS.map((status) => {
@@ -290,7 +290,7 @@ export const AssetStatusDropdown: React.FC<AssetStatusDropdownProps> = ({
                                         className={cn(
                                             "w-full flex items-start gap-2.5 p-2 rounded-lg text-left transition-all cursor-pointer group",
                                             isCurrent 
-                                                ? "bg-muted/80 text-foreground font-black" 
+                                                ? "bg-muted/80 text-foreground font-semibold" 
                                                 : "hover:bg-muted/50 text-foreground/80 hover:text-foreground font-medium"
                                         )}
                                     >
@@ -302,7 +302,7 @@ export const AssetStatusDropdown: React.FC<AssetStatusDropdownProps> = ({
                                                 </p>
                                                 {isCurrent && <Check className="w-3.5 h-3.5 text-primary shrink-0" />}
                                             </div>
-                                            <p className="text-[10px] text-muted-foreground leading-snug mt-0.5 truncate">
+                                            <p className="text-[11px] text-muted-foreground leading-snug mt-0.5 truncate">
                                                 {status.description}
                                             </p>
                                         </div>

@@ -167,7 +167,7 @@ export const CreateChecklistModal: React.FC<CreateChecklistModalProps> = ({ isOp
                             <ChevronRight className="w-4 h-4 text-gray-300" />
                             <span className="text-gray-400 cursor-pointer hover:text-gray-600" onClick={() => setStep('builder')}>Smart Builder</span>
                             <ChevronRight className="w-4 h-4 text-gray-300" />
-                            <span className="text-foreground font-extrabold">Create Checklist</span>
+                            <span className="text-foreground font-semibold">Create Checklist</span>
                         </div>
                         <div className="flex items-center gap-4">
                             <button onClick={onClose} className="px-6 py-2.5 bg-muted hover:bg-gray-200 text-foreground/90 rounded-lg text-[14px] font-bold transition-all">
@@ -472,7 +472,7 @@ export const CreateChecklistModal: React.FC<CreateChecklistModalProps> = ({ isOp
                                     
                                     <button 
                                         onClick={handleAddTask}
-                                        className="w-full py-4 bg-blue-50/20 hover:bg-blue-50 text-primary rounded-[24px] border-2 border-dashed border-blue-100 text-[14px] font-black flex items-center justify-center gap-2 transition-all shadow-sm active:scale-[0.99] uppercase tracking-widest mt-4"
+                                        className="w-full py-4 bg-blue-50/20 hover:bg-blue-50 text-primary rounded-[24px] border-2 border-dashed border-blue-100 text-[14px] font-semibold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-[0.99] mt-4"
                                     >
                                         <Plus className="w-5 h-5 stroke-[3px]" />
                                         Add Protocol Step
@@ -483,7 +483,7 @@ export const CreateChecklistModal: React.FC<CreateChecklistModalProps> = ({ isOp
 
                         <div className="w-72 border-l border-gray-100 bg-card p-6 space-y-8 overflow-y-auto">
                             <div className="space-y-4">
-                                <h4 className="text-[11px] font-black text-gray-300 uppercase tracking-widest">Add Items</h4>
+                                <h4 className="text-[11px] font-semibold text-gray-300">Add Items</h4>
                                 <div className="space-y-4">
                                     <button onClick={handleAddTask} className="flex items-center gap-4 text-[14px] font-bold text-primary">
                                         <Plus className="w-4 h-4" />
@@ -496,14 +496,14 @@ export const CreateChecklistModal: React.FC<CreateChecklistModalProps> = ({ isOp
                                 </div>
                             </div>
                             <div className="space-y-8">
-                                <h4 className="text-[11px] font-black text-gray-300 uppercase tracking-widest">Task Types</h4>
+                                <h4 className="text-[11px] font-semibold text-gray-300">Task Types</h4>
                                 <div className="space-y-6">
                                     {TASK_TYPES.map((type) => (
                                         <button key={type.name} className="flex items-center gap-5 w-full group">
                                             <div className={cn("w-5 h-5 flex items-center justify-center", type.color)}>
                                                 <type.icon className="w-full h-full" />
                                             </div>
-                                            <span className="text-[14px] font-bold text-muted-foreground group-hover:text-primary transition-all uppercase tracking-tight">{type.name}</span>
+                                            <span className="text-[14px] font-bold text-muted-foreground group-hover:text-primary transition-all tracking-tight">{type.name}</span>
                                         </button>
                                     ))}
                                 </div>
@@ -523,7 +523,7 @@ export const CreateChecklistModal: React.FC<CreateChecklistModalProps> = ({ isOp
                     <div className="flex items-center gap-4 text-[15px] font-bold">
                         <span className="text-gray-400">Checklists</span>
                         <ChevronRight className="w-4 h-4 text-gray-300" />
-                        <span className="text-foreground font-extrabold">Smart Builder</span>
+                        <span className="text-foreground font-semibold">Smart Builder</span>
                     </div>
                     <div className="flex items-center gap-6">
                         <button className="text-primary"><Info className="w-5 h-5" /></button>

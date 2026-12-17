@@ -105,15 +105,15 @@ export const LinkWorkOrderModal = ({ isOpen, onClose, currentWorkOrder }: LinkWo
 
                         {/* Current WO Badge */}
                         <div className="flex items-center gap-3 p-4 bg-muted/50 border border-slate-100 rounded-2xl">
-                             <div className="px-3 py-1 bg-card border border-border rounded-lg text-[13px] font-black text-slate-600">
+                             <div className="px-3 py-1 bg-card border border-border rounded-lg text-[13px] font-semibold text-slate-600">
                                 #{String(currentWorkOrder.woNumber || 'PENDING').padStart(3, '0')}
                              </div>
-                             <span className="text-[14px] font-black text-foreground/90 truncate">{currentWorkOrder.title}</span>
+                             <span className="text-[14px] font-semibold text-foreground/90 truncate">{currentWorkOrder.title}</span>
                         </div>
 
                         {/* Relationship Selector */}
                         <div className="space-y-3">
-                            <label className="text-[12px] font-black text-muted-foreground uppercase tracking-widest italic">Link Relationship</label>
+                            <label className="text-[12px] font-semibold text-muted-foreground">Link Relationship</label>
                             <div className="relative">
                                 <div 
                                     onClick={() => setIsRelationMenuOpen(!isRelationMenuOpen)}
@@ -164,7 +164,7 @@ export const LinkWorkOrderModal = ({ isOpen, onClose, currentWorkOrder }: LinkWo
 
                         {/* Searchable Multi-select */}
                         <div className="space-y-3 relative z-50">
-                            <label className="text-[12px] font-black text-muted-foreground uppercase tracking-widest italic">Work Order(s) to Link</label>
+                            <label className="text-[12px] font-semibold text-muted-foreground">Work Order(s) to Link</label>
                             
                             {/* Trigger */}
                             <div 
@@ -181,7 +181,7 @@ export const LinkWorkOrderModal = ({ isOpen, onClose, currentWorkOrder }: LinkWo
                                         {selectedWoIds.map(id => {
                                             const wo = allWorkOrders?.find((w: any) => w.id === id);
                                             return (
-                                                <div key={id} className="flex items-center gap-2 px-3 py-1.5 bg-card border border-border shadow-sm rounded-lg text-[13px] font-black text-foreground/90">
+                                                <div key={id} className="flex items-center gap-2 px-3 py-1.5 bg-card border border-border shadow-sm rounded-lg text-[13px] font-semibold text-foreground/90">
                                                     <span>#{String(wo?.workOrderNo || '').padStart(3, '0')}</span>
                                                     <button 
                                                         onClick={(e) => { 
@@ -254,7 +254,7 @@ export const LinkWorkOrderModal = ({ isOpen, onClose, currentWorkOrder }: LinkWo
                                                                     {isSelected && <Check className="w-3.5 h-3.5 text-white" strokeWidth={3.5} />}
                                                                 </div>
                                                                 <div className="flex items-center gap-3 w-full">
-                                                                    <div className="px-2 py-1 bg-muted rounded-lg text-[13px] font-black text-foreground/90">
+                                                                    <div className="px-2 py-1 bg-muted rounded-lg text-[13px] font-semibold text-foreground/90">
                                                                         #{String(wo.workOrderNo || '').padStart(3, '0')}
                                                                     </div>
                                                                     <span className="text-[14.5px] font-bold text-foreground/90 truncate">{wo.title}</span>
@@ -275,7 +275,7 @@ export const LinkWorkOrderModal = ({ isOpen, onClose, currentWorkOrder }: LinkWo
                     <div className="px-8 py-6 bg-muted/50 flex items-center justify-end gap-4 rounded-b-[32px]">
                         <button 
                             onClick={onClose}
-                            className="px-8 py-3 text-[15px] font-black text-muted-foreground hover:text-foreground/90 transition-all uppercase tracking-wider"
+                            className="px-8 py-3 text-[15px] font-semibold text-muted-foreground hover:text-foreground/90 transition-all"
                         >
                             Cancel
                         </button>
@@ -283,7 +283,7 @@ export const LinkWorkOrderModal = ({ isOpen, onClose, currentWorkOrder }: LinkWo
                             disabled={selectedWoIds.length === 0 || linkMutation.isPending}
                             onClick={() => linkMutation.mutate()}
                             className={cn(
-                                "px-10 py-3 rounded-2xl text-[15px] font-black uppercase tracking-widest shadow-lg transition-all active:scale-95",
+                                "px-10 py-3 rounded-2xl text-[15px] font-semibold shadow-lg transition-all active:scale-95",
                                 selectedWoIds.length === 0 
                                 ? "bg-slate-200 text-slate-400 cursor-not-allowed shadow-none" 
                                 : "bg-primary text-white shadow-primary/20 hover:bg-primary/90 hover:shadow-xl"

@@ -202,7 +202,7 @@ export const PartsSettingsWorkspace: React.FC = () => {
                              {/* Content Header */}
                             <div className="flex items-center justify-between">
                                 <div className="space-y-1">
-                                    <h3 className="text-[18px] font-black text-slate-800">Parts Custom Fields</h3>
+                                    <h3 className="text-[18px] font-semibold text-slate-800">Parts Custom Fields</h3>
                                     <p className="text-[14px] text-slate-400 font-medium">Extend your inventory profiles with domain-specific metadata.</p>
                                 </div>
 
@@ -211,7 +211,7 @@ export const PartsSettingsWorkspace: React.FC = () => {
                                         onClick={() => setShowCreateDropdown(!showCreateDropdown)}
                                         className="h-12 px-6 bg-primary hover:bg-primary/90 text-white rounded-xl shadow-xl shadow-primary/20 flex items-center gap-3 transition-all active:scale-95 z-20"
                                     >
-                                        <span className="text-[14px] font-black uppercase tracking-widest">Create Field</span>
+                                        <span className="text-[14px] font-semibold">Create Field</span>
                                         <ChevronDown className={cn("w-4 h-4 transition-transform duration-300", showCreateDropdown && "rotate-180")} />
                                     </button>
 
@@ -259,7 +259,7 @@ export const PartsSettingsWorkspace: React.FC = () => {
                             {fields.isLoading ? (
                                 <div className="py-20 flex flex-col items-center justify-center space-y-4">
                                     <div className="w-12 h-12 border-4 border-primary/20 border-t-indigo-600 rounded-full animate-spin" />
-                                    <p className="text-slate-400 font-bold uppercase tracking-widest text-[11px]">Loading Registry...</p>
+                                    <p className="text-slate-400 font-bold text-[11px]">Loading Registry...</p>
                                 </div>
                             ) : fields.data?.length === 0 ? (
                                 <div className="bg-card border border-gray-100 rounded-[2.5rem] p-24 flex flex-col items-center justify-center text-center space-y-6 shadow-sm">
@@ -272,7 +272,7 @@ export const PartsSettingsWorkspace: React.FC = () => {
                                     </div>
                                     <button 
                                         onClick={() => setShowCreateDropdown(true)}
-                                        className="text-primary font-black uppercase tracking-widest text-[12px] hover:text-primary/90 transition-colors"
+                                        className="text-primary font-semibold text-[12px] hover:text-primary/90 transition-colors"
                                     >
                                         Create your first field
                                     </button>
@@ -282,10 +282,10 @@ export const PartsSettingsWorkspace: React.FC = () => {
                                     <table className="w-full text-left">
                                         <thead>
                                             <tr className="bg-transparent border-b border-gray-100">
-                                                <th className="px-10 py-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">Field Label</th>
-                                                <th className="px-10 py-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">Type</th>
-                                                <th className="px-10 py-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">Created At</th>
-                                                <th className="px-10 py-6 text-[11px] font-black text-slate-400 uppercase tracking-widest text-right">Actions</th>
+                                                <th className="px-10 py-6 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Field Label</th>
+                                                <th className="px-10 py-6 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Type</th>
+                                                <th className="px-10 py-6 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Created At</th>
+                                                <th className="px-10 py-6 text-[11px] font-semibold text-slate-400 uppercase tracking-wide text-right">Actions</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-gray-50">
@@ -304,7 +304,7 @@ export const PartsSettingsWorkspace: React.FC = () => {
                                                                 {field.type === 'Number' && <Hash className="w-4 h-4" />}
                                                                 {field.type === 'Currency' && <DollarSign className="w-4 h-4" />}
                                                             </div>
-                                                            <span className="text-[13px] font-black text-slate-400 uppercase tracking-wider">{field.type}</span>
+                                                            <span className="text-[13px] font-semibold text-slate-400">{field.type}</span>
                                                         </div>
                                                     </td>
                                                     <td className="px-10 py-6">
@@ -417,9 +417,9 @@ export const PartsSettingsWorkspace: React.FC = () => {
                                     <table className="w-full text-left">
                                         <thead>
                                             <tr className="bg-transparent border-b border-gray-100">
-                                                <th className="px-8 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest">Category Name</th>
-                                                <th className="px-8 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest">Parent Category</th>
-                                                <th className="px-8 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest text-right">Actions</th>
+                                                <th className="px-8 py-5 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Category Name</th>
+                                                <th className="px-8 py-5 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Parent Category</th>
+                                                <th className="px-8 py-5 text-[11px] font-semibold text-slate-400 uppercase tracking-wide text-right">Actions</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-gray-50">

@@ -77,7 +77,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ isOpen, onClose, inv
                             <Receipt className="w-5 h-5" />
                         </div>
                         <div>
-                            <h3 className="text-[16px] font-black text-foreground tracking-tight">Invoice Generated</h3>
+                            <h3 className="text-[16px] font-semibold text-foreground tracking-tight">Invoice Generated</h3>
                             <p className="text-[12px] font-medium text-muted-foreground">WO #{invoice.workOrder.workOrderNo} — {invoice.invoiceNumber}</p>
                         </div>
                     </div>
@@ -111,12 +111,12 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ isOpen, onClose, inv
                     {/* Invoice Header */}
                     <div className="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-border">
                         <div>
-                            <span className="text-[11px] font-black tracking-widest text-primary uppercase">Maintenance Service Invoice</span>
-                            <h1 className="text-[28px] font-black text-foreground tracking-tight mt-0.5">{invoice.invoiceNumber}</h1>
+                            <span className="text-[11px] font-semibold text-primary">Maintenance Service Invoice</span>
+                            <h1 className="text-[28px] font-bold text-foreground tracking-tight mt-0.5">{invoice.invoiceNumber}</h1>
                             <p className="text-[13px] font-bold text-muted-foreground mt-0.5">{invoice.organization.name}</p>
                         </div>
                         <div className="flex flex-col items-end gap-1.5">
-                            <span className={`px-3 py-1 rounded-full text-[12px] font-black tracking-wider uppercase ${
+                            <span className={`px-3 py-1 rounded-full text-[12px] font-semibold ${
                                 invoice.status === 'PAID'
                                     ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/20'
                                     : 'bg-amber-500/10 text-amber-600 border border-amber-500/20'
@@ -133,31 +133,31 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ isOpen, onClose, inv
                     {/* Work Order Info Card */}
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 rounded-2xl bg-muted/20 border border-border">
                         <div>
-                            <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Work Order</span>
-                            <p className="text-[13px] font-black text-foreground mt-0.5">#{invoice.workOrder.workOrderNo}</p>
+                            <span className="text-[11px] font-semibold text-muted-foreground">Work Order</span>
+                            <p className="text-[13px] font-semibold text-foreground mt-0.5">#{invoice.workOrder.workOrderNo}</p>
                             <p className="text-[11px] font-medium text-muted-foreground truncate">{invoice.workOrder.title}</p>
                         </div>
                         <div>
-                            <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Asset</span>
-                            <p className="text-[13px] font-black text-foreground mt-0.5 truncate">{invoice.workOrder.assetName}</p>
+                            <span className="text-[11px] font-semibold text-muted-foreground">Asset</span>
+                            <p className="text-[13px] font-semibold text-foreground mt-0.5 truncate">{invoice.workOrder.assetName}</p>
                         </div>
                         <div>
-                            <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Location</span>
-                            <p className="text-[13px] font-black text-foreground mt-0.5 truncate">{invoice.workOrder.locationName}</p>
+                            <span className="text-[11px] font-semibold text-muted-foreground">Location</span>
+                            <p className="text-[13px] font-semibold text-foreground mt-0.5 truncate">{invoice.workOrder.locationName}</p>
                         </div>
                         <div>
-                            <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">WO Status</span>
-                            <p className="text-[13px] font-black text-foreground mt-0.5">{invoice.workOrder.status}</p>
+                            <span className="text-[11px] font-semibold text-muted-foreground">WO Status</span>
+                            <p className="text-[13px] font-semibold text-foreground mt-0.5">{invoice.workOrder.status}</p>
                         </div>
                     </div>
 
                     {/* Line Items Table */}
                     <div>
-                        <h4 className="text-[13px] font-black uppercase tracking-wider text-muted-foreground mb-3">Itemized Services & Materials</h4>
+                        <h4 className="text-[13px] font-semibold text-muted-foreground mb-3">Itemized Services & Materials</h4>
                         <div className="rounded-2xl border border-border overflow-hidden">
                             <table className="w-full text-left border-collapse text-[13px]">
                                 <thead>
-                                    <tr className="bg-muted/40 border-b border-border text-[11px] font-black text-muted-foreground uppercase tracking-wider">
+                                    <tr className="bg-muted/40 border-b border-border text-[11px] font-semibold text-muted-foreground">
                                         <th className="py-3 px-4">Type</th>
                                         <th className="py-3 px-4">Description</th>
                                         <th className="py-3 px-4 text-right">Qty</th>
@@ -176,7 +176,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ isOpen, onClose, inv
                                         invoice.lineItems.map((item, idx) => (
                                             <tr key={item.id || idx} className="hover:bg-muted/20 transition-colors">
                                                 <td className="py-3 px-4">
-                                                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider ${
+                                                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold ${
                                                         item.type === 'LABOR' 
                                                             ? 'bg-blue-500/10 text-blue-600'
                                                             : item.type === 'PART'
@@ -192,7 +192,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ isOpen, onClose, inv
                                                 <td className="py-3 px-4 font-semibold text-foreground">{item.description}</td>
                                                 <td className="py-3 px-4 text-right font-medium text-muted-foreground">{item.quantity} {item.unit}</td>
                                                 <td className="py-3 px-4 text-right font-medium text-muted-foreground">{formatCurrency(item.unitPrice)}</td>
-                                                <td className="py-3 px-4 text-right font-black text-foreground">{formatCurrency(item.total)}</td>
+                                                <td className="py-3 px-4 text-right font-semibold text-foreground">{formatCurrency(item.total)}</td>
                                             </tr>
                                         ))
                                     )}
@@ -228,7 +228,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({ isOpen, onClose, inv
                                 <span>Tax (0%):</span>
                                 <span>{formatCurrency(invoice.totals.taxAmount)}</span>
                             </div>
-                            <div className="border-t-2 border-primary/30 pt-2 flex justify-between text-[16px] font-black text-primary">
+                            <div className="border-t-2 border-primary/30 pt-2 flex justify-between text-[16px] font-semibold text-primary">
                                 <span>Grand Total:</span>
                                 <span>{formatCurrency(invoice.totals.grandTotal)}</span>
                             </div>

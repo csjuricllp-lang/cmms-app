@@ -50,7 +50,7 @@ export const CreateCustomStatusModal: React.FC<CreateCustomStatusModalProps> = (
                     <div className="px-8 pb-8 space-y-8">
                         {/* Type Picker */}
                         <div className="space-y-4">
-                            <label className="text-[13px] font-bold text-muted-foreground uppercase tracking-widest ml-1">Type</label>
+                            <label className="text-[13px] font-bold text-muted-foreground ml-1">Type</label>
                             <div className="relative group">
                                 <select 
                                     value={selectedType.value}
@@ -75,7 +75,7 @@ export const CreateCustomStatusModal: React.FC<CreateCustomStatusModalProps> = (
 
                         {/* Status Label */}
                         <div className="space-y-4">
-                            <label className="text-[13px] font-bold text-muted-foreground uppercase tracking-widest ml-1">Status</label>
+                            <label className="text-[13px] font-bold text-muted-foreground ml-1">Status</label>
                             <input 
                                 value={statusLabel}
                                 onChange={(e) => setStatusLabel(e.target.value)}

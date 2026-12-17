@@ -44,7 +44,7 @@ export const HoldReasonModal: React.FC<HoldReasonModalProps> = ({ isOpen, onClos
                             <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-500 shadow-sm border border-amber-100/30">
                                 <Clock className="w-5 h-5" />
                             </div>
-                            <h2 className="text-[18px] font-black uppercase tracking-tight text-slate-800">Pause Work Order</h2>
+                            <h2 className="text-[18px] font-semibold tracking-tight text-slate-800">Pause Work Order</h2>
                         </div>
                         <button onClick={onClose} className="p-2 hover:bg-muted rounded-full transition-colors">
                             <X className="w-5 h-5 text-slate-400" />
@@ -58,7 +58,7 @@ export const HoldReasonModal: React.FC<HoldReasonModalProps> = ({ isOpen, onClos
                         </p>
                         
                         <div className="space-y-2">
-                            <label className="text-[11px] font-black uppercase tracking-widest text-slate-400 ml-1">On-Hold Reason</label>
+                            <label className="text-[11px] font-semibold text-slate-400 ml-1">On-Hold Reason</label>
                             <textarea 
                                 autoFocus
                                 value={reason}
@@ -73,7 +73,7 @@ export const HoldReasonModal: React.FC<HoldReasonModalProps> = ({ isOpen, onClos
                     <div className="flex items-center justify-end gap-3 px-8 py-6 bg-transparent border-t border-slate-50">
                         <button 
                             onClick={onClose}
-                            className="px-6 py-3 rounded-xl text-[12px] font-black uppercase tracking-widest text-slate-600 hover:bg-muted transition-all border border-border bg-card"
+                            className="px-6 py-3 rounded-xl text-[12px] font-semibold text-slate-600 hover:bg-muted transition-all border border-border bg-card"
                         >
                             Cancel
                         </button>
@@ -84,7 +84,7 @@ export const HoldReasonModal: React.FC<HoldReasonModalProps> = ({ isOpen, onClos
                                 onClose();
                             }}
                             disabled={!reason.trim()}
-                            className="px-8 py-3 bg-amber-500 disabled:opacity-50 text-white rounded-xl text-[12px] font-black uppercase tracking-widest shadow-lg shadow-amber-500/20 transition-all active:scale-95 hover:bg-amber-600"
+                            className="px-8 py-3 bg-amber-500 disabled:opacity-50 text-white rounded-xl text-[12px] font-semibold shadow-lg shadow-amber-500/20 transition-all active:scale-95 hover:bg-amber-600"
                         >
                             Confirm Pause
                         </button>

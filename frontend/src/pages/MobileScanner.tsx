@@ -266,8 +266,8 @@ export const MobileScanner = () => {
             <Maximize className="w-5 h-5 text-primary" />
           </div>
           <div>
-            <h2 className="text-[15px] font-black italic uppercase tracking-wider text-white">Universal Scanner</h2>
-            <p className="text-white/40 text-[9px] font-bold uppercase tracking-widest leading-none mt-0.5">Assets • Parts • Work Orders</p>
+            <h2 className="text-[15px] font-semibold text-white">Universal Scanner</h2>
+            <p className="text-white/40 text-[11px] font-bold leading-none mt-0.5">Assets • Parts • Work Orders</p>
           </div>
         </div>
         <button 
@@ -286,7 +286,7 @@ export const MobileScanner = () => {
           {!isCameraActive && !error && !scanResult && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-900/60 backdrop-blur-sm">
               <Loader2 className="w-8 h-8 text-primary animate-spin" />
-              <p className="text-white/40 text-[10px] font-black uppercase tracking-widest">Activating Camera...</p>
+              <p className="text-white/40 text-[11px] font-semibold">Activating Camera...</p>
             </div>
           )}
 
@@ -296,7 +296,7 @@ export const MobileScanner = () => {
               <p className="text-red-400 font-bold text-[12px] leading-relaxed">{error}</p>
               <button 
                 onClick={() => startScanner()}
-                className="mt-4 px-5 py-2.5 bg-white/5 hover:bg-white/10 text-white rounded-xl text-[10px] font-black uppercase tracking-widest border border-white/10 cursor-pointer"
+                className="mt-4 px-5 py-2.5 bg-white/5 hover:bg-white/10 text-white rounded-xl text-[11px] font-semibold border border-white/10 cursor-pointer"
               >
                 Retry Sensor
               </button>
@@ -317,7 +317,7 @@ export const MobileScanner = () => {
           {resolvingCode && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/80 backdrop-blur-sm">
               <Loader2 className="w-8 h-8 text-primary animate-spin" />
-              <p className="text-white/70 text-[11px] font-black uppercase tracking-widest">Resolving CMMS Tag...</p>
+              <p className="text-white/70 text-[11px] font-semibold">Resolving CMMS Tag...</p>
             </div>
           )}
         </div>
@@ -328,7 +328,7 @@ export const MobileScanner = () => {
             <input 
               type="text"
               placeholder="OR TYPE BARCODE MANUALLY"
-              className="w-full h-12 bg-white/5 border border-white/10 rounded-2xl px-5 text-[11px] font-bold text-white placeholder:text-white/30 focus:outline-none focus:border-primary/50 transition-all text-center tracking-wider"
+              className="w-full h-12 bg-white/5 border border-white/10 rounded-2xl px-5 text-[11px] font-bold text-white placeholder:text-white/30 focus:outline-none focus:border-primary/50 transition-all text-center"
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   handleScannedCode((e.target as HTMLInputElement).value);
@@ -352,7 +352,7 @@ export const MobileScanner = () => {
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={resolvingCode}
-              className="flex-1 h-12 rounded-2xl bg-white/5 hover:bg-white/10 text-white border border-white/10 text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 shadow-sm"
+              className="flex-1 h-12 rounded-2xl bg-white/5 hover:bg-white/10 text-white border border-white/10 text-[11px] font-bold flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 shadow-sm"
               title="Upload QR Code Screenshot or Image file from your laptop"
             >
               <Upload className="w-4 h-4 text-primary" />
@@ -385,7 +385,7 @@ export const MobileScanner = () => {
                     <Wrench className="w-4.5 h-4.5 text-blue-400" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-400 block">Asset Identified</span>
+                    <span className="text-[11px] font-semibold text-blue-400 block">Asset Identified</span>
                     <h3 className="text-[16px] font-bold text-white truncate">{scanResult.data.name}</h3>
                   </div>
                 </div>
@@ -431,7 +431,7 @@ export const MobileScanner = () => {
                     <Package className="w-4.5 h-4.5 text-purple-400" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-purple-400 block">Spare Part Identified</span>
+                    <span className="text-[11px] font-semibold text-purple-400 block">Spare Part Identified</span>
                     <h3 className="text-[16px] font-bold text-white truncate">{scanResult.data.name}</h3>
                   </div>
                 </div>
@@ -476,7 +476,7 @@ export const MobileScanner = () => {
                     <ClipboardList className="w-4.5 h-4.5 text-amber-400" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-400 block">Work Order Identified</span>
+                    <span className="text-[11px] font-semibold text-amber-400 block">Work Order Identified</span>
                     <h3 className="text-[16px] font-bold text-white truncate">{scanResult.data.title || scanResult.data.id}</h3>
                   </div>
                 </div>
@@ -511,7 +511,7 @@ export const MobileScanner = () => {
                     <MapPin className="w-4.5 h-4.5 text-emerald-400" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 block">
+                    <span className="text-[11px] font-semibold text-emerald-400 block">
                       {scanResult.data.type || 'Location Placard'} Identified
                     </span>
                     <h3 className="text-[16px] font-bold text-white truncate">{scanResult.data.name}</h3>
@@ -571,7 +571,7 @@ export const MobileScanner = () => {
                     <AlertCircle className="w-4.5 h-4.5 text-slate-400" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Unregistered Barcode</span>
+                    <span className="text-[11px] font-semibold text-slate-400 block">Unregistered Barcode</span>
                     <h3 className="text-[15px] font-mono text-white truncate">"{scanResult.code}"</h3>
                   </div>
                 </div>

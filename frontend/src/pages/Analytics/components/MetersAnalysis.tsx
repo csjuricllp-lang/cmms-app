@@ -36,13 +36,13 @@ export const MetersAnalysis = ({ data }: { data: AnalyticsData }) => {
                     <table className="w-full text-left border-collapse">
                         <thead className="text-white/90 bg-primary">
                             <tr className="border-b border-primary/20">
-                                <th className="px-6 py-3 text-[11px] font-black text-white/90 uppercase">Meter Reading Time</th>
-                                <th className="px-6 py-3 text-[11px] font-black text-white/90 uppercase">Name</th>
-                                <th className="px-6 py-3 text-[11px] font-black text-white/90 uppercase text-center">Value</th>
-                                <th className="px-6 py-3 text-[11px] font-black text-white/90 uppercase">Units</th>
-                                <th className="px-6 py-3 text-[11px] font-black text-white/90 uppercase">Asset Name</th>
-                                <th className="px-6 py-3 text-[11px] font-black text-white/90 uppercase">Asset Category</th>
-                                <th className="px-6 py-3 text-[11px] font-black text-white/90 uppercase">Location Name</th>
+                                <th className="px-6 py-3 text-[11px] font-semibold text-white/90 uppercase">Meter Reading Time</th>
+                                <th className="px-6 py-3 text-[11px] font-semibold text-white/90 uppercase">Name</th>
+                                <th className="px-6 py-3 text-[11px] font-semibold text-white/90 uppercase text-center">Value</th>
+                                <th className="px-6 py-3 text-[11px] font-semibold text-white/90 uppercase">Units</th>
+                                <th className="px-6 py-3 text-[11px] font-semibold text-white/90 uppercase">Asset Name</th>
+                                <th className="px-6 py-3 text-[11px] font-semibold text-white/90 uppercase">Asset Category</th>
+                                <th className="px-6 py-3 text-[11px] font-semibold text-white/90 uppercase">Location Name</th>
                             </tr>
                         </thead>
                         <tbody>

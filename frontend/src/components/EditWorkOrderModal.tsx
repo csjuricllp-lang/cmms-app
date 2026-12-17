@@ -586,7 +586,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                         <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
                             <Wrench className="w-4 h-4" />
                         </div>
-                        <h2 className="text-lg font-black text-foreground">Edit Work Order</h2>
+                        <h2 className="text-lg font-semibold text-foreground">Edit Work Order</h2>
                     </div>
                     <button onClick={onClose} className="p-1.5 hover:bg-muted/60 rounded-full transition-colors text-muted-foreground hover:text-foreground">
                         <X className="w-5 h-5" />
@@ -600,7 +600,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                         <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-3 select-none">
                             <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                             <div>
-                                <h4 className="text-[13px] font-black text-amber-800">FDA 21 CFR Part 11 Compliance Lock</h4>
+                                <h4 className="text-[13px] font-semibold text-amber-800">FDA 21 CFR Part 11 Compliance Lock</h4>
                                 <p className="text-[12px] font-medium text-amber-700 mt-0.5">
                                     This work order is digitally signed. Editing is disabled to preserve regulatory audit integrity. If revisions are required, the work order must be formally reopened from the detail page.
                                 </p>
@@ -617,7 +617,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                         </h3>
                         <div className="space-y-4">
                             <div className="space-y-1.5">
-                                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Work Order Title <span className="text-red-500">*</span></label>
+                                <label className="text-xs font-semibold text-muted-foreground tracking-wide">Work Order Title <span className="text-red-500">*</span></label>
                                 <input
                                     type="text"
                                     className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-sm font-semibold text-foreground outline-none focus:border-primary transition-all"
@@ -626,7 +626,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Description</label>
+                                <label className="text-xs font-semibold text-muted-foreground tracking-wide">Description</label>
                                 <textarea
                                     rows={4}
                                     className="w-full min-h-[110px] max-h-[280px] field-sizing-content px-3.5 py-2.5 bg-background border border-border rounded-xl text-sm font-normal leading-relaxed text-foreground outline-none focus:border-primary transition-all resize-y"
@@ -635,7 +635,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Photos</label>
+                                <label className="text-xs font-semibold text-muted-foreground tracking-wide">Photos</label>
                                 <div 
                                     className="border border-dashed border-border rounded-xl px-4 py-3 flex items-center justify-center gap-3 bg-muted/20 hover:border-primary/50 transition-all cursor-pointer"
                                     onClick={() => photoInputRef.current?.click()}
@@ -646,7 +646,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                     <button 
                                         type="button"
                                         onClick={(e) => { e.stopPropagation(); photoInputRef.current?.click(); }}
-                                        className="px-4 py-1.5 border border-primary/20 bg-primary/10 text-primary rounded-lg text-xs font-bold uppercase tracking-wider hover:bg-primary/20 transition-all shadow-2xs"
+                                        className="px-4 py-1.5 border border-primary/20 bg-primary/10 text-primary rounded-lg text-xs font-bold hover:bg-primary/20 transition-all shadow-2xs"
                                     >
                                         Upload
                                     </button>
@@ -682,7 +682,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                         </h3>
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1.5 relative">
-                                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Category</label>
+                                <label className="text-xs font-semibold text-muted-foreground tracking-wide">Category</label>
                                 <button type="button" onClick={() => toggleDropdown('category')} className="w-full flex items-center justify-between gap-1 px-3 py-2.5 bg-background border border-border rounded-xl hover:border-primary/40 transition-all">
                                     <span className="text-sm font-semibold text-foreground truncate">{category}</span>
                                     <ChevronDown className={cn("w-4 h-4 text-muted-foreground shrink-0 transition-transform", dropdowns.category && "rotate-180")} />
@@ -696,7 +696,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                 )}
                             </div>
                             <div className="space-y-1.5 relative">
-                                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Priority</label>
+                                <label className="text-xs font-semibold text-muted-foreground tracking-wide">Priority</label>
                                 <button type="button" onClick={() => toggleDropdown('priority')} className="w-full flex items-center justify-between gap-1 px-3 py-2.5 bg-background border border-border rounded-xl hover:border-primary/40 transition-all">
                                     <span className="flex items-center gap-2 text-sm font-semibold text-foreground min-w-0">
                                         <span className={cn(
@@ -720,7 +720,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                         </div>
                         <div className="grid grid-cols-1 gap-3.5">
                             <div className="space-y-1.5 relative">
-                                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Asset</label>
+                                <label className="text-xs font-semibold text-muted-foreground tracking-wide">Asset</label>
                                 <div className="relative group">
                                     <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                                     <input 
@@ -746,7 +746,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                 )}
                             </div>
                             <div className="space-y-1.5 relative">
-                                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Location</label>
+                                <label className="text-xs font-semibold text-muted-foreground tracking-wide">Location</label>
                                 <button type="button" onClick={() => toggleDropdown('location')} className="w-full flex items-center justify-between px-3.5 py-2.5 bg-background border border-border rounded-xl hover:border-primary/40 transition-all text-left">
                                     <span className="text-sm font-semibold text-foreground">{selectedLocation?.name ? selectedLocation.name.replace(/_/g, ' ') : 'Select Location'}</span>
                                     <ChevronDown className="w-4 h-4 text-muted-foreground" />
@@ -764,15 +764,15 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                         {/* Timeline Row inside Job Specifications */}
                         <div className="grid grid-cols-1 gap-3.5 pt-3.5 border-t border-border/50">
                             <div className="space-y-1.5">
-                                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Start Date</label>
+                                <label className="text-xs font-semibold text-muted-foreground tracking-wide">Start Date</label>
                                 <input type="datetime-local" className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-sm font-medium text-foreground outline-none focus:border-primary" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Due Date</label>
+                                <label className="text-xs font-semibold text-muted-foreground tracking-wide">Due Date</label>
                                 <input type="datetime-local" className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-sm font-medium text-foreground outline-none focus:border-primary" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Duration (Hours)</label>
+                                <label className="text-xs font-semibold text-muted-foreground tracking-wide">Duration (Hours)</label>
                                 <input type="number" min="0" step="0.5" placeholder="e.g. 1.5" className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-sm font-medium text-foreground outline-none focus:border-primary" value={duration} onChange={(e) => setDuration(e.target.value === '' ? '' : Number(e.target.value))} />
                             </div>
                         </div>
@@ -786,7 +786,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                         </h3>
                         <div className="grid grid-cols-1 gap-3.5">
                             <div className="space-y-1.5 relative">
-                                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Primary Assignee</label>
+                                <label className="text-xs font-semibold text-muted-foreground tracking-wide">Primary Assignee</label>
                                 <button 
                                     type="button"
                                     onClick={() => toggleDropdown('assignee')} 
@@ -794,11 +794,11 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                 >
                                     <div className="flex items-center gap-3 min-w-0">
                                         {primaryAssigneeDisplay ? (
-                                            <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-black text-white shrink-0 shadow-sm", primaryAssigneeDisplay.avatarColor)}>
+                                            <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-semibold text-white shrink-0 shadow-sm", primaryAssigneeDisplay.avatarColor)}>
                                                 {primaryAssigneeDisplay.avatarLetter}
                                             </div>
                                         ) : (
-                                            <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[11px] font-black shrink-0">
+                                            <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[11px] font-semibold shrink-0">
                                                 {userList.find((u: any) => u.id === primaryAssigneeId || u.userOrgId === primaryAssigneeId)?.name[0] || 'U'}
                                             </div>
                                         )}
@@ -861,7 +861,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                                 <div className="flex-1 min-w-0">
                                                     <div className="font-bold flex items-center gap-1.5 text-amber-800 dark:text-amber-300">
                                                         <span>Off-Shift Assignment</span>
-                                                        <span className="text-[10px] bg-amber-500/20 px-2 py-0.5 rounded-full font-black uppercase">Overtime / Call-Out</span>
+                                                        <span className="text-[11px] bg-amber-500/20 px-2 py-0.5 rounded-full font-semibold">Overtime / Call-Out</span>
                                                     </div>
                                                     <p className="text-[11px] text-amber-800/80 dark:text-amber-300/80 mt-0.5 leading-relaxed">
                                                         {primaryAssigneeDisplay.name}&apos;s scheduled shift is <strong>{shiftInfo.shiftTime}</strong> ({shiftInfo.shiftName}). 
@@ -884,7 +884,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                 })()}
                             </div>
                             <div className="space-y-1.5 relative">
-                                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Team</label>
+                                <label className="text-xs font-semibold text-muted-foreground tracking-wide">Team</label>
                                 <button type="button" onClick={() => toggleDropdown('team')} className="w-full flex items-center justify-between px-3.5 py-2.5 bg-background border border-border rounded-xl hover:border-primary/40 transition-all text-left">
                                     <span className={cn("text-sm font-semibold", teamList.find((t: any) => t.id === teamId)?.name ? "text-foreground" : "text-muted-foreground")}>
                                         {teamList.find((t: any) => t.id === teamId)?.name || 'Select team'}
@@ -900,7 +900,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                 )}
                             </div>
                             <div className="space-y-1.5 relative">
-                                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Additional Assignee(s)</label>
+                                <label className="text-xs font-semibold text-muted-foreground tracking-wide">Additional Assignee(s)</label>
                                 <div 
                                     onClick={() => toggleDropdown('additionalAssignee')}
                                     className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl min-h-[42px] flex flex-wrap items-center gap-2 cursor-pointer hover:border-primary/40 transition-all text-left"
@@ -909,16 +909,16 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                         <span className="text-[14px] text-slate-300 font-bold">Select additional technicians, providers, or customers...</span>
                                     )}
                                     {additionalAssignees.map(opt => (
-                                        <div key={opt.id} className="flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 border border-slate-200/80 text-slate-800 rounded-lg text-[12px] font-black">
-                                            <span className={cn("w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black text-white", opt.avatarColor)}>
+                                        <div key={opt.id} className="flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 border border-slate-200/80 text-slate-800 rounded-lg text-[12px] font-semibold">
+                                            <span className={cn("w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-semibold text-white", opt.avatarColor)}>
                                                 {opt.avatarLetter}
                                             </span>
                                             {opt.name}
                                             {opt.type === 'PROVIDER' && (
-                                                <span className="text-[10px] text-blue-600 font-bold ml-0.5">· Provider</span>
+                                                <span className="text-[11px] text-blue-600 font-bold ml-0.5">· Provider</span>
                                             )}
                                             {opt.type === 'CUSTOMER' && (
-                                                <span className="text-[10px] text-rose-600 font-bold ml-0.5">· Customer</span>
+                                                <span className="text-[11px] text-rose-600 font-bold ml-0.5">· Customer</span>
                                             )}
                                             <X 
                                                 onClick={(e) => { 
@@ -967,7 +967,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                         </div>
                         {dropdowns.parts && (
                             <div className="bg-card border border-border rounded-2xl p-4 shadow-xl max-h-48 overflow-y-auto">
-                                <p className="text-[11px] font-bold text-slate-400 mb-2 uppercase tracking-widest">Select Part to Add</p>
+                                <p className="text-[11px] font-bold text-slate-400 mb-2">Select Part to Add</p>
                                 {allParts.length === 0 && <p className="text-[12px] text-slate-400 italic">No parts found in inventory.</p>}
                                 {allParts.map((p: any) => (
                                     <button 
@@ -989,12 +989,12 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                             <table className="w-full text-left border-collapse">
                                 <thead>
                                     <tr className="border-b border-border/60 bg-muted/20">
-                                        <th className="px-4 py-2.5 text-xs font-black uppercase tracking-wider text-muted-foreground">Name</th>
-                                        <th className="px-4 py-2.5 text-xs font-black uppercase tracking-wider text-muted-foreground">Status</th>
-                                        <th className="px-4 py-2.5 text-xs font-black uppercase tracking-wider text-muted-foreground">Cost</th>
-                                        <th className="px-4 py-2.5 text-xs font-black uppercase tracking-wider text-muted-foreground">Quantity</th>
-                                        <th className="px-4 py-2.5 text-xs font-black uppercase tracking-wider text-muted-foreground">Total Cost</th>
-                                        <th className="px-4 py-2.5 text-xs font-black uppercase tracking-wider text-muted-foreground"></th>
+                                        <th className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Name</th>
+                                        <th className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Status</th>
+                                        <th className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Cost</th>
+                                        <th className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Quantity</th>
+                                        <th className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Total Cost</th>
+                                        <th className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground"></th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
@@ -1070,8 +1070,8 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
 
                         {parts.length > 0 && (
                             <div className="flex justify-end items-center gap-3 pr-6 pt-2">
-                                <span className="text-[18px] font-black text-slate-800">Total:</span>
-                                <span className="text-[18px] font-black text-foreground">
+                                <span className="text-[18px] font-semibold text-slate-800">Total:</span>
+                                <span className="text-[18px] font-semibold text-foreground">
                                     ${parts.reduce((acc: number, p: any) => {
                                         const actualPart = p.part || p;
                                         const unitCost = Number(p.unitCost || actualPart?.cost || 0);
@@ -1099,7 +1099,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                     <button 
                                         type="button"
                                         onClick={() => toggleDropdown('checklist')} 
-                                        className="px-5 py-2.5 border border-emerald-200 bg-emerald-50 text-emerald-700 rounded-xl text-[13px] font-black uppercase tracking-widest hover:bg-emerald-100 shadow-sm flex items-center gap-2 transition-all"
+                                        className="px-5 py-2.5 border border-emerald-200 bg-emerald-50 text-emerald-700 rounded-xl text-[13px] font-semibold hover:bg-emerald-100 shadow-sm flex items-center gap-2 transition-all"
                                     >
                                         <ClipboardList className="w-4 h-4" />
                                         {selectedChecklistId ? 'Change Checklist' : 'Add Checklist'}
@@ -1109,7 +1109,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                             <div className="fixed inset-0 z-[60]" onClick={() => toggleDropdown('checklist')} />
                                             <div className="absolute top-full right-0 mt-2 w-[340px] popover-solid rounded-2xl shadow-2xl z-[70] overflow-hidden flex flex-col animate-in slide-in-from-top-2 duration-200 border border-slate-200">
                                                 <div className="p-4 bg-muted/50 border-b border-border">
-                                                    <p className="text-[11px] font-black text-muted-foreground uppercase tracking-widest mb-3">Select a Saved Checklist</p>
+                                                    <p className="text-[11px] font-semibold text-muted-foreground mb-3">Select a Saved Checklist</p>
                                                     <div className="relative">
                                                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
                                                         <input 
@@ -1160,7 +1160,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                 <button 
                                     type="button"
                                     onClick={addTask} 
-                                    className="px-5 py-2.5 border border-border bg-card rounded-xl text-[13px] font-black uppercase tracking-widest hover:bg-muted/50 shadow-sm flex items-center gap-2"
+                                    className="px-5 py-2.5 border border-border bg-card rounded-xl text-[13px] font-semibold hover:bg-muted/50 shadow-sm flex items-center gap-2"
                                 >
                                     <Plus className="w-4 h-4" /> Add Task
                                 </button>
@@ -1177,8 +1177,8 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                             <ClipboardList className="w-6 h-6" />
                                         </div>
                                         <div>
-                                            <p className="text-[15px] font-black text-emerald-800 italic uppercase">Procedure: {cl?.title || 'Selected Checklist'}</p>
-                                            <p className="text-[12px] font-bold text-emerald-600 uppercase tracking-widest mt-0.5">{cl?._count?.items ?? cl?.items?.length ?? tasks.length} Items Configured</p>
+                                            <p className="text-[15px] font-semibold text-emerald-800">Procedure: {cl?.title || 'Selected Checklist'}</p>
+                                            <p className="text-[12px] font-bold text-emerald-600 mt-0.5">{cl?._count?.items ?? cl?.items?.length ?? tasks.length} Items Configured</p>
                                         </div>
                                     </div>
                                     <button
@@ -1199,8 +1199,8 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                 <div className="w-16 h-16 rounded-3xl bg-muted/50 flex items-center justify-center text-slate-300 mb-4">
                                     <ClipboardList className="w-8 h-8" />
                                 </div>
-                                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">No tasks currently active for this work order.</p>
-                                <button type="button" onClick={addTask} className="mt-4 text-[13px] font-black text-primary hover:underline uppercase tracking-widest">
+                                <p className="text-xs font-bold text-muted-foreground">No tasks currently active for this work order.</p>
+                                <button type="button" onClick={addTask} className="mt-4 text-[13px] font-semibold text-primary hover:underline">
                                     Add your first task
                                 </button>
                             </div>
@@ -1263,7 +1263,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                                 <div className="flex flex-wrap items-center gap-3">
                                                     {/* ADD ASSET */}
                                                     {task.assetId ? (
-                                                        <div className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-primary rounded-xl text-[12px] font-black border border-blue-200 shadow-sm">
+                                                        <div className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-primary rounded-xl text-[12px] font-semibold border border-blue-200 shadow-sm">
                                                             <Box className="w-4 h-4 text-primary shrink-0" />
                                                             <span className="max-w-[140px] truncate">
                                                                 {assetList.find((a: Asset) => a.id === task.assetId)?.name || 'Asset'}
@@ -1284,7 +1284,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                                                     e.stopPropagation();
                                                                     setActiveAssetDropdownTaskId(activeAssetDropdownTaskId === task.id ? null : task.id);
                                                                 }}
-                                                                className="flex items-center gap-2 px-4 py-2 bg-card text-primary rounded-[14px] text-[12px] font-[900] uppercase tracking-wider hover:bg-blue-50 transition-all border-2 border-blue-100 shadow-sm"
+                                                                className="flex items-center gap-2 px-4 py-2 bg-card text-primary rounded-[14px] text-[12px] font-[900] hover:bg-blue-50 transition-all border-2 border-blue-100 shadow-sm"
                                                             >
                                                                 <Box className="w-4 h-4" />
                                                                 ADD ASSET
@@ -1337,8 +1337,8 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
 
                                                     {/* ASSIGNEE */}
                                                     {task.assignedToId ? (
-                                                        <div className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-primary rounded-xl text-[12px] font-black border border-blue-200 shadow-sm">
-                                                            <div className="w-6 h-6 rounded-full bg-blue-200 text-primary flex items-center justify-center text-[10px] font-black shrink-0">
+                                                        <div className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-primary rounded-xl text-[12px] font-semibold border border-blue-200 shadow-sm">
+                                                            <div className="w-6 h-6 rounded-full bg-blue-200 text-primary flex items-center justify-center text-[11px] font-semibold shrink-0">
                                                                 {(userList.find((u: any) => u.id === task.assignedToId || u.userOrgId === task.assignedToId)?.name || 'U')[0]}
                                                             </div>
                                                             <span className="max-w-[140px] truncate">
@@ -1362,10 +1362,10 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                                                 }}
                                                                 className="flex items-center gap-2 px-3.5 py-1.5 bg-card rounded-full border-2 border-slate-100 shadow-sm hover:border-blue-200 hover:bg-blue-50/50 transition-all text-slate-600"
                                                             >
-                                                                <div className="w-7 h-7 rounded-full bg-muted flex items-center justify-center text-[11px] font-black text-slate-500">
+                                                                <div className="w-7 h-7 rounded-full bg-muted flex items-center justify-center text-[11px] font-semibold text-slate-500">
                                                                     <UserIcon className="w-3.5 h-3.5" />
                                                                 </div>
-                                                                <span className="text-[13px] font-black text-muted-foreground pr-1">Assignee</span>
+                                                                <span className="text-[13px] font-semibold text-muted-foreground pr-1">Assignee</span>
                                                                 <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
                                                             </button>
 
@@ -1400,7 +1400,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                                                                         }}
                                                                                         className="w-full text-left px-3.5 py-2 text-[13px] font-bold text-foreground hover:bg-blue-50 hover:text-primary flex items-center gap-2.5 transition-colors"
                                                                                     >
-                                                                                        <div className="w-6 h-6 rounded-full bg-muted text-slate-600 flex items-center justify-center text-[10px] font-black shrink-0">
+                                                                                        <div className="w-6 h-6 rounded-full bg-muted text-slate-600 flex items-center justify-center text-[11px] font-semibold shrink-0">
                                                                                             {(u.name || u.email || '?')[0].toUpperCase()}
                                                                                         </div>
                                                                                         <span className="truncate">{u.name || u.email}</span>
@@ -1429,7 +1429,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                                             });
                                                         }}
                                                         className={cn(
-                                                            "flex items-center gap-2 px-4 py-2 rounded-[14px] text-[12px] font-[900] uppercase tracking-wider transition-all border-2 shadow-sm",
+                                                            "flex items-center gap-2 px-4 py-2 rounded-[14px] text-[12px] font-[900] transition-all border-2 shadow-sm",
                                                             (task.instruction || task.instructionPhotos?.length || task.instructionUrl)
                                                                 ? "bg-blue-50 text-primary border-blue-200"
                                                                 : "bg-card text-primary border-blue-100 hover:bg-blue-50"
@@ -1445,7 +1445,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
 
                                                 {/* REQUIRED TOGGLE */}
                                                 <div className="flex items-center gap-3 pr-2">
-                                                    <span className="text-[14px] font-black text-slate-400">Required</span>
+                                                    <span className="text-[14px] font-semibold text-slate-400">Required</span>
                                                     <button 
                                                         type="button"
                                                         onClick={() => updateTask(task.id, { isRequired: !task.isRequired })}
@@ -1527,7 +1527,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
 
                         <div className="space-y-3">
                             <div className="space-y-2">
-                                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Files</label>
+                                <label className="text-xs font-semibold text-muted-foreground tracking-wide">Files</label>
                                 
                                 {/* Upload / Drop Zone */}
                                 <div
@@ -1541,12 +1541,12 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                         <Paperclip className="w-6 h-6 text-slate-400 group-hover:text-primary transition-colors" />
                                     </div>
                                     <div className="text-center">
-                                        <p className="text-[14px] font-black text-foreground/90">Drop files here or <span className="text-primary underline underline-offset-2">browse</span></p>
+                                        <p className="text-[14px] font-semibold text-foreground/90">Drop files here or <span className="text-primary underline underline-offset-2">browse</span></p>
                                         <p className="text-[11px] text-slate-400 font-medium mt-1">PDF, DOCX, XLSX, XLS, PPT, ZIP and more · Up to 20MB</p>
                                     </div>
                                     <div className="flex items-center gap-2 px-4 py-2 bg-muted rounded-xl group-hover:bg-primary/10 transition-colors">
                                         <Upload className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary transition-colors" />
-                                        <span className="text-[12px] font-black text-muted-foreground group-hover:text-primary uppercase tracking-wider transition-colors">Upload Files</span>
+                                        <span className="text-[12px] font-semibold text-muted-foreground group-hover:text-primary transition-colors">Upload Files</span>
                                     </div>
                                     <input
                                         ref={documentInputRef}
@@ -1566,7 +1566,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                             return (
                                                 <div key={i} className="flex items-center gap-3 px-4 py-3 bg-muted/50 rounded-2xl border border-slate-100 group hover:border-border transition-all">
                                                     <div className={`w-10 h-10 rounded-xl ${icon.bg} flex items-center justify-center flex-shrink-0`}>
-                                                        <span className={`text-[10px] font-black ${icon.text}`}>{icon.label}</span>
+                                                        <span className={`text-[11px] font-semibold ${icon.text}`}>{icon.label}</span>
                                                     </div>
                                                     <div className="flex-1 min-w-0">
                                                         <p className="text-[13px] font-bold text-slate-800 truncate">{doc.name}</p>
@@ -1591,7 +1591,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                             <button 
                                                 type="button" 
                                                 onClick={() => setDocuments([])} 
-                                                className="text-[11px] font-black text-red-400 hover:text-red-600 uppercase tracking-wider transition-colors"
+                                                className="text-[11px] font-semibold text-red-400 hover:text-red-600 transition-colors"
                                             >
                                                 Clear All
                                             </button>
@@ -1602,14 +1602,14 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                 {/* Existing Attached Files from Work Order */}
                                 {workOrder?.files && workOrder.files.length > 0 && (
                                     <div className="space-y-2 pt-2">
-                                        <label className="text-[11px] font-black text-muted-foreground uppercase tracking-widest">Existing Attachments</label>
+                                        <label className="text-[11px] font-semibold text-muted-foreground">Existing Attachments</label>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                             {workOrder.files.map((f: any, idx: number) => {
                                                 const icon = getDocIcon({ filename: f.filename });
                                                 return (
                                                     <div key={f.id || idx} className="flex items-center gap-3 px-3.5 py-2.5 bg-card rounded-xl border border-border shadow-xs">
                                                         <div className={`w-8 h-8 rounded-lg ${icon.bg} flex items-center justify-center flex-shrink-0`}>
-                                                            <span className={`text-[9px] font-black ${icon.text}`}>{icon.label}</span>
+                                                            <span className={`text-[11px] font-semibold ${icon.text}`}>{icon.label}</span>
                                                         </div>
                                                         <div className="flex-1 min-w-0">
                                                             <a 
@@ -1621,7 +1621,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                                             >
                                                                 {f.filename}
                                                             </a>
-                                                            {f.size && <span className="text-[10px] text-slate-400">{formatFileSize(f.size)}</span>}
+                                                            {f.size && <span className="text-[11px] text-slate-400">{formatFileSize(f.size)}</span>}
                                                         </div>
                                                     </div>
                                                 );
@@ -1632,7 +1632,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                             </div>
 
                             <div className="space-y-3 pt-6 relative">
-                                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Purchase Order</label>
+                                <label className="text-xs font-semibold text-muted-foreground tracking-wide">Purchase Order</label>
                                 <div 
                                     onClick={() => toggleDropdown('po')}
                                     className="w-full px-5 py-4 bg-card border border-border rounded-xl flex items-center justify-between cursor-pointer hover:border-slate-300 transition-all"
@@ -1668,7 +1668,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
 
                             <div className="pt-8 flex items-center justify-between">
                                 <div className="space-y-1">
-                                    <h4 className="text-[14px] font-black text-slate-800">Signature Required</h4>
+                                    <h4 className="text-[14px] font-semibold text-slate-800">Signature Required</h4>
                                     <p className="text-[12px] font-bold text-slate-400">Require technicians to upload a signature image in order to complete this work order.</p>
                                 </div>
                                 <button 
@@ -1708,7 +1708,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                         disabled={isLocked}
                         onClick={handleSave} 
                         className={cn(
-                            "px-8 py-2.5 rounded-xl text-[14px] font-black transition-all",
+                            "px-8 py-2.5 rounded-xl text-[14px] font-semibold transition-all",
                             isLocked 
                                 ? "bg-muted text-slate-400 cursor-not-allowed border border-border" 
                                 : "bg-primary hover:bg-primary/90 text-white shadow-lg shadow-primary/20 active:scale-95"
@@ -1732,7 +1732,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                         <div className="relative bg-card border border-border w-full max-w-[560px] rounded-[24px] shadow-2xl overflow-hidden flex flex-col z-10 animate-in zoom-in-95 duration-200">
                             {/* Header */}
                             <div className="flex items-center justify-between px-6 py-4 border-b border-border">
-                                <h3 className="text-[18px] font-black text-slate-800">Task Instructions</h3>
+                                <h3 className="text-[18px] font-semibold text-slate-800">Task Instructions</h3>
                                 <button
                                     type="button"
                                     onClick={() => setEditingInstructionTaskId(null)}
@@ -1746,7 +1746,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                             <div className="p-6 space-y-5">
                                 {/* Description */}
                                 <div className="space-y-1.5">
-                                    <label className="text-[13px] font-black text-muted-foreground uppercase tracking-wider">Description</label>
+                                    <label className="text-[13px] font-semibold text-muted-foreground">Description</label>
                                     <textarea
                                         rows={3}
                                         placeholder="Enter specific instructions or procedure notes for the technician..."
@@ -1759,7 +1759,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                 {/* Photos (Up To 20) */}
                                 <div className="space-y-1.5">
                                     <div className="flex items-center justify-between">
-                                        <label className="text-[13px] font-black text-muted-foreground uppercase tracking-wider">Photos (Up To 20)</label>
+                                        <label className="text-[13px] font-semibold text-muted-foreground">Photos (Up To 20)</label>
                                         {instructionDraft.photos.length > 0 && (
                                             <span className="text-[12px] font-bold text-slate-400">{instructionDraft.photos.length} / 20</span>
                                         )}
@@ -1817,7 +1817,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
 
                                 {/* URL */}
                                 <div className="space-y-1.5">
-                                    <label className="text-[13px] font-black text-muted-foreground uppercase tracking-wider">Reference Link</label>
+                                    <label className="text-[13px] font-semibold text-muted-foreground">Reference Link</label>
                                     <div className="flex items-center gap-2">
                                         <input
                                             type="text"

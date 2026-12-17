@@ -40,21 +40,21 @@ export const TotalMaintenanceCost = ({ data }: { data: AnalyticsData }) => {
             {/* Macro Stats */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div className="bg-card rounded-[40px] border border-slate-100 p-12 flex flex-col items-center justify-center text-center shadow-sm">
-                    <span className="text-[120px] font-black text-slate-800 tracking-tighter leading-none flex items-center">
+                    <span className="text-[120px] font-bold text-slate-800 tracking-tight leading-none flex items-center">
                         {costMaintenance?.costAsPctOfRav || "0.00"}%
                     </span>
-                    <span className="text-[16px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-6">Total Cost As Pct of RAV</span>
+                    <span className="text-[16px] font-bold text-slate-400 mt-6">Total Cost As Pct of RAV</span>
                 </div>
                 <div className="bg-card rounded-[40px] border border-slate-100 p-12 flex flex-col items-center justify-center text-center shadow-sm relative overflow-hidden">
                     <div className="absolute top-0 left-0 right-0 h-1 bg-primary/10" />
-                    <span className="text-[120px] font-black text-slate-800 tracking-tighter leading-none">${totalCost.toLocaleString()}</span>
-                    <span className="text-[16px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-6">Total Maintenance Cost</span>
+                    <span className="text-[120px] font-bold text-slate-800 tracking-tight leading-none">${totalCost.toLocaleString()}</span>
+                    <span className="text-[16px] font-bold text-slate-400 mt-6">Total Maintenance Cost</span>
                 </div>
                 <div className="bg-card rounded-[40px] border border-slate-100 p-12 flex flex-col items-center justify-center text-center shadow-sm">
-                    <span className="text-[120px] font-black text-slate-800 tracking-tighter leading-none">
+                    <span className="text-[120px] font-bold text-slate-800 tracking-tight leading-none">
                         ${(costMaintenance?.totalPurchasePrice || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}
                     </span>
-                    <span className="text-[16px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-6">Total Purchase Price</span>
+                    <span className="text-[16px] font-bold text-slate-400 mt-6">Total Purchase Price</span>
                 </div>
             </div>
 

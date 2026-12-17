@@ -74,7 +74,7 @@ export const APISettingsWorkspace = () => {
     return (
         <div className="space-y-8 pb-12 animate-in fade-in duration-500 slide-in-from-bottom-4">
             <div>
-                <h2 className="text-2xl font-black text-foreground tracking-tight">API & Developers</h2>
+                <h2 className="text-2xl font-bold text-foreground tracking-tight">API & Developers</h2>
                 <p className="text-muted-foreground font-medium mt-1 text-[15px]">Manage authentication keys and explore the interactive REST API documentation.</p>
             </div>
 
@@ -83,7 +83,7 @@ export const APISettingsWorkspace = () => {
                 <button
                     onClick={() => setActiveTab('keys')}
                     className={cn(
-                        "pb-3 text-[14px] font-black transition-colors relative",
+                        "pb-3 text-[14px] font-semibold transition-colors relative",
                         activeTab === 'keys' ? "text-primary" : "text-muted-foreground hover:text-slate-800"
                     )}
                 >
@@ -96,7 +96,7 @@ export const APISettingsWorkspace = () => {
                 <button
                     onClick={() => setActiveTab('docs')}
                     className={cn(
-                        "pb-3 text-[14px] font-black transition-colors relative",
+                        "pb-3 text-[14px] font-semibold transition-colors relative",
                         activeTab === 'docs' ? "text-primary" : "text-muted-foreground hover:text-slate-800"
                     )}
                 >
@@ -117,12 +117,12 @@ export const APISettingsWorkspace = () => {
                     <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
                         <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-muted/50">
                             <div>
-                                <h3 className="text-[15px] font-black text-slate-800">Standard API Keys</h3>
+                                <h3 className="text-[15px] font-semibold text-slate-800">Standard API Keys</h3>
                                 <p className="text-[13px] text-muted-foreground mt-0.5">These keys allow other apps to access your CMMS data via the API.</p>
                             </div>
                             <button 
                                 onClick={() => setIsModalOpen(true)}
-                                className="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-[13px] font-black transition-all shadow-sm active:scale-95"
+                                className="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-[13px] font-semibold transition-all shadow-sm active:scale-95"
                             >
                                 <Plus className="w-4 h-4" />
                                 Create Secret Key
@@ -132,10 +132,10 @@ export const APISettingsWorkspace = () => {
                             <table className="w-full text-left border-collapse">
                                 <thead className="bg-primary border-b border-border">
                                     <tr>
-                                        <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest text-slate-400">Name & Scope</th>
-                                        <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest text-slate-400">Key Prefix</th>
-                                        <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest text-slate-400">Created / Last Used</th>
-                                        <th className="px-6 py-4 text-[11px] font-black uppercase tracking-widest text-slate-400 text-right">Actions</th>
+                                        <th className="px-6 py-4 text-[11px] font-semibold uppercase tracking-wide text-slate-400">Name & Scope</th>
+                                        <th className="px-6 py-4 text-[11px] font-semibold uppercase tracking-wide text-slate-400">Key Prefix</th>
+                                        <th className="px-6 py-4 text-[11px] font-semibold uppercase tracking-wide text-slate-400">Created / Last Used</th>
+                                        <th className="px-6 py-4 text-[11px] font-semibold uppercase tracking-wide text-slate-400 text-right">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
@@ -143,10 +143,10 @@ export const APISettingsWorkspace = () => {
                                         <tr key={key.id} className="hover:bg-transparent transition-colors">
                                             <td className="px-6 py-4">
                                                 <div className="flex flex-col gap-1">
-                                                    <span className="text-[14px] font-black text-slate-800">{key.name}</span>
+                                                    <span className="text-[14px] font-semibold text-slate-800">{key.name}</span>
                                                     <div className="flex gap-1.5 flex-wrap mt-1">
                                                         {key.scopes.map((s: string) => (
-                                                            <span key={s} className="px-2 py-0.5 rounded-md bg-muted border border-border text-slate-600 text-[10px] font-bold tracking-tight">
+                                                            <span key={s} className="px-2 py-0.5 rounded-md bg-muted border border-border text-slate-600 text-[11px] font-bold tracking-tight">
                                                                 {s}
                                                             </span>
                                                         ))}
@@ -196,7 +196,7 @@ export const APISettingsWorkspace = () => {
                     <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex gap-4">
                         <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0" />
                         <div>
-                            <h4 className="text-[13px] font-black text-amber-900">Security Notice</h4>
+                            <h4 className="text-[13px] font-semibold text-amber-900">Security Notice</h4>
                             <p className="text-[12px] font-medium text-amber-700/80 mt-1 max-w-2xl leading-relaxed">
                                 Your API keys carry many privileges, so be sure to keep them secure! Do not share your secret API keys in publicly accessible areas such as GitHub, client-side code, and so forth. If you suspect a key has been compromised, revoke it immediately.
                             </p>
@@ -208,7 +208,7 @@ export const APISettingsWorkspace = () => {
                     <div className="h-12 bg-background border-b border-slate-800 flex items-center px-4 justify-between">
                         <div className="flex items-center gap-2">
                             <Terminal className="w-4 h-4 text-emerald-400" />
-                            <span className="text-[13px] font-black text-slate-300 tracking-wider">JURIC API REFERENCE v2.1</span>
+                            <span className="text-[13px] font-semibold text-slate-300">JURIC API REFERENCE v2.1</span>
                         </div>
                         <div className="flex items-center gap-2">
                             <div className="w-3 h-3 rounded-full bg-rose-500/20 border border-rose-500/50" />
@@ -221,7 +221,7 @@ export const APISettingsWorkspace = () => {
                     <div className="flex-1 flex text-slate-300">
                         <div className="w-64 border-r border-slate-800 p-4 space-y-6">
                             <div>
-                                <h4 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground mb-3">Core Resources</h4>
+                                <h4 className="text-[11px] font-semibold text-muted-foreground mb-3">Core Resources</h4>
                                 <ul className="space-y-2">
                                     <li className="text-[13px] font-bold text-indigo-400 cursor-pointer">Work Orders</li>
                                     <li className="text-[13px] font-medium text-slate-400 hover:text-slate-200 cursor-pointer transition-colors">Assets</li>
@@ -230,7 +230,7 @@ export const APISettingsWorkspace = () => {
                                 </ul>
                             </div>
                             <div>
-                                <h4 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground mb-3">Webhooks</h4>
+                                <h4 className="text-[11px] font-semibold text-muted-foreground mb-3">Webhooks</h4>
                                 <ul className="space-y-2">
                                     <li className="text-[13px] font-medium text-slate-400 hover:text-slate-200 cursor-pointer transition-colors">Events</li>
                                     <li className="text-[13px] font-medium text-slate-400 hover:text-slate-200 cursor-pointer transition-colors">Signatures</li>
@@ -241,7 +241,7 @@ export const APISettingsWorkspace = () => {
                         <div className="flex-1 p-8 overflow-y-auto">
                             <div className="max-w-3xl space-y-8">
                                 <div>
-                                    <h1 className="text-3xl font-black text-white">Work Orders</h1>
+                                    <h1 className="text-3xl font-bold text-white">Work Orders</h1>
                                     <p className="text-[14px] text-slate-400 mt-2">Manage work orders, including creation, updates, and fetching lists of work orders.</p>
                                 </div>
                                 
@@ -249,7 +249,7 @@ export const APISettingsWorkspace = () => {
                                     {/* GET Endpoint */}
                                     <div className="border border-emerald-500/20 bg-emerald-500/5 rounded-xl overflow-hidden">
                                         <div className="flex items-center px-4 py-3 border-b border-emerald-500/10">
-                                            <span className="px-2 py-1 bg-emerald-500 text-white text-[11px] font-black rounded uppercase tracking-wider">GET</span>
+                                            <span className="px-2 py-1 bg-emerald-500 text-white text-[11px] font-semibold rounded">GET</span>
                                             <span className="ml-3 font-mono text-[14px] font-bold text-emerald-400">/api/v2/work-orders</span>
                                             <span className="ml-4 text-[13px] text-slate-400 font-medium">List all work orders</span>
                                         </div>
@@ -258,12 +258,12 @@ export const APISettingsWorkspace = () => {
                                     {/* POST Endpoint */}
                                     <div className="border border-amber-500/20 bg-amber-500/5 rounded-xl overflow-hidden">
                                         <div className="flex items-center px-4 py-3 border-b border-amber-500/10">
-                                            <span className="px-2 py-1 bg-amber-500 text-white text-[11px] font-black rounded uppercase tracking-wider">POST</span>
+                                            <span className="px-2 py-1 bg-amber-500 text-white text-[11px] font-semibold rounded">POST</span>
                                             <span className="ml-3 font-mono text-[14px] font-bold text-amber-400">/api/v2/work-orders</span>
                                             <span className="ml-4 text-[13px] text-slate-400 font-medium">Create a new work order</span>
                                         </div>
                                         <div className="p-4 bg-black/20">
-                                            <h5 className="text-[11px] font-black text-muted-foreground uppercase tracking-widest mb-2">Request Body (JSON)</h5>
+                                            <h5 className="text-[11px] font-semibold text-muted-foreground mb-2">Request Body (JSON)</h5>
                                             <pre className="font-mono text-[12px] text-slate-300">
 {`{
   "title": "Fix HVAC Unit in Sector 4",
@@ -278,7 +278,7 @@ export const APISettingsWorkspace = () => {
                                     {/* GET Single Endpoint */}
                                     <div className="border border-emerald-500/20 bg-emerald-500/5 rounded-xl overflow-hidden">
                                         <div className="flex items-center px-4 py-3 border-b border-emerald-500/10">
-                                            <span className="px-2 py-1 bg-emerald-500 text-white text-[11px] font-black rounded uppercase tracking-wider">GET</span>
+                                            <span className="px-2 py-1 bg-emerald-500 text-white text-[11px] font-semibold rounded">GET</span>
                                             <span className="ml-3 font-mono text-[14px] font-bold text-emerald-400">/api/v2/work-orders/:id</span>
                                             <span className="ml-4 text-[13px] text-slate-400 font-medium">Retrieve a work order</span>
                                         </div>
@@ -295,7 +295,7 @@ export const APISettingsWorkspace = () => {
                 <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/20 backdrop-blur-sm">
                     <div className="bg-card rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-border">
                         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-muted/50">
-                            <h2 className="text-lg font-black text-slate-800">
+                            <h2 className="text-lg font-semibold text-slate-800">
                                 {generatedKey ? 'API Key Generated' : 'Create New API Key'}
                             </h2>
                             {!generatedKey && (
@@ -320,7 +320,7 @@ export const APISettingsWorkspace = () => {
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Secret Token</label>
+                                        <label className="text-[11px] font-semibold text-muted-foreground">Secret Token</label>
                                         <div className="flex items-center gap-2 bg-slate-900 p-3 rounded-xl border border-slate-800">
                                             <code className="flex-1 font-mono text-[13px] text-emerald-400 font-bold break-all select-all">
                                                 {generatedKey}
@@ -338,7 +338,7 @@ export const APISettingsWorkspace = () => {
                             ) : (
                                 <>
                                     <div className="space-y-1.5">
-                                        <label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Key Name</label>
+                                        <label className="text-[11px] font-semibold text-muted-foreground">Key Name</label>
                                         <input 
                                             type="text" 
                                             value={keyName}
@@ -349,7 +349,7 @@ export const APISettingsWorkspace = () => {
                                     </div>
 
                                     <div className="space-y-2.5">
-                                        <label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Scopes / Permissions</label>
+                                        <label className="text-[11px] font-semibold text-muted-foreground">Scopes / Permissions</label>
                                         <div className="space-y-2">
                                             {AVAILABLE_SCOPES.map(sc => (
                                                 <label key={sc.value} className="flex items-start gap-3 p-3 bg-muted/50 border border-border rounded-xl hover:bg-slate-100/50 transition-colors cursor-pointer">
@@ -361,7 +361,7 @@ export const APISettingsWorkspace = () => {
                                                     />
                                                     <div>
                                                         <p className="text-[13px] font-bold text-slate-800">{sc.label}</p>
-                                                        <code className="text-[10px] text-slate-400 font-mono mt-0.5 block">{sc.value}</code>
+                                                        <code className="text-[11px] text-slate-400 font-mono mt-0.5 block">{sc.value}</code>
                                                     </div>
                                                 </label>
                                             ))}
@@ -375,7 +375,7 @@ export const APISettingsWorkspace = () => {
                             {generatedKey ? (
                                 <button 
                                     onClick={handleCloseModal}
-                                    className="px-6 py-2 bg-primary hover:bg-primary/90 text-white text-[13px] font-black rounded-xl shadow-sm transition-colors"
+                                    className="px-6 py-2 bg-primary hover:bg-primary/90 text-white text-[13px] font-semibold rounded-xl shadow-sm transition-colors"
                                 >
                                     I have copied the key
                                 </button>
@@ -383,14 +383,14 @@ export const APISettingsWorkspace = () => {
                                 <>
                                     <button 
                                         onClick={handleCloseModal}
-                                        className="px-4 py-2 text-[13px] font-black text-slate-600 hover:bg-slate-200 rounded-xl transition-colors"
+                                        className="px-4 py-2 text-[13px] font-semibold text-slate-600 hover:bg-slate-200 rounded-xl transition-colors"
                                     >
                                         Cancel
                                     </button>
                                     <button 
                                         onClick={handleCreateKey}
                                         disabled={createApiKey.isPending}
-                                        className="px-6 py-2 bg-primary hover:bg-primary/90 text-white text-[13px] font-black rounded-xl shadow-sm transition-colors disabled:opacity-50"
+                                        className="px-6 py-2 bg-primary hover:bg-primary/90 text-white text-[13px] font-semibold rounded-xl shadow-sm transition-colors disabled:opacity-50"
                                     >
                                         {createApiKey.isPending ? 'Generating...' : 'Generate Secret Key'}
                                     </button>

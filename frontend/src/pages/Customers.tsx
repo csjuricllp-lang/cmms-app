@@ -203,7 +203,7 @@ export const CustomersPage = () => {
                                             className="absolute left-0 top-full mt-2 w-64 bg-card rounded-xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] border border-gray-100 z-50 overflow-hidden"
                                         >
                                             <div className="p-2 space-y-0.5">
-                                                <div className="px-3 py-2 text-[11px] font-bold text-foreground uppercase tracking-widest">Sort By</div>
+                                                <div className="px-3 py-2 text-[11px] font-bold text-foreground">Sort By</div>
                                                 {sortOptions.map(option => (
                                                     <button
                                                         key={option}
@@ -222,7 +222,7 @@ export const CustomersPage = () => {
                                             <div className="h-px bg-muted w-full" />
                                             
                                             <div className="p-2 space-y-0.5">
-                                                <div className="px-3 py-2 text-[11px] font-bold text-foreground uppercase tracking-widest">Order</div>
+                                                <div className="px-3 py-2 text-[11px] font-bold text-foreground">Order</div>
                                                 <button
                                                     onClick={() => {
                                                         setSortOrder('desc');
@@ -340,21 +340,21 @@ export const CustomersPage = () => {
                                         </div>
                                     </div>
                                 </th>
-                                <th className="text-left px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider whitespace-nowrap">Name</th>
-                                {visibleColumns.address && <th className="text-left px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider whitespace-nowrap">Address</th>}
-                                {visibleColumns.phone && <th className="text-left px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider whitespace-nowrap">Phone Number</th>}
-                                {visibleColumns.email && <th className="text-left px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider whitespace-nowrap">Email</th>}
-                                {visibleColumns.customerType && <th className="text-left px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider whitespace-nowrap">Customer Type</th>}
-                                {visibleColumns.website && <th className="text-left px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider whitespace-nowrap">Website</th>}
+                                <th className="text-left px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide whitespace-nowrap">Name</th>
+                                {visibleColumns.address && <th className="text-left px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide whitespace-nowrap">Address</th>}
+                                {visibleColumns.phone && <th className="text-left px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide whitespace-nowrap">Phone Number</th>}
+                                {visibleColumns.email && <th className="text-left px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide whitespace-nowrap">Email</th>}
+                                {visibleColumns.customerType && <th className="text-left px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide whitespace-nowrap">Customer Type</th>}
+                                {visibleColumns.website && <th className="text-left px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide whitespace-nowrap">Website</th>}
                                 {visibleColumns.createdAt && (
-                                    <th className="text-left px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider whitespace-nowrap">
+                                    <th className="text-left px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide whitespace-nowrap">
                                         <div className="flex items-center gap-1.5">
                                             Date Created
                                             <ArrowUpDown className="w-3 h-3 text-white/70" />
                                         </div>
                                     </th>
                                 )}
-                                {visibleColumns.hourlyRate && <th className="text-left px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider whitespace-nowrap">Hourly Rate</th>}
+                                {visibleColumns.hourlyRate && <th className="text-left px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide whitespace-nowrap">Hourly Rate</th>}
                                 <th className="w-10 px-3 py-2.5 text-right"></th>
                             </tr>
                         </thead>
@@ -494,7 +494,7 @@ export const CustomersPage = () => {
                                     <td colSpan={10} className="py-24 text-center text-slate-400 bg-card">
                                         <div className="flex flex-col items-center gap-4 opacity-40">
                                             <UserSquare className="w-10 h-10" />
-                                            <p className="text-[12px] font-bold uppercase tracking-[0.2em] italic">No Customer Dossiers Indexed</p>
+                                            <p className="text-[12px] font-bold">No Customer Dossiers Indexed</p>
                                         </div>
                                     </td>
                                 </tr>
@@ -516,7 +516,7 @@ export const CustomersPage = () => {
                     >
                         <div className="flex items-center gap-2">
                             <span className="w-2.5 h-2.5 rounded-full bg-primary animate-pulse" />
-                            <span className="text-[13px] font-black tracking-wide">
+                            <span className="text-[13px] font-semibold tracking-wide">
                                 {selectedCustomerIds.length} CUSTOMER{selectedCustomerIds.length > 1 ? 'S' : ''} SELECTED
                             </span>
                         </div>
@@ -528,7 +528,7 @@ export const CustomersPage = () => {
                                 type="button"
                                 data-testid="dock-delete-button"
                                 onClick={() => setIsBulkDeleteModalOpen(true)}
-                                className="flex items-center gap-2 px-5 py-2.5 bg-rose-500 hover:bg-rose-600 rounded-xl text-[12px] font-black uppercase tracking-widest text-white shadow-lg shadow-rose-500/20 active:scale-95 transition-all cursor-pointer"
+                                className="flex items-center gap-2 px-5 py-2.5 bg-rose-500 hover:bg-rose-600 rounded-xl text-[12px] font-semibold text-white shadow-lg shadow-rose-500/20 active:scale-95 transition-all cursor-pointer"
                             >
                                 <Trash2 className="w-4 h-4" />
                                 Delete Selected

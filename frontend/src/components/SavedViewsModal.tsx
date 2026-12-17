@@ -116,7 +116,7 @@ export const SavedViewsModal: React.FC<SavedViewsModalProps> = ({
                     {/* Views List */}
                     <div className="space-y-3">
                         <div className="flex items-center justify-between">
-                            <span className="text-[12px] font-black text-slate-400 uppercase tracking-wider">
+                            <span className="text-[12px] font-semibold text-slate-400">
                                 My Views ({savedViews.length})
                             </span>
                         </div>
@@ -139,10 +139,10 @@ export const SavedViewsModal: React.FC<SavedViewsModalProps> = ({
                                             }}
                                             className="flex-1 text-left flex flex-col gap-0.5"
                                         >
-                                            <span className="text-[13px] font-black text-slate-800 group-hover:text-primary transition-colors pr-8">
+                                            <span className="text-[13px] font-semibold text-slate-800 group-hover:text-primary transition-colors pr-8">
                                                 {view.name}
                                             </span>
-                                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                            <span className="text-[11px] font-bold text-slate-400">
                                                 Onboarded {new Date(view.createdAt).toLocaleDateString()}
                                             </span>
                                         </button>

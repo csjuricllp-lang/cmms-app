@@ -57,7 +57,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
                                 )}>
                                     <AlertTriangle className="w-6 h-6" />
                                 </div>
-                                <h3 className="text-[20px] font-black text-foreground tracking-tight leading-tight">
+                                <h3 className="text-[20px] font-semibold text-foreground tracking-tight leading-tight">
                                     {title}
                                 </h3>
                             </div>
@@ -75,7 +75,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
                             <div className="flex items-center gap-3">
                                 <button 
                                     onClick={onClose}
-                                    className="flex-1 px-6 py-3.5 bg-card border border-border text-gray-600 rounded-2xl text-[14px] font-black hover:bg-muted/50 transition-all active:scale-95"
+                                    className="flex-1 px-6 py-3.5 bg-card border border-border text-gray-600 rounded-2xl text-[14px] font-semibold hover:bg-muted/50 transition-all active:scale-95"
                                 >
                                     {cancelText}
                                 </button>
@@ -83,7 +83,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
                                     onClick={onConfirm}
                                     disabled={isLoading}
                                     className={cn(
-                                        "flex-1 px-6 py-3.5 rounded-2xl text-[14px] font-black text-white transition-all shadow-lg active:scale-95 flex items-center justify-center gap-2",
+                                        "flex-1 px-6 py-3.5 rounded-2xl text-[14px] font-semibold text-white transition-all shadow-lg active:scale-95 flex items-center justify-center gap-2",
                                         variant === 'danger' ? "bg-red-600 hover:bg-red-700 shadow-red-500/20" : "bg-primary hover:bg-primary/90 shadow-primary/20",
                                         isLoading && "opacity-70 cursor-not-allowed"
                                     )}

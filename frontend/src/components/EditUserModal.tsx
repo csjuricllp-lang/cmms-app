@@ -208,7 +208,7 @@ export const EditUserModal = ({ user, onClose }: EditUserModalProps) => {
     };
 
     const inputClasses = "w-full h-10 px-3 bg-card border border-border rounded-lg text-[14px] focus:outline-none focus:border-primary/80 transition-colors";
-    const labelClasses = "text-[12px] font-bold text-foreground/80 uppercase tracking-wider block mb-1.5";
+    const labelClasses = "text-[12px] font-bold text-foreground/80 block mb-1.5";
 
     return (
         <div 
@@ -276,7 +276,7 @@ export const EditUserModal = ({ user, onClose }: EditUserModalProps) => {
                             <div className="flex items-center justify-between mb-1.5">
                                 <label htmlFor="edit-user-role" className={labelClasses}>Designation</label>
                                 {isEditingSelf && (
-                                    <span className="text-[10px] text-amber-600 font-bold flex items-center gap-1">
+                                    <span className="text-[11px] text-amber-600 font-bold flex items-center gap-1">
                                         <AlertCircle className="w-3 h-3" /> Cannot change own role
                                     </span>
                                 )}

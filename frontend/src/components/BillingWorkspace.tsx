@@ -161,7 +161,7 @@ export const BillingWorkspace = () => {
         ) : (
           <table className="w-full text-left">
             <thead>
-              <tr className="border-b border-gray-200 bg-gray-50 text-xs uppercase tracking-wider text-gray-500">
+              <tr className="border-b border-gray-200 bg-gray-50 text-xs text-gray-500">
                 <th className="px-6 py-3 font-medium">Date</th>
                 <th className="px-6 py-3 font-medium">Amount</th>
                 <th className="px-6 py-3 font-medium">Status</th>
@@ -178,7 +178,7 @@ export const BillingWorkspace = () => {
                     ${Number(payment.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                   </td>
                   <td className="px-6 py-4">
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold ${
                       payment.status === 'SUCCESS' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
                     }`}>
                       {payment.status}

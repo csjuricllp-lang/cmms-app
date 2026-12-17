@@ -195,7 +195,7 @@ export const UsersPage = () => {
           <div>
             <h2 className="text-2xl font-bold text-gray-900 tracking-tight flex items-center gap-2">
               Global Users Directory
-              <span className="text-xs px-2.5 py-0.5 font-bold uppercase rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+              <span className="text-xs px-2.5 py-0.5 font-bold rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                 Super Admin
               </span>
             </h2>
@@ -251,7 +251,7 @@ export const UsersPage = () => {
               >
                 <span>{tab.label}</span>
                 {tab.badge !== undefined && tab.badge > 0 && (
-                  <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${isActive ? 'bg-white/20 text-white' : tab.badgeColor}`}>
+                  <span className={`px-1.5 py-0.2 rounded-full text-[11px] font-bold ${isActive ? 'bg-white/20 text-white' : tab.badgeColor}`}>
                     {tab.badge}
                   </span>
                 )}
@@ -340,7 +340,7 @@ export const UsersPage = () => {
           <div className="overflow-y-auto flex-1">
             <table className="w-full text-left border-collapse">
               <thead className="sticky top-0 bg-gray-50/95 backdrop-blur-xs z-10 border-b border-gray-200">
-                <tr className="text-gray-500 text-[11px] uppercase tracking-wider font-bold">
+                <tr className="text-gray-500 text-[11px] font-bold">
                   <th className="px-6 py-3 font-semibold">Name & Identity</th>
                   <th className="px-6 py-3 font-semibold">Email</th>
                   <th className="px-6 py-3 font-semibold">Tenant Organization & Role</th>
@@ -372,14 +372,14 @@ export const UsersPage = () => {
                           
                           {/* Test Badge */}
                           {isTest && (
-                            <span className="px-1.5 py-0.5 bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold rounded uppercase tracking-wider">
+                            <span className="px-1.5 py-0.5 bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold rounded">
                               Test Account
                             </span>
                           )}
 
                           {/* Super Admin Badge */}
                           {isSuperAdmin && (
-                            <span className="px-1.5 py-0.5 bg-indigo-100 text-indigo-700 border border-indigo-200 text-[10px] font-bold rounded uppercase tracking-wider flex items-center gap-0.5">
+                            <span className="px-1.5 py-0.5 bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold rounded flex items-center gap-0.5">
                               <Shield size={10} /> Root Admin
                             </span>
                           )}
@@ -412,7 +412,7 @@ export const UsersPage = () => {
                               </button>
                             ))}
                             {remainingOrgs > 0 && (
-                              <span className="px-1.5 py-0.5 bg-gray-50 border border-dashed border-gray-300 text-gray-500 text-[10px] rounded">
+                              <span className="px-1.5 py-0.5 bg-gray-50 border border-dashed border-gray-300 text-gray-500 text-[11px] rounded">
                                 +{remainingOrgs} more
                               </span>
                             )}
@@ -426,7 +426,7 @@ export const UsersPage = () => {
 
                       {/* Status */}
                       <td className="px-6 py-3.5">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1 ${
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1 ${
                           user.isActive ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-red-100 text-red-800 border border-red-200'
                         }`}>
                           <span className={`w-1.5 h-1.5 rounded-full ${user.isActive ? 'bg-emerald-600' : 'bg-red-600'}`}></span>
@@ -538,12 +538,12 @@ export const UsersPage = () => {
                 <p className="text-xs font-mono text-gray-500 truncate">{selectedUser.email}</p>
                 <div className="flex items-center gap-1 mt-1">
                   {isTestAccount(selectedUser) && (
-                    <span className="px-1.5 py-0.2 bg-amber-100 text-amber-800 text-[9px] font-bold rounded uppercase">
+                    <span className="px-1.5 py-0.2 bg-amber-100 text-amber-800 text-[11px] font-bold rounded">
                       Test
                     </span>
                   )}
                   {selectedUser.systemRole && (
-                    <span className="px-1.5 py-0.2 bg-indigo-100 text-indigo-700 text-[9px] font-bold rounded uppercase">
+                    <span className="px-1.5 py-0.2 bg-indigo-100 text-indigo-700 text-[11px] font-bold rounded">
                       {selectedUser.systemRole}
                     </span>
                   )}
@@ -573,7 +573,7 @@ export const UsersPage = () => {
             {/* Organizations & Roles */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <h5 className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Tenant Memberships</h5>
+                <h5 className="text-[11px] font-bold text-gray-400">Tenant Memberships</h5>
                 <button
                   onClick={() => setAssignModalOpen(true)}
                   className="text-indigo-600 hover:text-indigo-800 text-[11px] font-bold flex items-center gap-1"
@@ -586,7 +586,7 @@ export const UsersPage = () => {
                   <div key={org.organizationId} className="bg-white p-3 rounded-lg border border-gray-200 flex justify-between items-center shadow-2xs">
                     <div className="min-w-0 pr-2">
                       <p className="font-bold text-xs text-gray-900 truncate">{org.organization.name}</p>
-                      <p className="text-[10px] text-gray-400 font-mono truncate">{org.organization.id}</p>
+                      <p className="text-[11px] text-gray-400 font-mono truncate">{org.organization.id}</p>
                     </div>
                     <span className="text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded shrink-0">
                       {org.role?.name || 'Member'}
@@ -600,7 +600,7 @@ export const UsersPage = () => {
             <div className="bg-gray-50 p-3 rounded-lg border border-gray-200 flex justify-between items-center">
               <div>
                 <h5 className="text-xs font-bold text-gray-900">Tester / QA Account</h5>
-                <p className="text-[10px] text-gray-500 mt-0.5">Enables pre-release feature preview flags.</p>
+                <p className="text-[11px] text-gray-500 mt-0.5">Enables pre-release feature preview flags.</p>
               </div>
               <button
                 onClick={() => toggleQA(selectedUser)}
@@ -616,7 +616,7 @@ export const UsersPage = () => {
 
             {/* Active Sessions */}
             <div className="space-y-2.5">
-              <h5 className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Active Device Sessions</h5>
+              <h5 className="text-[11px] font-bold text-gray-400">Active Device Sessions</h5>
               <div className="space-y-2">
                 {selectedUser.refreshTokens?.map((session: any) => (
                   <div key={session.id} className="border border-gray-200 rounded-lg p-2.5 bg-white shadow-2xs">
@@ -627,13 +627,13 @@ export const UsersPage = () => {
                       </div>
                       <button 
                         onClick={() => handleSessionAction(selectedUser.id, session.id)}
-                        className="text-[10px] text-red-600 hover:text-red-800 font-bold hover:bg-red-50 px-1.5 py-0.5 rounded transition-colors"
+                        className="text-[11px] text-red-600 hover:text-red-800 font-bold hover:bg-red-50 px-1.5 py-0.5 rounded transition-colors"
                       >
                         Revoke
                       </button>
                     </div>
-                    <div className="text-[10px] text-gray-500 font-mono">{session.ipAddress || 'IP N/A'}</div>
-                    <div className="text-[10px] text-gray-400 mt-0.5">
+                    <div className="text-[11px] text-gray-500 font-mono">{session.ipAddress || 'IP N/A'}</div>
+                    <div className="text-[11px] text-gray-400 mt-0.5">
                       Last active: {new Date(session.lastActiveAt).toLocaleString()}
                     </div>
                   </div>
@@ -655,7 +655,7 @@ export const UsersPage = () => {
 
             {/* Security Enforcement */}
             <div className="pt-4 border-t border-gray-200 space-y-2">
-              <h5 className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Account Access Enforcement</h5>
+              <h5 className="text-[11px] font-bold text-gray-400">Account Access Enforcement</h5>
               {selectedUser.isActive ? (
                 <button
                   onClick={() => handleAction(selectedUser.id, 'suspend')}

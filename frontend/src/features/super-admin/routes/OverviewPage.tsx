@@ -56,22 +56,22 @@ export const OverviewPage = () => {
     <div    className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <div  className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col hover:shadow-md transition-shadow cursor-pointer" onClick={() => navigate('/super-admin/organizations')}>
-          <span className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-2">Total Customers</span>
+          <span className="text-sm font-medium text-gray-500 mb-2">Total Customers</span>
           <span className="text-4xl font-bold text-gray-900">{metrics?.totalOrganizations || 0}</span>
         </div>
 
         <div  className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col hover:shadow-md transition-shadow cursor-pointer" onClick={() => navigate('/super-admin/organizations')}>
-          <span className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-2">Active Customers</span>
+          <span className="text-sm font-medium text-gray-500 mb-2">Active Customers</span>
           <span className="text-4xl font-bold text-gray-900">{metrics?.activeOrganizations || 0}</span>
         </div>
 
         <div  className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col">
-          <span className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-2">Monthly Recurring Rev</span>
+          <span className="text-sm font-medium text-gray-500 mb-2">Monthly Recurring Rev</span>
           <span className="text-4xl font-bold text-gray-900">${metrics?.monthlyRecurringRevenueCents === undefined ? '0' : (metrics.monthlyRecurringRevenueCents / 100).toLocaleString()}</span>
         </div>
 
         <div  className={`p-6 rounded-xl shadow-sm flex flex-col transition-colors ${isHealthBad ? 'bg-amber-50 border-2 border-amber-500' : 'bg-white border border-gray-100'}`}>
-          <span className={`text-sm font-medium uppercase tracking-wider mb-2 ${isHealthBad ? 'text-amber-700' : 'text-gray-500'}`}>System Health</span>
+          <span className={`text-sm font-medium mb-2 ${isHealthBad ? 'text-amber-700' : 'text-gray-500'}`}>System Health</span>
           <div className="flex items-center gap-2 mt-auto">
             <div className={`w-3 h-3 rounded-full ${!isHealthBad ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500 animate-pulse'}`} />
             <span className={`text-xl font-bold ${isHealthBad ? 'text-amber-900' : 'text-gray-900'}`}>ONLINE</span>
@@ -147,7 +147,7 @@ export const OverviewPage = () => {
                   onClick={() => navigate('/super-admin/audit-logs')}
                   className="flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 cursor-pointer border border-transparent hover:border-gray-100 transition-colors"
                 >
-                  <div className="w-8 h-8 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 font-bold text-xs uppercase">
+                  <div className="w-8 h-8 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 font-bold text-xs">
                     {(activity.action || activity.actionType || '??').substring(0, 2)}
                   </div>
                   <div className="flex-1">
@@ -172,7 +172,7 @@ export const OverviewPage = () => {
               {metrics.orgsNeedingAttention.map((org: any) => (
                 <div key={org.id} onClick={() => navigate(`/super-admin/organizations/${org.id}`)} className="p-3 bg-amber-50 rounded-lg border border-amber-100 flex flex-col gap-1 cursor-pointer hover:bg-amber-100/50 transition-colors">
                   <span className="font-semibold text-amber-900 text-sm">{org.name}</span>
-                  <span className="text-xs text-amber-700 font-medium tracking-wide uppercase">{org.status}</span>
+                  <span className="text-xs text-amber-700 font-medium tracking-wide">{org.status}</span>
                 </div>
               ))}
             </div>

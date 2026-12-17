@@ -171,7 +171,7 @@ const FilterDropdown = ({ label, icon: Icon, isOpen, onToggle, children, badgeVa
                 ref={buttonRef}
                 onClick={onToggle}
                 className={cn(
-                    "flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-black transition-all border shrink-0",
+                    "flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-semibold transition-all border shrink-0",
                     getThemeClasses(color, !!(badgeValue && badgeValue > 0))
                 )}
             >
@@ -191,7 +191,7 @@ const FilterDropdown = ({ label, icon: Icon, isOpen, onToggle, children, badgeVa
                         }}
                     >
                         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-50 bg-card">
-                            <span className="text-[15px] font-black text-foreground">{label}</span>
+                            <span className="text-[15px] font-semibold text-foreground">{label}</span>
                             <button onClick={onToggle} className="p-1.5 hover:bg-muted rounded-lg transition-colors text-slate-400">
                                 <XIcon className="w-5 h-5" />
                             </button>
@@ -219,7 +219,7 @@ const FilterDropdown = ({ label, icon: Icon, isOpen, onToggle, children, badgeVa
                                 </button>
                                 <button 
                                     onClick={onApply}
-                                    className="px-4 py-1.5 bg-primary hover:bg-primary/90 text-white text-[12px] font-black rounded-lg shadow-sm transition-all active:scale-95"
+                                    className="px-4 py-1.5 bg-primary hover:bg-primary/90 text-white text-[12px] font-semibold rounded-lg shadow-sm transition-all active:scale-95"
                                 >
                                     Save
                                 </button>
@@ -360,7 +360,7 @@ const KanbanColumn = ({ id, title, accentClass, orders, jobNumberOf, onCardClick
                 <div className="flex items-center justify-between px-1.5 pb-1 border-b border-border/50">
                     <div className="flex items-center gap-1.5">
                         <span className={cn("w-2 h-2 rounded-full shrink-0", accentClass || "bg-slate-400")} />
-                        <span className="text-[11px] font-semibold uppercase text-foreground/80">{title}</span>
+                        <span className="text-[11px] font-semibold text-foreground/80">{title}</span>
                     </div>
                     <span className="text-[11px] font-semibold px-1.5 rounded-full bg-muted text-muted-foreground tabular-nums">
                         {orders.length}
@@ -1320,7 +1320,7 @@ export const WorkOrdersPage = () => {
                 const name = order.assignee && order.assignee !== 'Unassigned' ? order.assignee : (order.assignedTo?.user?.name || order.assignedTo?.name || '');
                 return (
                     <div className="flex items-center gap-2 min-w-0">
-                        <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-[10px] font-semibold text-muted-foreground border border-border shrink-0">
+                        <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-[11px] font-semibold text-muted-foreground border border-border shrink-0">
                             {(name || '?')[0].toUpperCase()}
                         </div>
                         <span className={cn("truncate", name ? "text-foreground/90" : "text-muted-foreground")}>{name || 'Unassigned'}</span>
@@ -1414,19 +1414,19 @@ export const WorkOrdersPage = () => {
                 <div className="flex flex-col">
                     <span className={cn(
                         "text-[13px]",
-                        isOverdue ? "text-rose-600 dark:text-rose-400 font-black" : "text-slate-800 dark:text-slate-200 font-bold"
+                        isOverdue ? "text-rose-600 dark:text-rose-400 font-semibold" : "text-slate-800 dark:text-slate-200 font-bold"
                     )}>
                         {dateStr}
                     </span>
                     <span className={cn(
-                        "text-[10px] uppercase tracking-widest",
-                        isOverdue ? "text-rose-500 font-black" : "text-slate-400 font-bold"
+                        "text-[11px]",
+                        isOverdue ? "text-rose-500 font-semibold" : "text-slate-400 font-bold"
                     )}>
                         {timeStr}
                     </span>
                     {hasBeenRescheduled && (
                         <span
-                            className="inline-flex items-center gap-1 text-[9px] font-bold text-amber-700 dark:text-amber-400 bg-amber-500/10 border border-amber-300/40 rounded px-1 py-0.2 mt-0.5 max-w-fit cursor-help"
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 dark:text-amber-400 bg-amber-500/10 border border-amber-300/40 rounded px-1 py-0.2 mt-0.5 max-w-fit cursor-help"
                             title={`Original Promised: ${new Date(originalDueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}\nReason: ${order.customFields?.dueDateChangeReason || 'Rescheduled'}`}
                         >
                             Promised: {new Date(originalDueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
@@ -1781,7 +1781,7 @@ export const WorkOrdersPage = () => {
                                             }}
                                             className={cn(
                                                 "w-full flex items-center gap-2.5 px-4 py-2.5 hover:bg-transparent transition-colors text-left rounded-xl text-[13px]",
-                                                currentView === opt.id ? "text-primary bg-primary/5 font-black" : "text-foreground/90 font-bold"
+                                                currentView === opt.id ? "text-primary bg-primary/5 font-semibold" : "text-foreground/90 font-bold"
                                             )}
                                         >
                                             <opt.icon className={cn("w-4 h-4", currentView === opt.id ? "text-primary" : "text-slate-400")} />
@@ -1836,7 +1836,7 @@ export const WorkOrdersPage = () => {
                 {savedViews.length === 0 && (
                     <div className="px-4 py-6 text-center">
                         <Star className="w-8 h-8 text-slate-200 mx-auto mb-2" />
-                        <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest">No saved views yet</p>
+                        <p className="text-[11px] font-semibold text-slate-400">No saved views yet</p>
                     </div>
                 )}
                 {savedViews.map((view: any) => (
@@ -1859,8 +1859,8 @@ export const WorkOrdersPage = () => {
                             className="w-full flex items-center justify-between px-4 py-3 hover:bg-transparent transition-colors text-left rounded-xl pr-10"
                         >
                             <div className="flex flex-col gap-0.5">
-                                <span className="text-[14px] font-black text-foreground">{view.name}</span>
-                                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Created {new Date(view.createdAt).toLocaleDateString()}</span>
+                                <span className="text-[14px] font-semibold text-foreground">{view.name}</span>
+                                <span className="text-[11px] font-bold text-slate-400">Created {new Date(view.createdAt).toLocaleDateString()}</span>
                             </div>
                         </button>
                         <button 
@@ -2187,11 +2187,11 @@ export const WorkOrdersPage = () => {
             toast.success(
                 () => (
                     <div className="flex flex-col gap-2">
-                        <span className="font-black italic uppercase tracking-tight">Mission Portal Live!</span>
-                        <div className="flex items-center gap-2 p-2 bg-white/10 rounded-lg border border-white/10 overflow-hidden text-[10px] font-mono break-all opacity-70">
+                        <span className="font-semibold tracking-tight">Mission Portal Live!</span>
+                        <div className="flex items-center gap-2 p-2 bg-white/10 rounded-lg border border-white/10 overflow-hidden text-[11px] font-mono break-all opacity-70">
                             {shareUrl}
                         </div>
-                        <span className="text-[9px] font-bold text-white/50 italic capitalize">Link copied to clipboard. Send this to your technician.</span>
+                        <span className="text-[11px] font-bold text-white/50 italic capitalize">Link copied to clipboard. Send this to your technician.</span>
                     </div>
                 ),
                 { duration: 6000, style: { background: '#0f172a', color: '#fff', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.1)' } }
@@ -2308,8 +2308,8 @@ export const WorkOrdersPage = () => {
                                 className="absolute top-full left-0 mt-2 w-72 bg-card rounded-2xl shadow-2xl border border-border z-[150] py-2 overflow-hidden ring-1 ring-black/5"
                             >
                                 <div className="px-3.5 py-2 border-b border-border/60 flex items-center justify-between">
-                                    <span className="text-[11px] font-black uppercase tracking-wider text-muted-foreground">Filter by Column</span>
-                                    <span className="text-[10px] font-bold text-muted-foreground">{visibleFilterColumns.length}/{MAX_VISIBLE_FILTERS} active</span>
+                                    <span className="text-[11px] font-semibold text-muted-foreground">Filter by Column</span>
+                                    <span className="text-[11px] font-bold text-muted-foreground">{visibleFilterColumns.length}/{MAX_VISIBLE_FILTERS} active</span>
                                 </div>
                                 <div className="p-2 border-b border-border/40">
                                     <div className="flex items-center gap-2 px-2.5 py-1.5 bg-muted/50 rounded-xl border border-border">
@@ -2322,7 +2322,7 @@ export const WorkOrdersPage = () => {
                                             className="w-full bg-transparent text-xs font-medium outline-none placeholder:text-muted-foreground/60"
                                         />
                                     </div>
-                                    <div className="flex items-center justify-between px-1 pt-2 text-[10px] font-bold text-muted-foreground">
+                                    <div className="flex items-center justify-between px-1 pt-2 text-[11px] font-bold text-muted-foreground">
                                         <div className="flex items-center gap-2">
                                             <button
                                                 type="button"
@@ -2426,7 +2426,7 @@ export const WorkOrdersPage = () => {
                                 <span>Asset</span>
                             </div>
                             {selectedAssetIds.length > 0 && (
-                                <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[10px] rounded-full font-black">
+                                <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[11px] rounded-full font-semibold">
                                     {selectedAssetIds.length}
                                 </span>
                             )}
@@ -2460,7 +2460,7 @@ export const WorkOrdersPage = () => {
                                     className="absolute top-full left-0 mt-2 w-80 bg-card rounded-2xl shadow-2xl border border-border z-[150] overflow-hidden ring-1 ring-black/5"
                                 >
                                     <div className="p-3.5 border-b border-border/60 flex items-center justify-between">
-                                        <span className="text-xs font-black uppercase text-foreground">Select Assets</span>
+                                        <span className="text-xs font-semibold text-foreground">Select Assets</span>
                                         <button onClick={() => setIsAssetDropdownOpen(false)} className="text-muted-foreground hover:text-foreground">
                                             <X className="w-4 h-4" />
                                         </button>
@@ -2514,7 +2514,7 @@ export const WorkOrdersPage = () => {
                                                     setIsAssetDropdownOpen(false);
                                                     setCurrentPage(1);
                                                 }}
-                                                className="px-3 py-1 bg-primary text-white text-xs font-black rounded-lg shadow-sm hover:bg-primary/90"
+                                                className="px-3 py-1 bg-primary text-white text-xs font-semibold rounded-lg shadow-sm hover:bg-primary/90"
                                             >
                                                 Apply
                                             </button>
@@ -2545,7 +2545,7 @@ export const WorkOrdersPage = () => {
                                 <span>Progress</span>
                             </div>
                             {selectedProgresses.length > 0 && (
-                                <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[10px] rounded-full font-black">
+                                <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[11px] rounded-full font-semibold">
                                     {selectedProgresses.length}
                                 </span>
                             )}
@@ -2580,7 +2580,7 @@ export const WorkOrdersPage = () => {
                                     className="absolute top-full left-0 mt-2 w-72 bg-card rounded-2xl shadow-2xl border border-border z-[150] overflow-hidden ring-1 ring-black/5"
                                 >
                                     <div className="p-3.5 border-b border-border/60 flex items-center justify-between">
-                                        <span className="text-xs font-black uppercase text-foreground">Filter Progress</span>
+                                        <span className="text-xs font-semibold text-foreground">Filter Progress</span>
                                         <button onClick={() => setIsProgressDropdownOpen(false)} className="text-muted-foreground hover:text-foreground">
                                             <X className="w-4 h-4" />
                                         </button>
@@ -2621,7 +2621,7 @@ export const WorkOrdersPage = () => {
                                                     setIsProgressDropdownOpen(false);
                                                     setCurrentPage(1);
                                                 }}
-                                                className="px-3 py-1 bg-primary text-white text-xs font-black rounded-lg shadow-sm hover:bg-primary/90"
+                                                className="px-3 py-1 bg-primary text-white text-xs font-semibold rounded-lg shadow-sm hover:bg-primary/90"
                                             >
                                                 Apply
                                             </button>
@@ -2652,7 +2652,7 @@ export const WorkOrdersPage = () => {
                                 <span>Priority</span>
                             </div>
                             {selectedPriorities.length > 0 && (
-                                <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[10px] rounded-full font-black">
+                                <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[11px] rounded-full font-semibold">
                                     {selectedPriorities.length}
                                 </span>
                             )}
@@ -2687,7 +2687,7 @@ export const WorkOrdersPage = () => {
                                     className="absolute top-full left-0 mt-2 w-64 bg-card rounded-2xl shadow-2xl border border-border z-[150] overflow-hidden ring-1 ring-black/5"
                                 >
                                     <div className="p-3.5 border-b border-border/60 flex items-center justify-between">
-                                        <span className="text-xs font-black uppercase text-foreground">Filter Priority</span>
+                                        <span className="text-xs font-semibold text-foreground">Filter Priority</span>
                                         <button onClick={() => setIsPriorityDropdownOpen(false)} className="text-muted-foreground hover:text-foreground">
                                             <X className="w-4 h-4" />
                                         </button>
@@ -2734,7 +2734,7 @@ export const WorkOrdersPage = () => {
                                                     setIsPriorityDropdownOpen(false);
                                                     setCurrentPage(1);
                                                 }}
-                                                className="px-3 py-1 bg-primary text-white text-xs font-black rounded-lg shadow-sm hover:bg-primary/90"
+                                                className="px-3 py-1 bg-primary text-white text-xs font-semibold rounded-lg shadow-sm hover:bg-primary/90"
                                             >
                                                 Apply
                                             </button>
@@ -2765,7 +2765,7 @@ export const WorkOrdersPage = () => {
                                 <span>Location</span>
                             </div>
                             {selectedLocationIds.length > 0 && (
-                                <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[10px] rounded-full font-black">
+                                <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[11px] rounded-full font-semibold">
                                     {selectedLocationIds.length}
                                 </span>
                             )}
@@ -2800,7 +2800,7 @@ export const WorkOrdersPage = () => {
                                     className="absolute top-full left-0 mt-2 w-80 bg-card rounded-2xl shadow-2xl border border-border z-[150] overflow-hidden ring-1 ring-black/5"
                                 >
                                     <div className="p-3.5 border-b border-border/60 flex items-center justify-between">
-                                        <span className="text-xs font-black uppercase text-foreground">Select Locations</span>
+                                        <span className="text-xs font-semibold text-foreground">Select Locations</span>
                                         <button onClick={() => setIsLocationDropdownOpen(false)} className="text-muted-foreground hover:text-foreground">
                                             <X className="w-4 h-4" />
                                         </button>
@@ -2843,7 +2843,7 @@ export const WorkOrdersPage = () => {
                                                     setIsLocationDropdownOpen(false);
                                                     setCurrentPage(1);
                                                 }}
-                                                className="px-3 py-1 bg-primary text-white text-xs font-black rounded-lg shadow-sm hover:bg-primary/90"
+                                                className="px-3 py-1 bg-primary text-white text-xs font-semibold rounded-lg shadow-sm hover:bg-primary/90"
                                             >
                                                 Apply
                                             </button>
@@ -2874,7 +2874,7 @@ export const WorkOrdersPage = () => {
                                 <span>Assigned To</span>
                             </div>
                             {selectedAssigneeIds.length > 0 && (
-                                <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[10px] rounded-full font-black">
+                                <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[11px] rounded-full font-semibold">
                                     {selectedAssigneeIds.length}
                                 </span>
                             )}
@@ -2909,7 +2909,7 @@ export const WorkOrdersPage = () => {
                                     className="absolute top-full left-0 mt-2 w-80 bg-card rounded-2xl shadow-2xl border border-border z-[150] overflow-hidden ring-1 ring-black/5"
                                 >
                                     <div className="p-3.5 border-b border-border/60 flex items-center justify-between">
-                                        <span className="text-xs font-black uppercase text-foreground">Select Assigned Technician</span>
+                                        <span className="text-xs font-semibold text-foreground">Select Assigned Technician</span>
                                         <button onClick={() => setIsEveryoneDropdownOpen(false)} className="text-muted-foreground hover:text-foreground">
                                             <X className="w-4 h-4" />
                                         </button>
@@ -2952,7 +2952,7 @@ export const WorkOrdersPage = () => {
                                                     setIsEveryoneDropdownOpen(false);
                                                     setCurrentPage(1);
                                                 }}
-                                                className="px-3 py-1 bg-primary text-white text-xs font-black rounded-lg shadow-sm hover:bg-primary/90"
+                                                className="px-3 py-1 bg-primary text-white text-xs font-semibold rounded-lg shadow-sm hover:bg-primary/90"
                                             >
                                                 Apply
                                             </button>
@@ -3008,7 +3008,7 @@ export const WorkOrdersPage = () => {
                                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
                                     className="absolute top-full left-0 mt-2 w-56 bg-card rounded-2xl shadow-2xl border border-border z-[150] py-2 overflow-hidden ring-1 ring-black/5"
                                 >
-                                    <div className="px-3.5 py-1.5 border-b border-border/60 text-[10px] font-black uppercase text-muted-foreground">
+                                    <div className="px-3.5 py-1.5 border-b border-border/60 text-[11px] font-semibold text-muted-foreground">
                                         Job Card Type
                                     </div>
                                     <div className="p-1 space-y-0.5">
@@ -3027,7 +3027,7 @@ export const WorkOrdersPage = () => {
                                                 }}
                                                 className={cn(
                                                     "w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center justify-between",
-                                                    selectedType === t.id ? "bg-primary/10 text-primary font-black" : "text-foreground hover:bg-muted/60"
+                                                    selectedType === t.id ? "bg-primary/10 text-primary font-semibold" : "text-foreground hover:bg-muted/60"
                                                 )}
                                             >
                                                 <span>{t.label}</span>
@@ -3089,7 +3089,7 @@ export const WorkOrdersPage = () => {
                                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
                                     className="absolute top-full left-0 mt-2 w-56 bg-card rounded-2xl shadow-2xl border border-border z-[150] py-2 overflow-hidden ring-1 ring-black/5"
                                 >
-                                    <div className="px-3.5 py-1.5 border-b border-border/60 text-[10px] font-black uppercase text-muted-foreground">
+                                    <div className="px-3.5 py-1.5 border-b border-border/60 text-[11px] font-semibold text-muted-foreground">
                                         Filter Due By
                                     </div>
                                     <div className="p-1 space-y-0.5">
@@ -3104,7 +3104,7 @@ export const WorkOrdersPage = () => {
                                                 }}
                                                 className={cn(
                                                     "w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center justify-between",
-                                                    dateFilter === df ? "bg-primary/10 text-primary font-black" : "text-foreground hover:bg-muted/60"
+                                                    dateFilter === df ? "bg-primary/10 text-primary font-semibold" : "text-foreground hover:bg-muted/60"
                                                 )}
                                             >
                                                 <span>{df}</span>
@@ -3137,7 +3137,7 @@ export const WorkOrdersPage = () => {
                                 <span>Team</span>
                             </div>
                             {selectedTeams.length > 0 && (
-                                <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[10px] rounded-full font-black">
+                                <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[11px] rounded-full font-semibold">
                                     {selectedTeams.length}
                                 </span>
                             )}
@@ -3172,7 +3172,7 @@ export const WorkOrdersPage = () => {
                                     className="absolute top-full left-0 mt-2 w-64 bg-card rounded-2xl shadow-2xl border border-border z-[150] overflow-hidden ring-1 ring-black/5"
                                 >
                                     <div className="p-3.5 border-b border-border/60 flex items-center justify-between">
-                                        <span className="text-xs font-black uppercase text-foreground">Select Teams</span>
+                                        <span className="text-xs font-semibold text-foreground">Select Teams</span>
                                         <button onClick={() => setIsTeamFilterOpen(false)} className="text-muted-foreground hover:text-foreground">
                                             <X className="w-4 h-4" />
                                         </button>
@@ -3214,7 +3214,7 @@ export const WorkOrdersPage = () => {
                                                     setIsTeamFilterOpen(false);
                                                     setCurrentPage(1);
                                                 }}
-                                                className="px-3 py-1 bg-primary text-white text-xs font-black rounded-lg shadow-sm hover:bg-primary/90"
+                                                className="px-3 py-1 bg-primary text-white text-xs font-semibold rounded-lg shadow-sm hover:bg-primary/90"
                                             >
                                                 Apply
                                             </button>
@@ -3245,7 +3245,7 @@ export const WorkOrdersPage = () => {
                                 <span>Category</span>
                             </div>
                             {selectedCategories.length > 0 && (
-                                <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[10px] rounded-full font-black">
+                                <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[11px] rounded-full font-semibold">
                                     {selectedCategories.length}
                                 </span>
                             )}
@@ -3280,7 +3280,7 @@ export const WorkOrdersPage = () => {
                                     className="absolute top-full left-0 mt-2 w-64 bg-card rounded-2xl shadow-2xl border border-border z-[150] overflow-hidden ring-1 ring-black/5"
                                 >
                                     <div className="p-3.5 border-b border-border/60 flex items-center justify-between">
-                                        <span className="text-xs font-black uppercase text-foreground">Select Categories</span>
+                                        <span className="text-xs font-semibold text-foreground">Select Categories</span>
                                         <button onClick={() => setIsCategoryFilterOpen(false)} className="text-muted-foreground hover:text-foreground">
                                             <X className="w-4 h-4" />
                                         </button>
@@ -3322,7 +3322,7 @@ export const WorkOrdersPage = () => {
                                                     setIsCategoryFilterOpen(false);
                                                     setCurrentPage(1);
                                                 }}
-                                                className="px-3 py-1 bg-primary text-white text-xs font-black rounded-lg shadow-sm hover:bg-primary/90"
+                                                className="px-3 py-1 bg-primary text-white text-xs font-semibold rounded-lg shadow-sm hover:bg-primary/90"
                                             >
                                                 Apply
                                             </button>
@@ -3357,7 +3357,7 @@ export const WorkOrdersPage = () => {
                                     <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500" />
                                     <span>{colDef.label}</span>
                                     {val.trim() && (
-                                        <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[10px] rounded-full max-w-[80px] truncate">
+                                        <span className="ml-1 px-1.5 py-0.5 bg-primary text-white text-[11px] rounded-full max-w-[80px] truncate">
                                             {val}
                                         </span>
                                     )}
@@ -3390,7 +3390,7 @@ export const WorkOrdersPage = () => {
                                             className="absolute top-full left-0 mt-2 w-72 bg-card rounded-2xl shadow-2xl border border-border z-[150] p-3 overflow-hidden ring-1 ring-black/5"
                                         >
                                             <div className="flex items-center justify-between pb-2 border-b border-border/60 mb-2">
-                                                <span className="text-xs font-black uppercase text-foreground">Filter {colDef.label}</span>
+                                                <span className="text-xs font-semibold text-foreground">Filter {colDef.label}</span>
                                                 <button onClick={() => setActiveTextFilterCol(null)} className="text-muted-foreground hover:text-foreground">
                                                     <X className="w-3.5 h-3.5" />
                                                 </button>
@@ -3677,8 +3677,8 @@ export const WorkOrdersPage = () => {
                                             >
                                                 <div className="flex items-center gap-1.5 min-w-0">
                                                     <GripVertical className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                                                    <span className="text-xs font-black uppercase tracking-wider text-foreground truncate">Table Columns</span>
-                                                    <span className="text-[10px] text-muted-foreground font-bold shrink-0">
+                                                    <span className="text-xs font-semibold text-foreground truncate">Table Columns</span>
+                                                    <span className="text-[11px] text-muted-foreground font-bold shrink-0">
                                                         ({activeVisibleColumns.length}/{columnOrder.length})
                                                     </span>
                                                 </div>
@@ -3709,7 +3709,7 @@ export const WorkOrdersPage = () => {
                                             <Pin className="w-3.5 h-3.5 text-primary shrink-0" />
                                             <div className="min-w-0">
                                                 <span className="text-xs font-bold text-foreground block truncate">Freeze on Scroll</span>
-                                                <span className="text-[10px] text-muted-foreground block truncate">
+                                                <span className="text-[11px] text-muted-foreground block truncate">
                                                     {tableFreezeCount === 0 
                                                         ? 'No columns frozen' 
                                                         : `First ${tableFreezeCount} ${tableFreezeCount === 1 ? 'column' : 'columns'} locked`} (Default: 3)
@@ -3729,7 +3729,7 @@ export const WorkOrdersPage = () => {
                                             >
                                                 -
                                             </button>
-                                            <span className="text-xs font-black text-primary px-1.5 min-w-[20px] text-center" title={`${tableFreezeCount} columns locked to the left`}>
+                                            <span className="text-xs font-semibold text-primary px-1.5 min-w-[20px] text-center" title={`${tableFreezeCount} columns locked to the left`}>
                                                 {tableFreezeCount}
                                             </span>
                                             <button
@@ -3832,7 +3832,7 @@ export const WorkOrdersPage = () => {
                                                         {col.label}
                                                     </span>
                                                     {colIdx < tableFreezeCount && (
-                                                        <span className="text-[9px] font-black uppercase tracking-wider text-sky-700 bg-sky-500/10 px-1 py-0.5 rounded border border-sky-500/20 shrink-0 flex items-center gap-0.5">
+                                                        <span className="text-[11px] font-semibold text-sky-700 bg-sky-500/10 px-1 py-0.5 rounded border border-sky-500/20 shrink-0 flex items-center gap-0.5">
                                                             <Pin className="w-2.5 h-2.5" />
                                                             Frozen
                                                         </span>
@@ -4127,7 +4127,7 @@ export const WorkOrdersPage = () => {
                                                     key={col.id}
                                                     style={{ width: getColWidth(col.id), minWidth: getColWidth(col.id), ...(frozen ? { left: getColLeftOffset(idx) } : {}) }}
                                                     className={cn(
-                                                        "px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-white whitespace-nowrap sticky top-0 bg-primary",
+                                                        "px-3 py-2 text-[11px] font-semibold tracking-wide text-white whitespace-nowrap sticky top-0 bg-primary",
                                                         frozen ? "z-40" : "z-30",
                                                         frozen && idx === tableFreezeCount - 1 && "border-r border-white/20"
                                                     )}
@@ -4136,7 +4136,7 @@ export const WorkOrdersPage = () => {
                                                 </th>
                                             );
                                         })}
-                                        <th className="w-[96px] min-w-[96px] px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-white text-right sticky top-0 right-0 z-40 bg-primary">Actions</th>
+                                        <th className="w-[96px] min-w-[96px] px-3 py-2 text-[11px] font-semibold text-white text-right sticky top-0 right-0 z-40 bg-primary">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-border">
@@ -4276,7 +4276,7 @@ export const WorkOrdersPage = () => {
                             <div className="min-w-[840px] bg-card rounded-xl border border-border overflow-hidden">
                                 <div className="grid grid-cols-7 border-b border-border bg-muted/40 sticky top-0 z-10">
                                     {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
-                                        <div key={day} className="py-2 text-center text-[11px] font-semibold uppercase text-muted-foreground">{day}</div>
+                                        <div key={day} className="py-2 text-center text-[11px] font-semibold text-muted-foreground">{day}</div>
                                     ))}
                                 </div>
 
@@ -4346,14 +4346,14 @@ export const WorkOrdersPage = () => {
                 {/* Pagination Footer - Optimized for space and persistence (Visible across all views) */}
                 {meta && meta.totalPages > 1 && (
                     <div className="flex items-center justify-between px-6 py-2 border-t border-border bg-card shadow-[0_-4px_20px_rgba(0,0,0,0.05)] z-[100] shrink-0">
-                        <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                        <div className="text-[11px] font-semibold text-muted-foreground">
                             {(meta.page - 1) * meta.limit + 1}–{Math.min(meta.page * meta.limit, meta.total)} of {meta.total} records
                         </div>
                         <div className="flex items-center gap-2">
                             <button 
                                 onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
                                 disabled={meta.page === 1}
-                                className="px-3 py-1.5 bg-muted/50 border border-border rounded-xl text-[11px] font-bold uppercase tracking-wider text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-all active:scale-95 flex items-center gap-1.5"
+                                className="px-3 py-1.5 bg-muted/50 border border-border rounded-xl text-[11px] font-bold text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-all active:scale-95 flex items-center gap-1.5"
                             >
                                 <ChevronLeft className="w-3.5 h-3.5" />
                                 Prev
@@ -4379,7 +4379,7 @@ export const WorkOrdersPage = () => {
                             <button 
                                 onClick={() => setCurrentPage(prev => Math.min(meta.totalPages || 1, prev + 1))}
                                 disabled={meta.page === meta.totalPages}
-                                className="px-3 py-1.5 bg-muted/50 border border-border rounded-xl text-[11px] font-bold uppercase tracking-wider text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-all active:scale-95 flex items-center gap-1.5"
+                                className="px-3 py-1.5 bg-muted/50 border border-border rounded-xl text-[11px] font-bold text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-all active:scale-95 flex items-center gap-1.5"
                             >
                                 Next
                                 <ChevronRight className="w-3.5 h-3.5" />

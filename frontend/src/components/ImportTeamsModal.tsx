@@ -60,7 +60,7 @@ export const ImportTeamsModal: React.FC<ImportTeamsModalProps> = ({ isOpen, onCl
             <div className="w-full max-w-3xl bg-card rounded-[32px] shadow-2xl overflow-hidden border border-border">
                 {/* Header */}
                 <div className="flex items-center justify-between px-10 py-6 border-b border-gray-100 bg-card">
-                    <h2 className="text-[20px] font-black text-foreground tracking-tight">Data Migration Hub</h2>
+                    <h2 className="text-[20px] font-semibold text-foreground tracking-tight">Data Migration Hub</h2>
                     <button onClick={onClose} className="p-2.5 hover:bg-muted/50 rounded-full transition-all text-gray-400">
                         <X className="w-5 h-5" />
                     </button>
@@ -71,11 +71,11 @@ export const ImportTeamsModal: React.FC<ImportTeamsModalProps> = ({ isOpen, onCl
                     {!results ? (
                         <div className="max-w-md mx-auto space-y-10">
                             <div className="space-y-2">
-                                <h3 className="text-[24px] font-black text-foreground text-center mb-10 tracking-tight italic">Bulk Import</h3>
+                                <h3 className="text-[24px] font-bold text-foreground text-center mb-10 tracking-tight">Bulk Import</h3>
                                 
                                 <div className="space-y-6">
                                     <div className="space-y-4">
-                                        <label className="text-[13px] font-black text-muted-foreground uppercase tracking-widest leading-none">Data Target</label>
+                                        <label className="text-[13px] font-semibold text-muted-foreground leading-none">Data Target</label>
                                         <div className="relative group">
                                             <select 
                                                 className="w-full px-6 py-4 bg-card border-2 border-border rounded-2xl text-[15px] font-bold focus:border-primary/80 transition-all outline-none appearance-none cursor-pointer group-hover:border-slate-300"
@@ -89,7 +89,7 @@ export const ImportTeamsModal: React.FC<ImportTeamsModalProps> = ({ isOpen, onCl
                                     </div>
 
                                     <div className="space-y-4">
-                                        <label className="text-[13px] font-black text-muted-foreground uppercase tracking-widest leading-none">Source File</label>
+                                        <label className="text-[13px] font-semibold text-muted-foreground leading-none">Source File</label>
                                         <div 
                                             onClick={() => fileInputRef.current?.click()}
                                             className={cn(
@@ -118,7 +118,7 @@ export const ImportTeamsModal: React.FC<ImportTeamsModalProps> = ({ isOpen, onCl
                                     onClick={handleImportStart}
                                     disabled={isImporting || !file}
                                     className={cn(
-                                        "w-full py-5 rounded-[24px] text-[15px] font-black transition-all shadow-xl active:scale-[0.98] flex items-center justify-center gap-3",
+                                        "w-full py-5 rounded-[24px] text-[15px] font-semibold transition-all shadow-xl active:scale-[0.98] flex items-center justify-center gap-3",
                                         isImporting || !file 
                                             ? "bg-muted text-gray-400 cursor-not-allowed" 
                                             : "bg-gray-950 text-white hover:bg-gray-800 shadow-gray-500/20"
@@ -140,7 +140,7 @@ export const ImportTeamsModal: React.FC<ImportTeamsModalProps> = ({ isOpen, onCl
                                             link.click();
                                             link.remove();
                                         }}
-                                        className="flex items-center gap-2 text-[12px] font-black text-primary hover:text-primary/90 transition-colors uppercase tracking-widest"
+                                        className="flex items-center gap-2 text-[12px] font-semibold text-primary hover:text-primary/90 transition-colors"
                                     >
                                         <Download className="w-4 h-4" />
                                         Template
@@ -157,12 +157,12 @@ export const ImportTeamsModal: React.FC<ImportTeamsModalProps> = ({ isOpen, onCl
                                             link.click();
                                             link.remove();
                                         }}
-                                        className="flex items-center gap-2 text-[12px] font-black text-primary hover:text-primary/90 transition-colors uppercase tracking-widest"
+                                        className="flex items-center gap-2 text-[12px] font-semibold text-primary hover:text-primary/90 transition-colors"
                                     >
                                         Export Current Teams
                                     </button>
                                     <div className="w-[1px] h-4 bg-gray-200" />
-                                    <button className="flex items-center gap-2 text-[12px] font-black text-primary hover:text-primary/90 transition-colors uppercase tracking-widest">
+                                    <button className="flex items-center gap-2 text-[12px] font-semibold text-primary hover:text-primary/90 transition-colors">
                                         See Examples & Tutorials
                                         <ExternalLink className="w-3.5 h-3.5" />
                                     </button>
@@ -175,18 +175,18 @@ export const ImportTeamsModal: React.FC<ImportTeamsModalProps> = ({ isOpen, onCl
                                 <Check className="w-10 h-10" />
                             </div>
                             <div>
-                                <h3 className="text-[24px] font-black text-foreground tracking-tight italic mb-2">Migration Completed</h3>
+                                <h3 className="text-[24px] font-bold text-foreground tracking-tight mb-2">Migration Completed</h3>
                                 <p className="text-[15px] font-medium text-muted-foreground">The high-density data ingestion has finished.</p>
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="bg-muted/50 p-6 rounded-3xl">
-                                    <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest mb-1">Teams</p>
-                                    <p className="text-[24px] font-black text-foreground">+{results.teamsCreated}</p>
+                                    <p className="text-[11px] font-semibold text-gray-400 mb-1">Teams</p>
+                                    <p className="text-[24px] font-bold text-foreground">+{results.teamsCreated}</p>
                                 </div>
                                 <div className="bg-muted/50 p-6 rounded-3xl">
-                                    <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest mb-1">Personnel</p>
-                                    <p className="text-[24px] font-black text-foreground">+{results.usersCreated}</p>
+                                    <p className="text-[11px] font-semibold text-gray-400 mb-1">Personnel</p>
+                                    <p className="text-[24px] font-bold text-foreground">+{results.usersCreated}</p>
                                 </div>
                             </div>
 
@@ -194,7 +194,7 @@ export const ImportTeamsModal: React.FC<ImportTeamsModalProps> = ({ isOpen, onCl
                                 <div className="bg-amber-50 p-6 rounded-3xl text-left border border-amber-100">
                                     <div className="flex items-center gap-2 mb-3 text-amber-700">
                                         <AlertCircle className="w-4 h-4" />
-                                        <span className="text-[13px] font-black uppercase tracking-widest">Anomaly Report ({results.errors.length})</span>
+                                        <span className="text-[13px] font-semibold">Anomaly Report ({results.errors.length})</span>
                                     </div>
                                     <ul className="text-[12px] font-medium text-amber-600 space-y-1 max-h-32 overflow-y-auto">
                                         {results.errors.slice(0, 5).map((err, i) => (
@@ -207,7 +207,7 @@ export const ImportTeamsModal: React.FC<ImportTeamsModalProps> = ({ isOpen, onCl
 
                             <button 
                                 onClick={onClose}
-                                className="w-full py-4 bg-gray-950 text-white rounded-[20px] text-[15px] font-black transition-all shadow-xl active:scale-[0.98]"
+                                className="w-full py-4 bg-gray-950 text-white rounded-[20px] text-[15px] font-semibold transition-all shadow-xl active:scale-[0.98]"
                             >
                                 Finish & View Registry
                             </button>

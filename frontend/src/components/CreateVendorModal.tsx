@@ -52,8 +52,8 @@ export const CreateVendorModal = ({ isOpen, onClose }: CreateVendorModalProps) =
                             <UserPlus className="w-8 h-8" />
                         </div>
                         <div>
-                            <h2 className="text-2xl font-black text-white italic uppercase tracking-tighter">Authorize Supplier</h2>
-                            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em] mt-1">Vendor Network Node</p>
+                            <h2 className="text-2xl font-bold text-white tracking-tight">Authorize Supplier</h2>
+                            <p className="text-[11px] font-semibold text-muted-foreground mt-1">Vendor Network Node</p>
                         </div>
                     </div>
                     <button onClick={onClose} className="p-3 hover:bg-white/5 rounded-2xl transition-all">
@@ -65,7 +65,7 @@ export const CreateVendorModal = ({ isOpen, onClose }: CreateVendorModalProps) =
                     {/* Identification */}
                     <div className="space-y-6">
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest pl-2">Supplier Title</label>
+                            <label className="text-[11px] font-semibold text-muted-foreground pl-2">Supplier Title</label>
                             <input 
                                 type="text" 
                                 placeholder="Global Dynamics Ltd."
@@ -77,7 +77,7 @@ export const CreateVendorModal = ({ isOpen, onClose }: CreateVendorModalProps) =
 
                         <div className="grid grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest pl-2">Communications Node (Email)</label>
+                                <label className="text-[11px] font-semibold text-muted-foreground pl-2">Communications Node (Email)</label>
                                 <div className="relative">
                                     <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
                                     <input 
@@ -90,7 +90,7 @@ export const CreateVendorModal = ({ isOpen, onClose }: CreateVendorModalProps) =
                                 </div>
                             </div>
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest pl-2">Vocal Link (Phone)</label>
+                                <label className="text-[11px] font-semibold text-muted-foreground pl-2">Vocal Link (Phone)</label>
                                 <div className="relative">
                                     <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
                                     <input 
@@ -105,7 +105,7 @@ export const CreateVendorModal = ({ isOpen, onClose }: CreateVendorModalProps) =
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest pl-2">Digital HQ (Website)</label>
+                            <label className="text-[11px] font-semibold text-muted-foreground pl-2">Digital HQ (Website)</label>
                             <div className="relative">
                                 <Globe className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
                                 <input 
@@ -119,7 +119,7 @@ export const CreateVendorModal = ({ isOpen, onClose }: CreateVendorModalProps) =
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest pl-2">Geographic Coordinates (Address)</label>
+                            <label className="text-[11px] font-semibold text-muted-foreground pl-2">Geographic Coordinates (Address)</label>
                             <div className="relative">
                                 <MapPin className="absolute left-4 top-6 w-4 h-4 text-primary" />
                                 <textarea 
@@ -143,8 +143,8 @@ export const CreateVendorModal = ({ isOpen, onClose }: CreateVendorModalProps) =
                                     <ShieldCheck className="w-5 h-5" />
                                 </div>
                                 <div className="text-left">
-                                    <p className="text-sm font-black italic text-white uppercase tracking-tighter">Strategic Partnership Status</p>
-                                    <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-widest mt-0.5">Mark as Preferred Logistics Node</p>
+                                    <p className="text-sm font-semibold text-white tracking-tight">Strategic Partnership Status</p>
+                                    <p className="text-[11px] font-medium text-muted-foreground mt-0.5">Mark as Preferred Logistics Node</p>
                                 </div>
                             </div>
                             <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${
@@ -158,7 +158,7 @@ export const CreateVendorModal = ({ isOpen, onClose }: CreateVendorModalProps) =
                     <button 
                         onClick={() => createVendorMutation.mutate(formData)}
                         disabled={!formData.name || createVendorMutation.isPending}
-                        className={`w-full py-6 rounded-3xl bg-primary text-white font-black text-sm uppercase tracking-[0.2em] shadow-2xl shadow-primary/20 transition-all active:scale-95 ${
+                        className={`w-full py-6 rounded-3xl bg-primary text-white font-semibold text-sm shadow-2xl shadow-primary/20 transition-all active:scale-95 ${
                             (!formData.name || createVendorMutation.isPending) ? 'opacity-50 grayscale cursor-not-allowed' : 'hover:brightness-110'
                         }`}
                     >

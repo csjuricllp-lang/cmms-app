@@ -208,7 +208,7 @@ export const AssetSelectionModal: React.FC<AssetSelectionModalProps> = ({
                             <div className="w-16 h-16 rounded-full bg-muted/50 flex items-center justify-center">
                                 <Box className="w-8 h-8 text-slate-100" />
                             </div>
-                            <p className="text-slate-400 font-bold italic uppercase tracking-widest text-[13px]">No matching assets found</p>
+                            <p className="text-slate-400 font-bold text-[13px]">No matching assets found</p>
                         </div>
                     )}
                 </div>

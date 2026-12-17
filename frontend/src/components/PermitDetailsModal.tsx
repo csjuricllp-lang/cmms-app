@@ -22,7 +22,7 @@ export const PermitDetailsModal: React.FC<PermitDetailsModalProps> = ({ isOpen, 
                             <ShieldAlert className="w-5 h-5" />
                         </div>
                         <div>
-                            <h3 className="text-[16px] font-black text-slate-800 uppercase tracking-tight">Permit {permit?.number}</h3>
+                            <h3 className="text-[16px] font-semibold text-slate-800 tracking-tight">Permit {permit?.number}</h3>
                             <p className="text-[13px] font-bold text-muted-foreground">{permit?.type?.replace(/_/g, ' ')}</p>
                         </div>
                     </div>
@@ -37,21 +37,21 @@ export const PermitDetailsModal: React.FC<PermitDetailsModalProps> = ({ isOpen, 
                 <div className="p-8 overflow-y-auto">
                     <div className="space-y-6">
                         <div className="p-6 bg-muted/50 border border-slate-100 rounded-3xl space-y-4">
-                            <h4 className="text-[14px] font-black text-slate-800 uppercase tracking-widest">Permit Details</h4>
+                            <h4 className="text-[14px] font-semibold text-slate-800">Permit Details</h4>
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <p className="text-[12px] font-bold text-muted-foreground uppercase">Status</p>
-                                    <p className="text-[14px] font-black text-foreground">{permit?.status}</p>
+                                    <p className="text-[12px] font-bold text-muted-foreground">Status</p>
+                                    <p className="text-[14px] font-semibold text-foreground">{permit?.status}</p>
                                 </div>
                                 <div>
-                                    <p className="text-[12px] font-bold text-muted-foreground uppercase">Requested By</p>
-                                    <p className="text-[14px] font-black text-foreground">{permit?.requestedBy?.user?.name || 'Unknown'}</p>
+                                    <p className="text-[12px] font-bold text-muted-foreground">Requested By</p>
+                                    <p className="text-[14px] font-semibold text-foreground">{permit?.requestedBy?.user?.name || 'Unknown'}</p>
                                 </div>
                             </div>
                         </div>
 
                         <div className="p-6 bg-orange-50 border border-orange-100 rounded-3xl space-y-4">
-                            <h4 className="text-[14px] font-black text-orange-800 uppercase tracking-widest flex items-center gap-2">
+                            <h4 className="text-[14px] font-semibold text-orange-800 flex items-center gap-2">
                                 <FileText className="w-4 h-4" />
                                 Risk Assessment
                             </h4>

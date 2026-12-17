@@ -198,7 +198,7 @@ export const ImageViewerModal: React.FC<ImageViewerModalProps> = ({
                                     {activeTitle}
                                 </h3>
                                 {hasMultiple && (
-                                    <span className="px-2 py-0.5 rounded-full bg-white/15 text-[11px] font-black text-slate-200 border border-white/10 shrink-0">
+                                    <span className="px-2 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold text-slate-200 border border-white/10 shrink-0">
                                         {currentIndex + 1} / {normalizedImages.length}
                                     </span>
                                 )}
@@ -294,7 +294,7 @@ export const ImageViewerModal: React.FC<ImageViewerModalProps> = ({
                     {isLoading && !hasError && (
                         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-slate-300">
                             <div className="w-10 h-10 border-3 border-primary/20 border-t-primary rounded-full animate-spin" />
-                            <span className="text-xs font-semibold uppercase tracking-widest text-slate-400">Loading High-Res Visual...</span>
+                            <span className="text-xs font-semibold text-slate-400">Loading High-Res Visual...</span>
                         </div>
                     )}
 
@@ -305,7 +305,7 @@ export const ImageViewerModal: React.FC<ImageViewerModalProps> = ({
                             <p className="text-xs text-slate-400 mb-4">The visual could not be loaded or was removed.</p>
                             <button
                                 onClick={onClose}
-                                className="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-xl text-xs font-bold text-white uppercase tracking-wider transition-colors"
+                                className="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-xl text-xs font-bold text-white transition-colors"
                             >
                                 Dismiss
                             </button>

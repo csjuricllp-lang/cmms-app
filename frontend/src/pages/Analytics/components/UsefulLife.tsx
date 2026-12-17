@@ -65,12 +65,12 @@ export const UsefulLife = ({ data }: { data: AnalyticsData }) => {
                     <table className="w-full text-left border-collapse">
                         <thead className="text-white/90 bg-primary">
                             <tr className="border-b border-primary/20">
-                                <th className="px-6 py-3 text-[11px] font-black text-white/90 uppercase">Asset Name</th>
-                                <th className="px-6 py-3 text-[11px] font-black text-white/90 uppercase text-center">Placed In Service Date</th>
-                                <th className="px-6 py-3 text-[11px] font-black text-white/90 uppercase text-center">End of Useful Life</th>
-                                <th className="px-6 py-3 text-[11px] font-black text-white/90 uppercase text-right">Days In Service</th>
-                                <th className="px-6 py-3 text-[11px] font-black text-white/90 uppercase">Days until End of Useful Life</th>
-                                <th className="px-6 py-3 text-[11px] font-black text-white/90 uppercase">% Through Useful Life</th>
+                                <th className="px-6 py-3 text-[11px] font-semibold text-white/90 uppercase">Asset Name</th>
+                                <th className="px-6 py-3 text-[11px] font-semibold text-white/90 uppercase text-center">Placed In Service Date</th>
+                                <th className="px-6 py-3 text-[11px] font-semibold text-white/90 uppercase text-center">End of Useful Life</th>
+                                <th className="px-6 py-3 text-[11px] font-semibold text-white/90 uppercase text-right">Days In Service</th>
+                                <th className="px-6 py-3 text-[11px] font-semibold text-white/90 uppercase">Days until End of Useful Life</th>
+                                <th className="px-6 py-3 text-[11px] font-semibold text-white/90 uppercase">% Through Useful Life</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -134,11 +134,11 @@ export const UsefulLife = ({ data }: { data: AnalyticsData }) => {
                         <table className="w-full text-left">
                             <thead className="text-white/90 bg-primary">
                             <tr className="border-b border-primary/20">
-                                    <th className="px-6 py-3 text-[11px] font-black text-white/90 uppercase">Warranty Expiration Date</th>
-                                    <th className="px-6 py-3 text-[11px] font-black text-white/90 uppercase">Asset Name</th>
-                                    <th className="px-6 py-3 text-[11px] font-black text-white/90 uppercase text-right">Purchase Price</th>
-                                    <th className="px-6 py-3 text-[11px] font-black text-white/90 uppercase text-center">Placed In Service Date</th>
-                                    <th className="px-6 py-3 text-[11px] font-black text-white/90 uppercase text-right">Incomplete Work Orders</th>
+                                    <th className="px-6 py-3 text-[11px] font-semibold text-white/90 uppercase">Warranty Expiration Date</th>
+                                    <th className="px-6 py-3 text-[11px] font-semibold text-white/90 uppercase">Asset Name</th>
+                                    <th className="px-6 py-3 text-[11px] font-semibold text-white/90 uppercase text-right">Purchase Price</th>
+                                    <th className="px-6 py-3 text-[11px] font-semibold text-white/90 uppercase text-center">Placed In Service Date</th>
+                                    <th className="px-6 py-3 text-[11px] font-semibold text-white/90 uppercase text-right">Incomplete Work Orders</th>
                                 </tr>
                             </thead>
                             <tbody>

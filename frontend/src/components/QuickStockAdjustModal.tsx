@@ -115,14 +115,14 @@ export const QuickStockAdjustModal: React.FC<QuickStockAdjustModalProps> = ({
                             </div>
                         </div>
                         <div className="text-right shrink-0">
-                            <span className="text-[10px] uppercase font-bold text-muted-foreground block">On Hand</span>
-                            <span className="text-lg font-black text-foreground font-mono">{currentQty}</span>
+                            <span className="text-[11px] font-bold text-muted-foreground block">On Hand</span>
+                            <span className="text-lg font-semibold text-foreground font-mono">{currentQty}</span>
                         </div>
                     </div>
 
                     {/* Direction Switch */}
                     <div className="space-y-1.5">
-                        <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                        <label className="text-xs font-bold text-foreground">
                             Adjustment Type
                         </label>
                         <div className="grid grid-cols-2 gap-2.5">
@@ -165,7 +165,7 @@ export const QuickStockAdjustModal: React.FC<QuickStockAdjustModalProps> = ({
                     {/* Quantity Selector */}
                     <div className="space-y-1.5">
                         <div className="flex items-center justify-between">
-                            <label className="text-xs font-bold text-foreground uppercase tracking-wider">
+                            <label className="text-xs font-bold text-foreground">
                                 Quantity to {direction === 'add' ? 'Add' : 'Remove'}
                             </label>
                             <span className="text-xs text-muted-foreground">
@@ -185,7 +185,7 @@ export const QuickStockAdjustModal: React.FC<QuickStockAdjustModalProps> = ({
                                 min="1"
                                 value={quantity}
                                 onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-                                className="flex-1 h-10 text-center text-lg font-black bg-card border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-primary font-mono shadow-inner"
+                                className="flex-1 h-10 text-center text-lg font-semibold bg-card border border-border rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-primary font-mono shadow-inner"
                             />
                             <button
                                 type="button"

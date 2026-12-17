@@ -28,14 +28,14 @@ export const PriorityBadge = ({ priority, className, hoverTooltip, size = 'sm' }
     const tip = hoverTooltip ?? getPriorityMeaning(priority);
     const sizeClass =
         size === 'xs'
-            ? 'h-6 px-2 text-[10px]'
+            ? 'h-6 px-2 text-[11px]'
             : size === 'md'
               ? 'h-8 px-2.5 text-xs'
               : 'h-7 px-2.5 text-[11px]';
     return (
         <span
             data-hover-tooltip={tip}
-            className={cn("inline-flex items-center justify-center rounded-md font-bold uppercase tracking-wider border whitespace-nowrap", sizeClass, colors, className)}
+            className={cn("inline-flex items-center justify-center rounded-md font-bold border whitespace-nowrap", sizeClass, colors, className)}
         >
             {priority || "NONE"}
         </span>

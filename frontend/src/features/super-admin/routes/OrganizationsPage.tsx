@@ -190,7 +190,7 @@ export const OrganizationsPage = () => {
               <>
                 <div className="fixed inset-0 z-10" onClick={() => setShowColumnToggle(false)}></div>
                 <div className="absolute right-0 mt-2 w-56 bg-white border border-gray-200 rounded-lg shadow-xl z-20 py-2">
-                  <div className="px-4 py-2 border-b border-gray-100 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                  <div className="px-4 py-2 border-b border-gray-100 text-xs font-semibold text-gray-500">
                     Toggle Columns
                   </div>
                   <div className="max-h-64 overflow-y-auto p-2 space-y-1">
@@ -215,7 +215,7 @@ export const OrganizationsPage = () => {
         <div className="overflow-x-auto min-h-[400px]">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider border-b border-gray-100 whitespace-nowrap">
+              <tr className="bg-gray-50 text-gray-500 text-xs border-b border-gray-100 whitespace-nowrap">
                 <th className="px-6 py-4 font-semibold">Tenant</th>
                 {visibleColumns.primaryAdmin && <th className="px-6 py-4 font-semibold">Primary Admin</th>}
                 {visibleColumns.users && <th className="px-6 py-4 font-semibold">Users</th>}
@@ -281,7 +281,7 @@ export const OrganizationsPage = () => {
                     
                     {visibleColumns.status && (
                       <td className="px-6 py-4 cursor-pointer" onClick={() => navigate(`/super-admin/organizations/${org.id}`)}>
-                        <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider ${
+                        <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
                           org.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : 
                           org.status === 'TRIAL' ? 'bg-blue-100 text-blue-800' :
                           org.status === 'PAST_DUE' ? 'bg-amber-100 text-amber-800' :

@@ -36,7 +36,7 @@ const ROUTE_LABELS: Record<string, string> = {
 
 // Build breadcrumb segments from a pathname
 function buildBreadcrumbs(pathname: string, isRequester: boolean = false): { label: string; path: string }[] {
-    if (pathname === '/') return [{ label: 'Dashboard', path: '/' }];
+    if (pathname === '/' || pathname === '/dashboard') return [{ label: 'Dashboard', path: pathname }];
 
     const crumbs: { label: string; path: string }[] = [{ label: 'Dashboard', path: '/' }];
 

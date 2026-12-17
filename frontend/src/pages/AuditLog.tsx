@@ -433,9 +433,9 @@ export const AuditLogPage = () => {
                     <div key={i} className="glass-card p-6 rounded-3xl border border-border/80 shadow-xs cursor-default">
                         <div className="flex items-start justify-between">
                             <div className="space-y-1">
-                                <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{stat.label}</p>
+                                <p className="text-[11px] font-bold text-muted-foreground">{stat.label}</p>
                                 <p className={cn(
-                                    "font-black text-foreground tracking-tight",
+                                    "font-semibold text-foreground tracking-tight",
                                     typeof stat.value === 'number' ? "text-3xl" : "text-xl mt-1"
                                     )}>
                                     {stat.value}
@@ -500,7 +500,7 @@ export const AuditLogPage = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 pt-2">
                     {/* Search Input */}
                     <div className="relative">
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1 block">Search Keywords</label>
+                        <label className="text-[11px] font-bold text-muted-foreground mb-1 block">Search Keywords</label>
                         <div className="relative">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
                             <input 
@@ -514,7 +514,7 @@ export const AuditLogPage = () => {
 
                     {/* Module Filter */}
                     <div>
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1 block">Module / Entity</label>
+                        <label className="text-[11px] font-bold text-muted-foreground mb-1 block">Module / Entity</label>
                         <select
                             value={selectedModel}
                             onChange={(e) => setSelectedModel(e.target.value)}
@@ -530,7 +530,7 @@ export const AuditLogPage = () => {
 
                     {/* Action Type Filter */}
                     <div>
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1 block">Action Type</label>
+                        <label className="text-[11px] font-bold text-muted-foreground mb-1 block">Action Type</label>
                         <select
                             value={selectedAction}
                             onChange={(e) => setSelectedAction(e.target.value)}
@@ -546,7 +546,7 @@ export const AuditLogPage = () => {
 
                     {/* Performed By (User) Filter */}
                     <div>
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1 block">Performed By (User)</label>
+                        <label className="text-[11px] font-bold text-muted-foreground mb-1 block">Performed By (User)</label>
                         <select
                             value={selectedUserId}
                             onChange={(e) => setSelectedUserId(e.target.value)}
@@ -563,7 +563,7 @@ export const AuditLogPage = () => {
 
                     {/* Date Range Preset */}
                     <div>
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1 block">Time Window</label>
+                        <label className="text-[11px] font-bold text-muted-foreground mb-1 block">Time Window</label>
                         <select
                             value={dateRangePreset}
                             onChange={(e) => setDateRangePreset(e.target.value)}
@@ -649,10 +649,10 @@ export const AuditLogPage = () => {
                             return Array.from(grouped.entries()).map(([dateLabel, groupLogs]) => (
                                 <div key={dateLabel} className="space-y-3">
                                     <div className="flex items-center gap-3 px-1">
-                                        <span className="text-xs font-black uppercase tracking-wider text-muted-foreground">
+                                        <span className="text-xs font-semibold text-muted-foreground">
                                             {dateLabel}
                                         </span>
-                                        <span className="px-2 py-0.5 rounded-full bg-muted text-[10px] font-bold text-muted-foreground">
+                                        <span className="px-2 py-0.5 rounded-full bg-muted text-[11px] font-bold text-muted-foreground">
                                             {groupLogs.length}
                                         </span>
                                         <div className="flex-1 h-px bg-border/60" />
@@ -743,7 +743,7 @@ export const AuditLogPage = () => {
                                                                                 <span className="text-sm font-bold text-foreground">
                                                                                     Automated System Protocol
                                                                                 </span>
-                                                                                <span className="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 text-[9px] font-bold uppercase tracking-wider border border-indigo-200 dark:border-indigo-800">
+                                                                                <span className="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 text-[11px] font-bold border border-indigo-200 dark:border-indigo-800">
                                                                                     Cron / Scheduler
                                                                                 </span>
                                                                             </div>
@@ -759,11 +759,11 @@ export const AuditLogPage = () => {
                                                                                 )}
                                                                             </>
                                                                         )}
-                                                                        <span className="px-2 py-0.5 rounded-full bg-primary/10 text-[10px] font-bold text-primary uppercase tracking-wider border border-primary/20">
+                                                                        <span className="px-2 py-0.5 rounded-full bg-primary/10 text-[11px] font-bold text-primary border border-primary/20">
                                                                             {formatModelName(log.model)}
                                                                         </span>
                                                                         <span className={cn(
-                                                                            "px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border",
+                                                                            "px-2 py-0.5 rounded-full text-[11px] font-bold border",
                                                                             log.action.includes('DELETE') ? "bg-rose-50 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border-rose-200 dark:border-rose-900" :
                                                                             log.action.includes('CREATE') ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800" :
                                                                             log.action.includes('STATUS') ? "bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200 dark:border-amber-800" :
@@ -831,10 +831,10 @@ export const AuditLogPage = () => {
                                                             <div className="mt-3 pt-2.5 border-t border-border/60">
                                                                 <div className="flex items-center justify-between gap-2">
                                                                     <div className="flex items-center gap-2">
-                                                                        <span className="text-[11px] font-bold text-foreground/80 uppercase tracking-wider">
+                                                                        <span className="text-[11px] font-bold text-foreground/80">
                                                                             {diffInfo.title}
                                                                         </span>
-                                                                        <span className={`px-2 py-0.2 rounded text-[10px] font-bold uppercase tracking-wider border ${diffInfo.badgeColor}`}>
+                                                                        <span className={`px-2 py-0.2 rounded text-[11px] font-bold border ${diffInfo.badgeColor}`}>
                                                                             {diffInfo.badge}
                                                                         </span>
                                                                     </div>
@@ -890,7 +890,7 @@ export const AuditLogPage = () => {
                         type="button"
                         onClick={() => fetchNextPage()}
                         disabled={!hasNextPage || isFetchingNextPage}
-                        className="px-8 py-3.5 rounded-2xl border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all font-bold text-xs uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed shadow-xs cursor-pointer"
+                        className="px-8 py-3.5 rounded-2xl border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all font-bold text-xs disabled:opacity-50 disabled:cursor-not-allowed shadow-xs cursor-pointer"
                     >
                         {isFetchingNextPage ? 'Loading Historical Records...' : hasNextPage ? 'Load More Historical Records' : 'All Matching Records Loaded'}
                     </button>
@@ -907,7 +907,7 @@ export const AuditLogPage = () => {
                         <div className="p-6 border-b border-border bg-muted/10 flex items-start justify-between gap-4">
                             <div className="space-y-1.5 min-w-0">
                                 <div className="flex flex-wrap items-center gap-2.5">
-                                    <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-[10px] font-bold text-primary uppercase tracking-wider border border-primary/20">
+                                    <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-[11px] font-bold text-primary border border-primary/20">
                                         {formatModelName(selectedLog.model)}
                                     </span>
                                     <button
@@ -920,7 +920,7 @@ export const AuditLogPage = () => {
                                         {copiedField === 'Log ID' ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
                                     </button>
                                     <span className={cn(
-                                        "px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border",
+                                        "px-2.5 py-0.5 rounded-full text-[11px] font-bold border",
                                         selectedLog.action.includes('DELETE') ? "bg-rose-50 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border-rose-200 dark:border-rose-900" :
                                         selectedLog.action.includes('CREATE') ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800" :
                                         "bg-blue-50 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 border-blue-200 dark:border-blue-900"
@@ -989,7 +989,7 @@ export const AuditLogPage = () => {
                             {modalTab === 'diff' && (
                                 <div className="space-y-4">
                                     <div className="flex items-center justify-between">
-                                        <p className="text-xs font-bold uppercase text-foreground/80 tracking-wider">
+                                        <p className="text-xs font-bold text-foreground/80">
                                             {getDiffSectionInfo(selectedLog.action).title}
                                         </p>
                                         <span className="text-xs text-muted-foreground">
@@ -1014,7 +1014,7 @@ export const AuditLogPage = () => {
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         {/* Actor Details */}
                                         <div className="p-4 rounded-2xl border border-border bg-muted/20 space-y-2">
-                                            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Executing Actor</p>
+                                            <p className="text-[11px] font-bold text-muted-foreground">Executing Actor</p>
                                             <div className="flex items-center gap-3 pt-1">
                                                 <div className="w-10 h-10 rounded-xl bg-muted/60 border border-border flex items-center justify-center font-bold text-foreground">
                                                     {selectedLog.user?.name?.[0]?.toUpperCase() || <User className="w-5 h-5 text-muted-foreground" />}
@@ -1031,7 +1031,7 @@ export const AuditLogPage = () => {
 
                                         {/* Network & Origin */}
                                         <div className="p-4 rounded-2xl border border-border bg-muted/20 space-y-2">
-                                            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Origin & Client Context</p>
+                                            <p className="text-[11px] font-bold text-muted-foreground">Origin & Client Context</p>
                                             <div className="space-y-1.5 pt-1 text-xs">
                                                 <div className="flex justify-between">
                                                     <span className="text-muted-foreground">IP Address:</span>
@@ -1052,7 +1052,7 @@ export const AuditLogPage = () => {
 
                                         {/* Timestamps */}
                                         <div className="p-4 rounded-2xl border border-border bg-muted/20 space-y-2">
-                                            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Timestamp Verification</p>
+                                            <p className="text-[11px] font-bold text-muted-foreground">Timestamp Verification</p>
                                             <div className="space-y-1.5 pt-1 text-xs">
                                                 <div className="flex justify-between">
                                                     <span className="text-muted-foreground">UTC ISO 8601:</span>
@@ -1071,7 +1071,7 @@ export const AuditLogPage = () => {
 
                                         {/* Compliance & Integrity */}
                                         <div className="p-4 rounded-2xl border border-border bg-muted/20 space-y-2">
-                                            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Regulatory Accountability</p>
+                                            <p className="text-[11px] font-bold text-muted-foreground">Regulatory Accountability</p>
                                             <div className="space-y-1.5 pt-1 text-xs">
                                                 <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-semibold">
                                                     <ShieldCheck className="w-4 h-4" />
@@ -1089,7 +1089,7 @@ export const AuditLogPage = () => {
                             {modalTab === 'raw' && (
                                 <div className="space-y-4">
                                     <div className="flex items-center justify-between">
-                                        <p className="text-xs font-bold uppercase text-foreground/80 tracking-wider">JSON Differential Payload</p>
+                                        <p className="text-xs font-bold text-foreground/80">JSON Differential Payload</p>
                                         <button
                                             type="button"
                                             onClick={() => copyToClipboard(JSON.stringify({ oldData: selectedLog.oldData, newData: selectedLog.newData }, null, 2), 'JSON')}
@@ -1101,13 +1101,13 @@ export const AuditLogPage = () => {
                                     </div>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div>
-                                            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">Previous State (Before)</p>
+                                            <p className="text-[11px] font-bold text-muted-foreground mb-1.5">Previous State (Before)</p>
                                             <pre className="p-4 rounded-2xl bg-muted/30 border border-border font-mono text-xs overflow-auto max-h-[350px] text-foreground custom-scrollbar">
                                                 {selectedLog.oldData ? JSON.stringify(selectedLog.oldData, null, 2) : '// No previous state recorded'}
                                             </pre>
                                         </div>
                                         <div>
-                                            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">New State (After)</p>
+                                            <p className="text-[11px] font-bold text-muted-foreground mb-1.5">New State (After)</p>
                                             <pre className="p-4 rounded-2xl bg-muted/30 border border-border font-mono text-xs overflow-auto max-h-[350px] text-foreground custom-scrollbar">
                                                 {selectedLog.newData ? JSON.stringify(selectedLog.newData, null, 2) : '// No new state recorded'}
                                             </pre>
@@ -1126,7 +1126,7 @@ export const AuditLogPage = () => {
                             <button 
                                 type="button"
                                 onClick={() => setSelectedLog(null)}
-                                className="px-6 py-2.5 rounded-xl bg-primary text-white font-bold text-xs uppercase tracking-wider hover:bg-primary/90 transition-all shadow-md cursor-pointer"
+                                className="px-6 py-2.5 rounded-xl bg-primary text-white font-bold text-xs hover:bg-primary/90 transition-all shadow-md cursor-pointer"
                             >
                                 Close Record
                             </button>

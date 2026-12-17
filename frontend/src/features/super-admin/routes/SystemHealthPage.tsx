@@ -210,7 +210,7 @@ export const SystemHealthPage = () => {
       <div    className="space-y-8 mt-6">
         {/* External Integrations */}
         <div>
-          <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+          <h2 className="text-sm font-semibold text-gray-500 mb-3 flex items-center gap-2">
             <Activity size={14} /> Integrations Health
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -234,11 +234,11 @@ export const SystemHealthPage = () => {
                 </div>
                 <div className="flex items-center justify-between mt-auto pt-4 border-t border-gray-50">
                   <div className="flex flex-col">
-                    <span className="text-[10px] text-gray-400 uppercase font-semibold">Latency</span>
+                    <span className="text-[11px] text-gray-400 font-semibold">Latency</span>
                     <span className="text-sm font-mono text-gray-700">{int.latency}ms</span>
                   </div>
                   <div className="flex flex-col text-right">
-                    <span className="text-[10px] text-gray-400 uppercase font-semibold">Last Checked</span>
+                    <span className="text-[11px] text-gray-400 font-semibold">Last Checked</span>
                     <span className="text-xs text-gray-500">{new Date(int.updatedAt).toLocaleTimeString()}</span>
                   </div>
                 </div>
@@ -249,7 +249,7 @@ export const SystemHealthPage = () => {
 
         {/* Queues Overview */}
         <div>
-          <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+          <h2 className="text-sm font-semibold text-gray-500 mb-3 flex items-center gap-2">
             <Activity size={14} /> Background Queues (BullMQ)
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
@@ -383,7 +383,7 @@ export const SystemHealthPage = () => {
                             <tr className="bg-gray-50/80 border-b border-gray-100">
                               <td colSpan={5} className="p-4">
                                 <div className="bg-gray-900 rounded-lg p-4 overflow-x-auto">
-                                  <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 flex items-center gap-2">
+                                  <div className="text-xs font-bold text-gray-400 mb-2 flex items-center gap-2">
                                     <Code size={14} /> Job Payload Data
                                   </div>
                                   <pre className="text-emerald-400 text-xs font-mono">
@@ -406,7 +406,7 @@ export const SystemHealthPage = () => {
 
       {/* Scheduled Cron Jobs */}
       <div>
-        <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+        <h2 className="text-sm font-semibold text-gray-500 mb-3 flex items-center gap-2">
           <Timer size={14} /> Scheduled Jobs (Cron)
           {failedCronsCount > 0 && (
             <span className="flex items-center gap-1 px-2 py-0.5 bg-red-100 text-red-700 text-xs font-bold rounded-full">
@@ -423,7 +423,7 @@ export const SystemHealthPage = () => {
         ) : (
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
             <table className="w-full text-sm text-left">
-              <thead className="bg-gray-50 text-gray-500 border-b border-gray-200 text-xs uppercase tracking-wider">
+              <thead className="bg-gray-50 text-gray-500 border-b border-gray-200 text-xs uppercase tracking-wide">
                 <tr>
                   <th className="px-5 py-3 font-medium">Job Name</th>
                   <th className="px-5 py-3 font-medium">Schedule</th>

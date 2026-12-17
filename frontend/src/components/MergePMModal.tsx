@@ -447,9 +447,9 @@ export const MergePMModal: React.FC<MergePMModalProps> = ({
                             <GitMerge className="w-5 h-5 stroke-[2.5]" />
                         </div>
                         <div>
-                            <h3 className="text-base sm:text-lg font-black text-foreground flex items-center gap-2">
+                            <h3 className="text-base sm:text-lg font-semibold text-foreground flex items-center gap-2">
                                 Merge Assistant & Co-located Bundling
-                                <span className="text-[10px] uppercase font-black px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                                     Capacity Guard Active
                                 </span>
                             </h3>
@@ -472,7 +472,7 @@ export const MergePMModal: React.FC<MergePMModalProps> = ({
                     {/* 1. Smart Suggestions (if available) */}
                     {mergeOpportunities.length > 0 && (
                         <div className="space-y-2">
-                            <label className="text-xs font-black uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                            <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
                                 <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                                 Recommended Merge Opportunities by Machine
                             </label>
@@ -492,7 +492,7 @@ export const MergePMModal: React.FC<MergePMModalProps> = ({
                                         >
                                             <div className="flex items-center justify-between font-bold text-foreground">
                                                 <span className="truncate">{group.asset?.name || 'Machine'}</span>
-                                                <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-muted text-muted-foreground shrink-0 ml-1">
+                                                <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-muted text-muted-foreground shrink-0 ml-1">
                                                     {group.items.length} tasks
                                                 </span>
                                             </div>
@@ -508,7 +508,7 @@ export const MergePMModal: React.FC<MergePMModalProps> = ({
 
                     {/* 2. Select PM Schedules with Skill Requirements */}
                     <div className="space-y-2">
-                        <label className="text-xs font-black uppercase tracking-wider text-muted-foreground flex items-center justify-between">
+                        <label className="text-xs font-semibold text-muted-foreground flex items-center justify-between">
                             <span>Select Tasks to Merge ({selectedIds.length} selected)</span>
                             {selectedIds.length < 2 && (
                                 <span className="text-rose-500 font-bold text-[11px] normal-case">
@@ -547,7 +547,7 @@ export const MergePMModal: React.FC<MergePMModalProps> = ({
                                         <div className="flex-1 min-w-0">
                                             <div className="font-bold text-foreground flex items-center gap-2 truncate">
                                                 <span className="truncate">{s.name}</span>
-                                                <span className="text-[9.5px] font-black uppercase px-1.5 py-0.5 rounded bg-muted text-muted-foreground shrink-0 border border-border/60">
+                                                <span className="text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-muted text-muted-foreground shrink-0 border border-border/60">
                                                     {requiredSkill}
                                                 </span>
                                             </div>
@@ -573,7 +573,7 @@ export const MergePMModal: React.FC<MergePMModalProps> = ({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                         {/* Target Date */}
                         <div className="space-y-1.5">
-                            <label className="text-xs font-black uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                            <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
                                 <Calendar className="w-3.5 h-3.5 text-primary" />
                                 Target Visit Date *
                             </label>
@@ -588,7 +588,7 @@ export const MergePMModal: React.FC<MergePMModalProps> = ({
 
                         {/* Assigned Technician with Live Daily Workload Badges */}
                         <div className="space-y-1.5">
-                            <label className="text-xs font-black uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                            <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
                                 <UserIcon className="w-3.5 h-3.5 text-primary" />
                                 Assigned Technician
                             </label>
@@ -629,7 +629,7 @@ export const MergePMModal: React.FC<MergePMModalProps> = ({
                                     </span>
                                 </div>
                                 <span className={cn(
-                                    "font-black text-xs px-2 py-0.5 rounded-full border",
+                                    "font-semibold text-xs px-2 py-0.5 rounded-full border",
                                     isOverloadWarning
                                         ? "bg-rose-50 text-rose-700 border-rose-300 dark:bg-rose-950/40 dark:border-rose-800"
                                         : projectedTechLoad >= 6.5
@@ -674,13 +674,13 @@ export const MergePMModal: React.FC<MergePMModalProps> = ({
                             {/* Operational Profile & Backlog Summary */}
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-border/40 text-[11px]">
                                 <div className="bg-card/70 p-2 rounded-lg border border-border/60">
-                                    <span className="text-muted-foreground block text-[10px] uppercase font-bold">Role & Dept</span>
+                                    <span className="text-muted-foreground block text-[11px] font-bold">Role & Dept</span>
                                     <span className="font-bold text-foreground truncate block">
                                         {selectedTech.roleName || selectedTech.jobTitle || selectedTech.department || 'Maintenance'}
                                     </span>
                                 </div>
                                 <div className="bg-card/70 p-2 rounded-lg border border-border/60">
-                                    <span className="text-muted-foreground block text-[10px] uppercase font-bold">Active Backlog</span>
+                                    <span className="text-muted-foreground block text-[11px] font-bold">Active Backlog</span>
                                     <span className="font-bold text-foreground block">
                                         {selectedTechBacklog.activeCount} open Job Cards
                                         {selectedTechBacklog.overdueCount > 0 && (
@@ -689,13 +689,13 @@ export const MergePMModal: React.FC<MergePMModalProps> = ({
                                     </span>
                                 </div>
                                 <div className="bg-card/70 p-2 rounded-lg border border-border/60">
-                                    <span className="text-muted-foreground block text-[10px] uppercase font-bold">Assigned PMs</span>
+                                    <span className="text-muted-foreground block text-[11px] font-bold">Assigned PMs</span>
                                     <span className="font-bold text-foreground block">
                                         {selectedTechBacklog.pmCount} schedules ({selectedTechBacklog.pmHours}h)
                                     </span>
                                 </div>
                                 <div className="bg-card/70 p-2 rounded-lg border border-border/60">
-                                    <span className="text-muted-foreground block text-[10px] uppercase font-bold">Visit Day Free</span>
+                                    <span className="text-muted-foreground block text-[11px] font-bold">Visit Day Free</span>
                                     <span className="font-bold text-emerald-600 block">
                                         {Math.max(0, 8.0 - projectedTechLoad).toFixed(1)}h remaining
                                     </span>
@@ -789,7 +789,7 @@ export const MergePMModal: React.FC<MergePMModalProps> = ({
                         onClick={handleSubmit}
                         disabled={selectedIds.length < 2 || !targetDate || isSubmitting || ((isOverloadWarning || !qualificationCheck.isQualified) && !supervisorOverride)}
                         className={cn(
-                            "flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider text-white shadow-md transition-all cursor-pointer",
+                            "flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold text-white shadow-md transition-all cursor-pointer",
                             selectedIds.length >= 2 && targetDate && !isSubmitting && (!isOverloadWarning && qualificationCheck.isQualified || supervisorOverride)
                                 ? "bg-primary shadow-primary/25 hover:opacity-95 active:scale-95"
                                 : "bg-slate-300 dark:bg-slate-800 text-slate-500 cursor-not-allowed opacity-60"

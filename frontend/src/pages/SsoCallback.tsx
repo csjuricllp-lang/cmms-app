@@ -47,7 +47,7 @@ export const SsoCallbackPage = () => {
     return (
         <div className="min-h-screen w-full flex flex-col items-center justify-center bg-[#050505] text-white">
             <Loader2 className="w-10 h-10 animate-spin text-primary mb-4" />
-            <p className="text-sm font-bold tracking-widest uppercase text-muted-foreground animate-pulse">
+            <p className="text-sm font-bold text-muted-foreground animate-pulse">
                 Authorizing secure SSO session...
             </p>
         </div>

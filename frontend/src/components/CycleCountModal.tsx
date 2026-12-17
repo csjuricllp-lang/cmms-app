@@ -117,7 +117,7 @@ export const CycleCountModal: React.FC<CycleCountModalProps> = ({
                     <div className="p-4 rounded-2xl bg-muted/30 border border-border space-y-2">
                         <div className="flex items-start justify-between gap-3">
                             <div>
-                                <h3 className="font-extrabold text-[15px] text-foreground leading-snug">
+                                <h3 className="font-semibold text-[15px] text-foreground leading-snug">
                                     {part.name}
                                 </h3>
                                 <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground mt-1">
@@ -142,7 +142,7 @@ export const CycleCountModal: React.FC<CycleCountModalProps> = ({
                                 </div>
                             </div>
                             <span className={cn(
-                                "text-[10px] font-black uppercase px-2.5 py-1 rounded-full border shrink-0",
+                                "text-[11px] font-semibold px-2.5 py-1 rounded-full border shrink-0",
                                 (part.criticality === 'HIGH' || part.criticality === 'CRITICAL') 
                                     ? "bg-red-50 text-red-700 border-red-200" 
                                     : "bg-slate-100 text-slate-700 border-slate-200"
@@ -156,10 +156,10 @@ export const CycleCountModal: React.FC<CycleCountModalProps> = ({
                     <div className="grid grid-cols-2 gap-4">
                         {/* Expected Count */}
                         <div className="p-4 rounded-2xl border border-border bg-card flex flex-col items-center justify-center text-center">
-                            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                            <span className="text-xs font-semibold text-muted-foreground">
                                 Expected System Count
                             </span>
-                            <span className="text-3xl font-black text-foreground mt-1">
+                            <span className="text-3xl font-bold text-foreground mt-1">
                                 {expectedQty}
                             </span>
                             <span className="text-[11px] text-muted-foreground mt-0.5">
@@ -169,7 +169,7 @@ export const CycleCountModal: React.FC<CycleCountModalProps> = ({
 
                         {/* Physical Shelf Count Input */}
                         <div className="p-4 rounded-2xl border-2 border-primary/40 bg-primary/5 flex flex-col items-center justify-center text-center relative">
-                            <span className="text-xs font-bold text-primary uppercase tracking-wider">
+                            <span className="text-xs font-bold text-primary">
                                 Actual Shelf Count
                             </span>
                             <div className="flex items-center gap-2 mt-1">
@@ -185,7 +185,7 @@ export const CycleCountModal: React.FC<CycleCountModalProps> = ({
                                     min="0"
                                     value={physicalQty}
                                     onChange={(e) => setPhysicalQty(Math.max(0, parseInt(e.target.value) || 0))}
-                                    className="w-20 text-center text-3xl font-black bg-card border border-primary/40 rounded-xl py-1 text-foreground focus:outline-none focus:ring-2 focus:ring-primary font-mono shadow-inner"
+                                    className="w-20 text-center text-3xl font-bold bg-card border border-primary/40 rounded-xl py-1 text-foreground focus:outline-none focus:ring-2 focus:ring-primary font-mono shadow-inner"
                                     autoFocus
                                 />
                                 <button
@@ -230,9 +230,9 @@ export const CycleCountModal: React.FC<CycleCountModalProps> = ({
                         </div>
 
                         <div className="text-right pl-3 shrink-0">
-                            <span className="text-[11px] uppercase font-bold text-muted-foreground block">Variance</span>
+                            <span className="text-[11px] font-bold text-muted-foreground block">Variance</span>
                             <span className={cn(
-                                "text-lg font-black font-mono",
+                                "text-lg font-semibold font-mono",
                                 isZeroVariance && "text-emerald-700",
                                 isShortage && "text-rose-700",
                                 isSurplus && "text-amber-700"

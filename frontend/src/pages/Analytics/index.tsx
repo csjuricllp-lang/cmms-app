@@ -251,7 +251,7 @@ export const AnalyticsPage = () => {
             <div className="flex-1 flex items-center justify-center bg-background">
                 <div className="flex flex-col items-center gap-4">
                     <div className="w-12 h-12 border-4 border-border border-t-indigo-600 rounded-full animate-spin shadow-lg" />
-                    <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest animate-pulse">Computing Dimensional Intelligence...</p>
+                    <p className="text-[11px] font-semibold text-slate-400 animate-pulse">Loading analytics…</p>
                 </div>
             </div>
         );
@@ -279,11 +279,11 @@ export const AnalyticsPage = () => {
                     </button>
                     <div className="flex items-center gap-2 min-w-0">
                         <div className="w-6 h-6 bg-primary rounded-md flex items-center justify-center shadow-sm shadow-primary/20 shrink-0"><TrendingUp className="w-3.5 h-3.5 text-white" /></div>
-                        <h1 className="text-[16px] font-bold text-slate-800 tracking-tight uppercase whitespace-nowrap">{companyName} Analytics</h1>
+                        <h1 className="text-[16px] font-bold text-slate-800 tracking-tight whitespace-nowrap">{companyName} Analytics</h1>
                         {/* Live badge */}
                         <div className="flex items-center gap-1.5 px-2 py-0.5 bg-emerald-50 border border-emerald-200 rounded-full shrink-0">
                             <span className={`w-1.5 h-1.5 rounded-full ${isFetching ? 'bg-amber-400 animate-pulse' : 'bg-emerald-500 animate-pulse'}`} />
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                            <span className="text-[11px] font-bold text-emerald-700">
                                 {isFetching ? 'Updating...' : 'Live'}
                             </span>
                         </div>
@@ -309,7 +309,7 @@ export const AnalyticsPage = () => {
                             key={tab.id}
                             onClick={() => setActiveTab(tab.id)}
                             className={cn(
-                                "px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider transition-all relative group whitespace-nowrap shrink-0",
+                                "px-3 py-2.5 text-[11px] font-bold transition-all relative group whitespace-nowrap shrink-0",
                                 activeTab === tab.id ? "text-primary" : "text-slate-400 hover:text-slate-600"
                             )}
                         >
@@ -325,7 +325,7 @@ export const AnalyticsPage = () => {
                         className="flex items-center gap-1.5 text-slate-400 hover:text-primary transition-colors py-2.5 group whitespace-nowrap"
                     >
                         <Pin className="w-3.5 h-3.5 group-hover:scale-110 transition-transform" />
-                        <span className="text-[11px] font-bold uppercase tracking-wider">Manage Pins</span>
+                        <span className="text-[11px] font-bold">Manage Pins</span>
                     </button>
                     <div className="h-4 w-[1px] bg-muted" />
                     <button 
@@ -333,7 +333,7 @@ export const AnalyticsPage = () => {
                         className="flex items-center gap-1.5 text-slate-400 hover:text-primary transition-colors py-2.5 group whitespace-nowrap"
                     >
                         <LayoutGrid className="w-3.5 h-3.5 group-hover:scale-110 transition-transform" />
-                        <span className="text-[11px] font-bold uppercase tracking-wider">All Dashboards</span>
+                        <span className="text-[11px] font-bold">All Dashboards</span>
                         <ChevronDown className="w-3.5 h-3.5 opacity-40" />
                     </button>
                 </div>
@@ -396,13 +396,13 @@ export const AnalyticsPage = () => {
                     <div className="flex items-center justify-between gap-4">
                         {activeTab !== 'ItemizedTime' && activeTab !== 'UserLogin' && (
                             <div className="flex flex-col gap-0.5">
-                                <h2 className="text-[20px] font-bold text-slate-800 tracking-tight uppercase">{activeTabs.find(t => t.id === activeTab)?.label}</h2>
-                                <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">System synthesized analytics • Real-time update</p>
+                                <h2 className="text-[20px] font-bold text-slate-800 tracking-tight">{activeTabs.find(t => t.id === activeTab)?.label}</h2>
+                                <p className="text-[11px] font-semibold text-slate-400">System synthesized analytics • Real-time update</p>
                             </div>
                         )}
                         <div className="flex items-center gap-2 print:hidden">
                             <div className="flex flex-col items-end mr-2">
-                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Last synced</span>
+                                <span className="text-[11px] font-bold text-slate-400">Last synced</span>
                                 <span className="text-xs font-bold text-slate-600">{lastSyncedText}</span>
                             </div>
                             <button 
@@ -433,21 +433,21 @@ export const AnalyticsPage = () => {
                                         <motion.div initial={{ opacity: 0, scale: 0.95, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 10 }} className="absolute top-full right-0 mt-3 w-[320px] bg-card rounded-2xl shadow-[0_30px_60px_rgba(0,0,0,0.2)] border border-slate-100 py-3 z-[1500]">
                                             <button onClick={() => { refetch(); setShowMoreMenu(false); }} className="w-full px-6 py-3 flex items-center justify-between text-[14px] font-bold text-slate-600 hover:bg-transparent transition-colors">
                                                 <div className="flex items-center gap-4"><RefreshCcw className="w-4 h-4 opacity-70" /> Clear cache and refresh</div>
-                                                <span className="text-[10px] font-black text-slate-300 tracking-tighter uppercase px-2 py-0.5 border border-slate-100 rounded">⇧ctrl↵</span>
+                                                <span className="text-[11px] font-semibold text-slate-300 tracking-tight px-2 py-0.5 border border-slate-100 rounded">⇧ctrl↵</span>
                                             </button>
                                             <div className="h-px bg-transparent my-2 mx-4" />
                                             <button onClick={downloadFullDashboard} className="w-full px-6 py-3 flex items-center justify-between text-[14px] font-bold text-slate-600 hover:bg-transparent transition-colors">
                                                 <div className="flex items-center gap-4"><Download className="w-4 h-4 opacity-70" /> Export to PDF</div>
-                                                <span className="text-[10px] font-black text-slate-300 tracking-tighter uppercase px-2 py-0.5 border border-slate-100 rounded">alt⇧D</span>
+                                                <span className="text-[11px] font-semibold text-slate-300 tracking-tight px-2 py-0.5 border border-slate-100 rounded">alt⇧D</span>
                                             </button>
                                             <button className="w-full px-6 py-3 flex items-center justify-between text-[14px] font-bold text-slate-600 hover:bg-transparent transition-colors opacity-50">
                                                 <div className="flex items-center gap-4 text-transparent pointer-events-none w-4" /> Schedule delivery
-                                                <span className="text-[10px] font-black text-slate-300 tracking-tighter uppercase px-2 py-0.5 border border-slate-100 rounded">alt⇧S</span>
+                                                <span className="text-[11px] font-semibold text-slate-300 tracking-tight px-2 py-0.5 border border-slate-100 rounded">alt⇧S</span>
                                             </button>
                                             <div className="h-px bg-transparent my-2 mx-4" />
                                             <button onClick={resetFilters} className="w-full px-6 py-3 flex items-center justify-between text-[14px] font-bold text-slate-600 hover:bg-transparent transition-colors">
                                                 <div className="flex items-center gap-4"><Filter className="w-4 h-4 opacity-70" /> Reset filters</div>
-                                                <span className="text-[10px] font-black text-slate-300 tracking-tighter uppercase px-2 py-0.5 border border-slate-100 rounded">ctrlaltR</span>
+                                                <span className="text-[11px] font-semibold text-slate-300 tracking-tight px-2 py-0.5 border border-slate-100 rounded">ctrlaltR</span>
                                             </button>
                                             <div className="h-px bg-transparent my-2 mx-4" />
                                             <div className="px-6 py-3 flex items-center gap-4 group">
@@ -540,7 +540,7 @@ export const AnalyticsPage = () => {
                                 <div className="h-[400px] flex items-center justify-center p-12 bg-card rounded-[40px] border-2 border-dashed border-slate-100 mt-8">
                                     <div className="text-center">
                                         <div className="w-16 h-16 bg-transparent rounded-2xl flex items-center justify-center mx-auto mb-4 border border-slate-100"><Clock className="w-8 h-8 text-slate-300" /></div>
-                                        <p className="text-slate-400 italic font-medium uppercase tracking-widest text-[12px]">Constructing Neural Dashboard for {activeTabs.find(t => t.id === activeTab)?.label}...</p>
+                                        <p className="text-slate-400 font-medium text-[12px]">Constructing Neural Dashboard for {activeTabs.find(t => t.id === activeTab)?.label}...</p>
                                     </div>
                                 </div>
                             )}

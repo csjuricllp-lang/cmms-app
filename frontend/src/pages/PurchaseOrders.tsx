@@ -117,7 +117,7 @@ const TagsFilter = ({ isOpen, onClose, selectedTags, onSave, availableTags }: an
             >
                 {/* Header */}
                 <div className="px-6 py-4 flex items-center justify-between border-b border-slate-100 bg-transparent/30">
-                    <h3 className="text-[15px] font-black text-slate-800 uppercase tracking-tight">Tags</h3>
+                    <h3 className="text-[15px] font-semibold text-slate-800 tracking-tight">Tags</h3>
                     <button onClick={onClose} className="p-1.5 hover:bg-muted rounded-full text-slate-400 transition-colors">
                         <X className="w-5 h-5" />
                     </button>
@@ -169,7 +169,7 @@ const TagsFilter = ({ isOpen, onClose, selectedTags, onSave, availableTags }: an
                 <div className="px-6 py-4 bg-transparent border-t border-slate-100 flex items-center justify-between">
                     <button 
                         onClick={() => setLocalTags([])}
-                        className="text-[14px] font-black text-slate-400 hover:text-primary transition-colors uppercase tracking-tight"
+                        className="text-[14px] font-semibold text-slate-400 hover:text-primary transition-colors tracking-tight"
                     >
                         Clear All
                     </button>
@@ -810,7 +810,7 @@ export const PurchaseOrdersPage = () => {
             {/* Filter Toolbar */}
             <div className="relative z-20 px-6 py-2.5 flex items-center justify-between border-b border-slate-100 shrink-0 gap-4 bg-card">
                 <div className="flex items-center gap-3 flex-wrap">
-                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-2">{filteredOrders.length} {filteredOrders.length === 1 ? 'Result' : 'Results'} Returned</span>
+                    <span className="text-[11px] font-bold text-slate-400 mr-2">{filteredOrders.length} {filteredOrders.length === 1 ? 'Result' : 'Results'} Returned</span>
 
                     {filteredOrders.length > 0 && (
                         <button
@@ -860,7 +860,7 @@ export const PurchaseOrdersPage = () => {
                         <Filter className={cn("w-3.5 h-3.5", activeCustomFilters.length > 0 ? "text-white" : "text-amber-600")} />
                         <span>Filters</span>
                         {activeCustomFilters.length > 0 && (
-                            <span className="px-1.5 py-0.2 bg-white text-amber-900 rounded-full text-[10px] font-black leading-none shadow-xs">
+                            <span className="px-1.5 py-0.2 bg-white text-amber-900 rounded-full text-[11px] font-semibold leading-none shadow-xs">
                                 {activeCustomFilters.length}
                             </span>
                         )}
@@ -895,7 +895,7 @@ export const PurchaseOrdersPage = () => {
                             <Tag className={cn("w-3.5 h-3.5", showTagsFilter || activeTags.length > 0 ? "text-white" : "text-teal-600")} />
                             <span>Tags</span>
                             {activeTags.length > 0 && (
-                                <span className="px-1.5 py-0.2 bg-white text-teal-900 rounded-full text-[10px] font-black leading-none shadow-xs">
+                                <span className="px-1.5 py-0.2 bg-white text-teal-900 rounded-full text-[11px] font-semibold leading-none shadow-xs">
                                     {activeTags.length}
                                 </span>
                             )}
@@ -927,7 +927,7 @@ export const PurchaseOrdersPage = () => {
                             <CheckCircle2 className={cn("w-3.5 h-3.5", showStatusFilter || activeStatuses.length > 0 ? "text-white" : "text-pink-600")} />
                             <span>Status</span>
                             {activeStatuses.length > 0 && (
-                                <span className="px-1.5 py-0.2 bg-white text-pink-900 rounded-full text-[10px] font-black leading-none shadow-xs">
+                                <span className="px-1.5 py-0.2 bg-white text-pink-900 rounded-full text-[11px] font-semibold leading-none shadow-xs">
                                     {activeStatuses.length}
                                 </span>
                             )}
@@ -985,7 +985,7 @@ export const PurchaseOrdersPage = () => {
                                         className="absolute right-0 top-full mt-2 w-56 bg-card rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.15)] border border-slate-100 py-4 z-[70]"
                                     >
                                         <div className="px-4 mb-2">
-                                            <span className="text-[14px] font-black text-slate-800">Sort By</span>
+                                            <span className="text-[14px] font-semibold text-slate-800">Sort By</span>
                                         </div>
                                         <div className="max-h-[220px] overflow-y-auto custom-scrollbar mb-3 px-1">
                                             {sortOptions.map((opt) => (
@@ -1003,7 +1003,7 @@ export const PurchaseOrdersPage = () => {
                                         </div>
                                         <div className="border-t border-slate-50 my-2 shadow-[0_-1px_0_rgba(241,245,249,0.5)]" />
                                         <div className="px-4 mb-2 mt-3">
-                                            <span className="text-[14px] font-black text-slate-800">Order</span>
+                                            <span className="text-[14px] font-semibold text-slate-800">Order</span>
                                         </div>
                                         <div className="space-y-0.5 px-1">
                                             {[
@@ -1152,7 +1152,7 @@ export const PurchaseOrdersPage = () => {
                                 </div>
                             </th>
                             {columnsList.map((col) => visibleColumns.includes(col) && (
-                                <th key={col} className="px-4 py-3.5 border-b border-primary/20 text-[11px] font-bold text-white uppercase tracking-wider whitespace-nowrap">
+                                <th key={col} className="px-4 py-3.5 border-b border-primary/20 text-[11px] font-bold text-white uppercase tracking-wide whitespace-nowrap">
                                     {col}
                                 </th>
                             ))}
@@ -1274,7 +1274,7 @@ export const PurchaseOrdersPage = () => {
                                                         data-hover-tooltip={`Purchaser / Requester: ${creatorName}${order.user?.email ? ` • ${order.user.email}` : ''}`}
                                                         className="flex items-center gap-2 cursor-pointer"
                                                     >
-                                                        <div className="w-6 h-6 rounded-full bg-muted border border-border flex items-center justify-center text-[10px] font-bold text-muted-foreground">
+                                                        <div className="w-6 h-6 rounded-full bg-muted border border-border flex items-center justify-center text-[11px] font-bold text-muted-foreground">
                                                             {creatorName[0]?.toUpperCase() || 'U'}
                                                         </div>
                                                         <span className="text-[13px] text-slate-600">{creatorName}</span>
@@ -1305,7 +1305,7 @@ export const PurchaseOrdersPage = () => {
                                                             className="flex gap-1 cursor-pointer"
                                                         >
                                                             {tags.map((t: string) => (
-                                                                <span key={t} className="px-2 py-0.5 bg-muted text-muted-foreground rounded text-[10px] font-bold">{t}</span>
+                                                                <span key={t} className="px-2 py-0.5 bg-muted text-muted-foreground rounded text-[11px] font-bold">{t}</span>
                                                             ))}
                                                         </div>
                                                     ) : (
@@ -1361,7 +1361,7 @@ export const PurchaseOrdersPage = () => {
                                                     <span 
                                                         data-hover-tooltip={`PO Status: ${statusLabel} • ${statusMeaning}`}
                                                         className={cn(
-                                                            "text-[10px] font-bold px-2.5 py-1 rounded-full border whitespace-nowrap cursor-pointer",
+                                                            "text-[11px] font-bold px-2.5 py-1 rounded-full border whitespace-nowrap cursor-pointer",
                                                             statusStyles[order.status] || 'bg-transparent text-muted-foreground border-border'
                                                         )}
                                                     >
@@ -1399,7 +1399,7 @@ export const PurchaseOrdersPage = () => {
                                         case 'Company Name': {
                                             const compName = order.company || companyName || 'Company';
                                             return (
-                                                <td key="Company Name" className="px-4 py-4 border-b border-slate-100 text-[13px] text-slate-600 font-bold uppercase tracking-tight">
+                                                <td key="Company Name" className="px-4 py-4 border-b border-slate-100 text-[13px] text-slate-600 font-bold tracking-tight">
                                                     <span 
                                                         data-hover-tooltip={`Billing Entity / Company: ${compName}`}
                                                         className="cursor-pointer"
@@ -1635,10 +1635,10 @@ export const PurchaseOrdersPage = () => {
                         className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[200] flex items-center gap-6 px-8 py-4 bg-slate-900 text-white rounded-[24px] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.5)] border border-white/10 backdrop-blur-xl"
                     >
                         <div className="flex items-center gap-4 pr-6 border-r border-white/10">
-                            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-[14px] font-black text-white">
+                            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-[14px] font-semibold text-white">
                                 {selectedRows.length}
                             </div>
-                            <span className="text-[14px] font-black uppercase tracking-widest italic opacity-80 whitespace-nowrap">
+                            <span className="text-[14px] font-semibold opacity-80 whitespace-nowrap">
                                 Selected
                             </span>
                         </div>
@@ -1648,7 +1648,7 @@ export const PurchaseOrdersPage = () => {
                                 type="button"
                                 data-testid="dock-delete-button"
                                 onClick={() => setIsBulkDeleteModalOpen(true)}
-                                className="flex items-center gap-2 px-5 py-2.5 bg-rose-500 hover:bg-rose-600 rounded-xl text-[12px] font-black uppercase tracking-widest text-white shadow-lg shadow-rose-500/20 active:scale-95 transition-all cursor-pointer"
+                                className="flex items-center gap-2 px-5 py-2.5 bg-rose-500 hover:bg-rose-600 rounded-xl text-[12px] font-semibold text-white shadow-lg shadow-rose-500/20 active:scale-95 transition-all cursor-pointer"
                             >
                                 <Trash2 className="w-4 h-4" />
                                 Delete Selected

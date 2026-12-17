@@ -43,7 +43,7 @@ export const getRequestNumericSerial = (request?: { serial?: number | null; requ
 };
 
 /**
- * Derives the default 2–4 character uppercase department code from a department name.
+ * Derives the default 2–4 character department code from a department name.
  */
 export const deriveDefaultDepartmentCode = (name: string): string => {
     return String(name || '')

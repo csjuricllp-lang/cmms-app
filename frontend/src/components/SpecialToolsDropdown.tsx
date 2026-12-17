@@ -129,7 +129,7 @@ export const SpecialToolsDropdown: React.FC<SpecialToolsDropdownProps> = ({
                         </span>
                         <span
                             className={cn(
-                                'px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0',
+                                'px-2 py-0.5 rounded-full text-[11px] font-bold border shrink-0',
                                 statusMeta.badgeClass
                             )}
                         >
@@ -290,7 +290,7 @@ export const SpecialToolsDropdown: React.FC<SpecialToolsDropdownProps> = ({
                             <>
                                 {machineTools.length > 0 && (
                                     <div className="space-y-0.5">
-                                        <div className="px-3 py-1 text-[10px] font-black uppercase tracking-wider text-primary">
+                                        <div className="px-3 py-1 text-[11px] font-semibold text-primary">
                                             Recommended for This Machine
                                         </div>
                                         {machineTools.map(renderToolRow)}
@@ -300,7 +300,7 @@ export const SpecialToolsDropdown: React.FC<SpecialToolsDropdownProps> = ({
                                 {otherTools.length > 0 && (
                                     <div className="space-y-0.5">
                                         {machineTools.length > 0 && (
-                                            <div className="px-3 pt-2 pb-1 text-[10px] font-black uppercase tracking-wider text-slate-400 border-t border-slate-100 mt-1">
+                                            <div className="px-3 pt-2 pb-1 text-[11px] font-semibold text-slate-400 border-t border-slate-100 mt-1">
                                                 All Other Catalog Tools
                                             </div>
                                         )}

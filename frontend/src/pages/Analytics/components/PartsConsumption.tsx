@@ -34,20 +34,20 @@ export const PartsConsumption = ({ data }: { data: AnalyticsData }) => {
                         <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mb-6">
                             <DollarSign className="w-7 h-7 text-primary" />
                         </div>
-                        <h2 className="text-[36px] font-black text-foreground tracking-tight mb-2">
+                        <h2 className="text-[36px] font-bold text-foreground tracking-tight mb-2">
                             ${totalCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </h2>
-                        <p className="text-[14px] font-bold text-muted-foreground uppercase tracking-widest">Total Consumption Cost</p>
+                        <p className="text-[14px] font-bold text-muted-foreground">Total Consumption Cost</p>
                     </div>
 
                     <div className="bg-card p-8 rounded-2xl border border-slate-100 shadow-sm flex flex-col items-center justify-center text-center min-h-[280px]">
                         <div className="w-14 h-14 bg-amber-50 rounded-2xl flex items-center justify-center mb-6">
                             <Package className="w-7 h-7 text-amber-600" />
                         </div>
-                        <h2 className="text-[36px] font-black text-foreground tracking-tight mb-2">
+                        <h2 className="text-[36px] font-bold text-foreground tracking-tight mb-2">
                             {totalConsumed.toLocaleString()}
                         </h2>
-                        <p className="text-[14px] font-bold text-muted-foreground uppercase tracking-widest">Parts Consumed</p>
+                        <p className="text-[14px] font-bold text-muted-foreground">Parts Consumed</p>
                     </div>
                 </div>
 
@@ -55,7 +55,7 @@ export const PartsConsumption = ({ data }: { data: AnalyticsData }) => {
                 <div className="col-span-12 lg:col-span-9">
                     <div className="bg-card rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col h-full">
                         <div className="px-8 py-6 border-b border-slate-50 flex items-center justify-between">
-                            <h3 className="text-[16px] font-black text-foreground flex items-center gap-3">
+                            <h3 className="text-[16px] font-semibold text-foreground flex items-center gap-3">
                                 <BarChart3 className="w-5 h-5 text-primary" />
                                 Parts Consumption
                             </h3>
@@ -75,14 +75,14 @@ export const PartsConsumption = ({ data }: { data: AnalyticsData }) => {
                             <table className="w-full">
                                 <thead className="text-white/90 bg-primary">
                             <tr className="border-b border-primary/20">
-                                        <th className="px-8 py-4 text-left text-[11px] font-black text-white/90 uppercase tracking-widestst">Part Name</th>
-                                        <th className="px-6 py-4 text-left text-[11px] font-black text-white/90 uppercase tracking-widestst">Part Number</th>
-                                        <th className="px-6 py-4 text-left text-[11px] font-black text-white/90 uppercase tracking-widestst">Part Location</th>
-                                        <th className="px-6 py-4 text-left text-[11px] font-black text-white/90 uppercase tracking-widestst">Current Quantity</th>
-                                        <th className="px-6 py-4 text-left text-[11px] font-black text-white/90 uppercase tracking-widestst">Price / unit</th>
-                                        <th className="px-6 py-4 text-left text-[11px] font-black text-white/90 uppercase tracking-widestst">Total Inventory Value</th>
-                                        <th className="px-6 py-4 text-left text-[11px] font-black text-white/90 uppercase tracking-widestst">Total Parts Consumed</th>
-                                        <th className="px-8 py-4 text-right text-[11px] font-black text-white/90 uppercase tracking-widestst">Total Consumption Cost</th>
+                                        <th className="px-8 py-4 text-left text-[11px] font-semibold text-white/90 uppercase tracking-widestst">Part Name</th>
+                                        <th className="px-6 py-4 text-left text-[11px] font-semibold text-white/90 uppercase tracking-widestst">Part Number</th>
+                                        <th className="px-6 py-4 text-left text-[11px] font-semibold text-white/90 uppercase tracking-widestst">Part Location</th>
+                                        <th className="px-6 py-4 text-left text-[11px] font-semibold text-white/90 uppercase tracking-widestst">Current Quantity</th>
+                                        <th className="px-6 py-4 text-left text-[11px] font-semibold text-white/90 uppercase tracking-widestst">Price / unit</th>
+                                        <th className="px-6 py-4 text-left text-[11px] font-semibold text-white/90 uppercase tracking-widestst">Total Inventory Value</th>
+                                        <th className="px-6 py-4 text-left text-[11px] font-semibold text-white/90 uppercase tracking-widestst">Total Parts Consumed</th>
+                                        <th className="px-8 py-4 text-right text-[11px] font-semibold text-white/90 uppercase tracking-widestst">Total Consumption Cost</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-50">
@@ -90,7 +90,7 @@ export const PartsConsumption = ({ data }: { data: AnalyticsData }) => {
                                         <tr key={item.id} className="hover:bg-transparent/50 transition-colors group">
                                             <td className="px-8 py-5">
                                                 <div className="flex items-center gap-3">
-                                                    <div className="w-10 h-10 rounded-xl bg-transparent flex items-center justify-center text-slate-400 font-bold text-[10px]">
+                                                    <div className="w-10 h-10 rounded-xl bg-transparent flex items-center justify-center text-slate-400 font-bold text-[11px]">
                                                         {item.name.substring(0, 2).toUpperCase()}
                                                     </div>
                                                     <span className="text-[14px] font-bold text-foreground/90">{item.name}</span>
@@ -100,17 +100,17 @@ export const PartsConsumption = ({ data }: { data: AnalyticsData }) => {
                                             <td className="px-6 py-5">
                                                 <span className="text-[13px] font-bold text-slate-600">{item.location || 'N/A'}</span>
                                             </td>
-                                            <td className="px-6 py-5 text-[13px] font-black text-foreground/90">{item.currentQuantity}</td>
+                                            <td className="px-6 py-5 text-[13px] font-semibold text-foreground/90">{item.currentQuantity}</td>
                                             <td className="px-6 py-5 text-[13px] font-bold text-muted-foreground">${item.unitPrice.toLocaleString()}</td>
-                                            <td className="px-6 py-5 text-[13px] font-black text-foreground/90">${(item.currentQuantity * item.unitPrice).toLocaleString()}</td>
+                                            <td className="px-6 py-5 text-[13px] font-semibold text-foreground/90">${(item.currentQuantity * item.unitPrice).toLocaleString()}</td>
                                             <td className="px-6 py-5">
                                                 <div className="flex items-center gap-2">
-                                                    <span className="text-[13px] font-black text-primary">{item.consumedQuantity}</span>
+                                                    <span className="text-[13px] font-semibold text-primary">{item.consumedQuantity}</span>
                                                     {item.trend > 0 ? <ArrowUpRight className="w-3 h-3 text-rose-500" /> : <ArrowDownRight className="w-3 h-3 text-emerald-500" />}
                                                 </div>
                                             </td>
                                             <td className="px-8 py-5 text-right">
-                                                <span className="text-[14px] font-black text-foreground">${(item.consumedQuantity * item.unitPrice).toLocaleString()}</span>
+                                                <span className="text-[14px] font-semibold text-foreground">${(item.consumedQuantity * item.unitPrice).toLocaleString()}</span>
                                             </td>
                                         </tr>
                                     ))}
@@ -136,7 +136,7 @@ export const PartsConsumption = ({ data }: { data: AnalyticsData }) => {
             {/* Bottom - Trends */}
             <div className="bg-card rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                 <div className="px-8 py-6 border-b border-slate-50 flex items-center justify-between">
-                    <h3 className="text-[16px] font-black text-foreground flex items-center gap-3">
+                    <h3 className="text-[16px] font-semibold text-foreground flex items-center gap-3">
                         <TrendingUp className="w-5 h-5 text-primary" />
                         Consumption Trends
                     </h3>

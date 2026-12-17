@@ -70,11 +70,11 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({ onSave, onCancel }) 
             <div className="w-full max-w-2xl bg-[#0f172a] border border-white/10 rounded-[40px] overflow-hidden shadow-2xl">
                 <div className="p-8 border-b border-white/5 flex items-center justify-between">
                     <div>
-                        <h3 className="text-xl font-black italic uppercase tracking-tight text-white flex items-center gap-3">
+                        <h3 className="text-xl font-semibold tracking-tight text-white flex items-center gap-3">
                             <PenTool className="w-5 h-5 text-primary" />
                             Digital Authentication
                         </h3>
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest italic mt-1">Legally binding electronic signature</p>
+                        <p className="text-[11px] font-semibold text-slate-400 mt-1">Legally binding electronic signature</p>
                     </div>
                     <button onClick={onCancel} className="p-2 hover:bg-white/5 rounded-full transition-colors text-muted-foreground hover:text-white">
                         <X className="w-6 h-6" />
@@ -99,19 +99,19 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({ onSave, onCancel }) 
                         {!hasContent && (
                             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none opacity-20">
                                 <PenTool className="w-12 h-12 mb-4" />
-                                <p className="text-sm font-black uppercase tracking-widest italic">Sign Here to Authenticate</p>
+                                <p className="text-sm font-semibold">Sign Here to Authenticate</p>
                             </div>
                         )}
                         <div className="absolute bottom-6 left-6 flex items-center gap-3 pointer-events-none opacity-40 italic">
                             <div className="w-4 h-[1px] bg-slate-400" />
-                            <span className="text-[10px] font-bold uppercase tracking-widest">Technician Acknowledgment</span>
+                            <span className="text-[11px] font-bold">Technician Acknowledgment</span>
                         </div>
                     </div>
 
                     <div className="flex gap-4 mt-10">
                         <button
                             onClick={clear}
-                            className="flex-1 h-16 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 text-slate-400 font-black uppercase tracking-widest italic flex items-center justify-center gap-3 transition-all"
+                            className="flex-1 h-16 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 text-slate-400 font-semibold flex items-center justify-center gap-3 transition-all"
                         >
                             <Eraser className="w-5 h-5" />
                             Clear Pad
@@ -119,7 +119,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({ onSave, onCancel }) 
                         <button
                             onClick={save}
                             disabled={!hasContent}
-                            className="flex-[2] h-16 rounded-2xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:grayscale text-white font-black uppercase tracking-widest italic flex items-center justify-center gap-3 transition-all shadow-[0_0_20px_rgba(16,185,129,0.3)]"
+                            className="flex-[2] h-16 rounded-2xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:grayscale text-white font-semibold flex items-center justify-center gap-3 transition-all shadow-[0_0_20px_rgba(16,185,129,0.3)]"
                         >
                             <Check className="w-6 h-6" />
                             Verify & Close Task

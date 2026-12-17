@@ -97,7 +97,7 @@ export const MobileInventory = ({
             <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/10 flex items-center justify-center text-primary">
               <Package className="w-4 h-4" />
             </div>
-            <h1 className="text-[17px] font-black text-foreground tracking-tight">Parts & Inventory</h1>
+            <h1 className="text-[17px] font-semibold text-foreground tracking-tight">Parts & Inventory</h1>
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -155,7 +155,7 @@ export const MobileInventory = ({
           >
             <SlidersHorizontal className="w-4.5 h-4.5" />
             {activeFiltersCount > 0 && (
-              <span className="absolute -top-1 -right-1 w-4.5 h-4.5 bg-primary text-white text-[9px] font-black rounded-full flex items-center justify-center border-2 border-white">
+              <span className="absolute -top-1 -right-1 w-4.5 h-4.5 bg-primary text-white text-[11px] font-semibold rounded-full flex items-center justify-center border-2 border-white">
                 {activeFiltersCount}
               </span>
             )}
@@ -182,7 +182,7 @@ export const MobileInventory = ({
               <Package className="w-6 h-6" />
             </div>
             <div className="space-y-1">
-              <p className="text-[14px] font-black text-foreground/90">No Inventory Found</p>
+              <p className="text-[14px] font-semibold text-foreground/90">No Inventory Found</p>
               <p className="text-[11px] text-slate-400 font-medium">Try broadening your search or clear active filters.</p>
             </div>
           </div>
@@ -218,21 +218,21 @@ export const MobileInventory = ({
                   <div className="flex-1 min-w-0 space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h3 className="text-[14px] font-black text-foreground leading-snug truncate">
+                        <h3 className="text-[14px] font-semibold text-foreground leading-snug truncate">
                           {part.name}
                         </h3>
                         {visibleColumns.includes('ID') && (
-                          <span className="text-[10px] text-slate-400 font-mono font-bold block mt-0.5">#{part.id.substring(0, 8)}</span>
+                          <span className="text-[11px] text-slate-400 font-mono font-bold block mt-0.5">#{part.id.substring(0, 8)}</span>
                         )}
                       </div>
                       
                       {isStatusVisible && (
                         isLow ? (
-                          <span className="flex items-center gap-1 bg-amber-50 text-[10px] font-bold text-amber-700 border border-amber-100 px-2 py-0.5 rounded-full shrink-0">
+                          <span className="flex items-center gap-1 bg-amber-50 text-[11px] font-bold text-amber-700 border border-amber-100 px-2 py-0.5 rounded-full shrink-0">
                             <AlertTriangle className="w-3 h-3 shrink-0" /> Low
                           </span>
                         ) : (
-                          <span className="flex items-center gap-1 bg-emerald-50 text-[10px] font-bold text-emerald-700 border border-emerald-100 px-2 py-0.5 rounded-full shrink-0">
+                          <span className="flex items-center gap-1 bg-emerald-50 text-[11px] font-bold text-emerald-700 border border-emerald-100 px-2 py-0.5 rounded-full shrink-0">
                             <CheckCircle className="w-3 h-3 shrink-0" /> OK
                           </span>
                         )
@@ -314,12 +314,12 @@ export const MobileInventory = ({
                   {visibleColumns.includes('On Hand Qty') && (
                     <div className="flex flex-col items-end justify-center shrink-0 self-center">
                       <span className={cn(
-                        "text-lg font-black tracking-tight leading-none",
+                        "text-lg font-semibold tracking-tight leading-none",
                         isLow ? "text-red-500" : "text-slate-800"
                       )}>
                         {onHand}
                       </span>
-                      <span className="text-[8px] font-black text-slate-400 uppercase tracking-wider mt-1">On Hand</span>
+                      <span className="text-[11px] font-semibold text-slate-400 mt-1">On Hand</span>
                     </div>
                   )}
                 </motion.div>
@@ -359,7 +359,7 @@ export const MobileInventory = ({
               <div className="flex items-center justify-between px-5 pb-4 border-b border-slate-100 shrink-0">
                 <div className="flex items-center gap-2">
                   <SlidersHorizontal className="w-4 h-4 text-muted-foreground" />
-                  <h3 className="text-sm font-black uppercase tracking-wider text-foreground/90">Filter Inventory</h3>
+                  <h3 className="text-sm font-semibold text-foreground/90">Filter Inventory</h3>
                 </div>
                 <button 
                   onClick={() => setIsFiltersDrawerOpen(false)}
@@ -374,7 +374,7 @@ export const MobileInventory = ({
                 
                 {/* Status Selection */}
                 <div className="space-y-2">
-                  <label className="text-[11px] font-black uppercase text-slate-450 tracking-wider block">Status</label>
+                  <label className="text-[11px] font-semibold text-slate-450 block">Status</label>
                   <div className="flex flex-wrap gap-2">
                     {['In stock', 'Low stock', 'Out of stock', 'Non-stock'].map((status) => {
                       const isSelected = selectedStatuses.includes(status);
@@ -404,8 +404,8 @@ export const MobileInventory = ({
                 {/* Exclude Incoming Toggle */}
                 <div className="flex items-center justify-between border-t border-slate-50 pt-4">
                   <div className="space-y-0.5">
-                    <span className="text-[12px] font-black text-slate-750 uppercase tracking-tight">Exclude Incoming</span>
-                    <p className="text-[10px] text-slate-400 font-medium">Remove incoming quantities from display.</p>
+                    <span className="text-[12px] font-semibold text-slate-750 tracking-tight">Exclude Incoming</span>
+                    <p className="text-[11px] text-slate-400 font-medium">Remove incoming quantities from display.</p>
                   </div>
                   <button 
                     type="button"
@@ -424,7 +424,7 @@ export const MobileInventory = ({
 
                 {/* Locations Selection List */}
                 <div className="space-y-2 border-t border-slate-50 pt-4">
-                  <label className="text-[11px] font-black uppercase text-slate-450 tracking-wider block">Locations</label>
+                  <label className="text-[11px] font-semibold text-slate-450 block">Locations</label>
                   <div className="max-h-[140px] overflow-y-auto border border-slate-100 rounded-2xl p-2 space-y-1 custom-scrollbar">
                     {locations.map((loc: any) => {
                       const isSelected = selectedLocations.includes(loc.id);
@@ -458,7 +458,7 @@ export const MobileInventory = ({
                 <div className="space-y-2 border-t border-slate-50 pt-4 font-outfit">
                   <div className="flex items-center gap-2">
                     <Tags className="w-4 h-4 text-muted-foreground" />
-                    <label className="text-[11px] font-black uppercase text-slate-450 tracking-wider block">Tags</label>
+                    <label className="text-[11px] font-semibold text-slate-450 block">Tags</label>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {[
@@ -499,7 +499,7 @@ export const MobileInventory = ({
                 <div className="space-y-3 border-t border-slate-50 pt-4">
                   <div className="flex items-center gap-2">
                     <ArrowUpDown className="w-4 h-4 text-muted-foreground" />
-                    <label className="text-[11px] font-black uppercase text-slate-450 tracking-wider block">Sorting</label>
+                    <label className="text-[11px] font-semibold text-slate-450 block">Sorting</label>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="relative">
@@ -550,13 +550,13 @@ export const MobileInventory = ({
                     setLocalSearchQuery('');
                     setIsFiltersDrawerOpen(false);
                   }}
-                  className="flex-1 py-3 bg-card border border-slate-250 text-slate-600 text-[11px] font-black uppercase tracking-wider rounded-xl transition-all active:scale-95 shadow-sm text-center"
+                  className="flex-1 py-3 bg-card border border-slate-250 text-slate-600 text-[11px] font-semibold rounded-xl transition-all active:scale-95 shadow-sm text-center"
                 >
                   Reset
                 </button>
                 <button
                   onClick={() => setIsFiltersDrawerOpen(false)}
-                  className="flex-1 py-3 bg-[#3b82f6] hover:bg-[#3b82f6]/95 text-white text-[11px] font-black uppercase tracking-wider rounded-xl transition-all shadow-md active:scale-95 text-center"
+                  className="flex-1 py-3 bg-[#3b82f6] hover:bg-[#3b82f6]/95 text-white text-[11px] font-semibold rounded-xl transition-all shadow-md active:scale-95 text-center"
                 >
                   Apply
                 </button>
@@ -585,7 +585,7 @@ export const MobileInventory = ({
 
               {/* Drawer Header */}
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 className="text-sm font-black uppercase tracking-wider text-foreground/90">Registry Operations</h3>
+                <h3 className="text-sm font-semibold text-foreground/90">Registry Operations</h3>
                 <button 
                   onClick={() => setIsHeaderActionsDrawerOpen(false)}
                   className="p-1 hover:bg-transparent rounded-full text-slate-400"
@@ -619,7 +619,7 @@ export const MobileInventory = ({
 
               {/* Columns Customization Section */}
               <div className="space-y-2 border-t border-slate-100 pt-4 overflow-y-auto max-h-[260px] custom-scrollbar shrink-0">
-                <label className="text-[11px] font-black uppercase text-slate-450 tracking-wider block">Visible Details / Columns</label>
+                <label className="text-[11px] font-semibold text-slate-450 block">Visible Details / Columns</label>
                 <div className="grid grid-cols-2 gap-2">
                   {ALL_COLUMNS.map((col) => {
                     const isVisible = visibleColumns.includes(col);
@@ -657,7 +657,7 @@ export const MobileInventory = ({
               {/* Close Button */}
               <button
                 onClick={() => setIsHeaderActionsDrawerOpen(false)}
-                className="w-full py-3 bg-muted hover:bg-slate-200 text-slate-600 text-xs font-black uppercase tracking-wider rounded-xl transition-all shadow-inner active:scale-95 text-center shrink-0"
+                className="w-full py-3 bg-muted hover:bg-slate-200 text-slate-600 text-xs font-semibold rounded-xl transition-all shadow-inner active:scale-95 text-center shrink-0"
               >
                 Close
               </button>

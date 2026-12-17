@@ -111,8 +111,8 @@ export const ImportWorkOrdersModal = ({ isOpen, onClose }: ImportWorkOrdersModal
                                 <Upload className="w-5 h-5" />
                             </div>
                             <div>
-                                <h2 className="text-2xl font-black">Data Importer</h2>
-                                <p className="text-white/50 text-[13px] font-bold uppercase tracking-widest">Enterprise Migration Hub</p>
+                                <h2 className="text-2xl font-bold">Data Importer</h2>
+                                <p className="text-white/50 text-[13px] font-bold">Enterprise Migration Hub</p>
                             </div>
                         </div>
                     </div>
@@ -137,7 +137,7 @@ export const ImportWorkOrdersModal = ({ isOpen, onClose }: ImportWorkOrdersModal
                                         <div className="w-16 h-16 bg-muted/50 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
                                             <FileText className="w-8 h-8 text-slate-400 group-hover:text-primary transition-colors" />
                                         </div>
-                                        <h3 className="text-[18px] font-black text-foreground">Click to upload or drag and drop</h3>
+                                        <h3 className="text-[18px] font-semibold text-foreground">Click to upload or drag and drop</h3>
                                         <p className="text-muted-foreground font-medium mt-1">Supports CSV, XLS, XLSX files</p>
                                         <input 
                                             type="file" 
@@ -154,12 +154,12 @@ export const ImportWorkOrdersModal = ({ isOpen, onClose }: ImportWorkOrdersModal
                                         <Download className="w-5 h-5" />
                                     </div>
                                     <div className="flex-1">
-                                        <p className="text-[14px] font-black text-foreground leading-tight">Need a template?</p>
+                                        <p className="text-[14px] font-semibold text-foreground leading-tight">Need a template?</p>
                                         <p className="text-[12px] font-medium text-muted-foreground">Download our pre-formatted file to ensure perfect data mapping.</p>
                                     </div>
                                     <button 
                                         onClick={downloadTemplate}
-                                        className="px-4 py-2 bg-card border border-border rounded-xl text-[12px] font-black hover:bg-muted/50 transition-all active:scale-95"
+                                        className="px-4 py-2 bg-card border border-border rounded-xl text-[12px] font-semibold hover:bg-muted/50 transition-all active:scale-95"
                                     >
                                         Download
                                     </button>
@@ -180,22 +180,22 @@ export const ImportWorkOrdersModal = ({ isOpen, onClose }: ImportWorkOrdersModal
                                         <FileText className="w-6 h-6" />
                                     </div>
                                     <div className="flex-1 min-w-0">
-                                        <h3 className="text-[16px] font-black text-foreground truncate">{file?.name}</h3>
-                                        <p className="text-[13px] font-bold text-emerald-600 uppercase tracking-widest">{data.length} records detected</p>
+                                        <h3 className="text-[16px] font-semibold text-foreground truncate">{file?.name}</h3>
+                                        <p className="text-[13px] font-bold text-emerald-600">{data.length} records detected</p>
                                     </div>
                                 </div>
 
                                 <div className="space-y-4">
                                     <div className="flex items-center justify-between px-2">
-                                        <h4 className="text-[13px] font-black text-slate-400 uppercase tracking-widest">Field Mapping</h4>
-                                        <span className="text-[11px] font-black text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">Auto-matched</span>
+                                        <h4 className="text-[13px] font-semibold text-slate-400">Field Mapping</h4>
+                                        <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">Auto-matched</span>
                                     </div>
                                     <div className="space-y-2">
                                         {['Title', 'Description', 'Status', 'Priority'].map((field) => (
                                             <div key={field} className="flex items-center justify-between p-4 bg-muted/50 rounded-2xl border border-slate-100">
                                                 <span className="text-[14px] font-bold text-foreground/90">{field}</span>
                                                 <ChevronRight className="w-4 h-4 text-slate-300" />
-                                                <span className="text-[14px] font-black text-primary italic">Column: {field}</span>
+                                                <span className="text-[14px] font-semibold text-primary">Column: {field}</span>
                                             </div>
                                         ))}
                                     </div>
@@ -204,7 +204,7 @@ export const ImportWorkOrdersModal = ({ isOpen, onClose }: ImportWorkOrdersModal
                                 <button 
                                     onClick={startImport}
                                     disabled={isImporting}
-                                    className="w-full h-14 bg-primary text-white rounded-2xl font-black text-[16px] shadow-xl shadow-primary/20 hover:bg-primary/90 transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-3"
+                                    className="w-full h-14 bg-primary text-white rounded-2xl font-semibold text-[16px] shadow-xl shadow-primary/20 hover:bg-primary/90 transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-3"
                                 >
                                     {isImporting ? <Loader2 className="w-6 h-6 animate-spin" /> : <Play className="w-5 h-5 fill-white" />}
                                     {isImporting ? `Importing ${progress}%` : 'Execute Import'}
@@ -225,17 +225,17 @@ export const ImportWorkOrdersModal = ({ isOpen, onClose }: ImportWorkOrdersModal
                                         initial={{ scale: 0 }}
                                         animate={{ scale: 1 }}
                                         transition={{ delay: 0.2 }}
-                                        className="absolute -top-2 -right-2 w-8 h-8 bg-emerald-500 rounded-full border-4 border-white flex items-center justify-center text-[10px] font-black text-white"
+                                        className="absolute -top-2 -right-2 w-8 h-8 bg-emerald-500 rounded-full border-4 border-white flex items-center justify-center text-[11px] font-semibold text-white"
                                     >
                                         OK
                                     </motion.div>
                                 </div>
-                                <h3 className="text-2xl font-black text-foreground">Import Complete</h3>
+                                <h3 className="text-2xl font-bold text-foreground">Import Complete</h3>
                                 <p className="text-muted-foreground font-medium mt-2 max-w-[300px] mx-auto">Your work orders have been successfully synchronized with the main database.</p>
                                 
                                 <button 
                                     onClick={onClose}
-                                    className="mt-10 px-12 py-4 bg-slate-900 text-white rounded-2xl font-black text-[14px] hover:bg-slate-800 transition-all active:scale-95 shadow-xl shadow-slate-200"
+                                    className="mt-10 px-12 py-4 bg-slate-900 text-white rounded-2xl font-semibold text-[14px] hover:bg-slate-800 transition-all active:scale-95 shadow-xl shadow-slate-200"
                                 >
                                     Return to Dashboard
                                 </button>

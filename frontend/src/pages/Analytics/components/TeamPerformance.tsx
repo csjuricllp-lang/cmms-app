@@ -55,7 +55,7 @@ export const TeamPerformance = ({ data }: { data: AnalyticsData }) => {
                 <div className="flex flex-col h-full">
                     <div className="flex items-center gap-2 mb-4">
                         <CircleCheck className="w-4 h-4 text-emerald-500" />
-                        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Execution Velocity</span>
+                        <span className="text-[11px] font-bold text-slate-400">Execution Velocity</span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
                         <StatBox title="Created" value={totalCreated} color="indigo" />
@@ -95,7 +95,7 @@ export const TeamPerformance = ({ data }: { data: AnalyticsData }) => {
                 <div className="flex flex-col h-full">
                     <div className="flex items-center gap-2 mb-4">
                         <RefreshCcw className="w-4 h-4 text-primary/80" />
-                        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Maintenance Balance</span>
+                        <span className="text-[11px] font-bold text-slate-400">Maintenance Balance</span>
                     </div>
                     {hasMixData ? (
                         <>
@@ -150,7 +150,7 @@ export const TeamPerformance = ({ data }: { data: AnalyticsData }) => {
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <Clock className="w-4 h-4 text-indigo-500" />
-                                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Active Outstanding Work Orders</span>
+                                <span className="text-[11px] font-bold text-slate-400">Active Outstanding Work Orders</span>
                             </div>
                             {urgentCount > 0 && (
                                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-200">
@@ -163,23 +163,23 @@ export const TeamPerformance = ({ data }: { data: AnalyticsData }) => {
                         {/* Top Summary Cards */}
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                             <div className="bg-slate-50 dark:bg-slate-800/40 p-4 rounded-xl border border-slate-100 dark:border-slate-800">
-                                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Total Backlog</span>
-                                <span className="text-2xl font-black text-slate-800 dark:text-slate-100">{backlogTotal}</span>
+                                <span className="text-[11px] font-bold text-slate-400 block mb-1">Total Backlog</span>
+                                <span className="text-2xl font-bold text-slate-800 dark:text-slate-100">{backlogTotal}</span>
                                 <span className="text-xs text-slate-400 block mt-0.5">Tickets awaiting closure</span>
                             </div>
                             <div className="bg-rose-50/50 dark:bg-rose-950/20 p-4 rounded-xl border border-rose-100 dark:border-rose-900/40">
-                                <span className="text-[11px] font-bold text-rose-600 uppercase tracking-wider block mb-1">High & Critical</span>
-                                <span className="text-2xl font-black text-rose-700 dark:text-rose-400">{urgentCount}</span>
+                                <span className="text-[11px] font-bold text-rose-600 block mb-1">High & Critical</span>
+                                <span className="text-2xl font-bold text-rose-700 dark:text-rose-400">{urgentCount}</span>
                                 <span className="text-xs text-rose-500/80 block mt-0.5">{backlogTotal > 0 ? Math.round((urgentCount / backlogTotal) * 100) : 0}% of active workload</span>
                             </div>
                             <div className="bg-amber-50/50 dark:bg-amber-950/20 p-4 rounded-xl border border-amber-100 dark:border-amber-900/40">
-                                <span className="text-[11px] font-bold text-amber-600 uppercase tracking-wider block mb-1">Deferred Work</span>
-                                <span className="text-2xl font-black text-amber-700 dark:text-amber-400">{deferredCount}</span>
+                                <span className="text-[11px] font-bold text-amber-600 block mb-1">Deferred Work</span>
+                                <span className="text-2xl font-bold text-amber-700 dark:text-amber-400">{deferredCount}</span>
                                 <span className="text-xs text-amber-500/80 block mt-0.5">Scheduled for later dates</span>
                             </div>
                             <div className="bg-indigo-50/50 dark:bg-indigo-950/20 p-4 rounded-xl border border-indigo-100 dark:border-indigo-900/40">
-                                <span className="text-[11px] font-bold text-indigo-600 uppercase tracking-wider block mb-1">Preventive PMs</span>
-                                <span className="text-2xl font-black text-indigo-700 dark:text-indigo-400">{backlog?.type?.PREVENTIVE || 0}</span>
+                                <span className="text-[11px] font-bold text-indigo-600 block mb-1">Preventive PMs</span>
+                                <span className="text-2xl font-bold text-indigo-700 dark:text-indigo-400">{backlog?.type?.PREVENTIVE || 0}</span>
                                 <span className="text-xs text-indigo-500/80 block mt-0.5">Scheduled inspections</span>
                             </div>
                         </div>
@@ -240,7 +240,7 @@ export const TeamPerformance = ({ data }: { data: AnalyticsData }) => {
                                     <span className="w-3 h-3 rounded-full bg-red-500 flex-shrink-0" />
                                     <div>
                                         <p className="text-[11px] font-bold text-slate-500">Critical</p>
-                                        <p className="text-sm font-black text-slate-800 dark:text-slate-100">
+                                        <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                                             {criticalCount} <span className="text-[11px] font-normal text-slate-400">({criticalPct}%)</span>
                                         </p>
                                     </div>
@@ -249,7 +249,7 @@ export const TeamPerformance = ({ data }: { data: AnalyticsData }) => {
                                     <span className="w-3 h-3 rounded-full bg-amber-500 flex-shrink-0" />
                                     <div>
                                         <p className="text-[11px] font-bold text-slate-500">High</p>
-                                        <p className="text-sm font-black text-slate-800 dark:text-slate-100">
+                                        <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                                             {highCount} <span className="text-[11px] font-normal text-slate-400">({highPct}%)</span>
                                         </p>
                                     </div>
@@ -258,7 +258,7 @@ export const TeamPerformance = ({ data }: { data: AnalyticsData }) => {
                                     <span className="w-3 h-3 rounded-full bg-blue-500 flex-shrink-0" />
                                     <div>
                                         <p className="text-[11px] font-bold text-slate-500">Medium</p>
-                                        <p className="text-sm font-black text-slate-800 dark:text-slate-100">
+                                        <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                                             {mediumCount} <span className="text-[11px] font-normal text-slate-400">({mediumPct}%)</span>
                                         </p>
                                     </div>
@@ -267,7 +267,7 @@ export const TeamPerformance = ({ data }: { data: AnalyticsData }) => {
                                     <span className="w-3 h-3 rounded-full bg-emerald-500 flex-shrink-0" />
                                     <div>
                                         <p className="text-[11px] font-bold text-slate-500">Low</p>
-                                        <p className="text-sm font-black text-slate-800 dark:text-slate-100">
+                                        <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                                             {lowCount} <span className="text-[11px] font-normal text-slate-400">({lowPct}%)</span>
                                         </p>
                                     </div>
@@ -296,7 +296,7 @@ export const TeamPerformance = ({ data }: { data: AnalyticsData }) => {
                                         </div>
                                         <div className="flex flex-col">
                                             <span className="text-[14px] font-medium text-foreground/90">{tech.name}</span>
-                                            {isTeam && <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-500">Assigned Team</span>}
+                                            {isTeam && <span className="text-[11px] font-bold text-indigo-500">Assigned Team</span>}
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-4 flex-1 max-w-[200px] ml-4">

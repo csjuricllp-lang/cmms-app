@@ -39,7 +39,7 @@ export const ScheduleSettingsModal: React.FC<ScheduleSettingsModalProps> = ({
             <div className="relative w-full max-w-2xl bg-card rounded-[24px] shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in duration-300">
                 {/* Header */}
                 <div className="px-8 py-6 border-b border-gray-100 flex items-center justify-between">
-                    <h2 className="text-[24px] font-black text-slate-800 tracking-tight">Schedule Settings</h2>
+                    <h2 className="text-[24px] font-bold text-slate-800 tracking-tight">Schedule Settings</h2>
                     <button onClick={onClose} className="p-2 hover:bg-muted/50 rounded-xl text-slate-400 transition-colors">
                         <X className="w-6 h-6" />
                     </button>
@@ -50,13 +50,13 @@ export const ScheduleSettingsModal: React.FC<ScheduleSettingsModalProps> = ({
                     {/* Chart View Settings */}
                     <section className="space-y-6">
                         <div className="flex items-center gap-2 text-slate-400">
-                            <span className="text-[14px] font-bold uppercase tracking-widest">Chart View Settings</span>
+                            <span className="text-[14px] font-bold">Chart View Settings</span>
                             <Info className="w-4 h-4" />
                         </div>
                         
                         <div className="grid grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label className="text-[14px] font-black text-foreground/90">Visible Units</label>
+                                <label className="text-[14px] font-semibold text-foreground/90">Visible Units</label>
                                 <div className="relative">
                                     <Eye className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                                     <select 
@@ -72,7 +72,7 @@ export const ScheduleSettingsModal: React.FC<ScheduleSettingsModalProps> = ({
                                 </div>
                             </div>
                             <div className="space-y-2">
-                                <label className="text-[14px] font-black text-foreground/90">Time Granularity</label>
+                                <label className="text-[14px] font-semibold text-foreground/90">Time Granularity</label>
                                 <div className="relative">
                                     <Clock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                                     <select 
@@ -92,13 +92,13 @@ export const ScheduleSettingsModal: React.FC<ScheduleSettingsModalProps> = ({
                     {/* Technician Capacity Defaults */}
                     <section className="space-y-6">
                         <div className="flex items-center gap-2 text-slate-400">
-                            <span className="text-[14px] font-bold uppercase tracking-widest">Technician Capacity Defaults</span>
+                            <span className="text-[14px] font-bold">Technician Capacity Defaults</span>
                             <Info className="w-4 h-4" />
                         </div>
 
                         <div className="space-y-4">
                             <div className="space-y-2">
-                                <label className="text-[14px] font-black text-foreground/90">Default Daily Hours</label>
+                                <label className="text-[14px] font-semibold text-foreground/90">Default Daily Hours</label>
                                 <input 
                                     type="number"
                                     className="w-full px-4 py-3 bg-card border border-border rounded-xl text-[14px] font-bold text-slate-600 focus:ring-2 focus:ring-primary/20 outline-none"
@@ -114,7 +114,7 @@ export const ScheduleSettingsModal: React.FC<ScheduleSettingsModalProps> = ({
                             {/* Shifts Section */}
                             <div className="space-y-4 pt-6 border-t border-gray-100">
                                 <div className="flex items-center gap-2">
-                                    <h3 className="text-[18px] font-black text-slate-800">Shifts</h3>
+                                    <h3 className="text-[18px] font-semibold text-slate-800">Shifts</h3>
                                     <AlertTriangle className="w-4 h-4 text-amber-500" />
                                 </div>
                                 
@@ -215,13 +215,13 @@ export const ScheduleSettingsModal: React.FC<ScheduleSettingsModalProps> = ({
                 <div className="p-8 border-t border-gray-100 bg-slate-50/30 flex justify-end gap-4">
                     <button 
                         onClick={onClose}
-                        className="px-8 py-3 bg-card border border-border text-slate-600 rounded-xl text-[15px] font-black hover:bg-muted/50 transition-all active:scale-95"
+                        className="px-8 py-3 bg-card border border-border text-slate-600 rounded-xl text-[15px] font-semibold hover:bg-muted/50 transition-all active:scale-95"
                     >
                         Cancel
                     </button>
                     <button 
                         onClick={() => onSave(settings)}
-                        className="px-10 py-3 bg-primary text-white rounded-xl text-[15px] font-black shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all active:scale-95"
+                        className="px-10 py-3 bg-primary text-white rounded-xl text-[15px] font-semibold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all active:scale-95"
                     >
                         Save
                     </button>

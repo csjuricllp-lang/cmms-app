@@ -306,10 +306,10 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                 <div className="flex-1 overflow-y-auto custom-scrollbar p-12 space-y-12">
                     {/* Details Section */}
                     <section className="space-y-6">
-                        <h3 className="text-[12px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-50 pb-2">Details</h3>
+                        <h3 className="text-[12px] font-semibold text-slate-400 border-b border-slate-50 pb-2">Details</h3>
                         <div className="grid grid-cols-1 gap-6">
                             <div className="space-y-1.5">
-                                <label className="text-[11px] font-black text-muted-foreground uppercase flex items-center gap-2">Title <span className="text-red-500">*</span></label>
+                                <label className="text-[11px] font-semibold text-muted-foreground flex items-center gap-2">Title <span className="text-red-500">*</span></label>
                                 <input
                                     type="text"
                                     className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] bg-background text-foreground focus:ring-2 focus:ring-primary/20 outline-none"
@@ -319,18 +319,18 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[11px] font-black text-muted-foreground uppercase">PO Number</label>
+                                <label className="text-[11px] font-semibold text-muted-foreground">PO Number</label>
                                 <input
                                     type="text"
                                     className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] bg-background text-foreground focus:ring-2 focus:ring-primary/20 outline-none"
                                     value={formData.number}
                                     onChange={(e) => setFormData({ ...formData, number: e.target.value })}
                                 />
-                                <p className="text-[10px] text-slate-400 font-medium italic">This field is generally auto-generated, but it can be changed.</p>
+                                <p className="text-[11px] text-slate-400 font-medium italic">This field is generally auto-generated, but it can be changed.</p>
                             </div>
                             <div className="grid grid-cols-2 gap-6">
                                 <div className="space-y-1.5">
-                                    <label className="text-[11px] font-black text-muted-foreground uppercase">Vendor Selection <span className="text-red-500">*</span></label>
+                                    <label className="text-[11px] font-semibold text-muted-foreground">Vendor Selection <span className="text-red-500">*</span></label>
                                     <select
                                         className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] bg-background text-foreground outline-none hover:border-primary/40 transition-colors"
                                         value={formData.vendorId}
@@ -341,7 +341,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                     </select>
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-[11px] font-black text-muted-foreground uppercase">Due Date</label>
+                                    <label className="text-[11px] font-semibold text-muted-foreground">Due Date</label>
                                     <input
                                         type="date"
                                         className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] bg-background text-foreground outline-none focus:ring-2 focus:ring-primary/20"
@@ -352,7 +352,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                             </div>
                             <div className="grid grid-cols-2 gap-6">
                                 <div className="space-y-1.5">
-                                    <label className="text-[11px] font-black text-muted-foreground uppercase">Category</label>
+                                    <label className="text-[11px] font-semibold text-muted-foreground">Category</label>
                                     <select
                                         className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] bg-background text-foreground outline-none hover:border-primary/40 transition-colors"
                                         value={formData.type}
@@ -365,7 +365,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                     </select>
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-[11px] font-black text-muted-foreground uppercase">Tags</label>
+                                    <label className="text-[11px] font-semibold text-muted-foreground">Tags</label>
                                     <div className="space-y-2">
                                         <div className="flex gap-2">
                                             <input
@@ -419,7 +419,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                 </div>
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[11px] font-black text-muted-foreground uppercase">Currency</label>
+                                <label className="text-[11px] font-semibold text-muted-foreground">Currency</label>
                                 <select
                                     className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] bg-background text-foreground outline-none"
                                     value={formData.currency}
@@ -431,7 +431,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                 </select>
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[11px] font-black text-muted-foreground uppercase">Procurement Definition</label>
+                                <label className="text-[11px] font-semibold text-muted-foreground">Procurement Definition</label>
                                 <textarea
                                     rows={4}
                                     className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] bg-background text-foreground outline-none resize-none placeholder:italic placeholder:text-muted-foreground"
@@ -446,7 +446,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                     {/* Line Items Section */}
                     <section className="space-y-6">
                         <div className="flex items-center justify-between border-b border-slate-50 pb-2">
-                            <h3 className="text-[12px] font-black text-slate-400 uppercase tracking-widest">Inventory Reconciliation <span className="text-red-500">*</span></h3>
+                            <h3 className="text-[12px] font-semibold text-slate-400">Inventory Reconciliation <span className="text-red-500">*</span></h3>
                             <div className="flex gap-2 relative">
                                 <button
                                     onClick={() => setShowMassActions(!showMassActions)}
@@ -495,7 +495,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                                 value={item.quantity}
                                                 onChange={(e) => updateItem(i, 'quantity', Number(e.target.value))}
                                             />
-                                            <span className="text-[10px] font-bold text-slate-300 ml-1">QTY</span>
+                                            <span className="text-[11px] font-bold text-slate-300 ml-1">QTY</span>
                                         </div>
                                         <div className="w-40 flex items-center border border-border rounded-lg bg-background px-3 py-1">
                                             <span className="text-slate-400 mr-2 text-[13px]">₹</span>
@@ -516,8 +516,8 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                 ))}
                                 <div className="flex justify-end pt-4 pr-12">
                                     <div className="flex flex-col items-end gap-1">
-                                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Subtotal Balance</span>
-                                        <span className="text-[24px] font-black text-slate-800">₹{subtotal.toLocaleString()}</span>
+                                        <span className="text-[11px] font-semibold text-slate-400">Subtotal Balance</span>
+                                        <span className="text-[24px] font-bold text-slate-800">₹{subtotal.toLocaleString()}</span>
                                     </div>
                                 </div>
                             </div>
@@ -527,7 +527,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                     {/* Files Section */}
                     <section className="space-y-6">
                         <div className="flex items-center justify-between border-b border-slate-50 pb-2">
-                            <h3 className="text-[12px] font-black text-slate-400 uppercase tracking-widest">Files & Attachments</h3>
+                            <h3 className="text-[12px] font-semibold text-slate-400">Files & Attachments</h3>
                             {stagedFiles.length > 0 && (
                                 <span className="text-[11px] font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full">
                                     {stagedFiles.length} file{stagedFiles.length > 1 ? 's' : ''} staged
@@ -566,7 +566,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                         {/* Staged Files List */}
                         {stagedFiles.length > 0 && (
                             <div className="space-y-2 pt-1">
-                                <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Ready to upload on save:</span>
+                                <span className="text-[11px] font-bold text-muted-foreground">Ready to upload on save:</span>
                                 <div className="space-y-2">
                                     {stagedFiles.map((file, idx) => (
                                         <div key={idx} className="flex items-center justify-between p-3 bg-muted/40 border border-border rounded-xl hover:bg-muted/60 transition-colors">
@@ -597,7 +597,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
 
                     {/* Billing Address */}
                     <section className="space-y-6">
-                        <h3 className="text-[12px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-50 pb-2">Billing Address</h3>
+                        <h3 className="text-[12px] font-semibold text-slate-400 border-b border-slate-50 pb-2">Billing Address</h3>
                         <div className="space-y-4">
                             {[
                                 { id: 'COMPANY_PROFILE', label: 'Use Address from Company profile' },
@@ -617,7 +617,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                 <div className="p-3.5 bg-slate-50/80 border border-slate-200/80 rounded-xl text-[12px] space-y-1">
                                     <div className="flex items-center gap-2">
                                         <span className="font-bold text-slate-800">{companyProfile?.displayName || companyProfile?.legalName || companyName}</span>
-                                        <span className="text-[10px] bg-primary/10 text-primary font-bold px-1.5 py-0.5 rounded">From Settings</span>
+                                        <span className="text-[11px] bg-primary/10 text-primary font-bold px-1.5 py-0.5 rounded">From Settings</span>
                                     </div>
                                     <p className="text-slate-600">
                                         {companyProfile?.billingAddress 
@@ -640,7 +640,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                         className="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-slate-100 overflow-hidden"
                                     >
                                         <div className="space-y-1.5 col-span-2">
-                                            <label className="text-[11px] font-black text-muted-foreground uppercase">Company Name</label>
+                                            <label className="text-[11px] font-semibold text-muted-foreground">Company Name</label>
                                             <input
                                                 type="text"
                                                 className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] outline-none"
@@ -650,7 +650,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                             />
                                         </div>
                                         <div className="space-y-1.5 col-span-2">
-                                            <label className="text-[11px] font-black text-muted-foreground uppercase">Address</label>
+                                            <label className="text-[11px] font-semibold text-muted-foreground">Address</label>
                                             <input
                                                 type="text"
                                                 className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] outline-none"
@@ -660,7 +660,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                             />
                                         </div>
                                         <div className="space-y-1.5 col-span-2">
-                                            <label className="text-[11px] font-black text-muted-foreground uppercase">City</label>
+                                            <label className="text-[11px] font-semibold text-muted-foreground">City</label>
                                             <input
                                                 type="text"
                                                 className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] outline-none"
@@ -670,7 +670,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                             />
                                         </div>
                                         <div className="space-y-1.5">
-                                            <label className="text-[11px] font-black text-muted-foreground uppercase">State</label>
+                                            <label className="text-[11px] font-semibold text-muted-foreground">State</label>
                                             <input
                                                 type="text"
                                                 className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] outline-none"
@@ -680,7 +680,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                             />
                                         </div>
                                         <div className="space-y-1.5">
-                                            <label className="text-[11px] font-black text-muted-foreground uppercase">Zip Code</label>
+                                            <label className="text-[11px] font-semibold text-muted-foreground">Zip Code</label>
                                             <input
                                                 type="text"
                                                 className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] outline-none"
@@ -690,7 +690,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                             />
                                         </div>
                                         <div className="space-y-1.5">
-                                            <label className="text-[11px] font-black text-muted-foreground uppercase">Phone Number</label>
+                                            <label className="text-[11px] font-semibold text-muted-foreground">Phone Number</label>
                                             <input
                                                 type="text"
                                                 className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] outline-none"
@@ -700,7 +700,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                             />
                                         </div>
                                         <div className="space-y-1.5">
-                                            <label className="text-[11px] font-black text-muted-foreground uppercase">Fax Number</label>
+                                            <label className="text-[11px] font-semibold text-muted-foreground">Fax Number</label>
                                             <input
                                                 type="text"
                                                 className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] outline-none"
@@ -726,10 +726,10 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
 
                     {/* Shipping Address */}
                     <section className="space-y-6">
-                        <h3 className="text-[12px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-50 pb-2">Shipping Address</h3>
+                        <h3 className="text-[12px] font-semibold text-slate-400 border-b border-slate-50 pb-2">Shipping Address</h3>
                         <div className="space-y-6">
                             <div className="space-y-1.5">
-                                <label className="text-[11px] font-black text-muted-foreground uppercase">Ship to name</label>
+                                <label className="text-[11px] font-semibold text-muted-foreground">Ship to name</label>
                                 <input
                                     type="text"
                                     className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] outline-none"
@@ -763,7 +763,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                         className="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-slate-100 overflow-hidden"
                                     >
                                         <div className="space-y-1.5 col-span-2">
-                                            <label className="text-[11px] font-black text-muted-foreground uppercase">Company Name</label>
+                                            <label className="text-[11px] font-semibold text-muted-foreground">Company Name</label>
                                             <input
                                                 type="text"
                                                 className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] outline-none"
@@ -773,7 +773,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                             />
                                         </div>
                                         <div className="space-y-1.5 col-span-2">
-                                            <label className="text-[11px] font-black text-muted-foreground uppercase">Address</label>
+                                            <label className="text-[11px] font-semibold text-muted-foreground">Address</label>
                                             <input
                                                 type="text"
                                                 className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] outline-none"
@@ -783,7 +783,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                             />
                                         </div>
                                         <div className="space-y-1.5 col-span-2">
-                                            <label className="text-[11px] font-black text-muted-foreground uppercase">City</label>
+                                            <label className="text-[11px] font-semibold text-muted-foreground">City</label>
                                             <input
                                                 type="text"
                                                 className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] outline-none"
@@ -793,7 +793,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                             />
                                         </div>
                                         <div className="space-y-1.5">
-                                            <label className="text-[11px] font-black text-muted-foreground uppercase">State</label>
+                                            <label className="text-[11px] font-semibold text-muted-foreground">State</label>
                                             <input
                                                 type="text"
                                                 className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] outline-none"
@@ -803,7 +803,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                             />
                                         </div>
                                         <div className="space-y-1.5">
-                                            <label className="text-[11px] font-black text-muted-foreground uppercase">Zip Code</label>
+                                            <label className="text-[11px] font-semibold text-muted-foreground">Zip Code</label>
                                             <input
                                                 type="text"
                                                 className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] outline-none"
@@ -813,7 +813,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                             />
                                         </div>
                                         <div className="space-y-1.5">
-                                            <label className="text-[11px] font-black text-muted-foreground uppercase">Phone Number</label>
+                                            <label className="text-[11px] font-semibold text-muted-foreground">Phone Number</label>
                                             <input
                                                 type="text"
                                                 className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] outline-none"
@@ -823,7 +823,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                             />
                                         </div>
                                         <div className="space-y-1.5">
-                                            <label className="text-[11px] font-black text-muted-foreground uppercase">Fax Number</label>
+                                            <label className="text-[11px] font-semibold text-muted-foreground">Fax Number</label>
                                             <input
                                                 type="text"
                                                 className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] outline-none"
@@ -840,10 +840,10 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
 
                     {/* Additional Details */}
                     <section className="space-y-6">
-                        <h3 className="text-[12px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-50 pb-2">Additional Details</h3>
+                        <h3 className="text-[12px] font-semibold text-slate-400 border-b border-slate-50 pb-2">Additional Details</h3>
                         <div className="grid grid-cols-2 gap-6">
                             <div className="space-y-1.5">
-                                <label className="text-[11px] font-black text-muted-foreground uppercase">Procuring Company</label>
+                                <label className="text-[11px] font-semibold text-muted-foreground">Procuring Company</label>
                                 <select
                                     className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] outline-none"
                                     value={formData.company}
@@ -854,7 +854,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                 </select>
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[11px] font-black text-muted-foreground uppercase">PO Classification</label>
+                                <label className="text-[11px] font-semibold text-muted-foreground">PO Classification</label>
                                 <select
                                     className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] outline-none"
                                     value={formData.type}
@@ -867,7 +867,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                 </select>
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[11px] font-black text-muted-foreground uppercase">Purchase Date</label>
+                                <label className="text-[11px] font-semibold text-muted-foreground">Purchase Date</label>
                                 <input
                                     type="date"
                                     className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] outline-none"
@@ -876,7 +876,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[11px] font-black text-muted-foreground uppercase">Terms</label>
+                                <label className="text-[11px] font-semibold text-muted-foreground">Terms</label>
                                 <input
                                     type="text"
                                     className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] outline-none"
@@ -886,7 +886,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[11px] font-black text-muted-foreground uppercase">Shipping Method</label>
+                                <label className="text-[11px] font-semibold text-muted-foreground">Shipping Method</label>
                                 <input
                                     type="text"
                                     className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] outline-none"
@@ -896,7 +896,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[11px] font-black text-muted-foreground uppercase">F.O.B. Shipping Point</label>
+                                <label className="text-[11px] font-semibold text-muted-foreground">F.O.B. Shipping Point</label>
                                 <input
                                     type="text"
                                     className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] outline-none"
@@ -905,7 +905,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[11px] font-black text-muted-foreground uppercase">Requisitioner</label>
+                                <label className="text-[11px] font-semibold text-muted-foreground">Requisitioner</label>
                                 <input
                                     type="text"
                                     className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] outline-none"
@@ -916,7 +916,7 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                             </div>
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[11px] font-black text-muted-foreground uppercase">Specific Notes</label>
+                            <label className="text-[11px] font-semibold text-muted-foreground">Specific Notes</label>
                             <textarea
                                 rows={3}
                                 className="w-full border border-border rounded-lg px-4 py-2.5 text-[14px] outline-none resize-none"
@@ -940,25 +940,25 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                 <div className="px-12 py-8 bg-transparent border-t border-slate-100 flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-10">
                         <div className="flex flex-col gap-0.5">
-                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Calculated Logistics</span>
+                            <span className="text-[11px] font-semibold text-slate-400">Calculated Logistics</span>
                             <div className="flex items-center gap-4">
                                 <div className="flex flex-col">
-                                    <span className="text-[9px] font-bold text-slate-400 uppercase">Shipping</span>
-                                    <input type="number" className="w-20 bg-transparent border-none p-0 text-[13px] font-black outline-none" value={formData.shippingCost} onChange={(e) => setFormData({ ...formData, shippingCost: Number(e.target.value) })} />
+                                    <span className="text-[11px] font-bold text-slate-400">Shipping</span>
+                                    <input type="number" className="w-20 bg-transparent border-none p-0 text-[13px] font-semibold outline-none" value={formData.shippingCost} onChange={(e) => setFormData({ ...formData, shippingCost: Number(e.target.value) })} />
                                 </div>
                                 <div className="w-px h-6 bg-slate-200" />
                                 <div className="flex flex-col">
-                                    <span className="text-[9px] font-bold text-slate-400 uppercase">Tax</span>
-                                    <input type="number" className="w-20 bg-transparent border-none p-0 text-[13px] font-black outline-none" value={formData.taxAmount} onChange={(e) => setFormData({ ...formData, taxAmount: Number(e.target.value) })} />
+                                    <span className="text-[11px] font-bold text-slate-400">Tax</span>
+                                    <input type="number" className="w-20 bg-transparent border-none p-0 text-[13px] font-semibold outline-none" value={formData.taxAmount} onChange={(e) => setFormData({ ...formData, taxAmount: Number(e.target.value) })} />
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div className="flex flex-col items-end gap-1">
-                        <span className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">Procurement Total</span>
+                        <span className="text-[11px] font-semibold text-slate-400">Procurement Total</span>
                         <div className="flex items-baseline gap-2">
                             <span className="text-[14px] font-bold text-slate-400">₹</span>
-                            <span className="text-[36px] font-black text-slate-800 tracking-tighter">{total.toLocaleString()}</span>
+                            <span className="text-[36px] font-bold text-slate-800 tracking-tight">{total.toLocaleString()}</span>
                         </div>
                     </div>
                 </div>

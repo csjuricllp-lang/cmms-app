@@ -455,7 +455,7 @@ export const MeterInspector = ({ meter, onClose }: MeterInspectorProps) => {
                                             <DetailRow label="Assigned to">
                                                 {assigneeName ? (
                                                     <span className="inline-flex items-center gap-2">
-                                                        <span className="w-6 h-6 rounded-full bg-muted text-foreground flex items-center justify-center text-[11px] font-semibold uppercase">
+                                                        <span className="w-6 h-6 rounded-full bg-muted text-foreground flex items-center justify-center text-[11px] font-semibold">
                                                             {assigneeName[0]}
                                                         </span>
                                                         {assigneeName}

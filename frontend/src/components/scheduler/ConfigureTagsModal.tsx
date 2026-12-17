@@ -63,7 +63,7 @@ export const ConfigureTagsModal = ({ isOpen, onClose, tagConfig, onSave }: Confi
                             className="bg-card rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden pointer-events-auto flex flex-col"
                         >
                             <div className="px-6 py-4 flex items-center justify-between border-b border-slate-100 shrink-0">
-                                <h2 className="text-[16px] font-black text-slate-800">Configure Tags</h2>
+                                <h2 className="text-[16px] font-semibold text-slate-800">Configure Tags</h2>
                                 <button onClick={onClose} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-muted/50 rounded-xl transition-all">
                                     <X className="w-5 h-5" />
                                 </button>
@@ -116,13 +116,13 @@ export const ConfigureTagsModal = ({ isOpen, onClose, tagConfig, onSave }: Confi
                             <div className="p-4 border-t border-slate-100 flex items-center justify-between bg-card shrink-0">
                                 <button 
                                     onClick={onClose}
-                                    className="px-5 py-2.5 bg-card border border-border text-slate-600 text-[13px] font-black rounded-xl hover:bg-muted/50 transition-all shadow-sm"
+                                    className="px-5 py-2.5 bg-card border border-border text-slate-600 text-[13px] font-semibold rounded-xl hover:bg-muted/50 transition-all shadow-sm"
                                 >
                                     Cancel
                                 </button>
                                 <button 
                                     onClick={() => onSave(localConfig)}
-                                    className="px-6 py-2.5 bg-primary text-white text-[13px] font-black rounded-xl hover:bg-primary/90 transition-all shadow-md shadow-primary/20"
+                                    className="px-6 py-2.5 bg-primary text-white text-[13px] font-semibold rounded-xl hover:bg-primary/90 transition-all shadow-md shadow-primary/20"
                                 >
                                     Apply
                                 </button>

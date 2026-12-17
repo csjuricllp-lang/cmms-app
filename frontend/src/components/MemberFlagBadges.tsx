@@ -6,7 +6,7 @@ interface MemberFlagBadgesProps {
 }
 
 const Badge = ({ title, className, children }: { title: string; className: string; children: ReactNode }) => (
-    <span title={title} className={`inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-bold uppercase tracking-wide ${className}`}>
+    <span title={title} className={`inline-flex items-center px-1.5 py-0.5 rounded border text-[11px] font-bold tracking-wide ${className}`}>
         {children}
     </span>
 );

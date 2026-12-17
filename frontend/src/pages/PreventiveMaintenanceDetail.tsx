@@ -92,14 +92,14 @@ const FilterDropdown = ({ label, icon: Icon, children, isOpen, onToggle, badgeVa
         <button
             onClick={onToggle}
             className={cn(
-                "flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-black transition-all active:scale-95 whitespace-nowrap border h-10",
+                "flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold transition-all active:scale-95 whitespace-nowrap border h-10",
                 isOpen || badgeValue ? "bg-primary/5 text-primary border-primary/20 shadow-sm" : "bg-card text-muted-foreground border-transparent hover:bg-transparent"
             )}
         >
             <Icon className={cn("w-4 h-4", (isOpen || badgeValue) ? "text-primary" : "text-slate-400")} />
             {label}
             {badgeValue ? (
-                <span className="flex items-center justify-center min-w-[18px] h-[18px] bg-primary text-white text-[10px] font-black rounded-full px-1 shadow-sm">
+                <span className="flex items-center justify-center min-w-[18px] h-[18px] bg-primary text-white text-[11px] font-semibold rounded-full px-1 shadow-sm">
                     {badgeValue}
                 </span>
             ) : <ChevronDown className={cn("w-3.5 h-3.5 transition-transform duration-200", isOpen && "rotate-180")} />}
@@ -122,12 +122,12 @@ const FilterDropdown = ({ label, icon: Icon, children, isOpen, onToggle, badgeVa
                         {(onApply || onCancel) && (
                             <div className="flex items-center justify-end gap-2 p-2 bg-transparent border-t border-slate-100">
                                 {onCancel && (
-                                    <button onClick={onCancel} className="px-3 py-1.5 text-[11px] font-black uppercase text-muted-foreground hover:text-foreground/90">
+                                    <button onClick={onCancel} className="px-3 py-1.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground/90">
                                         Cancel
                                     </button>
                                 )}
                                 {onApply && (
-                                    <button onClick={onApply} className="px-4 py-1.5 bg-primary text-white text-[11px] font-black uppercase rounded-lg shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-shadow">
+                                    <button onClick={onApply} className="px-4 py-1.5 bg-primary text-white text-[11px] font-semibold rounded-lg shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-shadow">
                                         Apply
                                     </button>
                                 )}
@@ -302,7 +302,7 @@ export const PreventiveMaintenanceDetailPage = () => {
         return (
             <div className="h-full flex flex-col items-center justify-center gap-4 bg-transparent">
                 <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-                <span className="text-[11px] font-black uppercase tracking-widest text-slate-400">Loading PM Strategy...</span>
+                <span className="text-[11px] font-semibold text-slate-400">Loading PM Strategy...</span>
             </div>
         );
     }
@@ -312,7 +312,7 @@ export const PreventiveMaintenanceDetailPage = () => {
             <div className="h-full flex flex-col items-center justify-center gap-4 bg-transparent">
                 <AlertCircle className="w-12 h-12 text-slate-300" />
                 <span className="text-muted-foreground font-bold">PM Protocol Not Found</span>
-                <button onClick={() => navigate('/pm')} className="text-primary font-black uppercase text-[12px]">Back to Registry</button>
+                <button onClick={() => navigate('/pm')} className="text-primary font-semibold text-[12px]">Back to Registry</button>
             </div>
         );
     }
@@ -324,13 +324,13 @@ export const PreventiveMaintenanceDetailPage = () => {
             {/* Top Row: Results & Columns */}
             <div className="h-12 flex items-center justify-between px-4 border-b border-border">
                 <div className="flex items-center gap-2">
-                    <span className="text-[13px] font-black text-foreground">{filteredAssets.length} Results Returned</span>
+                    <span className="text-[13px] font-semibold text-foreground">{filteredAssets.length} Results Returned</span>
                 </div>
                 <div className="flex items-center gap-4">
                     <div className="relative">
                         <button 
                             onClick={() => setIsColumnsDropdownOpen(!isColumnsDropdownOpen)}
-                            className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-[13px] font-black text-muted-foreground hover:bg-white/5 transition-all"
+                            className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-[13px] font-semibold text-muted-foreground hover:bg-white/5 transition-all"
                         >
                             <Columns className="w-4 h-4 text-muted-foreground/60" />
                             Columns
@@ -346,7 +346,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                         className="absolute top-full right-0 mt-2 w-64 bg-card rounded-2xl shadow-2xl border border-border z-[120] overflow-hidden p-1.5"
                                     >
                                         <div className="px-3 py-2 border-b border-border bg-muted/20">
-                                            <span className="text-[11px] font-black text-muted-foreground uppercase tracking-widest">Toggle Columns</span>
+                                            <span className="text-[11px] font-semibold text-muted-foreground">Toggle Columns</span>
                                         </div>
                                         <div className="p-1 max-h-80 overflow-y-auto custom-scrollbar">
                                             {allColumns.map(col => (
@@ -378,7 +378,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                 <div className="flex items-center gap-3">
                     <button 
                         onClick={() => setIsAdvancedFiltersOpen(true)}
-                        className="flex items-center gap-2 px-3 py-2 bg-card border border-border rounded-xl text-[13px] font-black text-muted-foreground hover:bg-white/5 transition-all shadow-sm active:scale-95"
+                        className="flex items-center gap-2 px-3 py-2 bg-card border border-border rounded-xl text-[13px] font-semibold text-muted-foreground hover:bg-white/5 transition-all shadow-sm active:scale-95"
                     >
                         <SlidersHorizontal className="w-4 h-4 text-muted-foreground/60" />
                         Filters
@@ -400,7 +400,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                 <button
                                     key={l.id}
                                     onClick={() => setStagedLocationIds(prev => prev.includes(l.id) ? prev.filter(x => x !== l.id) : [...prev, l.id])}
-                                    className={cn("w-full flex items-center justify-between px-4 py-3 hover:bg-white/5 transition-colors text-left rounded-xl", stagedLocationIds.includes(l.id) ? "text-primary bg-primary/5 font-black" : "text-foreground/80 font-bold")}
+                                    className={cn("w-full flex items-center justify-between px-4 py-3 hover:bg-white/5 transition-colors text-left rounded-xl", stagedLocationIds.includes(l.id) ? "text-primary bg-primary/5 font-semibold" : "text-foreground/80 font-bold")}
                                 >
                                     <span className="text-[14px]">{l.name}</span>
                                     {stagedLocationIds.includes(l.id) && <CircleCheck className="w-4 h-4 text-primary" />}
@@ -423,10 +423,10 @@ export const PreventiveMaintenanceDetailPage = () => {
                                 <button
                                     key={u.id}
                                     onClick={() => setStagedAssigneeIds(prev => prev.includes(u.id) ? prev.filter(x => x !== u.id) : [...prev, u.id])}
-                                    className={cn("w-full flex items-center justify-between px-4 py-3 hover:bg-white/5 transition-colors text-left rounded-xl", stagedAssigneeIds.includes(u.id) ? "text-primary bg-primary/5 font-black" : "text-foreground/80 font-bold")}
+                                    className={cn("w-full flex items-center justify-between px-4 py-3 hover:bg-white/5 transition-colors text-left rounded-xl", stagedAssigneeIds.includes(u.id) ? "text-primary bg-primary/5 font-semibold" : "text-foreground/80 font-bold")}
                                 >
                                     <div className="flex items-center gap-2">
-                                        <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-[10px] font-black text-muted-foreground">{(u.name || '?')[0]}</div>
+                                        <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-[11px] font-semibold text-muted-foreground">{(u.name || '?')[0]}</div>
                                         <span className="text-[14px]">{u.name || 'Unknown User'}</span>
                                     </div>
                                     {stagedAssigneeIds.includes(u.id) && <CircleCheck className="w-4 h-4 text-primary" />}
@@ -443,7 +443,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                 setSearchQuery('');
                                 toast.success('Filters Cleared');
                             }}
-                            className="text-[13px] font-black text-primary hover:underline underline-offset-4 decoration-primary/30 px-2"
+                            className="text-[13px] font-semibold text-primary hover:underline underline-offset-4 decoration-primary/30 px-2"
                         >
                             Reset Filters
                         </button>
@@ -518,10 +518,10 @@ export const PreventiveMaintenanceDetailPage = () => {
                             );
                         })()}
                         <div>
-                            <h1 className="text-2xl font-black text-foreground tracking-tight">{pm.name}</h1>
+                            <h1 className="text-2xl font-bold text-foreground tracking-tight">{pm.name}</h1>
                             <div className="flex items-center gap-2 mt-1">
                                 <span className={cn(
-                                    "px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider",
+                                    "px-2 py-0.5 rounded-full text-[11px] font-semibold",
                                     pm.status === 'ACTIVE' ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20" : "bg-transparent0/10 text-muted-foreground border border-slate-500/20"
                                 )}>
                                     {pm.status}
@@ -534,14 +534,14 @@ export const PreventiveMaintenanceDetailPage = () => {
                     <div className="flex items-center gap-3">
                         <button 
                             onClick={() => setIsEditModalOpen(true)}
-                            className="flex items-center gap-2 px-4 py-2 bg-card hover:bg-transparent border border-border rounded-xl text-[13px] font-black text-foreground transition-all shadow-sm active:scale-95"
+                            className="flex items-center gap-2 px-4 py-2 bg-card hover:bg-transparent border border-border rounded-xl text-[13px] font-semibold text-foreground transition-all shadow-sm active:scale-95"
                         >
                             <Edit2 className="w-4 h-4 text-muted-foreground" />
                             Edit Details
                         </button>
                         <button 
                             onClick={() => setIsAddAssetModalOpen(true)}
-                            className="flex items-center gap-2 px-6 py-2.5 bg-primary text-white rounded-xl text-[14px] font-black shadow-lg shadow-primary/20 hover:bg-black transition-all active:scale-95"
+                            className="flex items-center gap-2 px-6 py-2.5 bg-primary text-white rounded-xl text-[14px] font-semibold shadow-lg shadow-primary/20 hover:bg-black transition-all active:scale-95"
                         >
                             <Plus className="w-4 h-4" />
                             Add Asset
@@ -559,7 +559,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                             key={tab.id}
                             onClick={() => setActiveTab(tab.id as any)}
                             className={cn(
-                                "flex items-center gap-2 pb-4 text-sm font-black transition-all relative",
+                                "flex items-center gap-2 pb-4 text-sm font-semibold transition-all relative",
                                 activeTab === tab.id ? "text-primary" : "text-muted-foreground hover:text-foreground"
                             )}
                         >
@@ -614,14 +614,14 @@ export const PreventiveMaintenanceDetailPage = () => {
                                                 <th 
                                                     key={col} 
                                                     className={cn(
-                                                        "px-6 py-4 text-[11px] font-black text-muted-foreground uppercase tracking-widest whitespace-nowrap border-r border-slate-200/60",
+                                                        "px-6 py-4 text-[11px] font-semibold text-muted-foreground whitespace-nowrap border-r border-slate-200/60",
                                                         columnWidths[col] || ""
                                                     )}
                                                 >
                                                     {col}
                                                 </th>
                                             ))}
-                                            <th className="w-[80px] min-w-[80px] max-w-[80px] px-6 py-4 text-[11px] font-black text-muted-foreground uppercase tracking-widest text-right whitespace-nowrap">Action</th>
+                                            <th className="w-[80px] min-w-[80px] max-w-[80px] px-6 py-4 text-[11px] font-semibold text-muted-foreground uppercase tracking-wide text-right whitespace-nowrap">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-border">
@@ -656,8 +656,8 @@ export const PreventiveMaintenanceDetailPage = () => {
                                                                 <Clock className="w-5 h-5 text-primary" />
                                                             </div>
                                                             <div>
-                                                                <div className="text-[14px] font-black text-foreground capitalize tracking-tight">Every {pm.frequencyValue} {pm.frequencyType?.toLowerCase()}</div>
-                                                                <div className="text-[11px] font-bold text-muted-foreground/80 uppercase tracking-widest">Time-based trigger</div>
+                                                                <div className="text-[14px] font-semibold text-foreground capitalize tracking-tight">Every {pm.frequencyValue} {pm.frequencyType?.toLowerCase()}</div>
+                                                                <div className="text-[11px] font-bold text-muted-foreground/80">Time-based trigger</div>
                                                             </div>
                                                         </div>
                                                     </td>
@@ -674,7 +674,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                                                     setActiveTab('details');
                                                                 }
                                                             }}
-                                                            className="text-[14px] font-black text-foreground hover:text-primary tracking-tight transition-colors flex items-center gap-1.5 group/link text-left"
+                                                            className="text-[14px] font-semibold text-foreground hover:text-primary tracking-tight transition-colors flex items-center gap-1.5 group/link text-left"
                                                             title={assetItem.asset?.id ? "Open asset details page" : "View schedule details"}
                                                         >
                                                             <span>{assetItem.asset?.name || 'Global'}</span>
@@ -710,7 +710,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                                 )}
                                                 {visibleColumns.includes('Meter') && (
                                                     <td className={cn("px-6 py-5 whitespace-nowrap border-r border-slate-100", columnWidths['Meter'])}>
-                                                        <span className="text-[14px] font-black text-muted-foreground/60">—</span>
+                                                        <span className="text-[14px] font-semibold text-muted-foreground/60">—</span>
                                                     </td>
                                                 )}
                                                 {visibleColumns.includes('Last Work Order') && (
@@ -719,7 +719,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                                             <button 
                                                                 type="button"
                                                                 onClick={() => setActiveTab('work-orders')}
-                                                                className="flex items-center gap-1.5 text-primary hover:underline font-black text-[13px]"
+                                                                className="flex items-center gap-1.5 text-primary hover:underline font-semibold text-[13px]"
                                                             >
                                                                 <FileText className="w-3.5 h-3.5" />
                                                                 {format(new Date(pm.lastGenerated), 'MM/dd/yy')}
@@ -729,14 +729,14 @@ export const PreventiveMaintenanceDetailPage = () => {
                                                 )}
                                                 {visibleColumns.includes('Next Due Date') && (
                                                     <td className={cn("px-6 py-5 whitespace-nowrap border-r border-slate-100", columnWidths['Next Due Date'])}>
-                                                        <span className="text-[14px] font-black text-foreground">
+                                                        <span className="text-[14px] font-semibold text-foreground">
                                                             {pm.nextDueDate ? format(new Date(pm.nextDueDate), 'MM/dd/yy') : 'Not Scheduled'}
                                                         </span>
                                                     </td>
                                                 )}
                                                 {visibleColumns.includes('Next Trigger') && (
                                                     <td className={cn("px-6 py-5 whitespace-nowrap border-r border-slate-100", columnWidths['Next Trigger'])}>
-                                                        <span className="text-[14px] font-black text-foreground">
+                                                        <span className="text-[14px] font-semibold text-foreground">
                                                             {pm.nextDueDate ? format(new Date(pm.nextDueDate), 'MM/dd/yy') : '—'}
                                                         </span>
                                                     </td>
@@ -756,10 +756,10 @@ export const PreventiveMaintenanceDetailPage = () => {
                                                 {visibleColumns.includes('Assigned To') && (
                                                     <td className={cn("px-6 py-5 whitespace-nowrap border-r border-slate-100", columnWidths['Assigned To'])}>
                                                         <div className="flex items-center gap-2">
-                                                            <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-black text-primary uppercase">
+                                                            <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-[11px] font-semibold text-primary">
                                                                 {assetItem.assignedTo?.user?.name?.[0] || 'U'}
                                                             </div>
-                                                            <span className="text-[13px] font-black text-foreground uppercase">{assetItem.assignedTo?.user?.name || 'Unassigned'}</span>
+                                                            <span className="text-[13px] font-semibold text-foreground">{assetItem.assignedTo?.user?.name || 'Unassigned'}</span>
                                                         </div>
                                                     </td>
                                                 )}
@@ -846,10 +846,10 @@ export const PreventiveMaintenanceDetailPage = () => {
                                                         <div className="w-12 h-12 rounded-2xl bg-transparent flex items-center justify-center">
                                                             <Search className="w-6 h-6 text-slate-300" />
                                                         </div>
-                                                        <div className="text-[14px] font-black text-slate-400 uppercase tracking-widest">No assets match your search</div>
+                                                        <div className="text-[14px] font-semibold text-slate-400">No assets match your search</div>
                                                         <button 
                                                             onClick={() => { setSearchQuery(''); setSelectedLocationIds([]); setSelectedAssigneeIds([]); }}
-                                                            className="text-primary text-[12px] font-black uppercase hover:underline"
+                                                            className="text-primary text-[12px] font-semibold hover:underline"
                                                         >
                                                             Clear all filters
                                                         </button>
@@ -929,9 +929,9 @@ export const PreventiveMaintenanceDetailPage = () => {
                                         <div className="flex justify-between items-start gap-4 mb-4">
                                             <div>
                                                 <div className="flex items-center gap-2">
-                                                    <h2 className="text-xl font-black text-foreground tracking-tight">{pm.name}</h2>
+                                                    <h2 className="text-xl font-semibold text-foreground tracking-tight">{pm.name}</h2>
                                                     <span className={cn(
-                                                        "px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider",
+                                                        "px-2.5 py-0.5 rounded-full text-[11px] font-semibold",
                                                         pm.status === 'ACTIVE' ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20" : "bg-muted text-muted-foreground"
                                                     )}>
                                                         {pm.status}
@@ -948,12 +948,12 @@ export const PreventiveMaintenanceDetailPage = () => {
                                                 </p>
                                             </div>
                                             <div className="flex items-center gap-2 shrink-0">
-                                                <div className={cn("flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border text-[13px] font-black tracking-tight", cfg.bg, cfg.border, cfg.text)}>
+                                                <div className={cn("flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border text-[13px] font-semibold tracking-tight", cfg.bg, cfg.border, cfg.text)}>
                                                     {cfg.label} Priority
                                                 </div>
                                                 <button 
                                                     onClick={() => setIsEditModalOpen(true)}
-                                                    className="flex items-center gap-1.5 px-3 py-1.5 text-muted-foreground hover:text-foreground text-[13px] font-black transition-colors"
+                                                    className="flex items-center gap-1.5 px-3 py-1.5 text-muted-foreground hover:text-foreground text-[13px] font-semibold transition-colors"
                                                 >
                                                     <Edit2 className="w-3.5 h-3.5 text-slate-400" />
                                                     Edit Details
@@ -965,30 +965,30 @@ export const PreventiveMaintenanceDetailPage = () => {
 
                                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                                             <div className="p-3 bg-muted/30 rounded-2xl border border-border">
-                                                <span className="text-[11px] font-black text-muted-foreground uppercase tracking-widest block mb-1">Category</span>
-                                                <span className="text-[14px] font-black text-foreground">{pm.category?.name || 'General Maintenance'}</span>
+                                                <span className="text-[11px] font-semibold text-muted-foreground block mb-1">Category</span>
+                                                <span className="text-[14px] font-semibold text-foreground">{pm.category?.name || 'General Maintenance'}</span>
                                             </div>
                                             <div className="p-3 bg-muted/30 rounded-2xl border border-border">
-                                                <span className="text-[11px] font-black text-muted-foreground uppercase tracking-widest block mb-1">Estimated Duration</span>
-                                                <span className="text-[14px] font-black text-foreground">{durationString}</span>
+                                                <span className="text-[11px] font-semibold text-muted-foreground block mb-1">Estimated Duration</span>
+                                                <span className="text-[14px] font-semibold text-foreground">{durationString}</span>
                                             </div>
                                             <div className="p-3 bg-muted/30 rounded-2xl border border-border">
-                                                <span className="text-[11px] font-black text-muted-foreground uppercase tracking-widest block mb-1">Requires Signature</span>
-                                                <span className={cn("text-[14px] font-black", pm.requiresSignature ? "text-emerald-500" : "text-muted-foreground")}>
+                                                <span className="text-[11px] font-semibold text-muted-foreground block mb-1">Requires Signature</span>
+                                                <span className={cn("text-[14px] font-semibold", pm.requiresSignature ? "text-emerald-500" : "text-muted-foreground")}>
                                                     {pm.requiresSignature ? 'Yes (Mandatory)' : 'No'}
                                                 </span>
                                             </div>
                                             <div className="p-3 bg-muted/30 rounded-2xl border border-border">
-                                                <span className="text-[11px] font-black text-muted-foreground uppercase tracking-widest block mb-1">Advance Notice</span>
-                                                <span className="text-[14px] font-black text-foreground">{pm.advanceNoticeDays || 7} Days Ahead</span>
+                                                <span className="text-[11px] font-semibold text-muted-foreground block mb-1">Advance Notice</span>
+                                                <span className="text-[14px] font-semibold text-foreground">{pm.advanceNoticeDays || 7} Days Ahead</span>
                                             </div>
                                             <div className="p-3 bg-muted/30 rounded-2xl border border-border">
-                                                <span className="text-[11px] font-black text-muted-foreground uppercase tracking-widest block mb-1">Cadence Mode</span>
-                                                <span className="text-[14px] font-black text-foreground">{pm.isFloating ? 'Floating Cadence' : 'Fixed Calendar'}</span>
+                                                <span className="text-[11px] font-semibold text-muted-foreground block mb-1">Cadence Mode</span>
+                                                <span className="text-[14px] font-semibold text-foreground">{pm.isFloating ? 'Floating Cadence' : 'Fixed Calendar'}</span>
                                             </div>
                                             <div className="p-3 bg-muted/30 rounded-2xl border border-border">
-                                                <span className="text-[11px] font-black text-muted-foreground uppercase tracking-widest block mb-1">Next Due Date</span>
-                                                <span className="text-[14px] font-black text-primary">
+                                                <span className="text-[11px] font-semibold text-muted-foreground block mb-1">Next Due Date</span>
+                                                <span className="text-[14px] font-semibold text-primary">
                                                     {pm.nextDueDate ? format(new Date(pm.nextDueDate), 'MM/dd/yyyy') : 'Not Scheduled'}
                                                 </span>
                                             </div>
@@ -1003,7 +1003,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                                     <Clock className="w-5 h-5" />
                                                 </div>
                                                 <div>
-                                                    <h3 className="text-[17px] font-black text-foreground tracking-tight">
+                                                    <h3 className="text-[17px] font-semibold text-foreground tracking-tight">
                                                         Trigger Cadence & Timing
                                                     </h3>
                                                     <p className="text-[12px] text-muted-foreground font-semibold">
@@ -1013,7 +1013,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                             </div>
                                             <button 
                                                 onClick={() => setIsEditModalOpen(true)}
-                                                className="flex items-center gap-1.5 px-3 py-1 text-muted-foreground hover:text-foreground text-[13px] font-black transition-colors"
+                                                className="flex items-center gap-1.5 px-3 py-1 text-muted-foreground hover:text-foreground text-[13px] font-semibold transition-colors"
                                             >
                                                 <Edit2 className="w-3.5 h-3.5 text-slate-400" />
                                                 Change Schedule
@@ -1024,7 +1024,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                             <div className="p-4 rounded-2xl bg-muted/30 border border-border flex items-start gap-3">
                                                 <CalendarClock className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                                                 <div>
-                                                    <h4 className="text-[13px] font-black text-foreground">
+                                                    <h4 className="text-[13px] font-semibold text-foreground">
                                                         Every {pm.frequencyValue} {pm.frequencyType?.toLowerCase()}
                                                     </h4>
                                                     <p className="text-[12px] text-muted-foreground mt-0.5">
@@ -1038,7 +1038,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                             <div className="p-4 rounded-2xl bg-muted/30 border border-border flex items-start gap-3">
                                                 <FileCheck className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
                                                 <div>
-                                                    <h4 className="text-[13px] font-black text-foreground">
+                                                    <h4 className="text-[13px] font-semibold text-foreground">
                                                         Work Order Generation
                                                     </h4>
                                                     <p className="text-[12px] text-muted-foreground mt-0.5">
@@ -1051,7 +1051,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                                 <div className="p-4 rounded-2xl bg-muted/30 border border-border flex items-start gap-3 md:col-span-2">
                                                     <Activity className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
                                                     <div>
-                                                        <h4 className="text-[13px] font-black text-foreground">
+                                                        <h4 className="text-[13px] font-semibold text-foreground">
                                                             Meter Trigger ({pm.meter?.name || 'Meter'})
                                                         </h4>
                                                         <p className="text-[12px] text-muted-foreground mt-0.5">
@@ -1065,7 +1065,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                                 <div className="p-4 rounded-2xl bg-muted/30 border border-border flex items-start gap-3 md:col-span-2">
                                                     <SlidersHorizontal className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                                                     <div>
-                                                        <h4 className="text-[13px] font-black text-foreground">
+                                                        <h4 className="text-[13px] font-semibold text-foreground">
                                                             Seasonal Schedule
                                                         </h4>
                                                         <p className="text-[12px] text-muted-foreground mt-0.5">
@@ -1081,7 +1081,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                     <div className="bg-card rounded-[32px] border border-border p-8 shadow-sm">
                                         <div className="flex justify-between items-center mb-6">
                                             <div>
-                                                <h3 className="text-[17px] font-black text-foreground tracking-tight">
+                                                <h3 className="text-[17px] font-semibold text-foreground tracking-tight">
                                                     {pm.checklist?.title || 'Checklist & Maintenance Tasks'}
                                                 </h3>
                                                 <p className="text-[12px] text-muted-foreground font-semibold">
@@ -1090,7 +1090,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                             </div>
                                             <button 
                                                 onClick={() => setIsEditModalOpen(true)}
-                                                className="flex items-center gap-1.5 px-3 py-1 text-muted-foreground hover:text-foreground text-[13px] font-black transition-colors"
+                                                className="flex items-center gap-1.5 px-3 py-1 text-muted-foreground hover:text-foreground text-[13px] font-semibold transition-colors"
                                             >
                                                 <Edit2 className="w-3.5 h-3.5 text-slate-400" />
                                                 Edit Checklist
@@ -1102,13 +1102,13 @@ export const PreventiveMaintenanceDetailPage = () => {
                                                 {displayTasks.map((t: any, idx: number) => (
                                                     <div key={t.id || idx} className="flex justify-between items-center py-4">
                                                         <div className="flex items-center gap-3">
-                                                            <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-[11px] font-black text-primary">
+                                                            <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-[11px] font-semibold text-primary">
                                                                 {idx + 1}
                                                             </div>
                                                             <div>
                                                                 <span className="text-[14px] font-bold text-foreground">{t.task}</span>
                                                                 {t.isRequired && (
-                                                                    <span className="ml-2 px-1.5 py-0.5 bg-rose-500/10 text-rose-500 rounded text-[10px] font-black uppercase">Required</span>
+                                                                    <span className="ml-2 px-1.5 py-0.5 bg-rose-500/10 text-rose-500 rounded text-[11px] font-semibold">Required</span>
                                                                 )}
                                                             </div>
                                                         </div>
@@ -1121,11 +1121,11 @@ export const PreventiveMaintenanceDetailPage = () => {
                                         ) : (
                                             <div className="p-8 text-center bg-muted/20 rounded-2xl border border-dashed border-border">
                                                 <CheckCircle2 className="w-8 h-8 text-muted-foreground mx-auto mb-2 opacity-50" />
-                                                <p className="text-[14px] font-black text-foreground">No Checklist Tasks Configured</p>
+                                                <p className="text-[14px] font-semibold text-foreground">No Checklist Tasks Configured</p>
                                                 <p className="text-[12px] text-muted-foreground mt-1">Add tasks or attach a standard checklist template to guide technicians.</p>
                                                 <button
                                                     onClick={() => setIsEditModalOpen(true)}
-                                                    className="mt-3 px-4 py-2 bg-primary text-white rounded-xl text-[12px] font-black shadow-sm hover:opacity-90 transition-all"
+                                                    className="mt-3 px-4 py-2 bg-primary text-white rounded-xl text-[12px] font-semibold shadow-sm hover:opacity-90 transition-all"
                                                 >
                                                     + Add Checklist Tasks
                                                 </button>
@@ -1137,7 +1137,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                     <div className="bg-card rounded-[32px] border border-border p-8 shadow-sm">
                                         <div className="flex justify-between items-center mb-6">
                                             <div>
-                                                <h3 className="text-[17px] font-black text-foreground tracking-tight">
+                                                <h3 className="text-[17px] font-semibold text-foreground tracking-tight">
                                                     Allocated Spare Parts ({plannedParts.length})
                                                 </h3>
                                                 <p className="text-[12px] text-muted-foreground font-semibold">
@@ -1146,7 +1146,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                             </div>
                                             <button 
                                                 onClick={() => setIsEditModalOpen(true)}
-                                                className="flex items-center gap-1.5 px-3 py-1 text-muted-foreground hover:text-foreground text-[13px] font-black transition-colors"
+                                                className="flex items-center gap-1.5 px-3 py-1 text-muted-foreground hover:text-foreground text-[13px] font-semibold transition-colors"
                                             >
                                                 <Edit2 className="w-3.5 h-3.5 text-slate-400" />
                                                 Manage Parts
@@ -1162,11 +1162,11 @@ export const PreventiveMaintenanceDetailPage = () => {
                                                                 <Package className="w-4 h-4 text-primary" />
                                                             </div>
                                                             <div className="min-w-0">
-                                                                <p className="text-[13px] font-black text-foreground truncate">{p.part?.name || 'Part Item'}</p>
+                                                                <p className="text-[13px] font-semibold text-foreground truncate">{p.part?.name || 'Part Item'}</p>
                                                                 <p className="text-[11px] text-muted-foreground font-bold">{p.part?.partNumber || p.part?.barcode || 'No SKU'}</p>
                                                             </div>
                                                         </div>
-                                                        <span className="px-3 py-1 rounded-xl bg-card border border-border text-[12px] font-black text-foreground shrink-0">
+                                                        <span className="px-3 py-1 rounded-xl bg-card border border-border text-[12px] font-semibold text-foreground shrink-0">
                                                             Qty: {p.quantity}
                                                         </span>
                                                     </div>
@@ -1184,7 +1184,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                     <div className="bg-card rounded-[32px] border border-border p-8 shadow-sm">
                                         <div className="flex justify-between items-center mb-6">
                                             <div>
-                                                <h3 className="text-[17px] font-black text-foreground tracking-tight">
+                                                <h3 className="text-[17px] font-semibold text-foreground tracking-tight">
                                                     Attachments, Photos & Documents ({allFiles.length})
                                                 </h3>
                                                 <p className="text-[12px] text-muted-foreground font-semibold">
@@ -1194,7 +1194,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                             <div className="flex items-center gap-2">
                                                 <button 
                                                     onClick={() => fileInputRef.current?.click()}
-                                                    className="flex items-center gap-1.5 px-4 py-2 bg-primary text-white rounded-xl text-[12px] font-black shadow-md shadow-primary/20 hover:opacity-90 transition-all active:scale-95"
+                                                    className="flex items-center gap-1.5 px-4 py-2 bg-primary text-white rounded-xl text-[12px] font-semibold shadow-md shadow-primary/20 hover:opacity-90 transition-all active:scale-95"
                                                 >
                                                     <Upload className="w-3.5 h-3.5" />
                                                     Upload Attachment
@@ -1205,7 +1205,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                         {/* Photos Grid */}
                                         {imageFiles.length > 0 && (
                                             <div className="space-y-3 mb-6">
-                                                <h4 className="text-[12px] font-black uppercase tracking-wider text-muted-foreground">Photos ({imageFiles.length})</h4>
+                                                <h4 className="text-[12px] font-semibold text-muted-foreground">Photos ({imageFiles.length})</h4>
                                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                                     {imageFiles.map((file: any) => (
                                                         <div 
@@ -1246,7 +1246,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                                                 </div>
                                                                 <div className="min-w-0">
                                                                     <p className="text-[11px] font-bold truncate">{file.filename}</p>
-                                                                    <p className="text-[10px] text-white/70">{formatFileSize(file.size)}</p>
+                                                                    <p className="text-[11px] text-white/70">{formatFileSize(file.size)}</p>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -1258,7 +1258,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                         {/* Documents List */}
                                         {docFiles.length > 0 && (
                                             <div className="space-y-3">
-                                                <h4 className="text-[12px] font-black uppercase tracking-wider text-muted-foreground">Documents ({docFiles.length})</h4>
+                                                <h4 className="text-[12px] font-semibold text-muted-foreground">Documents ({docFiles.length})</h4>
                                                 <div className="space-y-2">
                                                     {docFiles.map((file: any) => (
                                                         <div 
@@ -1270,7 +1270,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                                                     <FileText className="w-5 h-5 text-primary" />
                                                                 </div>
                                                                 <div className="min-w-0">
-                                                                    <p className="text-[13px] font-black text-foreground truncate">{file.filename}</p>
+                                                                    <p className="text-[13px] font-semibold text-foreground truncate">{file.filename}</p>
                                                                     <p className="text-[11px] text-muted-foreground font-semibold">{formatFileSize(file.size)}</p>
                                                                 </div>
                                                             </div>
@@ -1302,11 +1302,11 @@ export const PreventiveMaintenanceDetailPage = () => {
                                         {allFiles.length === 0 && (
                                             <div className="p-8 text-center bg-muted/20 rounded-2xl border border-dashed border-border">
                                                 <Paperclip className="w-8 h-8 text-muted-foreground mx-auto mb-2 opacity-50" />
-                                                <p className="text-[14px] font-black text-foreground">No Files or Photos Attached</p>
+                                                <p className="text-[14px] font-semibold text-foreground">No Files or Photos Attached</p>
                                                 <p className="text-[12px] text-muted-foreground mt-1">Upload technical manuals, safety instructions, or diagrams.</p>
                                                 <button
                                                     onClick={() => fileInputRef.current?.click()}
-                                                    className="mt-3 px-4 py-2 bg-primary text-white rounded-xl text-[12px] font-black shadow-sm hover:opacity-90 transition-all"
+                                                    className="mt-3 px-4 py-2 bg-primary text-white rounded-xl text-[12px] font-semibold shadow-sm hover:opacity-90 transition-all"
                                                 >
                                                     + Upload Files Now
                                                 </button>
@@ -1319,18 +1319,18 @@ export const PreventiveMaintenanceDetailPage = () => {
                                 <div className="space-y-6">
                                     {/* Assigned Personnel Card */}
                                     <div className="bg-card rounded-[32px] border border-border p-8 shadow-sm">
-                                        <h3 className="text-[17px] font-black text-foreground mb-4 tracking-tight">
+                                        <h3 className="text-[17px] font-semibold text-foreground mb-4 tracking-tight">
                                             Assigned Personnel
                                         </h3>
                                         <div className="space-y-4">
                                             <div>
-                                                <span className="text-[11px] font-black text-muted-foreground uppercase tracking-widest block mb-2">Primary Assignee</span>
+                                                <span className="text-[11px] font-semibold text-muted-foreground block mb-2">Primary Assignee</span>
                                                 <div className="flex items-center gap-3 p-3 bg-muted/30 rounded-2xl border border-border">
-                                                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-[12px] font-black text-primary uppercase">
+                                                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-[12px] font-semibold text-primary">
                                                         {pm.assignedTo?.user?.name?.[0] || 'U'}
                                                     </div>
                                                     <div>
-                                                        <p className="text-[14px] font-black text-foreground">{pm.assignedTo?.user?.name || 'Unassigned'}</p>
+                                                        <p className="text-[14px] font-semibold text-foreground">{pm.assignedTo?.user?.name || 'Unassigned'}</p>
                                                         <p className="text-[11px] text-muted-foreground font-semibold">{pm.assignedTo?.user?.email || 'No email specified'}</p>
                                                     </div>
                                                 </div>
@@ -1338,13 +1338,13 @@ export const PreventiveMaintenanceDetailPage = () => {
 
                                             {pm.team && (
                                                 <div>
-                                                    <span className="text-[11px] font-black text-muted-foreground uppercase tracking-widest block mb-2">Maintenance Team</span>
+                                                    <span className="text-[11px] font-semibold text-muted-foreground block mb-2">Maintenance Team</span>
                                                     <div className="flex items-center gap-3 p-3 bg-muted/30 rounded-2xl border border-border">
                                                         <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
                                                             <Users className="w-5 h-5" />
                                                         </div>
                                                         <div>
-                                                            <p className="text-[14px] font-black text-foreground">{pm.team.name}</p>
+                                                            <p className="text-[14px] font-semibold text-foreground">{pm.team.name}</p>
                                                             <p className="text-[11px] text-muted-foreground font-semibold">Responsible Team</p>
                                                         </div>
                                                     </div>
@@ -1353,13 +1353,13 @@ export const PreventiveMaintenanceDetailPage = () => {
 
                                             {pm.additionalWorkers && pm.additionalWorkers.length > 0 && (
                                                 <div>
-                                                    <span className="text-[11px] font-black text-muted-foreground uppercase tracking-widest block mb-2">
+                                                    <span className="text-[11px] font-semibold text-muted-foreground block mb-2">
                                                         Additional Workers ({pm.additionalWorkers.length})
                                                     </span>
                                                     <div className="space-y-2">
                                                         {pm.additionalWorkers.map((w: any, idx: number) => (
                                                             <div key={idx} className="flex items-center gap-2 p-2 rounded-xl bg-muted/30 border border-border">
-                                                                <div className="w-7 h-7 rounded-full bg-muted flex items-center justify-center text-[10px] font-black text-foreground">
+                                                                <div className="w-7 h-7 rounded-full bg-muted flex items-center justify-center text-[11px] font-semibold text-foreground">
                                                                     {w.user?.name?.[0] || 'W'}
                                                                 </div>
                                                                 <span className="text-[13px] font-bold text-foreground">{w.user?.name || 'Worker'}</span>
@@ -1373,18 +1373,18 @@ export const PreventiveMaintenanceDetailPage = () => {
 
                                     {/* Activity Card */}
                                     <div className="bg-card rounded-[32px] border border-border p-8 shadow-sm">
-                                        <h3 className="text-[17px] font-black text-foreground mb-6 tracking-tight">
+                                        <h3 className="text-[17px] font-semibold text-foreground mb-6 tracking-tight">
                                             Activity History
                                         </h3>
                                         <div className="space-y-6">
                                             {logsToRender.map((act: any, idx: number) => (
                                                 <div key={act.id || idx} className="flex items-start justify-between gap-3 group">
                                                     <div className="flex items-start gap-3">
-                                                        <div className="w-9 h-9 rounded-full bg-muted border border-border flex items-center justify-center text-[12px] font-black text-slate-650 shrink-0">
+                                                        <div className="w-9 h-9 rounded-full bg-muted border border-border flex items-center justify-center text-[12px] font-semibold text-slate-650 shrink-0">
                                                             {act.userInitial}
                                                         </div>
                                                         <div>
-                                                            <div className="text-[13px] font-black text-foreground leading-tight">
+                                                            <div className="text-[13px] font-semibold text-foreground leading-tight">
                                                                 {act.userName} <span className="text-[11px] text-muted-foreground font-bold ml-1.5">{act.time}</span>
                                                             </div>
                                                             <div className="text-[13px] text-muted-foreground font-bold mt-1">
@@ -1418,7 +1418,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                 <div className="bg-card rounded-[32px] border border-border p-8 shadow-sm">
                                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                                         <div>
-                                            <h3 className="text-xl font-black text-foreground tracking-tight">
+                                            <h3 className="text-xl font-semibold text-foreground tracking-tight">
                                                 Files, Documents & Photos
                                             </h3>
                                             <p className="text-[13px] text-muted-foreground font-medium mt-1">
@@ -1427,7 +1427,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                         </div>
                                         <button 
                                             onClick={() => fileInputRef.current?.click()}
-                                            className="flex items-center gap-2 px-5 py-2.5 bg-primary text-white rounded-xl text-[13px] font-black shadow-lg shadow-primary/20 hover:opacity-90 transition-all active:scale-95 shrink-0"
+                                            className="flex items-center gap-2 px-5 py-2.5 bg-primary text-white rounded-xl text-[13px] font-semibold shadow-lg shadow-primary/20 hover:opacity-90 transition-all active:scale-95 shrink-0"
                                         >
                                             <Upload className="w-4 h-4" />
                                             Upload Files
@@ -1442,14 +1442,14 @@ export const PreventiveMaintenanceDetailPage = () => {
                                         <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mx-auto mb-3 group-hover:scale-110 transition-transform">
                                             <Upload className="w-6 h-6" />
                                         </div>
-                                        <p className="text-[14px] font-black text-foreground">Click or drop files here to upload</p>
+                                        <p className="text-[14px] font-semibold text-foreground">Click or drop files here to upload</p>
                                         <p className="text-[12px] text-muted-foreground mt-1">Supports PNG, JPG, PDF, Word, Excel up to 20MB</p>
                                     </div>
 
                                     {/* Image Gallery */}
                                     {imageFiles.length > 0 && (
                                         <div className="space-y-4 mb-8">
-                                            <h4 className="text-[13px] font-black uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                                            <h4 className="text-[13px] font-semibold text-muted-foreground flex items-center gap-2">
                                                 <ImageIcon className="w-4 h-4" />
                                                 Photos ({imageFiles.length})
                                             </h4>
@@ -1493,7 +1493,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                                             </div>
                                                             <div className="min-w-0">
                                                                 <p className="text-[12px] font-bold truncate">{file.filename}</p>
-                                                                <p className="text-[10px] text-white/70">{formatFileSize(file.size)}</p>
+                                                                <p className="text-[11px] text-white/70">{formatFileSize(file.size)}</p>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -1505,7 +1505,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                     {/* Document Files Table */}
                                     {docFiles.length > 0 && (
                                         <div className="space-y-4">
-                                            <h4 className="text-[13px] font-black uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                                            <h4 className="text-[13px] font-semibold text-muted-foreground flex items-center gap-2">
                                                 <FileText className="w-4 h-4" />
                                                 Documents & Files ({docFiles.length})
                                             </h4>
@@ -1520,7 +1520,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                                                 <FileText className="w-5 h-5 text-primary" />
                                                             </div>
                                                             <div className="min-w-0">
-                                                                <p className="text-[14px] font-black text-foreground truncate">{file.filename}</p>
+                                                                <p className="text-[14px] font-semibold text-foreground truncate">{file.filename}</p>
                                                                 <p className="text-[11px] text-muted-foreground font-semibold">{formatFileSize(file.size)}</p>
                                                             </div>
                                                         </div>
@@ -1552,7 +1552,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                     {allFiles.length === 0 && (
                                         <div className="p-12 text-center bg-muted/10 rounded-2xl border border-dashed border-border">
                                             <Paperclip className="w-10 h-10 text-muted-foreground mx-auto mb-3 opacity-40" />
-                                            <p className="text-[15px] font-black text-foreground">No Attachments Found</p>
+                                            <p className="text-[15px] font-semibold text-foreground">No Attachments Found</p>
                                             <p className="text-[13px] text-muted-foreground mt-1 max-w-md mx-auto">
                                                 You can upload machine user manuals, compliance certifications, wiring diagrams, and equipment photos.
                                             </p>
@@ -1574,7 +1574,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                             {isWOLoading ? (
                                 <div className="h-64 flex flex-col items-center justify-center gap-4">
                                     <div className="w-8 h-8 border-3 border-primary/20 border-t-primary rounded-full animate-spin" />
-                                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Fetching History...</span>
+                                    <span className="text-[11px] font-semibold text-slate-400">Fetching History...</span>
                                 </div>
                             ) : (!workOrders || workOrders.length === 0) ? (
                                 <div className="glass-card-cold p-16 flex flex-col items-center justify-center gap-4">
@@ -1582,7 +1582,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                         <Activity className="w-8 h-8 text-muted-foreground/40" />
                                     </div>
                                     <div className="text-center">
-                                        <h4 className="text-foreground font-black text-[16px]">No work orders generated yet</h4>
+                                        <h4 className="text-foreground font-semibold text-[16px]">No work orders generated yet</h4>
                                         <p className="text-muted-foreground text-[13px] font-bold">Work orders will appear here once the schedule triggers.</p>
                                     </div>
                                 </div>
@@ -1591,12 +1591,12 @@ export const PreventiveMaintenanceDetailPage = () => {
                                     <table className="w-full text-left">
                                         <thead>
                                             <tr className="bg-muted/40 border-b border-border">
-                                                <th className="px-6 py-4 text-[12px] font-black text-muted-foreground/80 uppercase tracking-widest">WO #</th>
-                                                <th className="px-6 py-4 text-[12px] font-black text-muted-foreground/80 uppercase tracking-widest">Status</th>
-                                                <th className="px-6 py-4 text-[12px] font-black text-muted-foreground/80 uppercase tracking-widest">Title</th>
-                                                <th className="px-6 py-4 text-[12px] font-black text-muted-foreground/80 uppercase tracking-widest">Assigned To</th>
-                                                <th className="px-6 py-4 text-[12px] font-black text-muted-foreground/80 uppercase tracking-widest">Completed</th>
-                                                <th className="px-6 py-4 text-[12px] font-black text-muted-foreground/80 uppercase tracking-widest text-right">Link</th>
+                                                <th className="px-6 py-4 text-[12px] font-semibold text-muted-foreground/80 uppercase tracking-wide">WO #</th>
+                                                <th className="px-6 py-4 text-[12px] font-semibold text-muted-foreground/80 uppercase tracking-wide">Status</th>
+                                                <th className="px-6 py-4 text-[12px] font-semibold text-muted-foreground/80 uppercase tracking-wide">Title</th>
+                                                <th className="px-6 py-4 text-[12px] font-semibold text-muted-foreground/80 uppercase tracking-wide">Assigned To</th>
+                                                <th className="px-6 py-4 text-[12px] font-semibold text-muted-foreground/80 uppercase tracking-wide">Completed</th>
+                                                <th className="px-6 py-4 text-[12px] font-semibold text-muted-foreground/80 uppercase tracking-wide text-right">Link</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-border">
@@ -1606,10 +1606,10 @@ export const PreventiveMaintenanceDetailPage = () => {
                                                     className="group hover:bg-white/5 transition-colors cursor-pointer"
                                                     onClick={() => navigate(`/work-orders?id=${wo.id}`)}
                                                 >
-                                                    <td className="px-6 py-4 text-[14px] font-black text-foreground">#{wo.woNumber}</td>
+                                                    <td className="px-6 py-4 text-[14px] font-semibold text-foreground">#{wo.woNumber}</td>
                                                     <td className="px-6 py-4">
                                                         <span className={cn(
-                                                            "px-2 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider",
+                                                            "px-2 py-1 rounded-lg text-[11px] font-semibold",
                                                             wo.status === 'Complete' || wo.status === 'COMPLETED' ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20" :
                                                             wo.status === 'In Progress' || wo.status === 'IN_PROGRESS' ? "bg-primary/10 text-primary border border-primary/20" :
                                                             (wo.status === 'Deferred' || wo.status === 'DEFERRED' || wo.deferredUntilDate) ? "bg-amber-500/10 text-amber-500 border border-amber-500/20" :
@@ -1622,7 +1622,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                                     <td className="px-6 py-4 text-[14px] font-bold text-foreground/90">{wo.title}</td>
                                                     <td className="px-6 py-4">
                                                         <div className="flex items-center gap-2">
-                                                            <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-[10px] font-black text-muted-foreground">
+                                                            <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-[11px] font-semibold text-muted-foreground">
                                                                 {wo.assignee?.[0] || 'U'}
                                                             </div>
                                                             <span className="text-[13px] font-bold text-muted-foreground">{wo.assignee || 'Unassigned'}</span>
@@ -1685,7 +1685,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                             className="relative w-full max-w-lg bg-card rounded-[32px] shadow-2xl flex flex-col"
                         >
                             <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between">
-                                <h3 className="text-xl font-black text-foreground tracking-tight">Filters</h3>
+                                <h3 className="text-xl font-semibold text-foreground tracking-tight">Filters</h3>
                                 <button onClick={() => setIsAdvancedFiltersOpen(false)} className="p-2 hover:bg-transparent rounded-xl transition-colors">
                                     <Plus className="w-5 h-5 text-slate-400 rotate-45" />
                                 </button>
@@ -1697,11 +1697,11 @@ export const PreventiveMaintenanceDetailPage = () => {
                                         {activeFilters.map((filter, index) => (
                                             <div key={index} className="flex items-center gap-3 bg-transparent p-4 rounded-2xl border border-slate-100 group animate-in fade-in slide-in-from-top-2">
                                                 <div className="min-w-[100px]">
-                                                    <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Field</span>
-                                                    <span className="text-[13px] font-black text-foreground capitalize">{filter.field}</span>
+                                                    <span className="text-[11px] font-semibold text-slate-400 block mb-1">Field</span>
+                                                    <span className="text-[13px] font-semibold text-foreground capitalize">{filter.field}</span>
                                                 </div>
                                                 <div className="flex-1">
-                                                    <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Value</span>
+                                                    <span className="text-[11px] font-semibold text-slate-400 block mb-1">Value</span>
                                                     <input 
                                                         type="text"
                                                         value={filter.value}
@@ -1728,7 +1728,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                         <div className="w-16 h-16 bg-transparent rounded-2xl flex items-center justify-center mx-auto mb-4">
                                             <SlidersHorizontal className="w-8 h-8 text-slate-300" />
                                         </div>
-                                        <h4 className="text-[15px] font-black text-foreground mb-2">No filters added yet.</h4>
+                                        <h4 className="text-[15px] font-semibold text-foreground mb-2">No filters added yet.</h4>
                                         <p className="text-[13px] font-bold text-slate-400">When you add filters, they'll appear here.</p>
                                     </div>
                                 )}
@@ -1738,7 +1738,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                                 <div className="relative">
                                     <button 
                                         onClick={() => setIsAddFieldOpen(!isAddFieldOpen)}
-                                        className="flex items-center gap-2 text-primary font-black text-[13px] uppercase tracking-wider hover:bg-primary/5 px-4 py-2.5 rounded-xl transition-all active:scale-95 border border-transparent hover:border-primary/10"
+                                        className="flex items-center gap-2 text-primary font-semibold text-[13px] hover:bg-primary/5 px-4 py-2.5 rounded-xl transition-all active:scale-95 border border-transparent hover:border-primary/10"
                                     >
                                         <Plus className="w-4 h-4 stroke-[3px]" />
                                         Add Filter
@@ -1783,13 +1783,13 @@ export const PreventiveMaintenanceDetailPage = () => {
                                 <div className="flex items-center gap-4">
                                     <button 
                                         onClick={() => setIsAdvancedFiltersOpen(false)}
-                                        className="px-6 py-2.5 text-[12px] font-black uppercase tracking-widest text-slate-400 hover:text-slate-600 transition-colors"
+                                        className="px-6 py-2.5 text-[12px] font-semibold text-slate-400 hover:text-slate-600 transition-colors"
                                     >
                                         Cancel
                                     </button>
                                     <button 
                                         onClick={() => setIsAdvancedFiltersOpen(false)}
-                                        className="px-8 py-2.5 bg-primary text-white rounded-xl text-[13px] font-black uppercase tracking-widest shadow-lg shadow-primary/20 hover:bg-black hover:shadow-black/20 transition-all active:scale-95"
+                                        className="px-8 py-2.5 bg-primary text-white rounded-xl text-[13px] font-semibold shadow-lg shadow-primary/20 hover:bg-black hover:shadow-black/20 transition-all active:scale-95"
                                     >
                                         Apply
                                     </button>
@@ -1820,7 +1820,7 @@ export const PreventiveMaintenanceDetailPage = () => {
                         onClick={e => e.stopPropagation()}
                     >
                         <div className="w-full flex items-center justify-between pb-3 px-2 border-b border-border mb-3">
-                            <span className="text-[14px] font-black text-foreground truncate max-w-md">{previewImage.filename}</span>
+                            <span className="text-[14px] font-semibold text-foreground truncate max-w-md">{previewImage.filename}</span>
                             <div className="flex items-center gap-2">
                                 <a 
                                     href={previewImage.url} 

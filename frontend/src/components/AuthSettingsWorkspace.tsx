@@ -168,7 +168,7 @@ export const AuthSettingsWorkspace: React.FC = () => {
 
                     <div className="flex-1 space-y-10 text-center md:text-left">
                         <div className="space-y-2">
-                            <h2 className="text-[22px] font-black text-slate-800 tracking-tight">Personal Security</h2>
+                            <h2 className="text-[22px] font-semibold text-slate-800 tracking-tight">Personal Security</h2>
                             <p className="text-[14px] text-slate-400 font-medium leading-relaxed max-w-2xl">
                                 Enhance your account security by enabling Two-Factor Authentication (2FA).
                             </p>
@@ -220,14 +220,14 @@ export const AuthSettingsWorkspace: React.FC = () => {
                                     )}
                                     <div className="space-y-4 w-full max-w-[240px]">
                                         <div className="space-y-2">
-                                            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Authentication Code</label>
+                                            <label className="text-[11px] font-bold text-slate-400">Authentication Code</label>
                                             <input
                                                 type="text"
                                                 maxLength={6}
                                                 value={setupToken}
                                                 onChange={(e) => setSetupToken(e.target.value.replace(/\D/g, ''))}
                                                 placeholder="000000"
-                                                className="w-full px-4 py-3 bg-muted/50 border border-border rounded-xl text-[16px] font-bold text-foreground/90 outline-none focus:bg-card focus:border-primary/80 focus:ring-2 focus:ring-primary/10 transition-all text-center tracking-[0.2em]"
+                                                className="w-full px-4 py-3 bg-muted/50 border border-border rounded-xl text-[16px] font-bold text-foreground/90 outline-none focus:bg-card focus:border-primary/80 focus:ring-2 focus:ring-primary/10 transition-all text-center"
                                             />
                                         </div>
                                         <div className="flex gap-3">
@@ -260,14 +260,14 @@ export const AuthSettingsWorkspace: React.FC = () => {
                                 </p>
                                 <div className="space-y-4 w-full max-w-[240px]">
                                     <div className="space-y-2">
-                                        <label className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Authentication Code</label>
+                                        <label className="text-[11px] font-bold text-slate-400">Authentication Code</label>
                                         <input
                                             type="text"
                                             maxLength={6}
                                             value={setupToken}
                                             onChange={(e) => setSetupToken(e.target.value.replace(/\D/g, ''))}
                                             placeholder="000000"
-                                            className="w-full px-4 py-3 bg-muted/50 border border-border rounded-xl text-[16px] font-bold text-foreground/90 outline-none focus:bg-card focus:border-primary/80 focus:ring-2 focus:ring-primary/10 transition-all text-center tracking-[0.2em]"
+                                            className="w-full px-4 py-3 bg-muted/50 border border-border rounded-xl text-[16px] font-bold text-foreground/90 outline-none focus:bg-card focus:border-primary/80 focus:ring-2 focus:ring-primary/10 transition-all text-center"
                                         />
                                     </div>
                                     <div className="flex gap-3">
@@ -304,7 +304,7 @@ export const AuthSettingsWorkspace: React.FC = () => {
 
                     <div className="flex-1 space-y-10 text-center md:text-left">
                         <div className="space-y-2">
-                            <h2 className="text-[22px] font-black text-slate-800 tracking-tight">SAML Authentication</h2>
+                            <h2 className="text-[22px] font-semibold text-slate-800 tracking-tight">SAML Authentication</h2>
                             <p className="text-[14px] text-slate-400 font-medium leading-relaxed max-w-2xl">
                                 Configure secure Single Sign-On (SSO) for your organization members.
                             </p>
@@ -366,7 +366,7 @@ export const AuthSettingsWorkspace: React.FC = () => {
                             <div className="space-y-6 pt-4 text-left">
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div className="space-y-2">
-                                        <label className="text-[12px] font-black uppercase tracking-widest text-slate-400 ml-1">Identity Provider SSO URL (Entry Point)</label>
+                                        <label className="text-[12px] font-semibold text-slate-400 ml-1">Identity Provider SSO URL (Entry Point)</label>
                                         <input
                                             type="text"
                                             value={entryPoint}
@@ -376,7 +376,7 @@ export const AuthSettingsWorkspace: React.FC = () => {
                                         />
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="text-[12px] font-black uppercase tracking-widest text-slate-400 ml-1">Service Provider Issuer ID (Entity ID)</label>
+                                        <label className="text-[12px] font-semibold text-slate-400 ml-1">Service Provider Issuer ID (Entity ID)</label>
                                         <input
                                             type="text"
                                             value={issuer}
@@ -387,7 +387,7 @@ export const AuthSettingsWorkspace: React.FC = () => {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-[12px] font-black uppercase tracking-widest text-slate-400 ml-1">X.509 Certificate (PEM, without BEGIN/END headers)</label>
+                                    <label className="text-[12px] font-semibold text-slate-400 ml-1">X.509 Certificate (PEM, without BEGIN/END headers)</label>
                                     <textarea
                                         rows={4}
                                         value={cert}

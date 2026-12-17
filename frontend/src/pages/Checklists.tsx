@@ -209,10 +209,10 @@ export const ChecklistsPage = () => {
                                         </div>
                                     </div>
                                 </th>
-                                <th className="px-3 py-2.5 text-[11px] font-black uppercase tracking-wider text-white/95">Name</th>
-                                <th className="px-3 py-2.5 text-[11px] font-black uppercase tracking-wider text-white/95 border-l border-primary/20">Description</th>
-                                <th className="px-3 py-2.5 text-[11px] font-black uppercase tracking-wider text-white/95 border-l border-primary/20 text-center">Tasks</th>
-                                <th className="px-3 py-2.5 text-[11px] font-black uppercase tracking-wider text-white/95 border-l border-primary/20">Tags</th>
+                                <th className="px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-white/95">Name</th>
+                                <th className="px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-white/95 border-l border-primary/20">Description</th>
+                                <th className="px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-white/95 border-l border-primary/20 text-center">Tasks</th>
+                                <th className="px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-white/95 border-l border-primary/20">Tags</th>
                                 <th className="w-10"></th>
                             </tr>
                         </thead>
@@ -290,7 +290,7 @@ export const ChecklistsPage = () => {
                                         <td className="px-3 py-2.5 border-l border-gray-100/50">
                                             <div className="flex items-center flex-nowrap gap-1.5 whitespace-nowrap">
                                                 {(checklist.tags || ['Safety', 'Audit']).map((tag: string, i: number) => (
-                                                    <span key={i} className="px-2 py-0.5 bg-muted text-muted-foreground rounded text-[10px] font-bold uppercase tracking-wider">
+                                                    <span key={i} className="px-2 py-0.5 bg-muted text-muted-foreground rounded text-[11px] font-bold">
                                                         {tag}
                                                     </span>
                                                 ))}
@@ -323,7 +323,7 @@ export const ChecklistsPage = () => {
                     >
                         <div className="flex items-center gap-2">
                             <span className="w-2.5 h-2.5 rounded-full bg-primary animate-pulse" />
-                            <span className="text-[13px] font-black tracking-wide">
+                            <span className="text-[13px] font-semibold tracking-wide">
                                 {selectedChecklistIds.length} CHECKLIST{selectedChecklistIds.length > 1 ? 'S' : ''} SELECTED
                             </span>
                         </div>
@@ -335,7 +335,7 @@ export const ChecklistsPage = () => {
                                 type="button"
                                 data-testid="dock-delete-button"
                                 onClick={() => setIsBulkDeleteModalOpen(true)}
-                                className="flex items-center gap-2 px-5 py-2.5 bg-rose-500 hover:bg-rose-600 rounded-xl text-[12px] font-black uppercase tracking-widest text-white shadow-lg shadow-rose-500/20 active:scale-95 transition-all cursor-pointer"
+                                className="flex items-center gap-2 px-5 py-2.5 bg-rose-500 hover:bg-rose-600 rounded-xl text-[12px] font-semibold text-white shadow-lg shadow-rose-500/20 active:scale-95 transition-all cursor-pointer"
                             >
                                 <Trash2 className="w-4 h-4" />
                                 Delete Selected

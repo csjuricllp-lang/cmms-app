@@ -71,16 +71,16 @@ export const NotificationsPage = () => {
             {/* Header Area */}
             <div className="flex items-end justify-between mb-12">
                 <div>
-                    <h1 className="text-[40px] font-black italic text-white uppercase tracking-tighter leading-none mb-3">
+                    <h1 className="text-[40px] font-bold text-white tracking-tight leading-none mb-3">
                         Intelligence Hub
                     </h1>
                     <div className="flex items-center gap-3">
                         <div className="px-3 py-1 bg-primary/20 border border-primary/40 rounded-full">
-                            <span className="text-[10px] font-black text-primary uppercase tracking-widest">
+                            <span className="text-[11px] font-semibold text-primary">
                                 {notifications.filter(n => !n.isRead).length} Active Alerts
                             </span>
                         </div>
-                        <p className="text-white/30 text-[11px] font-bold uppercase tracking-[0.2em] italic">
+                        <p className="text-white/30 text-[11px] font-bold">
                             Operational Command & Control
                         </p>
                     </div>
@@ -91,7 +91,7 @@ export const NotificationsPage = () => {
                         <button 
                             onClick={() => setFilter('ALL')}
                             className={cn(
-                                "px-6 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all",
+                                "px-6 py-2.5 rounded-xl text-[11px] font-semibold transition-all",
                                 filter === 'ALL' ? "bg-card text-black shadow-lg" : "text-white/40 hover:text-white"
                             )}
                         >
@@ -100,7 +100,7 @@ export const NotificationsPage = () => {
                         <button 
                             onClick={() => setFilter('UNREAD')}
                             className={cn(
-                                "px-6 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all",
+                                "px-6 py-2.5 rounded-xl text-[11px] font-semibold transition-all",
                                 filter === 'UNREAD' ? "bg-card text-black shadow-lg" : "text-white/40 hover:text-white"
                             )}
                         >
@@ -129,8 +129,8 @@ export const NotificationsPage = () => {
                         <div className="w-24 h-24 bg-white/5 rounded-[32px] flex items-center justify-center mx-auto mb-8 border border-white/5">
                             <Bell className="w-12 h-12 text-white/10" />
                         </div>
-                        <h3 className="text-white text-2xl font-black italic uppercase tracking-tight">Zero Anomalies</h3>
-                        <p className="text-white/30 text-[11px] uppercase tracking-[0.3em] font-black mt-4 max-w-sm mx-auto leading-relaxed">
+                        <h3 className="text-white text-2xl font-bold tracking-tight">Zero Anomalies</h3>
+                        <p className="text-white/30 text-[11px] font-semibold mt-4 max-w-sm mx-auto leading-relaxed">
                             Your operational stream is clear. All systems are functioning at peak efficiency.
                         </p>
                     </div>
@@ -164,13 +164,13 @@ export const NotificationsPage = () => {
                                         <div className="flex items-center justify-between mb-2">
                                             <div className="flex items-center gap-3">
                                                 <span className={cn(
-                                                    "text-[10px] font-black uppercase tracking-widest",
+                                                    "text-[11px] font-semibold",
                                                     !n.isRead ? "text-primary" : "text-white/20"
                                                 )}>
                                                     {n.type.replace(/_/g, ' ')}
                                                 </span>
                                                 <span className="w-1 h-1 rounded-full bg-white/10" />
-                                                <span className="text-[10px] font-black text-white/20 uppercase tracking-widest italic">
+                                                <span className="text-[11px] font-semibold text-white/20">
                                                     {format(new Date(n.createdAt), 'MMM dd, yyyy • HH:mm')}
                                                 </span>
                                             </div>
@@ -181,14 +181,14 @@ export const NotificationsPage = () => {
                                                         e.preventDefault();
                                                         markAsRead(n.id);
                                                     }}
-                                                    className="text-[10px] font-black text-primary uppercase tracking-[0.2em] hover:underline transition-all opacity-0 group-hover:opacity-100"
+                                                    className="text-[11px] font-semibold text-primary hover:underline transition-all opacity-0 group-hover:opacity-100"
                                                 >
                                                     Mark Read
                                                 </button>
                                             )}
                                         </div>
                                         
-                                        <h4 className="text-[18px] font-black italic text-white uppercase tracking-tight mb-2 leading-tight">
+                                        <h4 className="text-[18px] font-semibold text-white tracking-tight mb-2 leading-tight">
                                             {n.title}
                                         </h4>
                                         <p className="text-[14px] text-white/50 font-medium leading-relaxed max-w-2xl">
@@ -210,17 +210,17 @@ export const NotificationsPage = () => {
             {/* Footer Stats */}
             {!isLoading && notifications.length > 0 && (
                 <div className="mt-12 pt-8 border-t border-white/5 flex items-center justify-between">
-                    <p className="text-[10px] font-black text-white/20 uppercase tracking-[0.3em] italic">
+                    <p className="text-[11px] font-semibold text-white/20">
                         Secured by Antigravity AI Engine v4.2
                     </p>
                     <div className="flex gap-8">
                         <div className="text-right">
-                            <p className="text-[10px] font-black text-white/20 uppercase tracking-widest mb-1">Total Logs</p>
-                            <p className="text-[16px] font-black text-white italic leading-none">{notifications.length}</p>
+                            <p className="text-[11px] font-semibold text-white/20 mb-1">Total Logs</p>
+                            <p className="text-[16px] font-semibold text-white leading-none">{notifications.length}</p>
                         </div>
                         <div className="text-right">
-                            <p className="text-[10px] font-black text-white/20 uppercase tracking-widest mb-1">Response Rate</p>
-                            <p className="text-[16px] font-black text-primary italic leading-none">98.4%</p>
+                            <p className="text-[11px] font-semibold text-white/20 mb-1">Response Rate</p>
+                            <p className="text-[16px] font-semibold text-primary leading-none">98.4%</p>
                         </div>
                     </div>
                 </div>

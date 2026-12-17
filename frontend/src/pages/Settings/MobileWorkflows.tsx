@@ -95,8 +95,8 @@ const MobileCreateWorkflowModal = ({ isOpen, onClose }: { isOpen: boolean; onClo
                         <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-indigo-500/20 to-transparent pointer-events-none" />
                         <div className="flex items-center justify-between relative z-10">
                             <div>
-                                <span className="text-amber-400 font-black text-[10px] uppercase tracking-[0.2em]">Step {step} of 3</span>
-                                <h2 className="text-[20px] font-black mt-0.5">Configure Automation</h2>
+                                <span className="text-amber-400 font-semibold text-[11px]">Step {step} of 3</span>
+                                <h2 className="text-[20px] font-semibold mt-0.5">Configure Automation</h2>
                             </div>
                             <div className="flex items-center gap-3">
                                 <div className="flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-xl">
@@ -128,12 +128,12 @@ const MobileCreateWorkflowModal = ({ isOpen, onClose }: { isOpen: boolean; onClo
                         {step === 1 && (
                             <div className="space-y-5">
                                 <div>
-                                    <h3 className="text-[18px] font-black text-slate-800">Basic Information</h3>
+                                    <h3 className="text-[18px] font-semibold text-slate-800">Basic Information</h3>
                                     <p className="text-muted-foreground font-medium text-[13px] mt-1">Give your workflow a clear name and description</p>
                                 </div>
                                 <div className="space-y-4">
                                     <div className="space-y-2">
-                                        <label className="text-[11px] font-black text-muted-foreground uppercase tracking-wider">Workflow Name</label>
+                                        <label className="text-[11px] font-semibold text-muted-foreground">Workflow Name</label>
                                         <input
                                             type="text"
                                             placeholder="e.g., High Priority Assignment"
@@ -143,7 +143,7 @@ const MobileCreateWorkflowModal = ({ isOpen, onClose }: { isOpen: boolean; onClo
                                         />
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="text-[11px] font-black text-muted-foreground uppercase tracking-wider">Description</label>
+                                        <label className="text-[11px] font-semibold text-muted-foreground">Description</label>
                                         <textarea
                                             placeholder="Explain what this automation does..."
                                             rows={3}
@@ -160,7 +160,7 @@ const MobileCreateWorkflowModal = ({ isOpen, onClose }: { isOpen: boolean; onClo
                         {step === 2 && (
                             <div className="space-y-5">
                                 <div>
-                                    <h3 className="text-[18px] font-black text-slate-800">Trigger Event</h3>
+                                    <h3 className="text-[18px] font-semibold text-slate-800">Trigger Event</h3>
                                     <p className="text-muted-foreground font-medium text-[13px] mt-1">Select what event starts this workflow</p>
                                 </div>
                                 <div className="space-y-3">
@@ -184,8 +184,8 @@ const MobileCreateWorkflowModal = ({ isOpen, onClose }: { isOpen: boolean; onClo
                                                     <opt.icon className="w-4 h-4" />
                                                 </div>
                                                 <div>
-                                                    <p className={cn("font-black text-[14px]", isSelected ? "text-indigo-900" : "text-foreground/90")}>{opt.label}</p>
-                                                    <p className="text-[11px] text-slate-400 font-bold uppercase mt-0.5">{opt.entity}</p>
+                                                    <p className={cn("font-semibold text-[14px]", isSelected ? "text-indigo-900" : "text-foreground/90")}>{opt.label}</p>
+                                                    <p className="text-[11px] text-slate-400 font-bold mt-0.5">{opt.entity}</p>
                                                 </div>
                                                 {isSelected && <ChevronRight className="w-4 h-4 text-indigo-400 ml-auto" />}
                                             </button>
@@ -200,12 +200,12 @@ const MobileCreateWorkflowModal = ({ isOpen, onClose }: { isOpen: boolean; onClo
                             <div className="space-y-5">
                                 <div className="flex items-center justify-between">
                                     <div>
-                                        <h3 className="text-[18px] font-black text-slate-800">Final Actions</h3>
+                                        <h3 className="text-[18px] font-semibold text-slate-800">Final Actions</h3>
                                         <p className="text-muted-foreground font-medium text-[13px] mt-1">What happens when the trigger fires</p>
                                     </div>
                                     <button
                                         onClick={() => setFormData({ ...formData, actions: [...formData.actions, { type: 'NOTIFY_USER', value: '' }] })}
-                                        className="flex items-center gap-1.5 bg-primary/10 text-primary px-3 py-2 rounded-xl font-black text-[12px] hover:bg-primary/15 transition-colors active:scale-95"
+                                        className="flex items-center gap-1.5 bg-primary/10 text-primary px-3 py-2 rounded-xl font-semibold text-[12px] hover:bg-primary/15 transition-colors active:scale-95"
                                     >
                                         <Plus className="w-3.5 h-3.5" />
                                         Add Action
@@ -216,7 +216,7 @@ const MobileCreateWorkflowModal = ({ isOpen, onClose }: { isOpen: boolean; onClo
                                     {formData.actions.map((action, idx) => (
                                         <div key={idx} className="bg-transparent p-4 rounded-2xl border border-slate-100 space-y-3">
                                             <div className="flex items-center justify-between">
-                                                <span className="text-[11px] font-black text-slate-400 uppercase tracking-wider">Action #{idx + 1}</span>
+                                                <span className="text-[11px] font-semibold text-slate-400">Action #{idx + 1}</span>
                                                 <button
                                                     onClick={() => setFormData({ ...formData, actions: formData.actions.filter((_, i) => i !== idx) })}
                                                     className="p-1.5 text-slate-300 hover:text-red-500 transition-colors"
@@ -225,7 +225,7 @@ const MobileCreateWorkflowModal = ({ isOpen, onClose }: { isOpen: boolean; onClo
                                                 </button>
                                             </div>
                                             <div className="space-y-1">
-                                                <label className="text-[11px] font-black text-slate-400 uppercase">Action Type</label>
+                                                <label className="text-[11px] font-semibold text-slate-400">Action Type</label>
                                                 <select
                                                     className="w-full bg-card px-3 py-2.5 rounded-xl font-bold border border-border outline-none text-[13px]"
                                                     value={action.type}
@@ -239,7 +239,7 @@ const MobileCreateWorkflowModal = ({ isOpen, onClose }: { isOpen: boolean; onClo
                                                 </select>
                                             </div>
                                             <div className="space-y-1">
-                                                <label className="text-[11px] font-black text-slate-400 uppercase">Value / Target</label>
+                                                <label className="text-[11px] font-semibold text-slate-400">Value / Target</label>
                                                 <input
                                                     type="text"
                                                     placeholder="Enter value"
@@ -266,17 +266,17 @@ const MobileCreateWorkflowModal = ({ isOpen, onClose }: { isOpen: boolean; onClo
 
                     {/* Footer */}
                     <div className="px-5 py-4 bg-transparent border-t border-slate-100 flex items-center justify-between shrink-0">
-                        <button onClick={onClose} className="text-slate-400 font-black text-[12px] uppercase tracking-widest">Discard</button>
+                        <button onClick={onClose} className="text-slate-400 font-semibold text-[12px]">Discard</button>
                         <div className="flex items-center gap-3">
                             {step > 1 && (
-                                <button onClick={() => setStep(step - 1)} className="px-5 py-2.5 rounded-xl font-black text-slate-600 hover:bg-muted text-[13px] transition-all">
+                                <button onClick={() => setStep(step - 1)} className="px-5 py-2.5 rounded-xl font-semibold text-slate-600 hover:bg-muted text-[13px] transition-all">
                                     Back
                                 </button>
                             )}
                             <button
                                 onClick={() => { if (step < 3) setStep(step + 1); else mutation.mutate(formData); }}
                                 disabled={mutation.isPending}
-                                className="bg-primary hover:bg-primary/90 text-white px-7 py-2.5 rounded-xl font-black shadow-lg shadow-primary/20 transition-all active:scale-95 disabled:opacity-50 flex items-center gap-2 text-[13px]"
+                                className="bg-primary hover:bg-primary/90 text-white px-7 py-2.5 rounded-xl font-semibold shadow-lg shadow-primary/20 transition-all active:scale-95 disabled:opacity-50 flex items-center gap-2 text-[13px]"
                             >
                                 {mutation.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                                 {step === 3 ? 'Launch Workflow' : 'Continue'}
@@ -343,13 +343,13 @@ export const MobileWorkflows = () => {
                             <Zap className="w-4 h-4 text-amber-500 fill-amber-500" />
                         </div>
                         <div>
-                            <h1 className="text-[17px] font-black text-foreground tracking-tight leading-none">Workflows</h1>
-                            <p className="text-[10px] font-bold text-slate-400 mt-0.5">Automated If-Then Rules</p>
+                            <h1 className="text-[17px] font-semibold text-foreground tracking-tight leading-none">Workflows</h1>
+                            <p className="text-[11px] font-bold text-slate-400 mt-0.5">Automated If-Then Rules</p>
                         </div>
                     </div>
                     <button
                         onClick={() => setIsCreateModalOpen(true)}
-                        className="flex items-center gap-1.5 bg-primary text-white px-3.5 py-2 rounded-xl font-black text-[12px] shadow-lg shadow-primary/20 active:scale-95 transition-transform"
+                        className="flex items-center gap-1.5 bg-primary text-white px-3.5 py-2 rounded-xl font-semibold text-[12px] shadow-lg shadow-primary/20 active:scale-95 transition-transform"
                     >
                         <Plus className="w-3.5 h-3.5" />
                         Create
@@ -378,8 +378,8 @@ export const MobileWorkflows = () => {
                             <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center", stat.colorBg)}>
                                 <stat.icon className={cn("w-4 h-4", stat.colorText)} />
                             </div>
-                            <p className="text-[18px] font-black text-foreground leading-none">{stat.value}</p>
-                            <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider text-center">{stat.label}</p>
+                            <p className="text-[18px] font-semibold text-foreground leading-none">{stat.value}</p>
+                            <p className="text-[11px] font-bold text-slate-400 text-center">{stat.label}</p>
                         </div>
                     ))}
                 </div>
@@ -400,12 +400,12 @@ export const MobileWorkflows = () => {
                             <Zap className="w-8 h-8 text-slate-200" />
                         </div>
                         <div className="space-y-1">
-                            <p className="text-[15px] font-black text-foreground/90">No Workflows Found</p>
+                            <p className="text-[15px] font-semibold text-foreground/90">No Workflows Found</p>
                             <p className="text-[12px] text-slate-400 font-medium">Automate repetitive tasks by creating your first rule.</p>
                         </div>
                         <button
                             onClick={() => setIsCreateModalOpen(true)}
-                            className="inline-flex items-center gap-2 text-primary font-black text-[13px] hover:underline"
+                            className="inline-flex items-center gap-2 text-primary font-semibold text-[13px] hover:underline"
                         >
                             <Plus className="w-4 h-4" />
                             Create your first workflow
@@ -429,13 +429,13 @@ export const MobileWorkflows = () => {
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center gap-2 flex-wrap">
-                                            <h3 className="text-[14px] font-black text-slate-800 leading-tight">{rule.name}</h3>
+                                            <h3 className="text-[14px] font-semibold text-slate-800 leading-tight">{rule.name}</h3>
                                             {rule.isActive ? (
-                                                <span className="flex items-center gap-1 text-[9px] font-black uppercase tracking-tight bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">
+                                                <span className="flex items-center gap-1 text-[11px] font-semibold tracking-tight bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">
                                                     <Play className="w-2 h-2 fill-emerald-700" />Active
                                                 </span>
                                             ) : (
-                                                <span className="text-[9px] font-black uppercase tracking-tight bg-muted text-muted-foreground px-2 py-0.5 rounded-full">Paused</span>
+                                                <span className="text-[11px] font-semibold tracking-tight bg-muted text-muted-foreground px-2 py-0.5 rounded-full">Paused</span>
                                             )}
                                         </div>
                                         {rule.description && (

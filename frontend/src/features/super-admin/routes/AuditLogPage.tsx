@@ -169,7 +169,7 @@ export const AuditLogPage = () => {
         <div className="overflow-x-auto flex-1">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider border-b border-gray-100">
+              <tr className="bg-gray-50 text-gray-500 text-xs border-b border-gray-100">
                 <th className="px-6 py-4 font-semibold">Timestamp</th>
                 <th className="px-6 py-4 font-semibold">Actor</th>
                 <th className="px-6 py-4 font-semibold">Action</th>
@@ -218,7 +218,7 @@ export const AuditLogPage = () => {
                       )}
                     </td>
                     <td className="px-6 py-4">
-                      <span className="inline-flex items-center px-2 py-1 rounded bg-gray-100 text-gray-800 text-xs font-bold uppercase tracking-wider">
+                      <span className="inline-flex items-center px-2 py-1 rounded bg-gray-100 text-gray-800 text-xs font-bold">
                         {log.action}
                       </span>
                     </td>
@@ -240,7 +240,7 @@ export const AuditLogPage = () => {
                       <td colSpan={6} className="px-6 py-4">
                         <div className="grid grid-cols-2 gap-6">
                           <div>
-                            <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Request Metadata</h4>
+                            <h4 className="text-xs font-bold text-gray-500 mb-2">Request Metadata</h4>
                             <div className="bg-white p-3 rounded border border-gray-200 font-mono text-xs text-gray-600 space-y-1">
                               <div><span className="text-gray-400">IP Address:</span> {log.ipAddress || '127.0.0.1'}</div>
                               <div><span className="text-gray-400">User Agent:</span> {log.userAgent || 'Unknown'}</div>
@@ -249,7 +249,7 @@ export const AuditLogPage = () => {
                             </div>
                           </div>
                           <div>
-                            <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Payload (Changes)</h4>
+                            <h4 className="text-xs font-bold text-gray-500 mb-2">Payload (Changes)</h4>
                             <div className="bg-gray-900 p-3 rounded border border-gray-800 font-mono text-xs text-green-400 overflow-x-auto">
                               <pre>
 {log.newData || log.oldData ? JSON.stringify({

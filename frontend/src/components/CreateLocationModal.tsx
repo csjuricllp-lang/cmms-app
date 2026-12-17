@@ -483,7 +483,7 @@ export const CreateLocationModal: React.FC<CreateLocationModalProps> = ({ isOpen
                     <button 
                         onClick={handleSubmit}
                         disabled={isSubmitting || createLocation.isPending || updateLocation.isPending || createHierarchy.isPending}
-                        className="px-6 py-2.5 bg-primary text-white text-[13px] font-black rounded-xl shadow-xl shadow-primary/20 hover:bg-primary/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer"
+                        className="px-6 py-2.5 bg-primary text-white text-[13px] font-semibold rounded-xl shadow-xl shadow-primary/20 hover:bg-primary/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer"
                     >
                         {(isSubmitting || createLocation.isPending || updateLocation.isPending || createHierarchy.isPending) && (
                             <Loader2 className="w-4 h-4 animate-spin" />
@@ -783,7 +783,7 @@ export const CreateLocationModal: React.FC<CreateLocationModalProps> = ({ isOpen
                                             <h4 className="text-[15px] font-bold text-foreground">
                                                 Add Child Tiers / Multi-Level Branch
                                             </h4>
-                                            <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-[#FCE8E6] text-[#C8374D] dark:bg-rose-950 dark:text-rose-300 border border-[#F5B7B1] dark:border-rose-800">
+                                            <span className="text-[11px] font-semibold px-3 py-1 rounded-full bg-[#FCE8E6] text-[#C8374D] dark:bg-rose-950 dark:text-rose-300 border border-[#F5B7B1] dark:border-rose-800">
                                                 OPTIONAL MULTI-TIER
                                             </span>
                                         </div>
@@ -835,7 +835,7 @@ export const CreateLocationModal: React.FC<CreateLocationModalProps> = ({ isOpen
                                         <div className="flex-1 min-w-0">
                                             <div className="flex items-center gap-2">
                                                 <h4 className="text-[14px] font-bold text-foreground">Facility Breakdown Structure (FBS)</h4>
-                                                <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/25">
+                                                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/25">
                                                     MULTI-TIER LINKING
                                                 </span>
                                             </div>
@@ -951,7 +951,7 @@ export const CreateLocationModal: React.FC<CreateLocationModalProps> = ({ isOpen
                                         <div className="space-y-4">
                                             {/* Level 1: Root Location node representing the primary location configured above */}
                                             <div className="relative pl-7 before:absolute before:left-3 before:top-4 before:bottom-0 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-800">
-                                                <div className="absolute left-0 top-3 w-6 h-6 rounded-full text-white text-[11px] font-black flex items-center justify-center shadow-md bg-primary">
+                                                <div className="absolute left-0 top-3 w-6 h-6 rounded-full text-white text-[11px] font-semibold flex items-center justify-center shadow-md bg-primary">
                                                     1
                                                 </div>
 
@@ -961,7 +961,7 @@ export const CreateLocationModal: React.FC<CreateLocationModalProps> = ({ isOpen
                                                             <span className="text-[13px] font-bold text-foreground flex items-center gap-1.5">
                                                                 Level 1: System / Root Location
                                                             </span>
-                                                            <span className="text-[10px] text-rose-600 dark:text-rose-400 font-semibold bg-rose-50 dark:bg-rose-950/50 px-2 py-0.5 rounded-full border border-rose-200 dark:border-rose-800">
+                                                            <span className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold bg-rose-50 dark:bg-rose-950/50 px-2 py-0.5 rounded-full border border-rose-200 dark:border-rose-800">
                                                                 Root Node
                                                             </span>
                                                         </div>
@@ -988,7 +988,7 @@ export const CreateLocationModal: React.FC<CreateLocationModalProps> = ({ isOpen
                                                             required
                                                         />
                                                         {!formData.name.trim() && (
-                                                            <p className="text-[10px] text-amber-600 dark:text-amber-400 font-medium mt-1">
+                                                            <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium mt-1">
                                                                 Name required for this location tier node
                                                             </p>
                                                         )}
@@ -1054,7 +1054,7 @@ export const CreateLocationModal: React.FC<CreateLocationModalProps> = ({ isOpen
                                                     >
                                                         {/* Step Pill */}
                                                         <div className={cn(
-                                                            "absolute left-0 top-3 w-6 h-6 rounded-full text-white text-[11px] font-black flex items-center justify-center shadow-md",
+                                                            "absolute left-0 top-3 w-6 h-6 rounded-full text-white text-[11px] font-semibold flex items-center justify-center shadow-md",
                                                             levelNum === 2 ? "bg-blue-600" : levelNum === 3 ? "bg-amber-600" : levelNum === 4 ? "bg-purple-600" : "bg-emerald-600"
                                                         )}>
                                                             {levelNum}
@@ -1067,7 +1067,7 @@ export const CreateLocationModal: React.FC<CreateLocationModalProps> = ({ isOpen
                                                                     <span className="text-[13px] font-bold text-foreground flex items-center gap-1.5">
                                                                         {tierTitle}
                                                                     </span>
-                                                                    <span className="text-[10px] text-muted-foreground font-medium bg-muted px-1.5 py-0.5 rounded">
+                                                                    <span className="text-[11px] text-muted-foreground font-medium bg-muted px-1.5 py-0.5 rounded">
                                                                         Child of Level {levelNum - 1}
                                                                     </span>
                                                                 </div>
@@ -1121,7 +1121,7 @@ export const CreateLocationModal: React.FC<CreateLocationModalProps> = ({ isOpen
                                                                                 <ChevronDown className="w-3.5 h-3.5" />
                                                                                 <span>Configure All Fields</span>
                                                                                 {configuredCount > 0 && (
-                                                                                    <span className="ml-1 px-1.5 py-0.2 rounded-full bg-primary/20 text-primary text-[10px] font-black">
+                                                                                    <span className="ml-1 px-1.5 py-0.2 rounded-full bg-primary/20 text-primary text-[11px] font-semibold">
                                                                                         {configuredCount}
                                                                                     </span>
                                                                                 )}
@@ -1159,7 +1159,7 @@ export const CreateLocationModal: React.FC<CreateLocationModalProps> = ({ isOpen
                                                                     required
                                                                 />
                                                                 {!tier.name.trim() && (
-                                                                    <p className="text-[10px] text-amber-600 dark:text-amber-400 font-medium mt-1">
+                                                                    <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium mt-1">
                                                                         Name required for this location tier node
                                                                     </p>
                                                                 )}
@@ -1199,32 +1199,32 @@ export const CreateLocationModal: React.FC<CreateLocationModalProps> = ({ isOpen
                                                             {!tier.isExpanded && configuredCount > 0 && (
                                                                 <div className="flex flex-wrap gap-1.5 pt-1">
                                                                     {tier.includeMap && (
-                                                                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center gap-1">
+                                                                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center gap-1">
                                                                             <MapPin className="w-3 h-3" /> Map Coordinates Set
                                                                         </span>
                                                                     )}
                                                                     {tier.workerIds.length > 0 && (
-                                                                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 border border-purple-200 dark:border-purple-800 flex items-center gap-1">
+                                                                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 border border-purple-200 dark:border-purple-800 flex items-center gap-1">
                                                                             <Users className="w-3 h-3" /> Worker Assigned
                                                                         </span>
                                                                     )}
                                                                     {tier.teamIds.length > 0 && (
-                                                                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800 flex items-center gap-1">
+                                                                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800 flex items-center gap-1">
                                                                             <Users className="w-3 h-3" /> Team Assigned
                                                                         </span>
                                                                     )}
                                                                     {tier.vendorIds.length > 0 && (
-                                                                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800 flex items-center gap-1">
+                                                                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800 flex items-center gap-1">
                                                                             <Briefcase className="w-3 h-3" /> Vendor Assigned
                                                                         </span>
                                                                     )}
                                                                     {tier.customerId && (
-                                                                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800 flex items-center gap-1">
+                                                                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300 border border-sky-200 dark:border-sky-800 flex items-center gap-1">
                                                                             <Building2 className="w-3 h-3" /> Customer Assigned
                                                                         </span>
                                                                     )}
                                                                     {tier.description && (
-                                                                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700 flex items-center gap-1">
+                                                                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700 flex items-center gap-1">
                                                                             <FileText className="w-3 h-3" /> Notes Added
                                                                         </span>
                                                                     )}
@@ -1260,7 +1260,7 @@ export const CreateLocationModal: React.FC<CreateLocationModalProps> = ({ isOpen
                                                                                     <span>{tab.label}</span>
                                                                                     {tab.badge && (
                                                                                         <span className={cn(
-                                                                                            "ml-0.5 px-1.5 py-0.2 rounded-full text-[9px] font-black",
+                                                                                            "ml-0.5 px-1.5 py-0.2 rounded-full text-[11px] font-semibold",
                                                                                             isActive ? "bg-white/25 text-white" : "bg-primary/10 text-primary"
                                                                                         )}>
                                                                                             {tab.badge}
@@ -1290,7 +1290,7 @@ export const CreateLocationModal: React.FC<CreateLocationModalProps> = ({ isOpen
                                                                             {tier.includeMap && (
                                                                                 <div className="grid grid-cols-2 gap-3 pt-1 animate-in fade-in duration-150">
                                                                                     <div>
-                                                                                        <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">
+                                                                                        <label className="block text-[11px] font-bold text-muted-foreground mb-1">
                                                                                             Latitude
                                                                                         </label>
                                                                                         <input 
@@ -1303,7 +1303,7 @@ export const CreateLocationModal: React.FC<CreateLocationModalProps> = ({ isOpen
                                                                                         />
                                                                                     </div>
                                                                                     <div>
-                                                                                        <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">
+                                                                                        <label className="block text-[11px] font-bold text-muted-foreground mb-1">
                                                                                             Longitude
                                                                                         </label>
                                                                                         <input 
@@ -1451,19 +1451,19 @@ export const CreateLocationModal: React.FC<CreateLocationModalProps> = ({ isOpen
 
                                         {/* Live Hierarchy Preview in Dark Terminal Style */}
                                         <div className="mt-4 p-4 bg-slate-900 text-slate-100 rounded-xl space-y-2 shadow-inner border border-slate-800">
-                                            <div className="flex items-center justify-between text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                                            <div className="flex items-center justify-between text-[11px] font-bold text-slate-400">
                                                 <div className="flex items-center gap-1.5">
                                                     <Layers className="w-3.5 h-3.5 text-primary" />
                                                     <span>Live Hierarchy Preview</span>
                                                 </div>
-                                                <span className="bg-slate-800 text-slate-300 px-2 py-0.5 rounded text-[10px]">
+                                                <span className="bg-slate-800 text-slate-300 px-2 py-0.5 rounded text-[11px]">
                                                     {1 + singleChildTiers.filter(t => t.name.trim()).length} Tier Level{1 + singleChildTiers.filter(t => t.name.trim()).length !== 1 ? 's' : ''} Linked
                                                 </span>
                                             </div>
                                             <div className="space-y-1.5 font-mono text-[12px] pt-1">
                                                 <div className="text-rose-400 font-semibold flex items-center gap-1.5">
                                                     <span>🏛️ {formData.name.trim() || '<Root Location Name>'}</span>
-                                                    <span className="text-[10px] text-rose-500 font-sans uppercase">({formData.parentId ? formData.type : 'SITE'}) - Level 1</span>
+                                                    <span className="text-[11px] text-rose-500 font-sans">({formData.parentId ? formData.type : 'SITE'}) - Level 1</span>
                                                 </div>
                                                 {singleChildTiers.map((tier, idx) => {
                                                     const indent = idx + 1;
@@ -1473,8 +1473,8 @@ export const CreateLocationModal: React.FC<CreateLocationModalProps> = ({ isOpen
                                                         <div key={idx} className="flex items-center gap-1.5 text-slate-200">
                                                             <span className="text-slate-600 whitespace-pre">{prefix}</span>
                                                             <span>{icon} {tier.name.trim() || `<Level ${idx + 2} Name>`}</span>
-                                                            <span className="text-[10px] text-slate-400 font-sans uppercase">({tier.type})</span>
-                                                            <span className="text-[10px] text-slate-500 font-sans">[{tier.status}]</span>
+                                                            <span className="text-[11px] text-slate-400 font-sans">({tier.type})</span>
+                                                            <span className="text-[11px] text-slate-500 font-sans">[{tier.status}]</span>
                                                         </div>
                                                     );
                                                 })}

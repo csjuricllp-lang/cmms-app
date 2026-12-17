@@ -298,7 +298,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
             {/* Navigation Header */}
             <div className="sticky top-0 z-40 bg-background/85 backdrop-blur-md px-4 py-3 border-b border-white/5 space-y-3">
                 <div className="flex items-center justify-between">
-                    <h1 className="text-xl font-black italic uppercase tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-foreground to-foreground/70">
+                    <h1 className="text-xl font-semibold text-foreground">
                         Scheduler
                     </h1>
 
@@ -309,7 +309,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                                 smartSchedule?.mutate?.(currentDate.toISOString());
                             }}
                             className={cn(
-                                "flex items-center gap-1.5 px-3 py-1.5 bg-primary text-primary-foreground rounded-xl text-[11px] font-black uppercase tracking-tight shadow-md transition-all active:scale-95 disabled:opacity-50"
+                                "flex items-center gap-1.5 px-3 py-1.5 bg-primary text-primary-foreground rounded-xl text-[11px] font-semibold tracking-tight shadow-md transition-all active:scale-95 disabled:opacity-50"
                             )}
                         >
                             {smartSchedule?.isPending ? 'Optimizing...' : 'Smart Schedule'}
@@ -348,11 +348,11 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                                             : "hover:bg-white/5 text-muted-foreground"
                                     )}
                                 >
-                                    <span className="text-[10px] uppercase font-bold tracking-wider leading-none">
+                                    <span className="text-[11px] font-bold leading-none">
                                         {format(day, 'E')[0]}
                                     </span>
                                     <span className={cn(
-                                        "text-[14px] font-black leading-none mt-1.5",
+                                        "text-[14px] font-semibold leading-none mt-1.5",
                                         isToday && !isSelected && "text-primary border-b border-primary"
                                     )}>
                                         {format(day, 'd')}
@@ -372,12 +372,12 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
 
                 {/* Selected Date Header */}
                 <div className="flex justify-between items-center px-1">
-                    <span className="text-[12px] font-extrabold text-muted-foreground">
+                    <span className="text-[12px] font-semibold text-muted-foreground">
                         {format(currentDate, 'EEEE, MMM d, yyyy')}
                     </span>
                     <button 
                         onClick={() => setCurrentDate(new Date())}
-                        className="text-[10px] font-black uppercase tracking-wider text-primary hover:underline"
+                        className="text-[11px] font-semibold text-primary hover:underline"
                     >
                         Go to Today
                     </button>
@@ -388,7 +388,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                     <button
                         onClick={() => setActiveTab('timeline')}
                         className={cn(
-                            "flex-1 flex items-center justify-center gap-1.5 py-2 text-[12px] font-black uppercase tracking-tight rounded-xl transition-all",
+                            "flex-1 flex items-center justify-center gap-1.5 py-2 text-[12px] font-semibold tracking-tight rounded-xl transition-all",
                             activeTab === 'timeline' 
                                 ? "bg-primary text-primary-foreground shadow-lg shadow-primary/10" 
                                 : "text-muted-foreground hover:text-foreground hover:bg-white/5"
@@ -400,7 +400,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                     <button
                         onClick={() => setActiveTab('backlog')}
                         className={cn(
-                            "flex-1 flex items-center justify-center gap-1.5 py-2 text-[12px] font-black uppercase tracking-tight rounded-xl transition-all",
+                            "flex-1 flex items-center justify-center gap-1.5 py-2 text-[12px] font-semibold tracking-tight rounded-xl transition-all",
                             activeTab === 'backlog' 
                                 ? "bg-primary text-primary-foreground shadow-lg shadow-primary/10" 
                                 : "text-muted-foreground hover:text-foreground hover:bg-white/5"
@@ -417,7 +417,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                 {isLoading ? (
                     <div className="flex flex-col items-center justify-center py-20 gap-3">
                         <Loader2 className="w-8 h-8 text-primary animate-spin" />
-                        <span className="text-[12px] font-bold text-muted-foreground uppercase tracking-widest">Hydrating Scheduler...</span>
+                        <span className="text-[12px] font-bold text-muted-foreground">Hydrating Scheduler...</span>
                     </div>
                 ) : activeTab === 'timeline' ? (
                     /* Timeline tab - scheduled per technician */
@@ -425,7 +425,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                         {users.length === 0 ? (
                             <div className="flex flex-col items-center justify-center py-20 gap-3 border-2 border-dashed border-border rounded-3xl bg-muted/5">
                                 <AlertCircle className="w-8 h-8 text-muted-foreground opacity-30" />
-                                <span className="text-[12px] font-black text-muted-foreground uppercase tracking-widest">No technicians found</span>
+                                <span className="text-[12px] font-semibold text-muted-foreground">No technicians found</span>
                                 <p className="text-[11px] text-muted-foreground text-center px-4 max-w-[280px]">
                                     Verify your team configuration in Settings or check your account permissions.
                                 </p>
@@ -443,12 +443,12 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                                 <div key={techId} className="space-y-2.5">
                                     {/* Technician Row Header */}
                                     <div className="flex items-center gap-2.5 px-1">
-                                        <div className="w-7 h-7 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-[10px] font-black text-primary uppercase">
+                                        <div className="w-7 h-7 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-[11px] font-semibold text-primary">
                                             {(user.name || '?')[0]}
                                         </div>
                                         <div>
-                                            <h4 className="text-[13px] font-black text-foreground">{user.name}</h4>
-                                            <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider leading-none mt-0.5">
+                                            <h4 className="text-[13px] font-semibold text-foreground">{user.name}</h4>
+                                            <p className="text-[11px] font-bold text-muted-foreground leading-none mt-0.5">
                                                 {tasks.length} {tasks.length === 1 ? 'Job' : 'Jobs'} Assigned
                                             </p>
                                         </div>
@@ -465,10 +465,10 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                                                 >
                                                     <div className="flex items-start justify-between gap-2">
                                                         <div className="min-w-0">
-                                                            <span className="text-[10px] font-bold text-muted-foreground font-mono">
+                                                            <span className="text-[11px] font-bold text-muted-foreground font-mono">
                                                                 #{wo.woNumber || wo.id.substring(0, 8).toUpperCase()}
                                                             </span>
-                                                            <h5 className="text-[14px] font-black text-foreground truncate mt-0.5">
+                                                            <h5 className="text-[14px] font-semibold text-foreground truncate mt-0.5">
                                                                 {wo.title}
                                                             </h5>
                                                         </div>
@@ -516,7 +516,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                             <button
                                 onClick={handleOpenFilters}
                                 className={cn(
-                                    "flex items-center gap-1.5 px-3 py-1.5 border rounded-xl text-[11px] font-black uppercase tracking-tight active:scale-95 transition-all whitespace-nowrap",
+                                    "flex items-center gap-1.5 px-3 py-1.5 border rounded-xl text-[11px] font-semibold tracking-tight active:scale-95 transition-all whitespace-nowrap",
                                     activeFilterCount > 0 || woSortField !== 'Priority'
                                         ? "bg-primary/10 border-primary/30 text-primary"
                                         : "bg-muted border-border text-foreground"
@@ -539,7 +539,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                                         setWoDueDateFilter('');
                                         setWoTeamFilter('');
                                     }}
-                                    className="text-[10px] font-black uppercase tracking-wider text-rose-500 hover:underline active:scale-95 shrink-0 ml-2"
+                                    className="text-[11px] font-semibold text-rose-500 hover:underline active:scale-95 shrink-0 ml-2"
                                 >
                                     Reset
                                 </button>
@@ -556,10 +556,10 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                                     >
                                         <div className="flex items-start justify-between gap-2">
                                             <div className="min-w-0">
-                                                <span className="text-[10px] font-bold text-muted-foreground font-mono">
+                                                <span className="text-[11px] font-bold text-muted-foreground font-mono">
                                                     #{wo.woNumber || wo.id.substring(0, 8).toUpperCase()}
                                                 </span>
-                                                <h5 className="text-[14px] font-black text-foreground truncate mt-0.5">
+                                                <h5 className="text-[14px] font-semibold text-foreground truncate mt-0.5">
                                                     {wo.title}
                                                 </h5>
                                             </div>
@@ -569,7 +569,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                                         <div className="flex items-center justify-between text-[11px] text-muted-foreground mt-1.5 border-t border-white/5 pt-2">
                                             <span className="truncate max-w-[150px]">{wo.assetName || 'Global'}</span>
                                             <button 
-                                                className="flex items-center gap-1 bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 rounded-lg font-black text-[9px] uppercase tracking-wider animate-in fade-in"
+                                                className="flex items-center gap-1 bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 rounded-lg font-semibold text-[11px] animate-in fade-in"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
                                                     setSelectedAssignWo(wo);
@@ -585,7 +585,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                         ) : (
                             <div className="flex flex-col items-center justify-center py-20 gap-3 border-2 border-dashed border-border rounded-3xl bg-muted/5">
                                 <AlertCircle className="w-8 h-8 text-muted-foreground opacity-30" />
-                                <span className="text-[12px] font-black text-muted-foreground uppercase tracking-widest text-center px-4">No matching backlog items</span>
+                                <span className="text-[12px] font-semibold text-muted-foreground text-center px-4">No matching backlog items</span>
                             </div>
                         )}
                     </div>
@@ -615,19 +615,19 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                         >
                             {/* Drawer Header */}
                             <div className="px-6 py-4 bg-muted/30 border-b border-border flex items-center justify-between shrink-0">
-                                <h3 className="text-[15px] font-black text-foreground uppercase tracking-widest">Filter & Sort</h3>
+                                <h3 className="text-[15px] font-semibold text-foreground">Filter & Sort</h3>
                                 <div className="flex items-center gap-3">
                                     <button 
                                         type="button"
                                         onClick={handleResetFilters}
-                                        className="px-4 py-1.5 bg-card border border-border text-primary rounded-xl text-[12px] font-black hover:bg-transparent transition-all active:scale-95 shadow-sm dark:bg-muted dark:border-white/5 dark:text-blue-400"
+                                        className="px-4 py-1.5 bg-card border border-border text-primary rounded-xl text-[12px] font-semibold hover:bg-transparent transition-all active:scale-95 shadow-sm dark:bg-muted dark:border-white/5 dark:text-blue-400"
                                     >
                                         Reset
                                     </button>
                                     <button 
                                         type="button"
                                         onClick={handleApplyFilters}
-                                        className="px-6 py-1.5 bg-primary text-white rounded-xl text-[13px] font-black shadow-md shadow-primary/20 hover:bg-primary/90 transition-all active:scale-95"
+                                        className="px-6 py-1.5 bg-primary text-white rounded-xl text-[13px] font-semibold shadow-md shadow-primary/20 hover:bg-primary/90 transition-all active:scale-95"
                                     >
                                         Apply
                                     </button>
@@ -638,7 +638,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                             <div className="flex flex-1 overflow-hidden">
                                 {/* Sort Column (Left 38%) */}
                                 <div className="w-[38%] bg-muted/40 p-4 border-r border-border flex flex-col space-y-2 overflow-y-auto">
-                                    <h4 className="text-[12px] font-black text-muted-foreground uppercase tracking-widest mb-2 pl-1">Sort</h4>
+                                    <h4 className="text-[12px] font-semibold text-muted-foreground mb-2 pl-1">Sort</h4>
                                     
                                     {[
                                         { id: 'Priority', label: 'Priority' },
@@ -668,11 +668,11 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
 
                                 {/* Filters Column (Right 62%) */}
                                 <div className="w-[62%] p-4 overflow-y-auto space-y-4 pb-36">
-                                    <h4 className="text-[12px] font-black text-muted-foreground uppercase tracking-widest mb-2">Filters</h4>
+                                    <h4 className="text-[12px] font-semibold text-muted-foreground mb-2">Filters</h4>
 
                                     {/* 1. Priority */}
                                     <div className="space-y-1.5">
-                                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-0.5">Priority</label>
+                                        <label className="text-[11px] font-semibold text-muted-foreground ml-0.5">Priority</label>
                                         <div className="flex flex-wrap gap-1.5">
                                             {['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'].map((p) => {
                                                 const isSelected = localWoPriorityFilter === p;
@@ -682,7 +682,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                                                         type="button"
                                                         onClick={() => setLocalWoPriorityFilter(isSelected ? '' : p)}
                                                         className={cn(
-                                                            "px-2.5 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-wider border transition-all",
+                                                            "px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-all",
                                                             isSelected 
                                                                 ? "bg-primary/10 border-primary/40 text-primary shadow-sm"
                                                                 : "bg-muted border-border text-muted-foreground hover:bg-muted/80"
@@ -697,7 +697,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
 
                                     {/* 2. Assigned To */}
                                     <div className="space-y-1">
-                                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-0.5">Assigned To</label>
+                                        <label className="text-[11px] font-semibold text-muted-foreground ml-0.5">Assigned To</label>
                                         <select 
                                             value={localWoAssigneeFilter}
                                             onChange={(e) => setLocalWoAssigneeFilter(e.target.value)}
@@ -710,7 +710,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
 
                                     {/* 3. Category */}
                                     <div className="space-y-1">
-                                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-0.5">Category</label>
+                                        <label className="text-[11px] font-semibold text-muted-foreground ml-0.5">Category</label>
                                         <select 
                                             value={localWoCategoryFilter}
                                             onChange={(e) => setLocalWoCategoryFilter(e.target.value)}
@@ -723,7 +723,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
 
                                     {/* 4. Asset */}
                                     <div className="space-y-1">
-                                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-0.5">Asset</label>
+                                        <label className="text-[11px] font-semibold text-muted-foreground ml-0.5">Asset</label>
                                         <select 
                                             value={localWoAssetFilter}
                                             onChange={(e) => setLocalWoAssetFilter(e.target.value)}
@@ -736,7 +736,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
 
                                     {/* 5. Location */}
                                     <div className="space-y-1">
-                                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-0.5">Location</label>
+                                        <label className="text-[11px] font-semibold text-muted-foreground ml-0.5">Location</label>
                                         <select 
                                             value={localWoLocationFilter}
                                             onChange={(e) => setLocalWoLocationFilter(e.target.value)}
@@ -749,7 +749,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
 
                                     {/* 6. Status */}
                                     <div className="space-y-1">
-                                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-0.5">Work Order Status</label>
+                                        <label className="text-[11px] font-semibold text-muted-foreground ml-0.5">Work Order Status</label>
                                         <select 
                                             value={localWoStatusFilter}
                                             onChange={(e) => setLocalWoStatusFilter(e.target.value)}
@@ -764,7 +764,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
 
                                     {/* 7. Due Date */}
                                     <div className="space-y-1">
-                                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-0.5">Due Date</label>
+                                        <label className="text-[11px] font-semibold text-muted-foreground ml-0.5">Due Date</label>
                                         <select 
                                             value={localWoDueDateFilter}
                                             onChange={(e) => setLocalWoDueDateFilter(e.target.value)}
@@ -779,7 +779,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
 
                                     {/* 8. Team */}
                                     <div className="space-y-1">
-                                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-0.5">Team</label>
+                                        <label className="text-[11px] font-semibold text-muted-foreground ml-0.5">Team</label>
                                         <select 
                                             value={localWoTeamFilter}
                                             onChange={(e) => setLocalWoTeamFilter(e.target.value)}
@@ -818,11 +818,11 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                             className="relative w-full bg-card rounded-t-[32px] shadow-2xl p-6 border-t border-white/10 z-10 space-y-4 max-h-[90vh] overflow-y-auto"
                         >
                             <div className="space-y-1.5">
-                                <span className="text-[11px] font-black text-muted-foreground uppercase tracking-wider">Schedule Work Order</span>
-                                <h3 className="text-[16px] font-black text-foreground leading-tight">
+                                <span className="text-[11px] font-semibold text-muted-foreground">Schedule Work Order</span>
+                                <h3 className="text-[16px] font-semibold text-foreground leading-tight">
                                     {selectedAssignWo.title}
                                 </h3>
-                                <p className="text-[10px] font-bold text-muted-foreground font-mono">
+                                <p className="text-[11px] font-bold text-muted-foreground font-mono">
                                     WO #{selectedAssignWo.woNumber || selectedAssignWo.id.substring(0,8).toUpperCase()}
                                 </p>
                             </div>
@@ -830,7 +830,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                             <form onSubmit={handleAssignWo} className="space-y-4">
                                 {/* Tech selection */}
                                 <div className="space-y-1.5">
-                                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-1">Assign Technician</label>
+                                    <label className="text-[11px] font-semibold text-muted-foreground ml-1">Assign Technician</label>
                                     <select
                                         required
                                         value={assigneeId}
@@ -848,7 +848,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
 
                                 {/* Scheduled hour */}
                                 <div className="space-y-1.5">
-                                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-1">Start Time ({format(currentDate, 'MMM d')})</label>
+                                    <label className="text-[11px] font-semibold text-muted-foreground ml-1">Start Time ({format(currentDate, 'MMM d')})</label>
                                     <input
                                         type="time"
                                         required
@@ -862,13 +862,13 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                                     <button 
                                         type="button"
                                         onClick={() => setSelectedAssignWo(null)}
-                                        className="flex-1 py-3 bg-muted hover:bg-muted/80 rounded-xl text-[12px] font-black uppercase tracking-wider text-muted-foreground transition-all"
+                                        className="flex-1 py-3 bg-muted hover:bg-muted/80 rounded-xl text-[12px] font-semibold text-muted-foreground transition-all"
                                     >
                                         Cancel
                                     </button>
                                     <button 
                                         type="submit"
-                                        className="flex-1 py-3 bg-primary text-primary-foreground rounded-xl text-[12px] font-black uppercase tracking-wider shadow-lg shadow-primary/20 transition-all active:scale-95"
+                                        className="flex-1 py-3 bg-primary text-primary-foreground rounded-xl text-[12px] font-semibold shadow-lg shadow-primary/20 transition-all active:scale-95"
                                     >
                                         Confirm Schedule
                                     </button>
@@ -901,11 +901,11 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                             className="relative w-full bg-card rounded-t-[32px] shadow-2xl p-6 border-t border-white/10 z-10 space-y-4"
                         >
                             <div className="space-y-1.5">
-                                <span className="text-[11px] font-black text-muted-foreground uppercase tracking-wider">Manage Assignment</span>
-                                <h3 className="text-[16px] font-black text-foreground leading-tight">
+                                <span className="text-[11px] font-semibold text-muted-foreground">Manage Assignment</span>
+                                <h3 className="text-[16px] font-semibold text-foreground leading-tight">
                                     {selectedManageWo.title}
                                 </h3>
-                                <p className="text-[10px] font-bold text-muted-foreground font-mono">
+                                <p className="text-[11px] font-bold text-muted-foreground font-mono">
                                     WO #{selectedManageWo.woNumber || selectedManageWo.id.substring(0,8).toUpperCase()}
                                 </p>
                             </div>
@@ -917,7 +917,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                                         setSelectedWo(selectedManageWo);
                                         setSelectedManageWo(null);
                                     }}
-                                    className="w-full py-3.5 px-4 bg-muted hover:bg-muted/80 rounded-xl flex items-center gap-3 text-[13px] font-black uppercase tracking-wider transition-all"
+                                    className="w-full py-3.5 px-4 bg-muted hover:bg-muted/80 rounded-xl flex items-center gap-3 text-[13px] font-semibold transition-all"
                                 >
                                     <Eye className="w-5 h-5 text-primary" />
                                     View Full Details
@@ -928,7 +928,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
                                         setEditingWo(selectedManageWo);
                                         setSelectedManageWo(null);
                                     }}
-                                    className="w-full py-3.5 px-4 bg-muted hover:bg-muted/80 rounded-xl flex items-center gap-3 text-[13px] font-black uppercase tracking-wider transition-all"
+                                    className="w-full py-3.5 px-4 bg-muted hover:bg-muted/80 rounded-xl flex items-center gap-3 text-[13px] font-semibold transition-all"
                                 >
                                     <Edit3 className="w-5 h-5 text-amber-500" />
                                     Edit Fields
@@ -936,7 +936,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
 
                                 <button
                                     onClick={() => handleReassign(selectedManageWo)}
-                                    className="w-full py-3.5 px-4 bg-muted hover:bg-muted/80 rounded-xl flex items-center gap-3 text-[13px] font-black uppercase tracking-wider transition-all"
+                                    className="w-full py-3.5 px-4 bg-muted hover:bg-muted/80 rounded-xl flex items-center gap-3 text-[13px] font-semibold transition-all"
                                 >
                                     <UserPlus className="w-5 h-5 text-primary" />
                                     Reassign / Reschedule
@@ -944,7 +944,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
 
                                 <button
                                     onClick={() => handleUnschedule(selectedManageWo.id)}
-                                    className="w-full py-3.5 px-4 bg-rose-500/10 hover:bg-rose-500/15 border border-rose-500/20 rounded-xl flex items-center gap-3 text-[13px] font-black uppercase tracking-wider text-rose-500 transition-all"
+                                    className="w-full py-3.5 px-4 bg-rose-500/10 hover:bg-rose-500/15 border border-rose-500/20 rounded-xl flex items-center gap-3 text-[13px] font-semibold text-rose-500 transition-all"
                                 >
                                     <Trash2 className="w-5 h-5 text-rose-500" />
                                     Unschedule / Backlog
@@ -953,7 +953,7 @@ export const MobileScheduler: React.FC<MobileSchedulerProps> = ({
 
                             <button
                                 onClick={() => setSelectedManageWo(null)}
-                                className="w-full py-3.5 mt-2 bg-muted hover:bg-muted/80 rounded-xl text-[12px] font-black uppercase tracking-wider text-muted-foreground transition-all"
+                                className="w-full py-3.5 mt-2 bg-muted hover:bg-muted/80 rounded-xl text-[12px] font-semibold text-muted-foreground transition-all"
                             >
                                 Close Menu
                             </button>

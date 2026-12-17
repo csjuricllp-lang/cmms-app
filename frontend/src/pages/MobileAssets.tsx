@@ -143,7 +143,7 @@ export const MobileAssets = ({
       {/* Search Header */}
       <div className="sticky top-0 z-40 bg-background/85 backdrop-blur-md px-4 py-3 border-b border-white/5 space-y-3">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-black italic uppercase tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-foreground to-foreground/70">
+          <h1 className="text-xl font-semibold text-foreground">
             Assets Registry
           </h1>
           <div className="flex items-center gap-1">
@@ -211,7 +211,7 @@ export const MobileAssets = ({
               key={category}
               onClick={() => setActiveCategory(category)}
               className={cn(
-                "px-4 py-1.5 rounded-xl text-[12px] font-black uppercase tracking-tight whitespace-nowrap border transition-all active:scale-95",
+                "px-4 py-1.5 rounded-xl text-[12px] font-semibold tracking-tight whitespace-nowrap border transition-all active:scale-95",
                 activeCategory === category
                   ? "bg-primary border-primary text-primary-foreground shadow-lg shadow-primary/20"
                   : "bg-muted border-border text-muted-foreground hover:bg-muted/75"
@@ -228,7 +228,7 @@ export const MobileAssets = ({
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-20 gap-3">
             <Loader2 className="w-8 h-8 text-primary animate-spin" />
-            <span className="text-[12px] font-bold text-muted-foreground uppercase tracking-widest">Hydrating Assets...</span>
+            <span className="text-[12px] font-bold text-muted-foreground">Hydrating Assets...</span>
           </div>
         ) : filteredAssets.length > 0 ? (
           <div className="space-y-4">
@@ -259,11 +259,11 @@ export const MobileAssets = ({
                   <div className="flex-1 min-w-0 flex flex-col justify-between">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <h3 className="text-[15px] font-black leading-tight text-foreground truncate">
+                        <h3 className="text-[15px] font-semibold leading-tight text-foreground truncate">
                           {asset.name}
                         </h3>
                         {showId && (
-                          <p className="text-[10px] font-bold text-muted-foreground uppercase mt-0.5 tracking-tight">
+                          <p className="text-[11px] font-bold text-muted-foreground mt-0.5 tracking-tight">
                             ID: {asset.id.split('-').pop().toUpperCase()}
                           </p>
                         )}
@@ -271,7 +271,7 @@ export const MobileAssets = ({
 
                       {showStatus && (
                         <span className={cn(
-                          "text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded border shrink-0",
+                          "text-[11px] font-semibold px-2 py-0.5 rounded border shrink-0",
                           getStatusStyle(asset.status)
                         )}>
                           {asset.status || 'OPERATIONAL'}
@@ -398,7 +398,7 @@ export const MobileAssets = ({
         ) : (
           <div className="flex flex-col items-center justify-center py-20 gap-3 border-2 border-dashed border-border rounded-3xl">
             <AlertCircle className="w-8 h-8 text-muted-foreground opacity-30" />
-            <span className="text-[12px] font-black text-muted-foreground uppercase tracking-widest">No matching assets</span>
+            <span className="text-[12px] font-semibold text-muted-foreground">No matching assets</span>
           </div>
         )}
       </div>
@@ -424,7 +424,7 @@ export const MobileAssets = ({
             >
               {/* Drawer Header */}
               <div className="px-5 py-4 border-b border-slate-150 bg-card flex items-center justify-between shrink-0">
-                <h2 className="text-[17px] font-black uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                <h2 className="text-[17px] font-semibold text-slate-800 flex items-center gap-2">
                   <SlidersHorizontal className="w-5 h-5 text-primary" />
                   Filter Assets & Columns
                 </h2>
@@ -441,7 +441,7 @@ export const MobileAssets = ({
                 
                 {/* 1. Location Filter Selector */}
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-black uppercase text-slate-450 tracking-wider block">Filter by Location</label>
+                  <label className="text-[11px] font-semibold text-slate-450 block">Filter by Location</label>
                   <button
                     type="button"
                     onClick={(e) => {
@@ -463,8 +463,8 @@ export const MobileAssets = ({
                 {/* 2. Hide Archived Toggle */}
                 <div className="flex items-center justify-between border-t border-slate-100 pt-4">
                   <div className="space-y-0.5">
-                    <span className="text-[12px] font-black text-slate-750 uppercase tracking-tight">Hide Archived Assets</span>
-                    <p className="text-[10px] text-slate-400 font-medium">Do not show assets marked as ARCHIVED.</p>
+                    <span className="text-[12px] font-semibold text-slate-750 tracking-tight">Hide Archived Assets</span>
+                    <p className="text-[11px] text-slate-400 font-medium">Do not show assets marked as ARCHIVED.</p>
                   </div>
                   <button 
                     type="button"
@@ -490,7 +490,7 @@ export const MobileAssets = ({
 
                 {/* Advanced Filters Trigger */}
                 <div className="space-y-1.5 border-t border-slate-100 pt-4">
-                  <label className="text-[11px] font-black uppercase text-slate-450 tracking-wider block">Advanced Configuration</label>
+                  <label className="text-[11px] font-semibold text-slate-450 block">Advanced Configuration</label>
                   <button
                     type="button"
                     onClick={() => {
@@ -511,13 +511,13 @@ export const MobileAssets = ({
                     onResetFilters();
                     setIsFiltersDrawerOpen(false);
                   }}
-                  className="flex-1 py-3 bg-card border border-slate-250 text-slate-600 text-[11px] font-black uppercase tracking-wider rounded-xl transition-all active:scale-95 shadow-sm text-center"
+                  className="flex-1 py-3 bg-card border border-slate-250 text-slate-600 text-[11px] font-semibold rounded-xl transition-all active:scale-95 shadow-sm text-center"
                 >
                   Reset Filters
                 </button>
                 <button
                   onClick={() => setIsFiltersDrawerOpen(false)}
-                  className="flex-1 py-3 bg-primary hover:bg-primary/90 text-primary-foreground text-[11px] font-black uppercase tracking-wider rounded-xl transition-all shadow-md active:scale-95 text-center"
+                  className="flex-1 py-3 bg-primary hover:bg-primary/90 text-primary-foreground text-[11px] font-semibold rounded-xl transition-all shadow-md active:scale-95 text-center"
                 >
                   Apply
                 </button>
@@ -540,7 +540,7 @@ export const MobileAssets = ({
             >
               {/* Drawer Header */}
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 className="text-sm font-black uppercase tracking-wider text-foreground/90">Registry Operations</h3>
+                <h3 className="text-sm font-semibold text-foreground/90">Registry Operations</h3>
                 <button 
                   onClick={() => setIsHeaderActionsDrawerOpen(false)}
                   className="p-1 hover:bg-transparent rounded-full text-slate-400"
@@ -600,7 +600,7 @@ export const MobileAssets = ({
  
                {/* Columns Section */}
                <div className="space-y-2 border-t border-slate-100 pt-4 overflow-y-auto max-h-[260px] custom-scrollbar shrink-0">
-                 <label className="text-[11px] font-black uppercase text-slate-450 tracking-wider block">Visible Details / Columns</label>
+                 <label className="text-[11px] font-semibold text-slate-450 block">Visible Details / Columns</label>
                  <div className="grid grid-cols-2 gap-2">
                    {ALL_COLUMNS.map((col) => {
                      const isVisible = visibleColumnIds.includes(col.id);
@@ -635,7 +635,7 @@ export const MobileAssets = ({
               {/* Close Button */}
               <button
                 onClick={() => setIsHeaderActionsDrawerOpen(false)}
-                className="w-full py-3 bg-muted hover:bg-slate-200 text-slate-655 text-xs font-black uppercase tracking-wider rounded-xl transition-all shadow-inner active:scale-95 text-center"
+                className="w-full py-3 bg-muted hover:bg-slate-200 text-slate-655 text-xs font-semibold rounded-xl transition-all shadow-inner active:scale-95 text-center"
               >
                 Close
               </button>

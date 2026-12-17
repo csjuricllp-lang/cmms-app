@@ -510,7 +510,7 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                                 <ArrowLeft className="w-5 h-5" />
                             </button>
                         )}
-                        <h1 className="text-2xl md:text-3xl font-black text-foreground tracking-tight">Configuration - Request Board</h1>
+                        <h1 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight">Configuration - Request Board</h1>
                         <span className="px-2.5 py-0.5 text-xs font-bold bg-primary/10 text-primary rounded-full">Governance</span>
                     </div>
                     <p className="text-sm text-muted-foreground font-medium">
@@ -530,7 +530,7 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                     <button 
                         onClick={handleSaveAll}
                         disabled={updateSettingsMutation.isPending}
-                        className="px-7 py-2.5 bg-primary text-white text-sm font-black rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all disabled:opacity-50 flex items-center gap-2"
+                        className="px-7 py-2.5 bg-primary text-white text-sm font-semibold rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all disabled:opacity-50 flex items-center gap-2"
                     >
                         {updateSettingsMutation.isPending ? (
                             <>
@@ -574,7 +574,7 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                                 {tab.label}
                                 {tab.count !== undefined && tab.count > 0 && (
                                     <span className={cn(
-                                        "px-2 py-0.5 text-xs font-black rounded-full",
+                                        "px-2 py-0.5 text-xs font-semibold rounded-full",
                                         isActive ? "bg-primary text-white" : "bg-muted text-muted-foreground"
                                     )}>
                                         {tab.count}
@@ -607,7 +607,7 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                     <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
                         <div className="p-6 border-b border-border flex items-center justify-between">
                             <div>
-                                <h3 className="text-lg font-black text-foreground">Request Properties & Visibility</h3>
+                                <h3 className="text-lg font-semibold text-foreground">Request Properties & Visibility</h3>
                                 <p className="text-xs text-muted-foreground mt-0.5">Toggle visibility and requirement policies for each standard field.</p>
                             </div>
                             <span className="text-xs font-bold text-muted-foreground bg-muted px-3 py-1.5 rounded-lg">
@@ -619,13 +619,13 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                             <table className="w-full text-left border-collapse">
                                 <thead>
                                     <tr className="border-b border-border bg-muted/40">
-                                        <th className="py-4 px-6 text-xs font-black text-muted-foreground uppercase tracking-wider w-1/2">
+                                        <th className="py-4 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-wide w-1/2">
                                             Field Property
                                         </th>
-                                        <th className="py-4 px-6 text-xs font-black text-muted-foreground uppercase tracking-wider text-center w-1/4">
+                                        <th className="py-4 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-wide text-center w-1/4">
                                             During Create (Requester)
                                         </th>
-                                        <th className="py-4 px-6 text-xs font-black text-muted-foreground uppercase tracking-wider text-center w-1/4">
+                                        <th className="py-4 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-wide text-center w-1/4">
                                             During Approval (Triage)
                                         </th>
                                     </tr>
@@ -719,10 +719,10 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                                     <div className="p-1.5 bg-primary/10 rounded-lg text-primary">
                                         <Pin className="w-4 h-4" />
                                     </div>
-                                    <h3 className="text-sm font-black uppercase tracking-wider text-foreground">
+                                    <h3 className="text-sm font-semibold text-foreground">
                                         Table Column Freezing & Sticky Headers
                                     </h3>
-                                    <span className="px-2 py-0.5 text-[10px] font-black uppercase tracking-wider bg-sky-500/10 text-sky-700 dark:text-sky-300 rounded-md border border-sky-500/20">
+                                    <span className="px-2 py-0.5 text-[11px] font-semibold bg-sky-500/10 text-sky-700 dark:text-sky-300 rounded-md border border-sky-500/20">
                                         Admin Controlled
                                     </span>
                                 </div>
@@ -744,10 +744,10 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                                     -
                                 </button>
                                 <div className="text-center px-2">
-                                    <div className="text-lg font-black text-primary leading-none" data-testid="freeze-count-display">
+                                    <div className="text-lg font-semibold text-primary leading-none" data-testid="freeze-count-display">
                                         {tableFreezeCount}
                                     </div>
-                                    <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mt-0.5">
+                                    <div className="text-[11px] font-bold text-muted-foreground mt-0.5">
                                         {tableFreezeCount === 1 ? 'Column' : 'Columns'}
                                     </div>
                                 </div>
@@ -820,9 +820,9 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                             <div className="flex items-stretch gap-2 overflow-x-auto pb-2 custom-scrollbar pt-1">
                                 {/* Leading Checkbox Pill (Always frozen) */}
                                 <div className="px-3 py-2 rounded-xl border border-primary/40 bg-primary/10 text-primary flex flex-col items-center justify-center shrink-0 min-w-[70px] select-none">
-                                    <span className="text-[9px] font-black uppercase tracking-wider opacity-70">Fixed</span>
-                                    <span className="text-xs font-black">☑ Select</span>
-                                    <span className="text-[9px] font-bold text-primary/80 mt-0.5">Always</span>
+                                    <span className="text-[11px] font-semibold opacity-70">Fixed</span>
+                                    <span className="text-xs font-semibold">☑ Select</span>
+                                    <span className="text-[11px] font-bold text-primary/80 mt-0.5">Always</span>
                                 </div>
 
                                 {[...ALL_BASE_COLUMNS, ...customTableHeads.map(h => ({ id: h.id, label: h.label, isCustom: true }))].map((col, idx) => {
@@ -843,7 +843,7 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                                             >
                                                 <div className="flex items-center justify-between gap-1 w-full">
                                                     <span className={cn(
-                                                        "text-[9px] font-black uppercase tracking-wider",
+                                                        "text-[11px] font-semibold",
                                                         isFrozen ? "text-primary" : "text-muted-foreground"
                                                     )}>
                                                         #{idx + 1}
@@ -859,7 +859,7 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                                                 </div>
                                                 <div className="mt-1">
                                                     <span className={cn(
-                                                        "text-[8px] font-black uppercase tracking-widest px-1 py-0.5 rounded",
+                                                        "text-[11px] font-semibold px-1 py-0.5 rounded",
                                                         isFrozen 
                                                             ? "bg-primary text-white" 
                                                             : "bg-muted text-muted-foreground"
@@ -873,7 +873,7 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                                             {isLastFrozen && (
                                                 <div className="mx-2 flex flex-col items-center justify-center shrink-0 h-full py-1 text-center" title="Freeze Divider: Columns to the right scroll horizontally">
                                                     <div className="w-0.5 h-full bg-gradient-to-b from-primary/80 via-primary to-primary/80 rounded-full" />
-                                                    <span className="text-[8px] font-black uppercase tracking-tighter text-primary px-1 py-0.5 bg-primary/10 rounded my-0.5 whitespace-nowrap">
+                                                    <span className="text-[11px] font-semibold tracking-tight text-primary px-1 py-0.5 bg-primary/10 rounded my-0.5 whitespace-nowrap">
                                                         Divider
                                                     </span>
                                                     <div className="w-0.5 h-full bg-gradient-to-b from-primary/80 via-primary to-primary/80 rounded-full" />
@@ -890,7 +890,7 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                     <div className="bg-card rounded-2xl border border-border p-6 shadow-sm space-y-4">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
-                                <h3 className="text-sm font-black uppercase tracking-wider text-foreground">Add New Table Head</h3>
+                                <h3 className="text-sm font-semibold text-foreground">Add New Table Head</h3>
                                 <p className="text-xs text-muted-foreground mt-0.5">
                                     Create a new column header for the requests table. It will automatically be made available to view in the requests registry.
                                 </p>
@@ -971,7 +971,7 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                     <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
                         <div className="p-5 border-b border-border flex items-center justify-between">
                             <div>
-                                <h3 className="text-sm font-black uppercase tracking-wider text-foreground">Custom Table Heads ({customTableHeads.length})</h3>
+                                <h3 className="text-sm font-semibold text-foreground">Custom Table Heads ({customTableHeads.length})</h3>
                                 <p className="text-xs text-muted-foreground mt-0.5">
                                     Table heads created by administrators. These columns appear in the main Requests registry and can be toggled via the Columns filter.
                                 </p>
@@ -987,13 +987,13 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                                 {customTableHeads.map((head) => (
                                     <div key={head.id} className="p-4 sm:px-6 flex items-center justify-between gap-4 hover:bg-muted/30 transition-colors">
                                         <div className="flex items-center gap-3 min-w-0">
-                                            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-black text-xs shrink-0">
+                                            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary font-semibold text-xs shrink-0">
                                                 <Layout className="w-4 h-4" />
                                             </div>
                                             <div className="min-w-0">
                                                 <div className="flex items-center gap-2">
                                                     <span className="text-sm font-bold text-foreground truncate">{head.label}</span>
-                                                    <span className="px-2 py-0.5 text-[10px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-md border border-emerald-500/20">
+                                                    <span className="px-2 py-0.5 text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-md border border-emerald-500/20">
                                                         Custom Head
                                                     </span>
                                                 </div>
@@ -1024,13 +1024,13 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                     <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
                         <div className="p-5 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
-                                <h3 className="text-sm font-black uppercase tracking-wider text-foreground">Standard System Table Heads ({ALL_BASE_COLUMNS.length})</h3>
+                                <h3 className="text-sm font-semibold text-foreground">Standard System Table Heads ({ALL_BASE_COLUMNS.length})</h3>
                                 <p className="text-xs text-muted-foreground mt-0.5">
                                     Core fields built into the CMMS Requests table. These cannot be deleted, but users can toggle their visibility and order via the table columns menu.
                                 </p>
                             </div>
                             <div className="text-xs font-bold text-muted-foreground bg-muted/50 px-3 py-1.5 rounded-xl border border-border shrink-0">
-                                Total Table Columns: <span className="text-primary font-black">{ALL_BASE_COLUMNS.length + customTableHeads.length}</span>
+                                Total Table Columns: <span className="text-primary font-semibold">{ALL_BASE_COLUMNS.length + customTableHeads.length}</span>
                             </div>
                         </div>
                         <div className="p-5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
@@ -1061,7 +1061,7 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                                         <div className="flex items-center justify-between gap-2">
                                             <span className="text-xs font-bold text-foreground truncate">{std.name}</span>
                                             <span className={cn(
-                                                "text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded border shrink-0",
+                                                "text-[11px] font-semibold px-1.5 py-0.5 rounded border shrink-0",
                                                 isFrozen 
                                                     ? "bg-primary/10 text-primary border-primary/30" 
                                                     : "bg-muted text-muted-foreground border-border"
@@ -1069,12 +1069,12 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                                                 {isFrozen ? 'Frozen' : 'Scrollable'}
                                             </span>
                                         </div>
-                                        <span className="text-[10px] text-muted-foreground truncate">{std.desc}</span>
+                                        <span className="text-[11px] text-muted-foreground truncate">{std.desc}</span>
                                         {std.linkTab && (
                                             <button
                                                 type="button"
                                                 onClick={() => setActiveTab(std.linkTab as any)}
-                                                className="text-[10px] font-bold text-primary hover:underline text-left mt-0.5 flex items-center gap-1 cursor-pointer"
+                                                className="text-[11px] font-bold text-primary hover:underline text-left mt-0.5 flex items-center gap-1 cursor-pointer"
                                             >
                                                 {std.linkText} &rarr;
                                             </button>
@@ -1092,7 +1092,7 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                 <div className="space-y-6 animate-in fade-in duration-300">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
-                            <h2 className="text-lg font-black text-foreground">Work Order & Request Progress Values</h2>
+                            <h2 className="text-lg font-semibold text-foreground">Work Order & Request Progress Values</h2>
                             <p className="text-xs text-muted-foreground mt-0.5">
                                 Tailor the dropdown options technicians select after receiving a work order. Deactivated values stay on older records without appearing in new dropdowns.
                             </p>
@@ -1122,9 +1122,9 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                             <table className="w-full text-left border-collapse">
                                 <thead>
                                     <tr className="border-b border-border bg-muted/30">
-                                        <th className="py-3.5 px-5 text-xs font-black uppercase tracking-wider text-muted-foreground w-[28%]">Progress Label</th>
-                                        <th className="py-3.5 px-5 text-xs font-black uppercase tracking-wider text-muted-foreground w-[52%]">Meaning</th>
-                                        <th className="py-3.5 px-5 text-xs font-black uppercase tracking-wider text-muted-foreground text-right w-[20%]">Status</th>
+                                        <th className="py-3.5 px-5 text-xs font-semibold uppercase tracking-wide text-muted-foreground w-[28%]">Progress Label</th>
+                                        <th className="py-3.5 px-5 text-xs font-semibold uppercase tracking-wide text-muted-foreground w-[52%]">Meaning</th>
+                                        <th className="py-3.5 px-5 text-xs font-semibold uppercase tracking-wide text-muted-foreground text-right w-[20%]">Status</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-border/50">
@@ -1185,7 +1185,7 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                 <div className="space-y-6 animate-in fade-in duration-300">
                     <div className="flex items-center justify-between">
                         <div>
-                            <h2 className="text-lg font-black text-foreground">Intake Questionnaire & Tasks</h2>
+                            <h2 className="text-lg font-semibold text-foreground">Intake Questionnaire & Tasks</h2>
                             <p className="text-xs text-muted-foreground mt-0.5">
                                 Add customized questions that appear on the request creation form. Answers will be attached to the resulting work order.
                             </p>
@@ -1237,7 +1237,7 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                             {formTasks.map((task, index) => (
                                 <div key={task.id} className="bg-card rounded-2xl border border-border p-6 shadow-sm space-y-4">
                                     <div className="flex items-center justify-between gap-4">
-                                        <span className="text-xs font-black uppercase text-primary tracking-wider bg-primary/10 px-2.5 py-1 rounded-md">
+                                        <span className="text-xs font-semibold text-primary bg-primary/10 px-2.5 py-1 rounded-md">
                                             Question #{index + 1}
                                         </span>
                                         <button
@@ -1312,7 +1312,7 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                 <div className="space-y-6 animate-in fade-in duration-300">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="space-y-1">
-                            <h2 className="text-lg font-black text-foreground">External & Public Request Portals</h2>
+                            <h2 className="text-lg font-semibold text-foreground">External & Public Request Portals</h2>
                             <p className="text-xs text-muted-foreground">
                                 Allow non-licensed guests, machine operators, or tenants to submit requests via dedicated public URLs.
                             </p>
@@ -1379,8 +1379,8 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                                         </div>
                                         <div className="space-y-1">
                                             <div className="flex items-center gap-2 flex-wrap">
-                                                <h4 className="text-base font-black text-foreground">{portal.name}</h4>
-                                                <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                                                <h4 className="text-base font-semibold text-foreground">{portal.name}</h4>
+                                                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
                                                     {portal.type || 'General'} Portal
                                                 </span>
                                                 {portal.type === 'asset' && portal.assetName && (
@@ -1452,7 +1452,7 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                 <div className="space-y-6 animate-in fade-in duration-300">
                     <div className="flex items-center justify-between">
                         <div>
-                            <h2 className="text-lg font-black text-foreground">Request & Work Order Categories</h2>
+                            <h2 className="text-lg font-semibold text-foreground">Request & Work Order Categories</h2>
                             <p className="text-xs text-muted-foreground mt-0.5">
                                 Classify maintenance requests into categories to streamline triage and reporting.
                             </p>
@@ -1473,10 +1473,10 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                         <table className="w-full text-left border-collapse">
                             <thead>
                                 <tr className="border-b border-border bg-muted/40">
-                                    <th className="py-4 px-6 text-xs font-black text-muted-foreground uppercase tracking-wider">
+                                    <th className="py-4 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
                                         Category Name
                                     </th>
-                                    <th className="py-4 px-6 text-xs font-black text-muted-foreground uppercase tracking-wider text-right">
+                                    <th className="py-4 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-wide text-right">
                                         Actions
                                     </th>
                                 </tr>
@@ -1568,7 +1568,7 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
 
                     <div className="flex items-center justify-between">
                         <div>
-                            <h2 className="text-lg font-black text-foreground">Triage & Routing Automations</h2>
+                            <h2 className="text-lg font-semibold text-foreground">Triage & Routing Automations</h2>
                             <p className="text-xs text-muted-foreground mt-0.5">
                                 Set up automated routing rules (e.g. auto-assigning plumbing requests to Team Mechanical).
                             </p>
@@ -1675,7 +1675,7 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                             className="relative w-full max-w-xl bg-card rounded-3xl shadow-2xl border border-border overflow-hidden z-10 flex flex-col"
                         >
                             <div className="p-6 border-b border-border flex items-center justify-between">
-                                <h3 className="text-lg font-black text-foreground">Create New Request Portal</h3>
+                                <h3 className="text-lg font-semibold text-foreground">Create New Request Portal</h3>
                                 <button onClick={() => setIsCreatePortalModalOpen(false)} className="p-1.5 hover:bg-muted rounded-full transition-colors">
                                     <X className="w-5 h-5 text-muted-foreground" />
                                 </button>
@@ -1813,7 +1813,7 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                                 </button>
                                 <button
                                     onClick={handleCreatePortal}
-                                    className="px-6 py-2.5 bg-primary text-white text-xs font-black rounded-xl shadow-md hover:bg-primary/90 transition-all"
+                                    className="px-6 py-2.5 bg-primary text-white text-xs font-semibold rounded-xl shadow-md hover:bg-primary/90 transition-all"
                                 >
                                     Create Portal
                                 </button>
@@ -1841,7 +1841,7 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                             className="relative w-full max-w-lg bg-card rounded-3xl shadow-2xl border border-border overflow-hidden z-10 flex flex-col"
                         >
                             <div className="p-6 border-b border-border flex items-center justify-between">
-                                <h3 className="text-lg font-black text-foreground">Portal Branding</h3>
+                                <h3 className="text-lg font-semibold text-foreground">Portal Branding</h3>
                                 <button onClick={() => setIsBrandingModalOpen(false)} className="p-1.5 hover:bg-muted rounded-full transition-colors">
                                     <X className="w-5 h-5 text-muted-foreground" />
                                 </button>
@@ -1871,7 +1871,7 @@ export const RequestsSettingsWorkspace = ({ onBack, initialTab = 'fields' }: Req
                                         toast.success('Branding preferences updated');
                                         setIsBrandingModalOpen(false);
                                     }}
-                                    className="px-6 py-2.5 bg-primary text-white text-xs font-black rounded-xl shadow-md hover:bg-primary/90 transition-all"
+                                    className="px-6 py-2.5 bg-primary text-white text-xs font-semibold rounded-xl shadow-md hover:bg-primary/90 transition-all"
                                 >
                                     Close & Save
                                 </button>

@@ -379,7 +379,7 @@ export const CreatePartModal = ({ isOpen, onClose, part }: CreatePartModalProps)
                                         <button
                                             type="button"
                                             onClick={() => setIsAddCategoryModalOpen(true)}
-                                            className="text-[10px] font-bold text-primary hover:text-primary/90 flex items-center gap-0.5 transition-colors"
+                                            className="text-[11px] font-bold text-primary hover:text-primary/90 flex items-center gap-0.5 transition-colors"
                                         >
                                             <Plus className="w-3 h-3" />
                                             <span>New Category</span>
@@ -514,7 +514,7 @@ export const CreatePartModal = ({ isOpen, onClose, part }: CreatePartModalProps)
                                                             )}
                                                             <div className="flex flex-col min-w-0">
                                                                 <span className="text-xs font-bold text-foreground truncate max-w-[320px]">{file.filename}</span>
-                                                                <span className="text-[10px] text-muted-foreground uppercase font-semibold">
+                                                                <span className="text-[11px] text-muted-foreground font-semibold">
                                                                     {file.size ? `${(file.size / 1024).toFixed(1)} KB` : 'Ready'} {isImg ? '· Image' : '· Document'}
                                                                 </span>
                                                             </div>
@@ -700,13 +700,13 @@ export const CreatePartModal = ({ isOpen, onClose, part }: CreatePartModalProps)
                                         <table className="w-full text-left bg-card">
                                             <thead>
                                                 <tr className="border-b border-border bg-background">
-                                                    <th className="py-3 px-4 text-[10px] font-bold text-slate-600">Location</th>
-                                                    <th className="py-3 px-4 text-[10px] font-bold text-slate-600">Area</th>
-                                                    <th className="py-3 px-4 text-[10px] font-bold text-slate-600 text-center">Min QTY</th>
-                                                    <th className="py-3 px-4 text-[10px] font-bold text-slate-600 text-center">Max QTY</th>
-                                                    <th className="py-3 px-4 text-[10px] font-bold text-slate-600 text-center">Avail QTY</th>
-                                                    <th className="py-3 px-4 text-[10px] font-bold text-slate-600 text-center">Cost</th>
-                                                    <th className="py-3 px-4 text-[10px] font-bold text-slate-600">Barcode</th>
+                                                    <th className="py-3 px-4 text-[11px] font-bold text-slate-600">Location</th>
+                                                    <th className="py-3 px-4 text-[11px] font-bold text-slate-600">Area</th>
+                                                    <th className="py-3 px-4 text-[11px] font-bold text-slate-600 text-center">Min QTY</th>
+                                                    <th className="py-3 px-4 text-[11px] font-bold text-slate-600 text-center">Max QTY</th>
+                                                    <th className="py-3 px-4 text-[11px] font-bold text-slate-600 text-center">Avail QTY</th>
+                                                    <th className="py-3 px-4 text-[11px] font-bold text-slate-600 text-center">Cost</th>
+                                                    <th className="py-3 px-4 text-[11px] font-bold text-slate-600">Barcode</th>
                                                     <th className="py-3 px-3"></th>
                                                 </tr>
                                             </thead>

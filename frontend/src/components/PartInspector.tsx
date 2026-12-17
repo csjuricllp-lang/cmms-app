@@ -442,7 +442,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={cn(
                                         isQrMenuOpen ? "text-foreground" : "text-slate-400 group-hover:text-foreground/90"
                                     )}><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                                    <span className="text-[13px] font-black">QR Code</span>
+                                    <span className="text-[13px] font-semibold">QR Code</span>
                                 </button>
 
                                 <AnimatePresence>
@@ -481,13 +481,13 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                             {/* 1. Available Stock */}
                                             <div className="bg-card p-4 rounded-2xl border border-border/80 shadow-xs flex flex-col justify-between">
                                                 <div className="flex items-center justify-between text-muted-foreground">
-                                                    <span className="text-[11px] font-black uppercase tracking-wider">Available Stock</span>
+                                                    <span className="text-[11px] font-semibold">Available Stock</span>
                                                     <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
                                                         <Box className="w-4 h-4" />
                                                     </div>
                                                 </div>
                                                 <div className="mt-3 flex items-baseline gap-1.5">
-                                                    <span className="text-2xl font-black text-foreground tracking-tight">
+                                                    <span className="text-2xl font-bold text-foreground tracking-tight">
                                                         {totalAvailable.toFixed(2)}
                                                     </span>
                                                     <span className="text-[11px] font-bold text-muted-foreground">units</span>
@@ -503,13 +503,13 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                             {/* 2. Allocated / Reserved */}
                                             <div className="bg-card p-4 rounded-2xl border border-border/80 shadow-xs flex flex-col justify-between">
                                                 <div className="flex items-center justify-between text-muted-foreground">
-                                                    <span className="text-[11px] font-black uppercase tracking-wider">Allocated Qty</span>
+                                                    <span className="text-[11px] font-semibold">Allocated Qty</span>
                                                     <div className="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-600 flex items-center justify-center">
                                                         <Layers className="w-4 h-4" />
                                                     </div>
                                                 </div>
                                                 <div className="mt-3 flex items-baseline gap-1.5">
-                                                    <span className="text-2xl font-black text-foreground tracking-tight">
+                                                    <span className="text-2xl font-bold text-foreground tracking-tight">
                                                         {totalAllocated.toFixed(2)}
                                                     </span>
                                                     <span className="text-[11px] font-bold text-muted-foreground">units</span>
@@ -522,13 +522,13 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                             {/* 3. Physical On Hand */}
                                             <div className="bg-card p-4 rounded-2xl border border-border/80 shadow-xs flex flex-col justify-between">
                                                 <div className="flex items-center justify-between text-muted-foreground">
-                                                    <span className="text-[11px] font-black uppercase tracking-wider">Total On Hand</span>
+                                                    <span className="text-[11px] font-semibold">Total On Hand</span>
                                                     <div className="w-7 h-7 rounded-lg bg-slate-500/10 text-slate-700 flex items-center justify-center">
                                                         <Package className="w-4 h-4" />
                                                     </div>
                                                 </div>
                                                 <div className="mt-3 flex items-baseline gap-1.5">
-                                                    <span className="text-2xl font-black text-foreground tracking-tight">
+                                                    <span className="text-2xl font-bold text-foreground tracking-tight">
                                                         {totalOnHand.toFixed(2)}
                                                     </span>
                                                     <span className="text-[11px] font-bold text-muted-foreground">units</span>
@@ -541,13 +541,13 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                             {/* 4. Total Valuation */}
                                             <div className="bg-card p-4 rounded-2xl border border-border/80 shadow-xs flex flex-col justify-between">
                                                 <div className="flex items-center justify-between text-muted-foreground">
-                                                    <span className="text-[11px] font-black uppercase tracking-wider">Total Valuation</span>
+                                                    <span className="text-[11px] font-semibold">Total Valuation</span>
                                                     <div className="w-7 h-7 rounded-lg bg-violet-500/10 text-violet-600 flex items-center justify-center">
                                                         <IndianRupee className="w-4 h-4" />
                                                     </div>
                                                 </div>
                                                 <div className="mt-3 flex items-baseline gap-1.5">
-                                                    <span className="text-2xl font-black text-foreground tracking-tight">
+                                                    <span className="text-2xl font-bold text-foreground tracking-tight">
                                                         {formatCurrency(totalValuation)}
                                                     </span>
                                                 </div>
@@ -604,7 +604,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                         <div className="flex items-center justify-between pt-1">
                                             <div className="flex items-center gap-3">
                                                 <h3 className="text-[15px] font-bold text-foreground">Storeroom Inventory Lines</h3>
-                                                <span className="px-2.5 py-0.5 rounded-full bg-muted text-muted-foreground text-[11px] font-black uppercase tracking-wider">
+                                                <span className="px-2.5 py-0.5 rounded-full bg-muted text-muted-foreground text-[11px] font-semibold">
                                                     {inventoryLines.length} {inventoryLines.length === 1 ? 'Location' : 'Locations'}
                                                 </span>
                                             </div>
@@ -631,7 +631,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                             <div className="overflow-x-auto custom-scrollbar">
                                                 <table className="w-full text-left border-collapse min-w-[860px]">
                                                     <thead>
-                                                        <tr className="bg-muted/40 border-b border-border/70 text-[11px] font-black uppercase tracking-wider text-muted-foreground">
+                                                        <tr className="bg-muted/40 border-b border-border/70 text-[11px] font-semibold text-muted-foreground">
                                                             <th className="py-3 px-5 text-left">Location / Storeroom</th>
                                                             <th className="py-3 px-4 text-left">Bin / Shelf</th>
                                                             <th className="py-3 px-4 text-left">Stock Status</th>
@@ -686,7 +686,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                                                     </td>
 
                                                                     {/* Available Qty */}
-                                                                    <td className="py-3.5 px-4 text-right font-black text-foreground">
+                                                                    <td className="py-3.5 px-4 text-right font-semibold text-foreground">
                                                                         {available.toFixed(2)}
                                                                     </td>
 
@@ -696,7 +696,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                                                     </td>
 
                                                                     {/* On Hand Qty */}
-                                                                    <td className="py-3.5 px-4 text-right font-black text-foreground">
+                                                                    <td className="py-3.5 px-4 text-right font-semibold text-foreground">
                                                                         {onHand.toFixed(2)}
                                                                     </td>
 
@@ -760,7 +760,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                             >
                                 {/* Group 1: Details */}
                                 <div className="bg-card rounded-2xl border border-slate-100 shadow-sm p-8">
-                                    <h3 className="text-[15px] font-black text-foreground mb-6">Details</h3>
+                                    <h3 className="text-[15px] font-semibold text-foreground mb-6">Details</h3>
                                     <div className="space-y-0">
                                         {[
                                             { label: 'Name', value: displayPart.name },
@@ -785,7 +785,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
 
                                 {/* Group 2: More Information */}
                                 <div className="bg-card rounded-2xl border border-slate-100 shadow-sm p-8">
-                                    <h3 className="text-[15px] font-black text-foreground mb-6">More Information</h3>
+                                    <h3 className="text-[15px] font-semibold text-foreground mb-6">More Information</h3>
                                     <div className="space-y-0">
                                         {[
                                             { label: 'Vendors', value: displayPart.vendor?.name || 'None' },
@@ -803,7 +803,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                 {/* Group 3: Custom Fields */}
                                 {customFields.length > 0 && (
                                     <div className="bg-card rounded-2xl border border-slate-100 shadow-sm p-8">
-                                        <h3 className="text-[15px] font-black text-foreground mb-6">Custom Fields</h3>
+                                        <h3 className="text-[15px] font-semibold text-foreground mb-6">Custom Fields</h3>
                                         <div className="space-y-0">
                                             {customFields.map((field: any, i: number) => {
                                                 const val = (displayPart.customFields as any)?.[field.label];
@@ -834,8 +834,8 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                 {/* KPI Cards */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div className="bg-card p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between">
-                                        <span className="text-[13px] font-bold text-slate-400 uppercase tracking-wider">Average Purchase Cost</span>
-                                        <span className="text-[28px] font-black text-slate-800 mt-2">
+                                        <span className="text-[13px] font-bold text-slate-400">Average Purchase Cost</span>
+                                        <span className="text-[28px] font-bold text-slate-800 mt-2">
                                             {purchaseHistoryData?.averageCost 
                                                 ? `$${Number(purchaseHistoryData.averageCost).toFixed(2)}` 
                                                 : 'N/A'}
@@ -845,8 +845,8 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                         </p>
                                     </div>
                                     <div className="bg-card p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between">
-                                        <span className="text-[13px] font-bold text-slate-400 uppercase tracking-wider">Total Purchases</span>
-                                        <span className="text-[28px] font-black text-slate-800 mt-2">
+                                        <span className="text-[13px] font-bold text-slate-400">Total Purchases</span>
+                                        <span className="text-[28px] font-bold text-slate-800 mt-2">
                                             {purchaseHistoryData?.history?.length || 0} Orders
                                         </span>
                                         <p className="text-[12px] text-slate-400 mt-2 leading-relaxed">
@@ -861,12 +861,12 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                         <table className="w-full text-left border-separate" style={{ borderSpacing: 0 }}>
                                             <thead>
                                                 <tr className="bg-slate-50/40 border-b border-slate-100">
-                                                    <th className="py-5 px-8 text-[14px] font-extrabold text-foreground/90 border-b border-slate-100">PO Number</th>
-                                                    <th className="py-5 px-4 text-[14px] font-extrabold text-foreground/90 border-b border-slate-100">Date Received</th>
-                                                    <th className="py-5 px-4 text-[14px] font-extrabold text-foreground/90 border-b border-slate-100">Vendor</th>
-                                                    <th className="py-5 px-4 text-[14px] font-extrabold text-foreground/90 text-center border-b border-slate-100">Quantity</th>
-                                                    <th className="py-5 px-4 text-[14px] font-extrabold text-foreground/90 text-right border-b border-slate-100">Unit Cost</th>
-                                                    <th className="py-5 px-8 text-[14px] font-extrabold text-foreground/90 text-right border-b border-slate-100">Total Cost</th>
+                                                    <th className="py-5 px-8 text-[14px] font-semibold text-foreground/90 border-b border-slate-100">PO Number</th>
+                                                    <th className="py-5 px-4 text-[14px] font-semibold text-foreground/90 border-b border-slate-100">Date Received</th>
+                                                    <th className="py-5 px-4 text-[14px] font-semibold text-foreground/90 border-b border-slate-100">Vendor</th>
+                                                    <th className="py-5 px-4 text-[14px] font-semibold text-foreground/90 text-center border-b border-slate-100">Quantity</th>
+                                                    <th className="py-5 px-4 text-[14px] font-semibold text-foreground/90 text-right border-b border-slate-100">Unit Cost</th>
+                                                    <th className="py-5 px-8 text-[14px] font-semibold text-foreground/90 text-right border-b border-slate-100">Total Cost</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -882,13 +882,13 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                                             <td className="py-4 px-4 text-[13px] font-bold text-foreground/90 border-b border-slate-100">
                                                                 {record.vendorName}
                                                             </td>
-                                                            <td className="py-4 px-4 text-[13px] font-black text-slate-800 text-center border-b border-slate-100">
+                                                            <td className="py-4 px-4 text-[13px] font-semibold text-slate-800 text-center border-b border-slate-100">
                                                                 {record.quantity}
                                                             </td>
                                                             <td className="py-4 px-4 text-[13px] font-bold text-foreground/90 text-right border-b border-slate-100">
                                                                 {formatCurrency(record.unitCost)}
                                                             </td>
-                                                            <td className="py-4 px-8 text-[13px] font-black text-slate-800 text-right border-b border-slate-100">
+                                                            <td className="py-4 px-8 text-[13px] font-semibold text-slate-800 text-right border-b border-slate-100">
                                                                 {formatCurrency(record.total)}
                                                             </td>
                                                         </tr>
@@ -1012,7 +1012,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                 {displayPart.assetParts?.length > 0 ? (
                                     <div className="space-y-4 px-2">
                                         <div className="flex items-center justify-between">
-                                            <h3 className="text-[14px] font-black text-foreground">Linked Assets</h3>
+                                            <h3 className="text-[14px] font-semibold text-foreground">Linked Assets</h3>
                                         </div>
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                             {displayPart.assetParts.map((ap: any) => (
@@ -1021,7 +1021,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                                         <Package className="w-5 h-5 text-slate-400" />
                                                     </div>
                                                     <div className="flex-1 space-y-1">
-                                                        <h4 className="text-[14px] font-black text-foreground line-clamp-1">{ap.asset.name}</h4>
+                                                        <h4 className="text-[14px] font-semibold text-foreground line-clamp-1">{ap.asset.name}</h4>
                                                         {ap.asset.location && (
                                                             <div className="flex items-center gap-1.5 text-muted-foreground">
                                                                 <MapPin className="w-3.5 h-3.5" />
@@ -1041,7 +1041,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                         <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-6">
                                             <Package className="w-8 h-8 text-slate-400" />
                                         </div>
-                                        <h3 className="text-[15px] font-black text-foreground mb-2">No Assets Linked</h3>
+                                        <h3 className="text-[15px] font-semibold text-foreground mb-2">No Assets Linked</h3>
                                         <p className="text-[13px] font-medium text-muted-foreground max-w-[250px]">
                                             This part is not linked to any asset yet. Edit the part to map it to equipment.
                                         </p>
@@ -1135,7 +1135,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                                         )}
                                                         <div className="flex flex-col min-w-0">
                                                             <span className="text-[13px] font-bold text-foreground truncate max-w-[180px]">{displayName}</span>
-                                                            <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">{file.size ? (file.size / 1024 / 1024).toFixed(2) : '0.00'} MB</span>
+                                                            <span className="text-[11px] font-medium text-muted-foreground">{file.size ? (file.size / 1024 / 1024).toFixed(2) : '0.00'} MB</span>
                                                         </div>
                                                     </div>
                                                     <div className="flex items-center gap-1.5 shrink-0">
@@ -1203,14 +1203,14 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                     {isTxLoading ? (
                                         <div className="flex flex-col items-center justify-center py-20 gap-4">
                                             <div className="w-8 h-8 border-4 border-border border-t-blue-500 rounded-full animate-spin" />
-                                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Loading Adjustments...</p>
+                                            <p className="text-[11px] font-semibold text-slate-400">Loading Adjustments...</p>
                                         </div>
                                     ) : !transactions || transactions.length === 0 ? (
                                         <div className="flex flex-col items-center justify-center py-20 text-center">
                                             <div className="w-16 h-16 rounded-full bg-muted/50 border border-slate-100 flex items-center justify-center mb-4 text-slate-400">
                                                 <History className="w-6 h-6" />
                                             </div>
-                                            <p className="text-[14px] font-black text-slate-950 mb-1">No manual adjustments yet</p>
+                                            <p className="text-[14px] font-semibold text-slate-950 mb-1">No manual adjustments yet</p>
                                             <p className="text-[12px] text-slate-400 max-w-[280px] mx-auto leading-relaxed">
                                                 Perform a stock adjustment to track increases, consumption, audits, or shrinkage.
                                             </p>
@@ -1221,11 +1221,11 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                                 <table className="w-full text-left border-separate" style={{ borderSpacing: 0 }}>
                                                     <thead>
                                                         <tr className="bg-slate-50/40 border-b border-slate-100">
-                                                            <th className="py-4 px-6 text-[13px] font-extrabold text-foreground/90 border-b border-slate-100">Date</th>
-                                                            <th className="py-4 px-6 text-[13px] font-extrabold text-foreground/90 border-b border-slate-100">Type</th>
-                                                            <th className="py-4 px-6 text-[13px] font-extrabold text-foreground/90 text-center border-b border-slate-100">Adjustment</th>
-                                                            <th className="py-4 px-6 text-[13px] font-extrabold text-foreground/90 border-b border-slate-100">Adjusted By</th>
-                                                            <th className="py-4 px-6 text-[13px] font-extrabold text-foreground/90 border-b border-slate-100">Notes</th>
+                                                            <th className="py-4 px-6 text-[13px] font-semibold text-foreground/90 border-b border-slate-100">Date</th>
+                                                            <th className="py-4 px-6 text-[13px] font-semibold text-foreground/90 border-b border-slate-100">Type</th>
+                                                            <th className="py-4 px-6 text-[13px] font-semibold text-foreground/90 text-center border-b border-slate-100">Adjustment</th>
+                                                            <th className="py-4 px-6 text-[13px] font-semibold text-foreground/90 border-b border-slate-100">Adjusted By</th>
+                                                            <th className="py-4 px-6 text-[13px] font-semibold text-foreground/90 border-b border-slate-100">Notes</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody className="divide-y divide-slate-100 bg-card">
@@ -1250,14 +1250,14 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                                                     </td>
                                                                     <td className="py-4 px-6">
                                                                         <span className={cn(
-                                                                            "inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider",
+                                                                            "inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold",
                                                                             typeStyles[tx.type] || 'bg-muted text-foreground/90 border border-border'
                                                                         )}>
                                                                             {tx.type}
                                                                         </span>
                                                                     </td>
                                                                     <td className={cn(
-                                                                        "py-4 px-6 text-center text-[13px] font-black",
+                                                                        "py-4 px-6 text-center text-[13px] font-semibold",
                                                                         isPositive ? 'text-emerald-600' : 'text-rose-600'
                                                                     )}>
                                                                         {qtyFormatted}
@@ -1305,7 +1305,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                     <div className="p-6 space-y-6">
                         {/* Quick Actions Panel */}
                         <div>
-                            <h3 className="text-[11px] font-black uppercase tracking-wider text-muted-foreground mb-3">Quick Actions</h3>
+                            <h3 className="text-[11px] font-semibold text-muted-foreground mb-3">Quick Actions</h3>
                             <div className="space-y-2">
                                 <button
                                     onClick={() => setShowAdjustModal(true)}
@@ -1315,7 +1315,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                         <SlidersHorizontal className="w-4 h-4" />
                                         Adjust Stock
                                     </span>
-                                    <span className="text-[10px] bg-white/20 px-1.5 py-0.5 rounded font-mono font-semibold">+/-</span>
+                                    <span className="text-[11px] bg-white/20 px-1.5 py-0.5 rounded font-mono font-semibold">+/-</span>
                                 </button>
                                 {onIssuePO ? (
                                     <button
@@ -1349,7 +1349,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
 
                         {/* Stock Health & Threshold Gauge */}
                         <div>
-                            <h3 className="text-[11px] font-black uppercase tracking-wider text-muted-foreground mb-3">Stock Level & Thresholds</h3>
+                            <h3 className="text-[11px] font-semibold text-muted-foreground mb-3">Stock Level & Thresholds</h3>
                             <div className="bg-muted/30 p-3.5 rounded-xl border border-border/60 space-y-3">
                                 <div className="flex items-center justify-between">
                                     <span className="text-[12px] font-medium text-muted-foreground">Status</span>
@@ -1402,7 +1402,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
 
                         {/* Storeroom & Bin */}
                         <div>
-                            <h3 className="text-[11px] font-black uppercase tracking-wider text-muted-foreground mb-3">Storeroom & Bin</h3>
+                            <h3 className="text-[11px] font-semibold text-muted-foreground mb-3">Storeroom & Bin</h3>
                             <div className="space-y-2.5 bg-muted/30 p-3.5 rounded-xl border border-border/60">
                                 <div className="flex items-center justify-between text-[13px]">
                                     <span className="text-muted-foreground">Storeroom</span>
@@ -1414,7 +1414,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                 </div>
                                 <div className="flex items-center justify-between text-[13px]">
                                     <span className="text-muted-foreground">In Stock</span>
-                                    <span className="font-black text-foreground">
+                                    <span className="font-semibold text-foreground">
                                         {Number(displayPart.quantity ?? 0).toFixed(2)}
                                     </span>
                                 </div>
@@ -1423,7 +1423,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
 
                         {/* Assigned To */}
                         <div>
-                            <h3 className="text-[11px] font-black uppercase tracking-wider text-muted-foreground mb-3">Assigned To</h3>
+                            <h3 className="text-[11px] font-semibold text-muted-foreground mb-3">Assigned To</h3>
                             {displayPart.assignedTo && displayPart.assignedTo.user ? (
                                 <div className="flex items-center gap-3">
                                     <div className="w-8 h-8 rounded-full bg-emerald-700 text-white flex items-center justify-center text-[12px] font-bold">
@@ -1445,7 +1445,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
 
                         {displayPart.categoryRef?.name && (
                             <div>
-                                <h3 className="text-[11px] font-black uppercase tracking-wider text-muted-foreground mb-2">Category</h3>
+                                <h3 className="text-[11px] font-semibold text-muted-foreground mb-2">Category</h3>
                                 <span className="inline-block px-2.5 py-1 bg-muted rounded-lg text-[12px] font-bold text-foreground">
                                     {displayPart.categoryRef.name}
                                 </span>
@@ -1461,7 +1461,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                     <div className="absolute inset-0 bg-white/80 backdrop-blur-sm z-[10001] flex items-center justify-center">
                         <div className="flex flex-col items-center gap-4">
                             <div className="w-12 h-12 border-4 border-border border-t-blue-500 rounded-full animate-spin" />
-                            <p className="text-[11px] font-bold text-slate-400 tracking-wider animate-pulse">Loading Part Details...</p>
+                            <p className="text-[11px] font-bold text-slate-400 animate-pulse">Loading Part Details...</p>
                         </div>
                     </div>
                 )}
@@ -1501,7 +1501,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                             className="w-full max-w-lg bg-card rounded-[2rem] shadow-2xl overflow-hidden"
                         >
                             <div className="p-8 border-b border-slate-100 flex items-center justify-between">
-                                <h3 className="text-[18px] font-black text-foreground">Adjust Stock</h3>
+                                <h3 className="text-[18px] font-semibold text-foreground">Adjust Stock</h3>
                                 <button onClick={() => setShowAdjustModal(false)} className="p-2 hover:bg-muted/50 rounded-xl">
                                     <X className="w-6 h-6 text-slate-300" />
                                 </button>
@@ -1510,7 +1510,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                 <div className="space-y-4">
                                     {/* Direction Selection */}
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Adjustment Direction</label>
+                                        <label className="text-[11px] font-semibold text-slate-400">Adjustment Direction</label>
                                         <div className="flex gap-4">
                                             <button
                                                 type="button"
@@ -1543,7 +1543,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
 
                                     {/* Quantity */}
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Quantity</label>
+                                        <label className="text-[11px] font-semibold text-slate-400">Quantity</label>
                                         <input 
                                             type="number"
                                             min="1"
@@ -1555,7 +1555,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
 
                                     {/* Adjustment Type */}
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Adjustment Type</label>
+                                        <label className="text-[11px] font-semibold text-slate-400">Adjustment Type</label>
                                         <select 
                                             className="w-full bg-muted/50 border border-slate-100 rounded-xl p-4 text-[14px] font-bold outline-none focus:border-border focus:bg-card transition-all"
                                             value={adjustFormData.type}
@@ -1571,7 +1571,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
 
                                     {/* Notes */}
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Notes / Comments</label>
+                                        <label className="text-[11px] font-semibold text-slate-400">Notes / Comments</label>
                                         <textarea
                                             placeholder="Reason for adjustment, purchase order reference, or work order ID..."
                                             className="w-full bg-muted/50 border border-slate-100 rounded-xl p-4 text-[13px] font-medium outline-none focus:border-border focus:bg-card transition-all h-24 resize-none"
@@ -1584,7 +1584,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                     <button 
                                         type="button"
                                         onClick={() => setShowAdjustModal(false)}
-                                        className="flex-1 py-4 text-[11px] font-black uppercase tracking-widest text-slate-400 hover:text-slate-600 transition-colors"
+                                        className="flex-1 py-4 text-[11px] font-semibold text-slate-400 hover:text-slate-600 transition-colors"
                                     >
                                         Cancel
                                     </button>
@@ -1593,7 +1593,7 @@ export const PartInspector = ({ part, onClose, onIssuePO }: PartInspectorProps) 
                                         disabled={adjustStockMutation.isPending}
                                         onClick={() => adjustStockMutation.mutate(adjustFormData)}
                                         className={cn(
-                                            "flex-1 py-4 text-white rounded-xl font-black text-[11px] uppercase tracking-widest transition-all shadow-xl",
+                                            "flex-1 py-4 text-white rounded-xl font-semibold text-[11px] transition-all shadow-xl",
                                             adjustStockMutation.isPending 
                                                 ? "bg-slate-400 shadow-none cursor-not-allowed" 
                                                 : adjustFormData.direction === 'add'

@@ -88,9 +88,9 @@ export const JoinPage = () => {
                     <div className="w-20 h-20 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-6">
                         <Shield className="w-10 h-10 text-primary" />
                     </div>
-                    <h2 className="text-3xl font-black text-white mb-2">Welcome Aboard</h2>
+                    <h2 className="text-3xl font-bold text-white mb-2">Welcome Aboard</h2>
                     <div className="space-y-4">
-                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Redirecting you to dashboard...</p>
+                        <p className="text-[11px] font-bold text-muted-foreground">Redirecting you to dashboard...</p>
                         <div className="w-full h-1.5 bg-white/5 rounded-full overflow-hidden">
                             <div className="h-full bg-primary animate-[progress_3s_ease-in-out]" />
                         </div>
@@ -104,15 +104,15 @@ export const JoinPage = () => {
         <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 relative overflow-hidden">
             <div className="max-w-lg w-full relative z-10">
                 <div className="text-center mb-10">
-                    <h1 className="text-4xl font-black tracking-tighter uppercase mb-2">Juric CMMS</h1>
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest">
+                    <h1 className="text-4xl font-bold tracking-tight mb-2">Juric CMMS</h1>
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[11px] font-semibold">
                         Open Registration Engine
                     </div>
                 </div>
 
                 <div className="glass-panel p-10 rounded-[3rem] shadow-2xl relative overflow-hidden group">
                     <div className="mb-8">
-                        <h2 className="text-2xl font-black text-white">Join the Team</h2>
+                        <h2 className="text-2xl font-bold text-white">Join the Team</h2>
                         <p className="text-muted-foreground mt-1 text-sm">
                             You are registering for the role of <span className="text-primary font-bold">{role || 'Unknown'}</span>.
                         </p>
@@ -121,7 +121,7 @@ export const JoinPage = () => {
                     <form onSubmit={handleAccept} className="space-y-6" autoComplete="off">
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                                <label className="text-[11px] font-bold text-muted-foreground flex items-center gap-2">
                                     <User className="w-3 h-3 text-primary" /> First Name
                                 </label>
                                 <input
@@ -132,7 +132,7 @@ export const JoinPage = () => {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                                <label className="text-[11px] font-bold text-muted-foreground flex items-center gap-2">
                                     <User className="w-3 h-3 text-primary" /> Last Name
                                 </label>
                                 <input
@@ -145,7 +145,7 @@ export const JoinPage = () => {
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                            <label className="text-[11px] font-bold text-muted-foreground flex items-center gap-2">
                                 <Mail className="w-3 h-3 text-primary" /> Email
                             </label>
                             <input
@@ -157,7 +157,7 @@ export const JoinPage = () => {
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                            <label className="text-[11px] font-bold text-muted-foreground flex items-center gap-2">
                                 <Key className="w-3 h-3 text-primary" /> Password
                             </label>
                             <input
@@ -169,7 +169,7 @@ export const JoinPage = () => {
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                            <label className="text-[11px] font-bold text-muted-foreground flex items-center gap-2">
                                 <Key className="w-3 h-3 text-primary" /> Confirm Password
                             </label>
                             <input
@@ -200,7 +200,7 @@ export const JoinPage = () => {
 
                         <button
                             type="submit" disabled={submitting || !role || !orgId}
-                            className="w-full btn-primary py-5 rounded-[1.5rem] font-bold text-sm tracking-widest uppercase flex items-center justify-center gap-3 group disabled:opacity-50"
+                            className="w-full btn-primary py-5 rounded-[1.5rem] font-bold text-sm flex items-center justify-center gap-3 group disabled:opacity-50"
                         >
                             {submitting ? (
                                 <Loader2 className="w-5 h-5 animate-spin" />

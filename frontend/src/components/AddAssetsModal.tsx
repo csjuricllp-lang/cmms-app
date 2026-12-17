@@ -231,7 +231,7 @@ export const AddAssetsModal: React.FC<AddAssetsModalProps> = ({ isOpen, onClose,
                         onClick={handleSave}
                         disabled={createPM.isPending}
                         className={cn(
-                            "px-8 py-2.5 rounded-xl text-[14px] font-black transition-all border shadow-sm",
+                            "px-8 py-2.5 rounded-xl text-[14px] font-semibold transition-all border shadow-sm",
                             createPM.isPending
                             ? "bg-muted/50 text-slate-300 cursor-not-allowed border-slate-100"
                             : "bg-primary text-white border-transparent hover:opacity-90 active:scale-[0.98]"
@@ -415,7 +415,7 @@ export const AddAssetsModal: React.FC<AddAssetsModalProps> = ({ isOpen, onClose,
                                 <div className="flex-1 overflow-auto custom-scrollbar p-6">
                                     <table className="w-full text-left border-collapse">
                                         <thead>
-                                            <tr className="border-b border-slate-100 text-[11px] font-black text-slate-400 uppercase tracking-widest">
+                                            <tr className="border-b border-slate-100 text-[11px] font-semibold text-slate-400">
                                                 <th className="w-12 py-3 px-4">
                                                     <input 
                                                         type="checkbox"
@@ -489,14 +489,14 @@ export const AddAssetsModal: React.FC<AddAssetsModalProps> = ({ isOpen, onClose,
                         <table className="w-full border-collapse table-fixed min-w-[1200px]">
                             <thead>
                                 <tr className="bg-slate-50/60 border-b border-border">
-                                    <th className="w-12 px-4 py-3 text-center text-[11px] font-black text-slate-400 uppercase tracking-widest border-r border-border">#</th>
-                                    <th className="px-4 py-3 text-left text-[11px] font-black text-slate-550 uppercase tracking-widest border-r border-border w-1/4">Asset</th>
-                                    <th className="px-4 py-3 text-left text-[11px] font-black text-slate-550 uppercase tracking-widest border-r border-border w-1/4">Location</th>
-                                    <th className="px-4 py-3 text-left text-[11px] font-black text-slate-550 uppercase tracking-widest border-r border-border">Start Date</th>
-                                    <th className="px-4 py-3 text-left text-[11px] font-black text-slate-550 uppercase tracking-widest border-r border-border">End Date</th>
-                                    <th className="px-4 py-3 text-left text-[11px] font-black text-slate-550 uppercase tracking-widest border-r border-border">Timezone</th>
-                                    <th className="px-4 py-3 text-left text-[11px] font-black text-slate-550 uppercase tracking-widest border-r border-border">Assigned To</th>
-                                    <th className="w-14 py-3 text-center text-[11px] font-black text-slate-400 uppercase tracking-widest">Action</th>
+                                    <th className="w-12 px-4 py-3 text-center text-[11px] font-semibold text-slate-400 uppercase tracking-wide border-r border-border">#</th>
+                                    <th className="px-4 py-3 text-left text-[11px] font-semibold text-slate-550 uppercase tracking-wide border-r border-border w-1/4">Asset</th>
+                                    <th className="px-4 py-3 text-left text-[11px] font-semibold text-slate-550 uppercase tracking-wide border-r border-border w-1/4">Location</th>
+                                    <th className="px-4 py-3 text-left text-[11px] font-semibold text-slate-550 uppercase tracking-wide border-r border-border">Start Date</th>
+                                    <th className="px-4 py-3 text-left text-[11px] font-semibold text-slate-550 uppercase tracking-wide border-r border-border">End Date</th>
+                                    <th className="px-4 py-3 text-left text-[11px] font-semibold text-slate-550 uppercase tracking-wide border-r border-border">Timezone</th>
+                                    <th className="px-4 py-3 text-left text-[11px] font-semibold text-slate-550 uppercase tracking-wide border-r border-border">Assigned To</th>
+                                    <th className="w-14 py-3 text-center text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Action</th>
                                 </tr>
                             </thead>
                             <tbody className="bg-card">

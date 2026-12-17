@@ -132,7 +132,7 @@ export const NewShiftModal: React.FC<NewShiftModalProps> = ({ isOpen, onClose, s
                         <button onClick={onClose} className="p-1.5 hover:bg-muted/50 rounded-lg text-slate-400 transition-colors">
                             <ChevronLeft className="w-5 h-5" />
                         </button>
-                        <h2 className="text-[20px] font-black text-slate-800 tracking-tight">
+                        <h2 className="text-[20px] font-semibold text-slate-800 tracking-tight">
                             {shiftToEdit ? 'Edit Shift' : 'New Shift'}
                         </h2>
                     </div>
@@ -201,14 +201,14 @@ export const NewShiftModal: React.FC<NewShiftModalProps> = ({ isOpen, onClose, s
                                     <ChevronLeft className="w-5 h-5" />
                                 </button>
                                 <div className="flex-1 relative flex items-center">
-                                    <span className="absolute left-4 text-slate-400 font-black text-[16px]">#</span>
+                                    <span className="absolute left-4 text-slate-400 font-semibold text-[16px]">#</span>
                                     <input 
                                         type="text"
                                         value={color.replace('#', '')}
                                         onChange={(e) => setColor(e.target.value.startsWith('#') ? e.target.value : `#${e.target.value}`)}
                                         placeholder="3b82f6"
                                         maxLength={7}
-                                        className="w-full pl-10 pr-4 py-3 bg-card border-2 border-slate-200 rounded-xl text-[16px] font-bold text-slate-600 focus:border-primary/50 focus:ring-4 focus:ring-primary/10 outline-none uppercase transition-all"
+                                        className="w-full pl-10 pr-4 py-3 bg-card border-2 border-slate-200 rounded-xl text-[16px] font-bold text-slate-600 focus:border-primary/50 focus:ring-4 focus:ring-primary/10 outline-none transition-all"
                                     />
                                 </div>
                                 <div 
@@ -352,7 +352,7 @@ export const NewShiftModal: React.FC<NewShiftModalProps> = ({ isOpen, onClose, s
                             <button 
                                 onClick={() => handleSave(true)}
                                 disabled={!name.trim() || createShift.isPending}
-                                className="px-6 py-2.5 bg-card border border-primary/20 text-primary hover:bg-primary/5 disabled:opacity-50 rounded-xl text-[14px] font-black transition-all active:scale-95"
+                                className="px-6 py-2.5 bg-card border border-primary/20 text-primary hover:bg-primary/5 disabled:opacity-50 rounded-xl text-[14px] font-semibold transition-all active:scale-95"
                             >
                                 Save & Add Another
                             </button>
@@ -360,7 +360,7 @@ export const NewShiftModal: React.FC<NewShiftModalProps> = ({ isOpen, onClose, s
                         <button 
                             onClick={() => handleSave(false)}
                             disabled={!name.trim() || (shiftToEdit ? updateShift.isPending : createShift.isPending)}
-                            className="px-8 py-2.5 bg-slate-100 text-slate-400 disabled:opacity-50 enabled:bg-primary enabled:text-white rounded-xl text-[14px] font-black transition-all active:scale-95"
+                            className="px-8 py-2.5 bg-slate-100 text-slate-400 disabled:opacity-50 enabled:bg-primary enabled:text-white rounded-xl text-[14px] font-semibold transition-all active:scale-95"
                         >
                             {shiftToEdit 
                                 ? (updateShift.isPending ? 'Saving...' : 'Save Changes') 

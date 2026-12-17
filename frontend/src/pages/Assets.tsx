@@ -876,7 +876,7 @@ export const AssetsPage = () => {
                                                         )}
                                                     >
                                                         <span className="flex items-center gap-2 min-w-0">
-                                                            <span className={cn("px-1.5 py-0.5 rounded text-[10px] font-black border shrink-0", seg.badgeColor)}>
+                                                            <span className={cn("px-1.5 py-0.5 rounded text-[11px] font-semibold border shrink-0", seg.badgeColor)}>
                                                                 {seg.code}
                                                             </span>
                                                             <span className="truncate">{seg.name}</span>
@@ -1010,12 +1010,12 @@ export const AssetsPage = () => {
                                 {ALL_COLUMNS.filter((col: any) => visibleColumnIds.includes(col.id)).map((col: any) => (
                                     <th 
                                         key={col.id} 
-                                        className="px-3 py-2.5 text-[11px] font-semibold text-white uppercase tracking-wide whitespace-nowrap"
+                                        className="px-3 py-2.5 text-[11px] font-semibold text-white tracking-wide whitespace-nowrap"
                                     >
                                         {col.label}
                                     </th>
                                 ))}
-                                <th className="px-3 py-2.5 text-right text-[11px] font-semibold text-white uppercase tracking-wide sticky right-0 z-20 bg-primary w-[88px]">
+                                <th className="px-3 py-2.5 text-right text-[11px] font-semibold text-white sticky right-0 z-20 bg-primary w-[88px]">
                                     Actions
                                 </th>
                             </tr>
@@ -1126,7 +1126,7 @@ export const AssetsPage = () => {
                                                             {asset.hasChildren ? (
                                                                 <span 
                                                                     data-hover-tooltip={`Sub-assets: Contains ${asset.directChildrenCount} direct child unit${asset.directChildrenCount === 1 ? '' : 's'}`}
-                                                                    className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-200 border border-violet-200 flex items-center gap-1 shrink-0 cursor-pointer whitespace-nowrap"
+                                                                    className="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-200 border border-violet-200 flex items-center gap-1 shrink-0 cursor-pointer whitespace-nowrap"
                                                                 >
                                                                     <Layers className="w-3 h-3 text-violet-600" />
                                                                     {asset.directChildrenCount} {asset.directChildrenCount === 1 ? 'sub-asset' : 'sub-assets'}
@@ -1136,7 +1136,7 @@ export const AssetsPage = () => {
                                                                 <span 
                                                                     data-hover-tooltip={`Hierarchy Level: ${asset.hierarchyLevelName || 'Sub-tier'} (Depth: Level ${asset.hierarchyDepth})`}
                                                                     className={cn(
-                                                                        "px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0 cursor-pointer whitespace-nowrap",
+                                                                        "px-1.5 py-0.5 rounded text-[11px] font-semibold shrink-0 cursor-pointer whitespace-nowrap",
                                                                         (asset.hierarchyDepth || 0) === 1 ? "bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300" :
                                                                         (asset.hierarchyDepth || 0) === 2 ? "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300" :
                                                                         "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300"
@@ -1231,7 +1231,7 @@ export const AssetsPage = () => {
                                                                 }}
                                                             />
                                                             <div className="absolute inset-0 bg-black/25 opacity-0 group-hover/img:opacity-100 flex items-center justify-center transition-opacity">
-                                                                <span className="text-[8px] font-bold text-white bg-black/60 px-1 py-0.5 rounded leading-none">View</span>
+                                                                <span className="text-[11px] font-bold text-white bg-black/60 px-1 py-0.5 rounded leading-none">View</span>
                                                             </div>
                                                         </>
                                                     ) : null}
@@ -1295,7 +1295,7 @@ export const AssetsPage = () => {
                                                             data-hover-tooltip={`Assigned Custodian: ${asset.contact?.name || asset.custodian?.user?.name}${asset.contact?.phone || asset.custodian?.user?.phone ? ` • Phone: ${asset.contact?.phone || asset.custodian?.user?.phone}` : ''}${asset.contact?.email || asset.custodian?.user?.email ? ` • Email: ${asset.contact?.email || asset.custodian?.user?.email}` : ''}`}
                                                             className="flex items-center gap-2 cursor-pointer"
                                                         >
-                                                            <div className="w-6 h-6 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-[10px] font-bold text-primary shrink-0">
+                                                            <div className="w-6 h-6 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-[11px] font-bold text-primary shrink-0">
                                                                 {((asset.contact?.name || asset.custodian?.user?.name || '?')[0]).toUpperCase()}
                                                             </div>
                                                             <div className="min-w-0 flex-1 truncate">
@@ -1562,7 +1562,7 @@ export const AssetsPage = () => {
                         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm shadow-[0_0_100px_rgba(0,0,0,0.2)]" onClick={() => setIsFiltersModalOpen(false)} />
                         <motion.div initial={{ opacity: 0, scale: 0.95, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 10 }} className="relative w-full max-w-[600px] bg-card rounded-xl shadow-[0_40px_120px_-20px_rgba(0,0,0,0.3)] flex flex-col overflow-visible" onClick={(e) => e.stopPropagation()}>
                             <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
-                                <h2 className="text-[22px] font-black text-[#1F2937] tracking-tight">Filters</h2>
+                                <h2 className="text-[22px] font-semibold text-[#1F2937] tracking-tight">Filters</h2>
                                 <button onClick={() => setIsFiltersModalOpen(false)} className="text-gray-400 hover:text-foreground transition-colors"><X className="w-5 h-5" /></button>
                             </div>
                             <div className="flex-1 p-6 min-h-[160px] flex flex-col">
@@ -1579,10 +1579,10 @@ export const AssetsPage = () => {
                                         {activeFilters.map((filter: any, index: number) => (
                                             <div key={index} className="space-y-2 group animate-in slide-in-from-top-2">
                                                 <div className="flex items-center justify-between">
-                                                    <label className="text-[13px] font-black text-gray-400 uppercase tracking-widest">{filter.type}</label>
+                                                    <label className="text-[13px] font-semibold text-gray-400">{filter.type}</label>
                                                     <button 
                                                         onClick={() => setActiveFilters((prev: any[]) => prev.filter((_: any, i: number) => i !== index))}
-                                                        className="text-[11px] font-bold text-gray-400 hover:text-red-500 uppercase tracking-widest flex items-center gap-1.5 transition-colors"
+                                                        className="text-[11px] font-bold text-gray-400 hover:text-red-500 flex items-center gap-1.5 transition-colors"
                                                     >
                                                         <X className="w-3 h-3" />
                                                         Remove
@@ -1676,8 +1676,8 @@ export const AssetsPage = () => {
                                     </AnimatePresence>
                                 </div>
                                 <div className="flex items-center gap-3">
-                                    <button onClick={() => setIsFiltersModalOpen(false)} className="h-10 px-6 bg-card border border-gray-300 rounded-lg text-sm font-black text-muted-foreground hover:text-foreground/90 transition-colors uppercase tracking-widest">Cancel</button>
-                                    <button onClick={() => setIsFiltersModalOpen(false)} className="h-10 px-8 bg-primary hover:bg-primary text-white rounded-lg text-sm font-black transition-all shadow-xl shadow-primary/20 active:scale-95 uppercase tracking-[2px]">Apply</button>
+                                    <button onClick={() => setIsFiltersModalOpen(false)} className="h-10 px-6 bg-card border border-gray-300 rounded-lg text-sm font-semibold text-muted-foreground hover:text-foreground/90 transition-colors">Cancel</button>
+                                    <button onClick={() => setIsFiltersModalOpen(false)} className="h-10 px-8 bg-primary hover:bg-primary text-white rounded-lg text-sm font-semibold transition-all shadow-xl shadow-primary/20 active:scale-95">Apply</button>
                                 </div>
                             </div>
                         </motion.div>

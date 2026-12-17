@@ -56,7 +56,7 @@ export const MobilePurchaseOrders = ({
             <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/10 flex items-center justify-center text-primary">
               <ShoppingBag className="w-4 h-4" />
             </div>
-            <h1 className="text-[17px] font-black text-foreground tracking-tight">Purchase Orders</h1>
+            <h1 className="text-[17px] font-semibold text-foreground tracking-tight">Purchase Orders</h1>
           </div>
         </div>
 
@@ -112,7 +112,7 @@ export const MobilePurchaseOrders = ({
               <ShoppingBag className="w-6 h-6" />
             </div>
             <div className="space-y-1">
-              <p className="text-[14px] font-black text-foreground/90">No Purchase Orders Found</p>
+              <p className="text-[14px] font-semibold text-foreground/90">No Purchase Orders Found</p>
               <p className="text-[11px] text-slate-400 font-medium">Try broadening your search or clear active filters.</p>
             </div>
           </div>
@@ -138,10 +138,10 @@ export const MobilePurchaseOrders = ({
                   {/* Body details */}
                   <div className="flex-1 min-w-0 space-y-2">
                     <div className="space-y-0.5">
-                      <h3 className="text-[14px] font-black text-foreground leading-snug truncate">
+                      <h3 className="text-[14px] font-semibold text-foreground leading-snug truncate">
                         {order.poNumber || 'PO-No Number'}
                       </h3>
-                      <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                      <p className="text-[11px] font-bold text-slate-400">
                         Created {dateStr}
                       </p>
                     </div>
@@ -153,7 +153,7 @@ export const MobilePurchaseOrders = ({
                         </span>
                       )}
                       <span className={cn(
-                        "flex items-center gap-1 text-[10px] font-bold border px-2.5 py-0.5 rounded-full shrink-0",
+                        "flex items-center gap-1 text-[11px] font-bold border px-2.5 py-0.5 rounded-full shrink-0",
                         getStatusColor(order.status)
                       )}>
                         {order.status || 'DRAFT'}
@@ -163,10 +163,10 @@ export const MobilePurchaseOrders = ({
 
                   {/* Quantity Indicator */}
                   <div className="flex flex-col items-end justify-center shrink-0">
-                    <span className="text-sm font-black text-slate-800 tracking-tight leading-none">
+                    <span className="text-sm font-semibold text-slate-800 tracking-tight leading-none">
                       {formattedPrice}
                     </span>
-                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mt-1">Total</span>
+                    <span className="text-[11px] font-bold text-slate-400 mt-1">Total</span>
                   </div>
                 </motion.div>
               );

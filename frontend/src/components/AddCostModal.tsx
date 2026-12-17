@@ -135,7 +135,7 @@ export const AddCostModal: React.FC<AddCostModalProps> = ({ isOpen, onClose, wor
                             <label className="text-[14px] font-bold text-foreground/90">Assigned To <span className="text-rose-500">*</span></label>
                             <div className="relative group">
                                 <div className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center gap-2 pointer-events-none">
-                                    <div className="w-6 h-6 rounded-full bg-emerald-700 flex items-center justify-center text-[10px] font-black text-white uppercase">
+                                    <div className="w-6 h-6 rounded-full bg-emerald-700 flex items-center justify-center text-[11px] font-semibold text-white">
                                         {selectedWorker?.name?.charAt(0) || <UserIcon className="w-3 h-3" />}
                                     </div>
                                 </div>
@@ -175,7 +175,7 @@ export const AddCostModal: React.FC<AddCostModalProps> = ({ isOpen, onClose, wor
                     <div className="flex items-center justify-end gap-4 pt-6">
                         <button 
                             onClick={onClose}
-                            className="px-8 py-2.5 border border-border text-slate-600 rounded-xl text-[15px] font-black hover:bg-muted/50 transition-all active:scale-95"
+                            className="px-8 py-2.5 border border-border text-slate-600 rounded-xl text-[15px] font-semibold hover:bg-muted/50 transition-all active:scale-95"
                         >
                             Cancel
                         </button>
@@ -183,7 +183,7 @@ export const AddCostModal: React.FC<AddCostModalProps> = ({ isOpen, onClose, wor
                             onClick={handleSubmit}
                             disabled={addExpense.isPending || !description || !category || cost <= 0 || !userId}
                             className={cn(
-                                "px-10 py-3 rounded-xl text-[15px] font-black transition-all active:scale-95 disabled:opacity-50",
+                                "px-10 py-3 rounded-xl text-[15px] font-semibold transition-all active:scale-95 disabled:opacity-50",
                                 description && category && cost > 0 && userId
                                     ? "bg-primary text-white shadow-lg shadow-primary/20 hover:bg-primary/90"
                                     : "bg-muted text-slate-400"

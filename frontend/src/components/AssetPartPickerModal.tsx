@@ -204,13 +204,13 @@ export const AssetPartPickerModal: React.FC<AssetPartPickerModalProps> = ({
                                                     Part #{part.partNumber || '-'}
                                                 </span>
                                                 <span className={cn(
-                                                    "text-[10px] font-bold px-1.5 py-0.2 rounded",
+                                                    "text-[11px] font-bold px-1.5 py-0.2 rounded",
                                                     inStock > 0 ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-rose-50 text-rose-700 border border-rose-200"
                                                 )}>
                                                     {inStock > 0 ? `${inStock} in stock` : 'Out of stock'}
                                                 </span>
                                                 {part.category && (
-                                                    <span className="text-[10px] font-medium px-1.5 py-0.2 bg-slate-100 text-slate-600 rounded">
+                                                    <span className="text-[11px] font-medium px-1.5 py-0.2 bg-slate-100 text-slate-600 rounded">
                                                         {part.category}
                                                     </span>
                                                 )}

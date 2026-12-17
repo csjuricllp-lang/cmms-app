@@ -120,9 +120,9 @@ export const LoginPage = () => {
             >
                 <div className="text-center mb-5">
                     <div className="inline-flex w-12 h-12 rounded-2xl bg-card border border-border mb-3 shadow-sm items-center justify-center">
-                        <span className="text-primary font-black text-2xl italic leading-none pr-1">J</span>
+                        <span className="text-primary font-bold text-2xl leading-none pr-1">J</span>
                     </div>
-                    <h1 className="text-2xl sm:text-3xl font-black italic tracking-tighter text-foreground mb-1 uppercase">
+                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mb-1">
                         CMMS Juric
                     </h1>
                     <p className="text-muted-foreground text-xs sm:text-sm font-medium tracking-wide">
@@ -149,7 +149,7 @@ export const LoginPage = () => {
                         <>
                             <form onSubmit={handleLogin} className="space-y-4">
                                 <div className="space-y-1.5">
-                                    <label className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1 italic opacity-80">
+                                    <label className="text-[11px] font-semibold text-muted-foreground ml-1 opacity-80">
                                         Secure Email
                                     </label>
                                     <div className="relative group">
@@ -166,7 +166,7 @@ export const LoginPage = () => {
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1 italic opacity-80">
+                                    <label className="text-[11px] font-semibold text-muted-foreground ml-1 opacity-80">
                                         Password
                                     </label>
                                     <div className="relative group">
@@ -194,11 +194,11 @@ export const LoginPage = () => {
                                         <div className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-colors ${rememberMe ? 'bg-primary border-primary' : 'border-slate-300 group-hover:border-slate-400 bg-card'}`}>
                                             {rememberMe && <motion.div initial={{scale:0}} animate={{scale:1}} className="w-1.5 h-1.5 bg-card rounded-sm" />}
                                         </div>
-                                        <span className="text-[9px] font-black uppercase tracking-[0.1em] text-muted-foreground italic group-hover:text-foreground/90 transition-colors" onClick={() => setRememberMe(!rememberMe)}>
+                                        <span className="text-[11px] font-semibold text-muted-foreground group-hover:text-foreground/90 transition-colors" onClick={() => setRememberMe(!rememberMe)}>
                                             Remember Me
                                         </span>
                                     </label>
-                                    <Link to="/forgot-password" className="relative z-50 cursor-pointer text-[9px] font-black uppercase tracking-[0.1em] text-primary hover:text-primary/80 transition-colors italic">
+                                    <Link to="/forgot-password" className="relative z-50 cursor-pointer text-[11px] font-semibold text-primary hover:text-primary/80 transition-colors">
                                         Forgot Password?
                                     </Link>
                                 </div>
@@ -222,7 +222,7 @@ export const LoginPage = () => {
                             <div className="mt-4 flex flex-col gap-3">
                                 <div className="flex items-center justify-center gap-3 my-0.5">
                                     <div className="w-full h-[1px] bg-slate-200" />
-                                    <span className="text-[9px] font-black text-slate-400 whitespace-nowrap tracking-widest uppercase">OR</span>
+                                    <span className="text-[11px] font-semibold text-slate-400 whitespace-nowrap">OR</span>
                                     <div className="w-full h-[1px] bg-slate-200" />
                                 </div>
 
@@ -243,7 +243,7 @@ export const LoginPage = () => {
                             </div>
 
                             <div className="mt-5 text-center pt-3 border-t border-slate-100">
-                                <p className="text-muted-foreground text-[9px] font-black italic opacity-80 uppercase tracking-[0.2em]">
+                                <p className="text-muted-foreground text-[11px] font-semibold opacity-80">
                                     New to CMMS?{' '}
                                     <Link to="/register" className="text-primary hover:text-primary/80 transition-colors">Create Tenant ID</Link>
                                 </p>
@@ -256,14 +256,14 @@ export const LoginPage = () => {
                                 <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
                                     <ShieldCheck className="w-6 h-6 text-primary" />
                                 </div>
-                                <h2 className="text-[18px] font-black text-foreground tracking-tight">Two-Factor Authentication</h2>
+                                <h2 className="text-[18px] font-semibold text-foreground tracking-tight">Two-Factor Authentication</h2>
                                 <p className="text-[12px] text-muted-foreground">
                                     Enter the 6-digit code from your authenticator app (Google Authenticator, Authy, etc.).
                                 </p>
                             </div>
 
                             <div className="space-y-1.5">
-                                <label className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1 italic opacity-80">
+                                <label className="text-[11px] font-semibold text-muted-foreground ml-1 opacity-80">
                                     Authentication Code
                                 </label>
                                 <div className="relative group">
@@ -276,7 +276,7 @@ export const LoginPage = () => {
                                         autoFocus
                                         value={twoFactorCode}
                                         onChange={(e) => setTwoFactorCode(e.target.value.replace(/[^0-9]/g, ''))}
-                                        className="w-full bg-transparent border border-border rounded-xl py-3 pl-11 pr-4 text-center tracking-[0.5em] text-lg font-black text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/40 transition-all placeholder:text-slate-300 placeholder:tracking-normal placeholder:font-normal placeholder:text-sm"
+                                        className="w-full bg-transparent border border-border rounded-xl py-3 pl-11 pr-4 text-center text-lg font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/40 transition-all placeholder:text-slate-300 placeholder:tracking-normal placeholder:font-normal placeholder:text-sm"
                                         placeholder="000000"
                                         required
                                     />
@@ -313,7 +313,7 @@ export const LoginPage = () => {
                     )}
                 </div>
 
-                <p className="mt-5 text-center text-[9px] text-slate-400 font-medium tracking-widest uppercase italic">
+                <p className="mt-5 text-center text-[11px] text-slate-400 font-medium">
                     Certified Security • Flowchart Compliant • v2.1.0
                 </p>
             </motion.div>

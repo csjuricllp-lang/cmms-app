@@ -42,7 +42,7 @@ export const SyncStatus: React.FC = () => {
                     <div className="flex flex-col">
                         <div className="flex items-center gap-3">
                             <span className={cn(
-                                "text-[11px] font-black uppercase tracking-widest italic",
+                                "text-[11px] font-semibold",
                                 !isOnline ? "text-rose-500" : "text-white"
                             )}>
                                 {isSyncing ? 'Synchronizing' : !isOnline ? 'Offline Mode' : 'Cloud Sync Staged'}
@@ -54,13 +54,13 @@ export const SyncStatus: React.FC = () => {
                                 {dataCount > 0 && (
                                     <div className="flex items-center gap-1">
                                         <Database className="w-3 h-3 text-primary" />
-                                        <span className="text-[10px] font-bold text-white">{dataCount}</span>
+                                        <span className="text-[11px] font-bold text-white">{dataCount}</span>
                                     </div>
                                 )}
                                 {mediaCount > 0 && (
                                     <div className="flex items-center gap-1 border-l border-white/10 pl-3">
                                         <ImageIcon className="w-3 h-3 text-blue-400" />
-                                        <span className="text-[10px] font-bold text-white">{mediaCount}</span>
+                                        <span className="text-[11px] font-bold text-white">{mediaCount}</span>
                                     </div>
                                 )}
                             </div>
@@ -71,7 +71,7 @@ export const SyncStatus: React.FC = () => {
                     {isOnline && pendingChanges > 0 && !isSyncing && (
                         <button
                             onClick={() => syncNow()}
-                            className="ml-2 px-4 py-1.5 bg-primary/20 hover:bg-primary/30 border border-primary/20 rounded-xl text-[10px] font-black text-primary uppercase tracking-widest transition-all hover:scale-105 active:scale-95"
+                            className="ml-2 px-4 py-1.5 bg-primary/20 hover:bg-primary/30 border border-primary/20 rounded-xl text-[11px] font-semibold text-primary transition-all hover:scale-105 active:scale-95"
                         >
                             Sync Now
                         </button>

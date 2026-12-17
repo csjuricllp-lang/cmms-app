@@ -194,9 +194,9 @@ export const PublicRequestPortal: React.FC = () => {
                     <div className="w-24 h-24 rounded-[40px] bg-emerald-500 shadow-[0_20px_50px_rgba(16,185,129,0.4)] flex items-center justify-center text-white mx-auto mb-10 scale-110">
                         <CircleCheck className="w-12 h-12" />
                     </div>
-                    <h2 className="text-3xl font-black italic uppercase tracking-tight text-white mb-4">Report Received!</h2>
+                    <h2 className="text-3xl font-bold tracking-tight text-white mb-4">Report Received!</h2>
                     {submittedRequestNumber && (
-                        <div className="inline-block px-4 py-1.5 mb-4 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-sm font-black uppercase tracking-wider">
+                        <div className="inline-block px-4 py-1.5 mb-4 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-sm font-semibold">
                             {submittedRequestNumber}
                         </div>
                     )}
@@ -213,7 +213,7 @@ export const PublicRequestPortal: React.FC = () => {
                             removeImage();
                             removeDocument();
                         }}
-                        className="w-full py-6 bg-card text-slate-950 rounded-3xl text-[15px] font-black uppercase tracking-widest italic hover:scale-105 transition-all shadow-xl shadow-white/10"
+                        className="w-full py-6 bg-card text-slate-950 rounded-3xl text-[15px] font-semibold hover:scale-105 transition-all shadow-xl shadow-white/10"
                     >
                         Submit Another Report
                     </button>
@@ -238,7 +238,7 @@ export const PublicRequestPortal: React.FC = () => {
                     <div className="w-20 h-20 rounded-[32px] bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto mb-6 border border-rose-500/30">
                         <AlertCircle className="w-10 h-10" />
                     </div>
-                    <h2 className="text-2xl font-black italic uppercase tracking-tight text-white mb-2">Portal Not Found</h2>
+                    <h2 className="text-2xl font-bold tracking-tight text-white mb-2">Portal Not Found</h2>
                     <p className="text-slate-400 font-medium text-sm mb-6">The requested maintenance portal link is either invalid, inactive, or has been updated.</p>
                 </div>
             </div>
@@ -250,14 +250,14 @@ export const PublicRequestPortal: React.FC = () => {
             <div className="max-w-xl w-full">
                 {/* Branding / Header */}
                 <div className="text-center mb-10 space-y-4">
-                    <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/20 border border-primary/40 text-[10px] font-black text-primary uppercase tracking-[0.2em] italic mb-2">
+                    <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/20 border border-primary/40 text-[11px] font-semibold text-primary mb-2">
                         <ShieldAlert className="w-3.5 h-3.5" />
                         {portalData?.name || 'Maintenance Support Portal'}
                     </div>
-                    <h1 className="text-[42px] font-black italic uppercase tracking-tighter text-white leading-none">
+                    <h1 className="text-[42px] font-bold tracking-tight text-white leading-none">
                         Report <span className="text-primary italic">{portalData?.type === 'asset' ? 'Breakdown' : 'Issue'}</span>
                     </h1>
-                    <p className="text-muted-foreground font-bold italic uppercase text-[12px] tracking-[0.1em] opacity-60">
+                    <p className="text-muted-foreground font-bold text-[12px] opacity-60">
                         {portalData?.type === 'asset' 
                             ? 'Equipment breakdown reporting for floor operators & technicians.' 
                             : 'Help us keep the operation running at peak performance.'}
@@ -278,7 +278,7 @@ export const PublicRequestPortal: React.FC = () => {
 
                     <div className="space-y-6">
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest italic ml-4">What's the problem? (Subject)</label>
+                            <label className="text-[11px] font-semibold text-muted-foreground ml-4">What's the problem? (Subject)</label>
                             <input
                                 required
                                 value={title}
@@ -289,7 +289,7 @@ export const PublicRequestPortal: React.FC = () => {
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest italic ml-4">Description & Location</label>
+                            <label className="text-[11px] font-semibold text-muted-foreground ml-4">Description & Location</label>
                             <textarea
                                 required
                                 value={description}
@@ -300,7 +300,7 @@ export const PublicRequestPortal: React.FC = () => {
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest italic ml-4">
+                            <label className="text-[11px] font-semibold text-muted-foreground ml-4">
                                 Condition <span className="text-red-500">*</span>
                             </label>
                             <ConditionSelect
@@ -314,7 +314,7 @@ export const PublicRequestPortal: React.FC = () => {
                         {/* Department (Location) Selector */}
                         {departments.length > 0 && (
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest italic ml-4">Department (Optional)</label>
+                                <label className="text-[11px] font-semibold text-muted-foreground ml-4">Department (Optional)</label>
                                 <select
                                     value={departmentLocationId}
                                     onChange={(e) => setDepartmentLocationId(e.target.value)}
@@ -338,17 +338,17 @@ export const PublicRequestPortal: React.FC = () => {
                                         <Box className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <p className="text-[10px] font-black uppercase tracking-wider text-primary">Target Equipment / Machine</p>
+                                        <p className="text-[11px] font-semibold text-primary">Target Equipment / Machine</p>
                                         <p className="text-sm font-bold text-white">{portalData.assetName}</p>
                                     </div>
                                 </div>
-                                <span className="text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
                                     Pre-linked
                                 </span>
                             </div>
                         ) : (
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest italic ml-4">Asset Identification (Optional)</label>
+                                <label className="text-[11px] font-semibold text-muted-foreground ml-4">Asset Identification (Optional)</label>
                                 <input
                                     value={assetId}
                                     onChange={(e) => setAssetId(e.target.value)}
@@ -366,11 +366,11 @@ export const PublicRequestPortal: React.FC = () => {
                                         <MapPin className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <p className="text-[10px] font-black uppercase tracking-wider text-emerald-400">Target Facility / Location</p>
+                                        <p className="text-[11px] font-semibold text-emerald-400">Target Facility / Location</p>
                                         <p className="text-sm font-bold text-white">{portalData.locationName}</p>
                                     </div>
                                 </div>
-                                <span className="text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
                                     Pre-linked
                                 </span>
                             </div>
@@ -380,10 +380,10 @@ export const PublicRequestPortal: React.FC = () => {
                         {portalData?.formTasks && portalData.formTasks.length > 0 && (
                             <div className="space-y-4 pt-2">
                                 <div className="flex items-center justify-between">
-                                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest italic ml-4">
+                                    <label className="text-[11px] font-semibold text-muted-foreground ml-4">
                                         Intake Questions & Diagnostics
                                     </label>
-                                    <span className="text-[10px] font-bold text-slate-400">
+                                    <span className="text-[11px] font-bold text-slate-400">
                                         {portalData.formTasks.filter((t: any) => t.isRequired).length} Required
                                     </span>
                                 </div>
@@ -395,10 +395,10 @@ export const PublicRequestPortal: React.FC = () => {
                                                 <div className="flex items-center justify-between gap-2">
                                                     <span className="text-xs font-bold text-white flex items-center gap-1.5">
                                                         {task.label}
-                                                        {task.isRequired && <span className="text-rose-400 font-black">*</span>}
+                                                        {task.isRequired && <span className="text-rose-400 font-semibold">*</span>}
                                                     </span>
                                                     <span className={cn(
-                                                        "text-[10px] font-bold px-2 py-0.5 rounded-full",
+                                                        "text-[11px] font-bold px-2 py-0.5 rounded-full",
                                                         task.isRequired ? "bg-rose-500/20 text-rose-300" : "bg-white/10 text-slate-400"
                                                     )}>
                                                         {task.isRequired ? 'Mandatory' : 'Optional'}
@@ -452,7 +452,7 @@ export const PublicRequestPortal: React.FC = () => {
                                             />
                                             <div className="min-w-0">
                                                 <p className="text-xs font-bold text-white truncate">{imageFile?.name || 'Attached Photo'}</p>
-                                                <p className="text-[10px] text-slate-400 font-semibold">{((imageFile?.size || 0) / 1024).toFixed(1)} KB · Photo attached</p>
+                                                <p className="text-[11px] text-slate-400 font-semibold">{((imageFile?.size || 0) / 1024).toFixed(1)} KB · Photo attached</p>
                                             </div>
                                         </div>
                                         <button 
@@ -473,7 +473,7 @@ export const PublicRequestPortal: React.FC = () => {
                                             </div>
                                             <div className="min-w-0">
                                                 <p className="text-xs font-bold text-white truncate">{documentFile.name}</p>
-                                                <p className="text-[10px] text-slate-400 font-semibold">{((documentFile.size || 0) / 1024).toFixed(1)} KB · Document attached</p>
+                                                <p className="text-[11px] text-slate-400 font-semibold">{((documentFile.size || 0) / 1024).toFixed(1)} KB · Document attached</p>
                                             </div>
                                         </div>
                                         <button 
@@ -539,7 +539,7 @@ export const PublicRequestPortal: React.FC = () => {
                         <button
                             type="submit"
                             disabled={loading || !condition || missingRequiredQuestions.length > 0}
-                            className="flex-1 h-20 bg-primary hover:bg-primary-hover text-white rounded-3xl text-[16px] font-black uppercase tracking-widest italic flex items-center justify-center gap-4 transition-all shadow-[0_15px_40px_var(--primary-glow)] disabled:opacity-50 disabled:grayscale active:scale-95"
+                            className="flex-1 h-20 bg-primary hover:bg-primary-hover text-white rounded-3xl text-[16px] font-semibold flex items-center justify-center gap-4 transition-all shadow-[0_15px_40px_var(--primary-glow)] disabled:opacity-50 disabled:grayscale active:scale-95"
                         >
                             {loading ? (
                                 <div className="w-6 h-6 border-4 border-white/30 border-t-white rounded-full animate-spin" />
@@ -553,7 +553,7 @@ export const PublicRequestPortal: React.FC = () => {
                     </div>
                 </form>
 
-                <p className="mt-10 text-center text-foreground/90 text-[10px] font-black uppercase tracking-widest opacity-40">
+                <p className="mt-10 text-center text-foreground/90 text-[11px] font-semibold opacity-40">
                     Proprietary Maintenance Network &copy; 2026 Juric CMMS SaaS
                 </p>
             </div>

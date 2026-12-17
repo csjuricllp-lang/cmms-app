@@ -66,7 +66,7 @@ export const CreateWorkflowModal: React.FC<CreateWorkflowModalProps> = ({ isOpen
                     {/* Title Field */}
                     <div className="space-y-3">
                         <label className="text-[14px] font-bold text-foreground/90 flex items-center gap-1">
-                            Title <span className="text-rose-500 font-black text-[16px]">*</span>
+                            Title <span className="text-rose-500 font-semibold text-[16px]">*</span>
                         </label>
                         <input 
                             value={title}
@@ -79,7 +79,7 @@ export const CreateWorkflowModal: React.FC<CreateWorkflowModalProps> = ({ isOpen
                     {/* If Field */}
                     <div className="space-y-3">
                         <label className="text-[14px] font-bold text-foreground/90 flex items-center gap-1">
-                            If <span className="text-rose-500 font-black text-[16px]">*</span>
+                            If <span className="text-rose-500 font-semibold text-[16px]">*</span>
                         </label>
                         <div className="relative group">
                             <select 

@@ -671,15 +671,15 @@ export const AssetsConfigView: React.FC<AssetsConfigViewProps> = ({
         const status = typeof assetOrStatus === 'string' ? assetOrStatus : '';
         switch (status?.toUpperCase()) {
             case 'OPERATIONAL':
-                return <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 border border-emerald-200">Operational</span>;
+                return <span className="text-[11px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 border border-emerald-200">Operational</span>;
             case 'DOWN':
-                return <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-red-100 text-red-800 dark:bg-red-950/60 border border-red-200">Down</span>;
+                return <span className="text-[11px] font-bold px-1.5 py-0.2 rounded-full bg-red-100 text-red-800 dark:bg-red-950/60 border border-red-200">Down</span>;
             case 'MAINTENANCE':
-                return <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-orange-100 text-orange-800 dark:bg-orange-950/60 border border-orange-200">Maintenance</span>;
+                return <span className="text-[11px] font-bold px-1.5 py-0.2 rounded-full bg-orange-100 text-orange-800 dark:bg-orange-950/60 border border-orange-200">Maintenance</span>;
             case 'STANDBY':
-                return <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-950/60 border border-blue-200">Standby</span>;
+                return <span className="text-[11px] font-bold px-1.5 py-0.2 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-950/60 border border-blue-200">Standby</span>;
             default:
-                return <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-700 border border-slate-200">Active</span>;
+                return <span className="text-[11px] font-bold px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-700 border border-slate-200">Active</span>;
         }
     };
 
@@ -791,7 +791,7 @@ export const AssetsConfigView: React.FC<AssetsConfigViewProps> = ({
                         {renderStatusBadge(asset)}
                         {subCount > 0 ? (
                             <span 
-                                className={cn("text-[10px] font-bold px-2 py-0.5 rounded-md shadow-2xs flex items-center gap-1 border", theme.cardBadge)}
+                                className={cn("text-[11px] font-bold px-2 py-0.5 rounded-md shadow-2xs flex items-center gap-1 border", theme.cardBadge)}
                                 title={`${subCount} sub-asset(s) inside "${asset.name}"`}
                             >
                                 <Layers className="w-3 h-3 shrink-0" />
@@ -806,7 +806,7 @@ export const AssetsConfigView: React.FC<AssetsConfigViewProps> = ({
 
                 {/* Inside Parent Machine indicator (matching Location cards) */}
                 {parentAsset && (
-                    <div className={cn("text-[10px] flex items-center gap-1 mt-1 pl-5 font-semibold truncate", theme.cardInsideText || 'text-violet-600 dark:text-violet-400')}>
+                    <div className={cn("text-[11px] flex items-center gap-1 mt-1 pl-5 font-semibold truncate", theme.cardInsideText || 'text-violet-600 dark:text-violet-400')}>
                         <CornerDownRight className={cn("w-3 h-3 shrink-0", theme.cardInsideIcon || 'text-violet-500')} />
                         <span>Inside: <strong className="text-foreground">{parentAsset.name}</strong></span>
                     </div>
@@ -841,7 +841,7 @@ export const AssetsConfigView: React.FC<AssetsConfigViewProps> = ({
                         })()}
 
                         {asset.barCode && (
-                            <span className="text-[10px] font-mono text-muted-foreground/60 shrink-0">
+                            <span className="text-[11px] font-mono text-muted-foreground/60 shrink-0">
                                 #{asset.barCode}
                             </span>
                         )}
@@ -952,7 +952,7 @@ export const AssetsConfigView: React.FC<AssetsConfigViewProps> = ({
                 >
                     {/* Top row: Tier badge + Status + Collapse toggle */}
                     <div className="flex items-center justify-between gap-1 mb-1.5">
-                        <span className={cn("text-[9.5px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0", theme.treeNodeBadge)}>
+                        <span className={cn("text-[9.5px] font-bold px-1.5 py-0.5 rounded shrink-0", theme.treeNodeBadge)}>
                             {depth === 0 ? 'Tier 1 · Main' : `Tier ${depth + 1}`}
                         </span>
                         <div className="flex items-center gap-1 shrink-0">
@@ -969,7 +969,7 @@ export const AssetsConfigView: React.FC<AssetsConfigViewProps> = ({
                                             return next;
                                         });
                                     }}
-                                    className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-muted hover:bg-muted/80 text-[10px] font-bold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                                    className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-muted hover:bg-muted/80 text-[11px] font-bold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                                     title={isCollapsed ? `Expand ${children.length} sub-assets` : `Collapse ${children.length} sub-assets`}
                                 >
                                     <span>{children.length}</span>
@@ -1119,9 +1119,9 @@ export const AssetsConfigView: React.FC<AssetsConfigViewProps> = ({
                         <Cpu className="w-5 h-5" />
                     </div>
                     <div>
-                        <h2 className="text-base font-extrabold text-foreground flex items-center gap-2">
+                        <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
                             Asset Architecture & Hierarchy Studio
-                            <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-primary text-white uppercase tracking-wider">
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary text-white">
                                 Pro
                             </span>
                         </h2>
@@ -1213,7 +1213,7 @@ export const AssetsConfigView: React.FC<AssetsConfigViewProps> = ({
                     <div className="flex items-center gap-2 text-[12px] font-bold text-rose-700 dark:text-rose-300">
                         <Link2 className="w-4 h-4 animate-spin text-rose-600" />
                         <span>
-                            Connecting component <span className="underline font-black">{assetMap.get(linkingSourceId)?.name}</span>. Click on any target parent machine below to link, or drag it directly.
+                            Connecting component <span className="underline font-semibold">{assetMap.get(linkingSourceId)?.name}</span>. Click on any target parent machine below to link, or drag it directly.
                         </span>
                     </div>
                     <div className="flex items-center gap-2">
@@ -1282,7 +1282,7 @@ export const AssetsConfigView: React.FC<AssetsConfigViewProps> = ({
                                     <div className="min-w-0">
                                         <div className="flex items-center gap-2">
                                             <h3 className="font-bold text-[13px] text-foreground truncate">Main Machines</h3>
-                                            <span className={cn("text-[9px] font-extrabold px-1.5 py-0.2 rounded uppercase tracking-wider", ASSET_TIER_THEMES[0].headerLevelPill)}>
+                                            <span className={cn("text-[11px] font-semibold px-1.5 py-0.2 rounded", ASSET_TIER_THEMES[0].headerLevelPill)}>
                                                 Tier 1
                                             </span>
                                         </div>
@@ -1346,7 +1346,7 @@ export const AssetsConfigView: React.FC<AssetsConfigViewProps> = ({
                                                     <h3 className="font-bold text-[13px] text-foreground truncate">
                                                         {theme.levelName}
                                                     </h3>
-                                                    <span className={cn("text-[9px] font-extrabold px-1.5 py-0.2 rounded uppercase tracking-wider", theme.headerLevelPill)}>
+                                                    <span className={cn("text-[11px] font-semibold px-1.5 py-0.2 rounded", theme.headerLevelPill)}>
                                                         Tier {depth + 1}
                                                     </span>
                                                 </div>
@@ -1550,14 +1550,14 @@ export const AssetsConfigView: React.FC<AssetsConfigViewProps> = ({
                                         <Move className="w-3.5 h-3.5 text-muted-foreground/40 group-hover:text-primary transition-colors shrink-0 mt-0.5" />
                                         <div className="min-w-0 flex-1">
                                             <div className="flex items-center gap-1.5 flex-wrap">
-                                                <p className="font-extrabold text-[13px] text-foreground truncate" title={asset.name}>
+                                                <p className="font-semibold text-[13px] text-foreground truncate" title={asset.name}>
                                                     {asset.name}
                                                 </p>
-                                                <span className={cn("text-[9px] font-extrabold px-1.5 py-0.2 rounded border", tierInfo.pillClass)}>
+                                                <span className={cn("text-[11px] font-semibold px-1.5 py-0.2 rounded border", tierInfo.pillClass)}>
                                                     {tierInfo.label}
                                                 </span>
                                                 {tierInfo.childCount > 0 && (
-                                                    <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200 border border-violet-300 flex items-center gap-1 shadow-2xs">
+                                                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200 border border-violet-300 flex items-center gap-1 shadow-2xs">
                                                         <Layers className="w-3 h-3 text-violet-600" />
                                                         {tierInfo.childCount} {tierInfo.childCount === 1 ? 'sub-asset' : 'sub-assets'} inside
                                                     </span>
@@ -1592,7 +1592,7 @@ export const AssetsConfigView: React.FC<AssetsConfigViewProps> = ({
 
                                             <div className="flex items-center gap-1.5 mt-1 text-[11px] text-muted-foreground flex-wrap">
                                                 {variant === 'unassigned' && (
-                                                    <span className="px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200 font-bold text-[10px] border border-amber-200">
+                                                    <span className="px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200 font-bold text-[11px] border border-amber-200">
                                                         No Location
                                                     </span>
                                                 )}
@@ -1618,7 +1618,7 @@ export const AssetsConfigView: React.FC<AssetsConfigViewProps> = ({
                                         {renderStatusBadge(asset)}
                                         {variant === 'stationed' && (
                                             <div className="flex items-center gap-1.5">
-                                                <span className="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200 text-[10px] font-extrabold flex items-center gap-1 border border-emerald-300">
+                                                <span className="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200 text-[11px] font-semibold flex items-center gap-1 border border-emerald-300">
                                                     <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                                                     Stationed Here
                                                 </span>
@@ -1672,7 +1672,7 @@ export const AssetsConfigView: React.FC<AssetsConfigViewProps> = ({
                                 {/* Contradiction / Detached Sub-Assembly Alert */}
                                 {isDetachedFromParent && (
                                     <div className="flex items-center justify-between gap-2 pt-1.5 mt-0.5 border-t border-amber-200/70 dark:border-amber-900/50">
-                                        <span className="text-[10px] font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1 truncate">
+                                        <span className="text-[11px] font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1 truncate">
                                             {isLockedToParent ? (
                                                 <>
                                                     <AlertCircle className="w-3 h-3 text-amber-600 shrink-0" />
@@ -1694,7 +1694,7 @@ export const AssetsConfigView: React.FC<AssetsConfigViewProps> = ({
                                                         executeLocationChange(asset.id, tierInfo.parentAsset.locationId);
                                                     }
                                                 }}
-                                                className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500 text-amber-900 hover:text-white dark:text-amber-200 dark:hover:text-black border border-amber-300 transition-all flex items-center gap-1 cursor-pointer shrink-0"
+                                                className="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500 text-amber-900 hover:text-white dark:text-amber-200 dark:hover:text-black border border-amber-300 transition-all flex items-center gap-1 cursor-pointer shrink-0"
                                             >
                                                 <RefreshCw className="w-2.5 h-2.5" />
                                                 <span>Sync with Parent</span>
@@ -1798,7 +1798,7 @@ export const AssetsConfigView: React.FC<AssetsConfigViewProps> = ({
 
                                                         <div className="flex items-center gap-1 shrink-0">
                                                             <span className={cn(
-                                                                "text-[9px] font-extrabold px-1.5 py-0.2 rounded border shrink-0",
+                                                                "text-[11px] font-semibold px-1.5 py-0.2 rounded border shrink-0",
                                                                 level === 1 ? "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800" :
                                                                 level === 2 ? "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800" :
                                                                 level === 3 ? "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800" :
@@ -1807,7 +1807,7 @@ export const AssetsConfigView: React.FC<AssetsConfigViewProps> = ({
                                                                 L{level}
                                                             </span>
                                                             <span className={cn(
-                                                                "text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0",
+                                                                "text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0",
                                                                 isSelected 
                                                                     ? "bg-rose-200 text-rose-900 dark:bg-rose-900 dark:text-rose-100" 
                                                                     : assetCount > 0 
@@ -1854,7 +1854,7 @@ export const AssetsConfigView: React.FC<AssetsConfigViewProps> = ({
                                                                     className={cn(
                                                                         "transition-colors",
                                                                         isLast 
-                                                                            ? "font-extrabold text-foreground" 
+                                                                            ? "font-semibold text-foreground" 
                                                                             : "hover:text-primary hover:underline underline-offset-2"
                                                                     )}
                                                                 >
@@ -1863,7 +1863,7 @@ export const AssetsConfigView: React.FC<AssetsConfigViewProps> = ({
                                                             </React.Fragment>
                                                         );
                                                     })}
-                                                    <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded bg-primary/10 text-primary border border-primary/20 ml-1">
+                                                    <span className="text-[11px] font-semibold px-1.5 py-0.2 rounded bg-primary/10 text-primary border border-primary/20 ml-1">
                                                         {getLocationLevelLabel(path.length)}
                                                     </span>
                                                 </div>
@@ -1872,7 +1872,7 @@ export const AssetsConfigView: React.FC<AssetsConfigViewProps> = ({
 
                                         <div className="flex items-center gap-2">
                                             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
-                                            <h3 className="font-extrabold text-[15px] text-foreground">
+                                            <h3 className="font-semibold text-[15px] text-foreground">
                                                 {selectedLocationId 
                                                     ? `Assets in: ${locationMap.get(selectedLocationId)?.name || 'Selected Room'}`
                                                     : 'Facility Asset Placement'}
@@ -2001,7 +2001,7 @@ export const AssetsConfigView: React.FC<AssetsConfigViewProps> = ({
                                                     <div className="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
                                                         <CheckCircle2 className="w-3.5 h-3.5" />
                                                     </div>
-                                                    <span className="text-[13px] font-extrabold text-foreground">
+                                                    <span className="text-[13px] font-semibold text-foreground">
                                                         Stationed in this Location
                                                     </span>
                                                     <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200 border border-emerald-200">
@@ -2055,7 +2055,7 @@ export const AssetsConfigView: React.FC<AssetsConfigViewProps> = ({
                                                         <div className="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-400 flex items-center justify-center">
                                                             <AlertCircle className="w-3.5 h-3.5" />
                                                         </div>
-                                                        <span className="text-[13px] font-extrabold text-foreground">
+                                                        <span className="text-[13px] font-semibold text-foreground">
                                                             Unassigned Equipment (No Location Assigned)
                                                         </span>
                                                         <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200 border border-amber-300">
@@ -2088,7 +2088,7 @@ export const AssetsConfigView: React.FC<AssetsConfigViewProps> = ({
                                             <div className="flex items-center justify-between">
                                                 <div className="flex items-center gap-2">
                                                     <Layers className="w-4 h-4 text-primary shrink-0" />
-                                                    <span className="text-[13px] font-extrabold text-foreground">
+                                                    <span className="text-[13px] font-semibold text-foreground">
                                                         Equipment in Other Facilities
                                                     </span>
                                                     <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
@@ -2132,7 +2132,7 @@ export const AssetsConfigView: React.FC<AssetsConfigViewProps> = ({
                                                 {isUnassigning ? <Unlink className="w-5 h-5" /> : <Layers className="w-5 h-5" />}
                                             </div>
                                             <div>
-                                                <h3 className="font-extrabold text-[16px] text-foreground">
+                                                <h3 className="font-semibold text-[16px] text-foreground">
                                                     {isUnassigning ? 'Cascade Unassign' : 'Cascade Relocation'}
                                                 </h3>
                                                 <p className="text-xs text-muted-foreground">

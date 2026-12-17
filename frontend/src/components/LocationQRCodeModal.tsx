@@ -307,10 +307,10 @@ export const LocationQRCodeModal: React.FC<Props> = ({ isOpen, onClose, location
                             <MapPin className="w-5 h-5 text-primary" />
                         </div>
                         <div>
-                            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">
+                            <span className="text-[11px] font-semibold text-primary">
                                 Physical Door Tag
                             </span>
-                            <h2 className="text-[20px] font-black italic tracking-tight uppercase leading-none text-white">
+                            <h2 className="text-[20px] font-semibold tracking-tight leading-none text-white">
                                 {location.name}
                             </h2>
                         </div>
@@ -321,7 +321,7 @@ export const LocationQRCodeModal: React.FC<Props> = ({ isOpen, onClose, location
                         <Building2 className="w-3.5 h-3.5 text-primary shrink-0" />
                         <span className="truncate">{hierarchyDisplay}</span>
                         {location.type && (
-                            <span className="ml-auto text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-primary/20 text-primary border border-primary/30 shrink-0">
+                            <span className="ml-auto text-[11px] font-semibold px-2 py-0.5 rounded bg-primary/20 text-primary border border-primary/30 shrink-0">
                                 {location.type}
                             </span>
                         )}
@@ -361,7 +361,7 @@ export const LocationQRCodeModal: React.FC<Props> = ({ isOpen, onClose, location
                             className={`flex-1 py-2 text-[11px] font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                                 badgeFormat === 'scanner' 
                                     ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-600/30' 
-                                    : 'text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 font-extrabold'
+                                    : 'text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 font-semibold'
                             }`}
                         >
                             <Zap className="w-3.5 h-3.5 fill-current" />
@@ -384,7 +384,7 @@ export const LocationQRCodeModal: React.FC<Props> = ({ isOpen, onClose, location
                                     <ScanLine className="w-12 h-12 text-emerald-400 animate-pulse" />
                                 </div>
 
-                                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-black/60 backdrop-blur-md rounded-full border border-emerald-500/30 text-[10px] font-black uppercase tracking-widest text-emerald-400 flex items-center gap-1.5">
+                                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-black/60 backdrop-blur-md rounded-full border border-emerald-500/30 text-[11px] font-semibold text-emerald-400 flex items-center gap-1.5">
                                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
                                     <span>Code Decoded • Verified Node</span>
                                 </div>
@@ -397,10 +397,10 @@ export const LocationQRCodeModal: React.FC<Props> = ({ isOpen, onClose, location
                                         <MapPin className="w-4.5 h-4.5 text-emerald-400" />
                                     </div>
                                     <div className="flex-1 min-w-0">
-                                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 block">
+                                        <span className="text-[11px] font-semibold text-emerald-400 block">
                                             {location.type || 'Location Placard'} Identified
                                         </span>
-                                        <h3 className="text-[17px] font-black text-white truncate">{location.name}</h3>
+                                        <h3 className="text-[17px] font-semibold text-white truncate">{location.name}</h3>
                                     </div>
                                 </div>
 
@@ -483,7 +483,7 @@ export const LocationQRCodeModal: React.FC<Props> = ({ isOpen, onClose, location
                                     {!isLaserScanning && !scannedLinkResult && (
                                         <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-2 text-white">
                                             <ScanLine className="w-8 h-8 text-emerald-400 animate-pulse mb-1" />
-                                            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-300">
+                                            <span className="text-[11px] font-semibold text-emerald-300">
                                                 Click to Scan QR
                                             </span>
                                         </div>
@@ -502,7 +502,7 @@ export const LocationQRCodeModal: React.FC<Props> = ({ isOpen, onClose, location
                                             <div className="absolute left-2 right-2 h-[2px] bg-emerald-400 shadow-[0_0_15px_#34d399] animate-[bounce_1s_infinite]" />
                                             
                                             <ScanLine className="w-10 h-10 text-emerald-400 animate-pulse mb-1.5" />
-                                            <span className="text-[11px] font-black uppercase tracking-widest text-emerald-400 animate-pulse">
+                                            <span className="text-[11px] font-semibold text-emerald-400 animate-pulse">
                                                 Scanning Code...
                                             </span>
                                         </div>
@@ -512,10 +512,10 @@ export const LocationQRCodeModal: React.FC<Props> = ({ isOpen, onClose, location
                                     {scannedLinkResult && !isLaserScanning && (
                                         <div className="absolute inset-0 bg-emerald-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-3 text-center animate-in zoom-in-95 duration-200 z-20">
                                             <CheckCircle2 className="w-10 h-10 text-emerald-400 mb-1 animate-bounce" />
-                                            <span className="text-[12px] font-black uppercase tracking-widest text-emerald-300">
+                                            <span className="text-[12px] font-semibold text-emerald-300">
                                                 Decoded 100%!
                                             </span>
-                                            <span className="text-[10px] text-white/90 font-mono mt-0.5 truncate max-w-[160px]">
+                                            <span className="text-[11px] text-white/90 font-mono mt-0.5 truncate max-w-[160px]">
                                                 {location.name}
                                             </span>
                                         </div>
@@ -526,11 +526,11 @@ export const LocationQRCodeModal: React.FC<Props> = ({ isOpen, onClose, location
                                 {scannedLinkResult && (
                                     <div className="w-full mt-4 bg-slate-900 border-2 border-emerald-500/60 rounded-2xl p-4 space-y-3 shadow-xl animate-in fade-in slide-in-from-top-3 duration-300 text-left">
                                         <div className="flex items-center justify-between">
-                                            <div className="flex items-center gap-1.5 text-emerald-400 font-extrabold text-[12px] uppercase tracking-wider">
+                                            <div className="flex items-center gap-1.5 text-emerald-400 font-semibold text-[12px]">
                                                 <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                                                 <span>Scanned Target Link:</span>
                                             </div>
-                                            <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                                                 Live Decoded
                                             </span>
                                         </div>
@@ -581,7 +581,7 @@ export const LocationQRCodeModal: React.FC<Props> = ({ isOpen, onClose, location
                                 {/* Location Name & Details below QR */}
                                 {!scannedLinkResult && (
                                     <div className="mt-4 space-y-1">
-                                        <h3 className="text-[17px] font-black text-foreground uppercase tracking-tight">
+                                        <h3 className="text-[17px] font-semibold text-foreground tracking-tight">
                                             {location.name}
                                         </h3>
                                         <p className="text-[11px] font-semibold text-muted-foreground">
@@ -612,7 +612,7 @@ export const LocationQRCodeModal: React.FC<Props> = ({ isOpen, onClose, location
                                     )}
                                 </div>
 
-                                <span className="mt-3 font-mono text-[10px] text-muted-foreground/60 tracking-wider">
+                                <span className="mt-3 font-mono text-[11px] text-muted-foreground/60">
                                     ID: {location.id}
                                 </span>
                             </div>
@@ -624,7 +624,7 @@ export const LocationQRCodeModal: React.FC<Props> = ({ isOpen, onClose, location
                                     type="button"
                                     onClick={triggerLaserScan}
                                     disabled={isLaserScanning}
-                                    className="w-full py-4 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-2xl text-[14px] font-black uppercase tracking-wider flex items-center justify-center gap-2.5 shadow-xl shadow-emerald-600/30 active:scale-98 transition-all cursor-pointer"
+                                    className="w-full py-4 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-2xl text-[14px] font-semibold flex items-center justify-center gap-2.5 shadow-xl shadow-emerald-600/30 active:scale-98 transition-all cursor-pointer"
                                     title="Scan this QR code with animated laser and retrieve the link"
                                 >
                                     {isLaserScanning ? (

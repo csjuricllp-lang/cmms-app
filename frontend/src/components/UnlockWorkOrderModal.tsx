@@ -90,10 +90,10 @@ export const UnlockWorkOrderModal: React.FC<UnlockWorkOrderModalProps> = ({
                                 <AlertTriangle className="w-5 h-5 stroke-[2.5]" />
                             </div>
                             <div>
-                                <h2 className="text-[17px] font-black uppercase tracking-tight text-foreground">
+                                <h2 className="text-[17px] font-semibold tracking-tight text-foreground">
                                     Unlock Work Order {workOrderNo ? `#${workOrderNo}` : ''}
                                 </h2>
-                                <p className="text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
+                                <p className="text-[11px] font-bold text-amber-600 dark:text-amber-400">
                                     Reopen Closed & Signed Record
                                 </p>
                             </div>
@@ -114,16 +114,16 @@ export const UnlockWorkOrderModal: React.FC<UnlockWorkOrderModalProps> = ({
                         <div className="flex items-start gap-3 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-900 dark:text-amber-200">
                             <ShieldAlert className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
                             <div className="text-[12px] leading-relaxed font-bold">
-                                <span className="font-black uppercase tracking-wider text-[11px] block mb-0.5 text-amber-600 dark:text-amber-400">
+                                <span className="font-semibold text-[11px] block mb-0.5 text-amber-600 dark:text-amber-400">
                                     Compliance & Audit Trail Notice
                                 </span>
-                                This record is signed and sealed. Unlocking will clear the current digital signature and log an immutable <strong className="font-black">REOPEN</strong> audit event with your user ID and justification.
+                                This record is signed and sealed. Unlocking will clear the current digital signature and log an immutable <strong className="font-semibold">REOPEN</strong> audit event with your user ID and justification.
                             </div>
                         </div>
 
                         {/* Category Dropdown */}
                         <div className="space-y-2">
-                            <label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground ml-1">
+                            <label className="text-[11px] font-semibold text-muted-foreground ml-1">
                                 Reason Category
                             </label>
                             <select
@@ -143,11 +143,11 @@ export const UnlockWorkOrderModal: React.FC<UnlockWorkOrderModalProps> = ({
                         {/* Detailed Explanation Textarea */}
                         <div className="space-y-2">
                             <div className="flex items-center justify-between ml-1">
-                                <label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">
+                                <label className="text-[11px] font-semibold text-muted-foreground">
                                     Explanation / Justification <span className="text-rose-500">*</span>
                                 </label>
                                 <span className={cn(
-                                    "text-[10px] font-bold uppercase tracking-wider",
+                                    "text-[11px] font-bold",
                                     isValid ? "text-emerald-500" : "text-muted-foreground"
                                 )}>
                                     Min 5 characters
@@ -170,14 +170,14 @@ export const UnlockWorkOrderModal: React.FC<UnlockWorkOrderModalProps> = ({
                                 type="button"
                                 onClick={onClose}
                                 disabled={isPending}
-                                className="px-5 py-2.5 rounded-xl text-[12px] font-black uppercase tracking-widest text-muted-foreground hover:bg-muted transition-all border border-border bg-card cursor-pointer disabled:opacity-50"
+                                className="px-5 py-2.5 rounded-xl text-[12px] font-semibold text-muted-foreground hover:bg-muted transition-all border border-border bg-card cursor-pointer disabled:opacity-50"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
                                 disabled={!isValid || isPending}
-                                className="flex items-center gap-2 px-6 py-2.5 bg-amber-500 hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl text-[12px] font-black uppercase tracking-widest shadow-lg shadow-amber-500/25 transition-all active:scale-95 cursor-pointer"
+                                className="flex items-center gap-2 px-6 py-2.5 bg-amber-500 hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl text-[12px] font-semibold shadow-lg shadow-amber-500/25 transition-all active:scale-95 cursor-pointer"
                             >
                                 <FileSignature className="w-4 h-4 stroke-[2.5]" />
                                 {isPending ? 'Unlocking...' : 'Unlock & Reopen'}

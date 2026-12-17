@@ -308,7 +308,7 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                 <div className="divide-y divide-gray-100">
                     <div className="flex flex-col lg:flex-row gap-8 lg:gap-20 py-12 border-b border-gray-100">
                         <div className="w-full lg:w-[180px] shrink-0 space-y-4">
-                            <h2 className="text-[14px] font-bold text-slate-800 uppercase tracking-widest opacity-50">Overall</h2>
+                            <h2 className="text-[14px] font-bold text-slate-800 opacity-50">Overall</h2>
                         </div>
                         <div className="flex-1 space-y-10">
                             <div className="bg-card border border-gray-100 rounded-lg p-10 space-y-10">
@@ -338,7 +338,7 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
 
                     <div className="flex flex-col lg:flex-row gap-8 lg:gap-20 py-12 border-b border-gray-100">
                         <div className="w-full lg:w-[180px] shrink-0 space-y-4">
-                            <h2 className="text-[14px] font-bold text-slate-800 uppercase tracking-widest opacity-50 flex items-center gap-2">
+                            <h2 className="text-[14px] font-bold text-slate-800 opacity-50 flex items-center gap-2">
                                 <Lock className="w-3.5 h-3.5" />
                                 LOTO Safety
                             </h2>
@@ -551,10 +551,10 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                                     <div className="p-1.5 bg-sky-500/10 rounded-lg text-sky-600">
                                         <SlidersHorizontal className="w-4 h-4" />
                                     </div>
-                                    <h3 className="text-sm font-black uppercase tracking-wider text-foreground">
+                                    <h3 className="text-sm font-semibold text-foreground">
                                         Default Filter Bar Columns
                                     </h3>
-                                    <span className="px-2 py-0.5 text-[10px] font-black uppercase tracking-wider bg-sky-500/10 text-sky-700 dark:text-sky-300 rounded-md border border-sky-500/20">
+                                    <span className="px-2 py-0.5 text-[11px] font-semibold bg-sky-500/10 text-sky-700 dark:text-sky-300 rounded-md border border-sky-500/20">
                                         {filterCols.length} Active
                                     </span>
                                 </div>
@@ -687,7 +687,7 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                                                             <span className="truncate">{col.label}</span>
                                                         </div>
                                                         <span className={cn(
-                                                            "text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded",
+                                                            "text-[11px] font-semibold px-1.5 py-0.5 rounded",
                                                             isSelected ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground"
                                                         )}>
                                                             {isSelected ? 'Default' : 'Hidden'}
@@ -714,10 +714,10 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                                     <div className="p-1.5 bg-primary/10 rounded-lg text-primary">
                                         <Pin className="w-4 h-4" />
                                     </div>
-                                    <h3 className="text-sm font-black uppercase tracking-wider text-foreground">
+                                    <h3 className="text-sm font-semibold text-foreground">
                                         Table Column Freezing & Sticky Headers
                                     </h3>
-                                    <span className="px-2 py-0.5 text-[10px] font-black uppercase tracking-wider bg-sky-500/10 text-sky-700 dark:text-sky-300 rounded-md border border-sky-500/20">
+                                    <span className="px-2 py-0.5 text-[11px] font-semibold bg-sky-500/10 text-sky-700 dark:text-sky-300 rounded-md border border-sky-500/20">
                                         Admin Controlled
                                     </span>
                                 </div>
@@ -739,10 +739,10 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                                     -
                                 </button>
                                 <div className="text-center px-2">
-                                    <div className="text-lg font-black text-primary leading-none">
+                                    <div className="text-lg font-semibold text-primary leading-none">
                                         {freezeCount}
                                     </div>
-                                    <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mt-0.5">
+                                    <div className="text-[11px] font-bold text-muted-foreground mt-0.5">
                                         {freezeCount === 1 ? 'Column' : 'Columns'}
                                     </div>
                                 </div>
@@ -813,9 +813,9 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                             <div className="flex items-stretch gap-2 overflow-x-auto pb-2 custom-scrollbar pt-1">
                                 {/* Leading Checkbox Pill (Always frozen) */}
                                 <div className="px-3 py-2 rounded-xl border border-primary/40 bg-primary/10 text-primary flex flex-col items-center justify-center shrink-0 min-w-[70px] select-none">
-                                    <span className="text-[9px] font-black uppercase tracking-wider opacity-70">Fixed</span>
-                                    <span className="text-xs font-black">☑ Select</span>
-                                    <span className="text-[9px] font-bold text-primary/80 mt-0.5">Always</span>
+                                    <span className="text-[11px] font-semibold opacity-70">Fixed</span>
+                                    <span className="text-xs font-semibold">☑ Select</span>
+                                    <span className="text-[11px] font-bold text-primary/80 mt-0.5">Always</span>
                                 </div>
 
                                 {colOrder.map((col, idx) => {
@@ -836,7 +836,7 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                                             >
                                                 <div className="flex items-center justify-between gap-1 w-full">
                                                     <span className={cn(
-                                                        "text-[9px] font-black uppercase tracking-wider",
+                                                        "text-[11px] font-semibold",
                                                         isFrozen ? "text-primary" : "text-muted-foreground"
                                                     )}>
                                                         #{idx + 1}
@@ -852,7 +852,7 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                                                 </div>
                                                 <div className="mt-1">
                                                     <span className={cn(
-                                                        "text-[8px] font-black uppercase tracking-widest px-1 py-0.5 rounded",
+                                                        "text-[11px] font-semibold px-1 py-0.5 rounded",
                                                         isFrozen
                                                             ? "bg-primary text-white"
                                                             : "bg-muted text-muted-foreground"
@@ -866,7 +866,7 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                                             {isLastFrozen && (
                                                 <div className="mx-2 flex flex-col items-center justify-center shrink-0 h-full py-1 text-center" title="Freeze Divider: Columns to the right scroll horizontally">
                                                     <div className="w-0.5 h-full bg-gradient-to-b from-primary/80 via-primary to-primary/80 rounded-full" />
-                                                    <span className="text-[8px] font-black uppercase tracking-tighter text-primary px-1 py-0.5 bg-primary/10 rounded my-0.5 whitespace-nowrap">
+                                                    <span className="text-[11px] font-semibold tracking-tight text-primary px-1 py-0.5 bg-primary/10 rounded my-0.5 whitespace-nowrap">
                                                         Divider
                                                     </span>
                                                     <div className="w-0.5 h-full bg-gradient-to-b from-primary/80 via-primary to-primary/80 rounded-full" />
@@ -887,10 +887,10 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                                     <div className="p-1.5 bg-indigo-500/10 rounded-lg text-indigo-600">
                                         <Eye className="w-4 h-4" />
                                     </div>
-                                    <h3 className="text-sm font-black uppercase tracking-wider text-foreground">
+                                    <h3 className="text-sm font-semibold text-foreground">
                                         Default Table Columns & Ordering
                                     </h3>
-                                    <span className="px-2 py-0.5 text-[10px] font-black uppercase tracking-wider bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 rounded-md border border-indigo-500/20">
+                                    <span className="px-2 py-0.5 text-[11px] font-semibold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 rounded-md border border-indigo-500/20">
                                         {Object.values(visibleTableCols).filter(Boolean).length} Visible
                                     </span>
                                 </div>
@@ -925,7 +925,7 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                                         )}
                                     >
                                         <div className="flex items-center gap-3 min-w-0">
-                                            <span className="text-xs font-black text-muted-foreground w-6 text-right">
+                                            <span className="text-xs font-semibold text-muted-foreground w-6 text-right">
                                                 #{idx + 1}
                                             </span>
                                             <input
@@ -950,12 +950,12 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
 
                                         <div className="flex items-center gap-2 shrink-0">
                                             {col.locked && (
-                                                <span className="text-[10px] font-black uppercase tracking-wider text-amber-700 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
+                                                <span className="text-[11px] font-semibold text-amber-700 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
                                                     Fixed
                                                 </span>
                                             )}
                                             {isFrozen && (
-                                                <span className="text-[10px] font-black uppercase tracking-wider text-sky-700 bg-sky-500/10 px-2 py-0.5 rounded border border-sky-500/20 flex items-center gap-1">
+                                                <span className="text-[11px] font-semibold text-sky-700 bg-sky-500/10 px-2 py-0.5 rounded border border-sky-500/20 flex items-center gap-1">
                                                     <Pin className="w-2.5 h-2.5" />
                                                     Frozen
                                                 </span>
@@ -1034,11 +1034,11 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                     <div className="bg-card border border-gray-100 rounded-xl overflow-hidden shadow-sm">
                         <table className="w-full text-left font-bold">
                             <thead>
-                                <tr className="bg-transparent border-b border-gray-100 font-black">
-                                    <th className="px-8 py-5 text-[12px] font-bold text-muted-foreground uppercase tracking-wider">Name</th>
-                                    <th className="px-8 py-5 text-[12px] font-bold text-muted-foreground uppercase tracking-wider">Type</th>
-                                    <th className="px-8 py-5 text-[12px] font-bold text-muted-foreground uppercase tracking-wider">Last Updated</th>
-                                    <th className="px-8 py-5 text-[12px] font-bold text-muted-foreground uppercase tracking-wider">Created By</th>
+                                <tr className="bg-transparent border-b border-gray-100 font-semibold">
+                                    <th className="px-8 py-5 text-[12px] font-bold text-muted-foreground uppercase tracking-wide">Name</th>
+                                    <th className="px-8 py-5 text-[12px] font-bold text-muted-foreground uppercase tracking-wide">Type</th>
+                                    <th className="px-8 py-5 text-[12px] font-bold text-muted-foreground uppercase tracking-wide">Last Updated</th>
+                                    <th className="px-8 py-5 text-[12px] font-bold text-muted-foreground uppercase tracking-wide">Created By</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-50">
@@ -1052,7 +1052,7 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                                         <td className="px-8 py-5 text-[14px] font-bold text-foreground/90">{sys.name}</td>
                                         <td className="px-8 py-5">
                                             <span
-                                                className="px-3 py-1 rounded-md text-[11px] font-black uppercase tracking-widest whitespace-nowrap"
+                                                className="px-3 py-1 rounded-md text-[11px] font-semibold whitespace-nowrap"
                                                 style={{ backgroundColor: `${sys.color}15`, color: sys.color }}
                                             >
                                                 {sys.type}
@@ -1068,7 +1068,7 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                                         <td className="px-8 py-5 text-[14px] font-bold text-foreground/90">{status.label}</td>
                                         <td className="px-8 py-5">
                                             <span
-                                                className="px-3 py-1 rounded-md text-[11px] font-black uppercase tracking-widest whitespace-nowrap"
+                                                className="px-3 py-1 rounded-md text-[11px] font-semibold whitespace-nowrap"
                                                 style={{ backgroundColor: `${status.color}15`, color: status.color }}
                                             >
                                                 {status.systemStatus}
@@ -1200,7 +1200,7 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                             <div className="bg-card border border-gray-100 rounded-[24px] p-8 space-y-8 shadow-sm">
                                 <div className="flex items-end gap-4 bg-muted/50 p-6 rounded-2xl border border-slate-100">
                                     <div className="flex-1 space-y-3">
-                                        <label className="text-[12px] font-black uppercase tracking-widest text-slate-400 ml-1">Category Name</label>
+                                        <label className="text-[12px] font-semibold text-slate-400 ml-1">Category Name</label>
                                         <input
                                             value={newCategoryName}
                                             onChange={(e) => setNewCategoryName(e.target.value)}
@@ -1209,7 +1209,7 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                                         />
                                     </div>
                                     <div className="space-y-3">
-                                        <label className="text-[12px] font-black uppercase tracking-widest text-slate-400 ml-1">Color</label>
+                                        <label className="text-[12px] font-semibold text-slate-400 ml-1">Color</label>
                                         <div className="flex items-center gap-2 px-3 py-3 bg-card border border-border rounded-xl">
                                             <input
                                                 type="color"
@@ -1217,7 +1217,7 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                                                 onChange={(e) => setNewCategoryColor(e.target.value)}
                                                 className="w-8 h-8 rounded-lg cursor-pointer bg-transparent border-none"
                                             />
-                                            <span className="text-[13px] font-bold text-muted-foreground uppercase">{newCategoryColor}</span>
+                                            <span className="text-[13px] font-bold text-muted-foreground">{newCategoryColor}</span>
                                         </div>
                                     </div>
                                     <button
@@ -1227,7 +1227,7 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                                             setNewCategoryName('');
                                         }}
                                         disabled={createCategory.isPending || !newCategoryName}
-                                        className="h-14 px-8 bg-primary text-white rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all font-black uppercase tracking-widest text-[12px] disabled:opacity-50"
+                                        className="h-14 px-8 bg-primary text-white rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all font-semibold text-[12px] disabled:opacity-50"
                                     >
                                         <Plus className="w-5 h-5" />
                                     </button>
@@ -1269,13 +1269,13 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                                                         }
                                                         setEditingCatId(null);
                                                     }}
-                                                    className="text-[11px] font-black text-white bg-primary hover:bg-primary/90 px-3 py-2 rounded-lg transition-all shrink-0"
+                                                    className="text-[11px] font-semibold text-white bg-primary hover:bg-primary/90 px-3 py-2 rounded-lg transition-all shrink-0"
                                                 >
                                                     Save
                                                 </button>
                                                 <button
                                                     onClick={() => setEditingCatId(null)}
-                                                    className="text-[11px] font-black text-slate-400 hover:text-slate-600 px-2 py-2 rounded-lg transition-all shrink-0"
+                                                    className="text-[11px] font-semibold text-slate-400 hover:text-slate-600 px-2 py-2 rounded-lg transition-all shrink-0"
                                                 >
                                                     ✕
                                                 </button>
@@ -1421,7 +1421,7 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                                                 <button
                                                     onClick={() => provisionDefaultTimers.mutate()}
                                                     disabled={provisionDefaultTimers.isPending}
-                                                    className="mt-4 px-6 py-2.5 bg-primary/10 border border-primary/10 text-primary rounded-lg text-[13px] font-black uppercase tracking-widest hover:bg-primary hover:text-white transition-all shadow-sm disabled:opacity-50"
+                                                    className="mt-4 px-6 py-2.5 bg-primary/10 border border-primary/10 text-primary rounded-lg text-[13px] font-semibold hover:bg-primary hover:text-white transition-all shadow-sm disabled:opacity-50"
                                                 >
                                                     {provisionDefaultTimers.isPending ? 'Provisioning...' : 'Provision Standard Timers'}
                                                 </button>
@@ -1490,7 +1490,7 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                     {fields.isLoading ? (
                         <div className="py-20 flex flex-col items-center justify-center space-y-4">
                             <div className="w-12 h-12 border-4 border-primary/20 border-t-indigo-600 rounded-full animate-spin" />
-                            <p className="text-slate-400 font-bold uppercase tracking-widest text-[11px]">Loading Registry...</p>
+                            <p className="text-slate-400 font-bold text-[11px]">Loading Registry...</p>
                         </div>
                     ) : fields.data?.length === 0 ? (
                         <div className="py-40 flex flex-col items-center justify-center text-center space-y-4">
@@ -1502,9 +1502,9 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                             <table className="w-full text-left">
                                 <thead>
                                     <tr className="bg-transparent border-b border-gray-100">
-                                        <th className="px-10 py-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">Field Label</th>
-                                        <th className="px-10 py-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">Type</th>
-                                        <th className="px-10 py-6 text-[11px] font-black text-slate-400 uppercase tracking-widest text-right">Actions</th>
+                                        <th className="px-10 py-6 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Field Label</th>
+                                        <th className="px-10 py-6 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Type</th>
+                                        <th className="px-10 py-6 text-[11px] font-semibold text-slate-400 uppercase tracking-wide text-right">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-50">
@@ -1523,7 +1523,7 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                                                         {field.type === 'Number' && <Hash className="w-4 h-4" />}
                                                         {field.type === 'Currency' && <IndianRupee className="w-4 h-4" />}
                                                     </div>
-                                                    <span className="text-[13px] font-black text-slate-400 uppercase tracking-wider">{field.type}</span>
+                                                    <span className="text-[13px] font-semibold text-slate-400">{field.type}</span>
                                                 </div>
                                             </td>
                                             <td className="px-10 py-6 text-right">
@@ -1557,16 +1557,16 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                                 <div className="flex flex-col gap-4 bg-muted/50 p-6 rounded-2xl border border-slate-100">
                                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                         <div className="space-y-3">
-                                            <label className="text-[12px] font-black uppercase tracking-widest text-slate-400 ml-1">Code</label>
+                                            <label className="text-[12px] font-semibold text-slate-400 ml-1">Code</label>
                                             <input
                                                 value={newFailureCode}
                                                 onChange={(e) => setNewFailureCode(e.target.value)}
                                                 placeholder="e.g. ELEC-01"
-                                                className="w-full px-5 py-3 bg-card border border-border rounded-xl text-[14px] font-bold text-foreground/90 outline-none focus:border-primary transition-all uppercase"
+                                                className="w-full px-5 py-3 bg-card border border-border rounded-xl text-[14px] font-bold text-foreground/90 outline-none focus:border-primary transition-all"
                                             />
                                         </div>
                                         <div className="space-y-3 sm:col-span-2">
-                                            <label className="text-[12px] font-black uppercase tracking-widest text-slate-400 ml-1">Name</label>
+                                            <label className="text-[12px] font-semibold text-slate-400 ml-1">Name</label>
                                             <input
                                                 value={newFailureName}
                                                 onChange={(e) => setNewFailureName(e.target.value)}
@@ -1576,7 +1576,7 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                                         </div>
                                     </div>
                                     <div className="space-y-3">
-                                        <label className="text-[12px] font-black uppercase tracking-widest text-slate-400 ml-1">Description (Optional)</label>
+                                        <label className="text-[12px] font-semibold text-slate-400 ml-1">Description (Optional)</label>
                                         <input
                                             value={newFailureDescription}
                                             onChange={(e) => setNewFailureDescription(e.target.value)}
@@ -1594,7 +1594,7 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                                                 setNewFailureDescription('');
                                             }}
                                             disabled={createFailureCode.isPending || !newFailureCode || !newFailureName}
-                                            className="h-12 px-8 bg-primary text-white rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all font-black uppercase tracking-widest text-[12px] disabled:opacity-50 flex items-center gap-2"
+                                            className="h-12 px-8 bg-primary text-white rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all font-semibold text-[12px] disabled:opacity-50 flex items-center gap-2"
                                         >
                                             <Plus className="w-4 h-4" /> Add Code
                                         </button>
@@ -1610,7 +1610,7 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                                                         value={editingFailureCode}
                                                         onChange={(e) => setEditingFailureCode(e.target.value)}
                                                         placeholder="Code"
-                                                        className="w-full text-[13px] font-bold text-foreground/90 bg-card border border-border rounded-lg px-3 py-2 outline-none focus:border-primary/80 transition-all uppercase"
+                                                        className="w-full text-[13px] font-bold text-foreground/90 bg-card border border-border rounded-lg px-3 py-2 outline-none focus:border-primary/80 transition-all"
                                                     />
                                                     <input
                                                         value={editingFailureName}
@@ -1633,13 +1633,13 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                                                             }
                                                             setEditingFailureId(null);
                                                         }}
-                                                        className="text-[11px] font-black text-white bg-primary hover:bg-primary/90 px-4 py-2.5 rounded-lg transition-all shrink-0"
+                                                        className="text-[11px] font-semibold text-white bg-primary hover:bg-primary/90 px-4 py-2.5 rounded-lg transition-all shrink-0"
                                                     >
                                                         Save
                                                     </button>
                                                     <button
                                                         onClick={() => setEditingFailureId(null)}
-                                                        className="text-[11px] font-black text-slate-400 hover:text-slate-600 px-3 py-2.5 rounded-lg transition-all shrink-0 bg-card border border-border"
+                                                        className="text-[11px] font-semibold text-slate-400 hover:text-slate-600 px-3 py-2.5 rounded-lg transition-all shrink-0 bg-card border border-border"
                                                     >
                                                         Cancel
                                                     </button>
@@ -1649,7 +1649,7 @@ export const WorkOrderSettingsWorkspace: React.FC = () => {
                                             <div key={code.id} className="flex items-start justify-between p-5 rounded-2xl border border-gray-100 bg-card hover:bg-transparent transition-all shadow-sm">
                                                 <div className="flex flex-col gap-1 min-w-0">
                                                     <div className="flex items-center gap-3">
-                                                        <span className="px-2.5 py-1 bg-primary/10 text-primary/90 text-[11px] font-black uppercase tracking-widest rounded-md">{code.code}</span>
+                                                        <span className="px-2.5 py-1 bg-primary/10 text-primary/90 text-[11px] font-semibold rounded-md">{code.code}</span>
                                                         <span className="text-[14px] font-bold text-foreground/90">{code.name}</span>
                                                     </div>
                                                     {code.description && <p className="text-[13px] text-slate-400 font-medium">{code.description}</p>}

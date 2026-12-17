@@ -258,7 +258,7 @@ export const PeoplePage = () => {
                         <div className="flex gap-2">
                             <button 
                                 onClick={exportToExcel}
-                                className="px-3 py-1 rounded-full text-[11px] font-bold text-white uppercase tracking-wide transition-all duration-300 active:scale-95 bg-gradient-to-r from-teal-400 to-blue-500 shadow-sm hover:shadow-md whitespace-nowrap"
+                                className="px-3 py-1 rounded-full text-[11px] font-bold text-white tracking-wide transition-all duration-300 active:scale-95 bg-gradient-to-r from-teal-400 to-blue-500 shadow-sm hover:shadow-md whitespace-nowrap"
                             >
                                 Export
                             </button>
@@ -266,13 +266,13 @@ export const PeoplePage = () => {
                                 <>
                                     <button 
                                         onClick={() => activeTab === 'people' ? setShowInviteModal(true) : setShowCreateTeamModal(true)}
-                                        className="px-3 py-1 rounded-full text-[11px] font-bold text-white uppercase tracking-wide transition-all duration-300 active:scale-95 bg-gradient-to-r from-purple-500 to-pink-500 shadow-sm hover:shadow-md whitespace-nowrap"
+                                        className="px-3 py-1 rounded-full text-[11px] font-bold text-white tracking-wide transition-all duration-300 active:scale-95 bg-gradient-to-r from-purple-500 to-pink-500 shadow-sm hover:shadow-md whitespace-nowrap"
                                     >
                                         {activeTab === 'people' ? 'Create Person' : 'Create Team'}
                                     </button>
                                     <button 
                                         onClick={() => setShowImportDataModal(true)}
-                                        className="px-3 py-1 rounded-full text-[11px] font-bold text-white uppercase tracking-wide transition-all duration-300 active:scale-95 bg-gradient-to-r from-orange-400 to-rose-400 shadow-sm hover:shadow-md whitespace-nowrap"
+                                        className="px-3 py-1 rounded-full text-[11px] font-bold text-white tracking-wide transition-all duration-300 active:scale-95 bg-gradient-to-r from-orange-400 to-rose-400 shadow-sm hover:shadow-md whitespace-nowrap"
                                     >
                                         {activeTab === 'people' ? 'Import People' : 'Import Teams'}
                                     </button>
@@ -410,13 +410,13 @@ export const PeoplePage = () => {
                                             <div className="flex gap-4">
                                                 <button 
                                                     onClick={() => setShowInviteModal(true)}
-                                                    className="px-5 py-2 rounded-full text-[12px] font-bold text-white uppercase tracking-wide transition-all duration-300 active:scale-95 bg-gradient-to-r from-purple-500 to-pink-500 shadow-[0_4px_15px_rgba(236,72,153,0.4)] hover:shadow-[0_6px_20px_rgba(236,72,153,0.6)] hover:-translate-y-0.5"
+                                                    className="px-5 py-2 rounded-full text-[12px] font-bold text-white tracking-wide transition-all duration-300 active:scale-95 bg-gradient-to-r from-purple-500 to-pink-500 shadow-[0_4px_15px_rgba(236,72,153,0.4)] hover:shadow-[0_6px_20px_rgba(236,72,153,0.6)] hover:-translate-y-0.5"
                                                 >
                                                     Create Person
                                                 </button>
                                                 <button 
                                                     onClick={() => setShowImportTeamsModal(true)}
-                                                    className="px-5 py-2 rounded-full text-[12px] font-bold text-white uppercase tracking-wide transition-all duration-300 active:scale-95 bg-gradient-to-r from-orange-400 to-rose-400 shadow-[0_4px_15px_rgba(251,146,60,0.4)] hover:shadow-[0_6px_20px_rgba(251,146,60,0.6)] hover:-translate-y-0.5"
+                                                    className="px-5 py-2 rounded-full text-[12px] font-bold text-white tracking-wide transition-all duration-300 active:scale-95 bg-gradient-to-r from-orange-400 to-rose-400 shadow-[0_4px_15px_rgba(251,146,60,0.4)] hover:shadow-[0_6px_20px_rgba(251,146,60,0.6)] hover:-translate-y-0.5"
                                                 >
                                                     Import People
                                                 </button>
@@ -489,13 +489,13 @@ export const PeoplePage = () => {
                                                         <div className="flex gap-2">
                                                             <button 
                                                                 onClick={() => setIsAccountTypePopoverOpen(false)}
-                                                                className="px-4 py-1.5 rounded-full text-[12px] font-bold text-white uppercase tracking-wide transition-all duration-300 active:scale-95 bg-gradient-to-r from-orange-400 to-yellow-400 shadow-[0_4px_15px_rgba(249,115,22,0.4)] hover:shadow-[0_6px_20px_rgba(249,115,22,0.6)] hover:-translate-y-0.5"
+                                                                className="px-4 py-1.5 rounded-full text-[12px] font-bold text-white tracking-wide transition-all duration-300 active:scale-95 bg-gradient-to-r from-orange-400 to-yellow-400 shadow-[0_4px_15px_rgba(249,115,22,0.4)] hover:shadow-[0_6px_20px_rgba(249,115,22,0.6)] hover:-translate-y-0.5"
                                                             >
                                                                 Cancel
                                                             </button>
                                                             <button 
                                                                 onClick={() => setIsAccountTypePopoverOpen(false)}
-                                                                className="px-4 py-1.5 rounded-full text-[12px] font-bold text-white uppercase tracking-wide transition-all duration-300 active:scale-95 bg-gradient-to-r from-blue-400 to-teal-400 shadow-[0_4px_15px_rgba(59,130,246,0.4)] hover:shadow-[0_6px_20px_rgba(59,130,246,0.6)] hover:-translate-y-0.5"
+                                                                className="px-4 py-1.5 rounded-full text-[12px] font-bold text-white tracking-wide transition-all duration-300 active:scale-95 bg-gradient-to-r from-blue-400 to-teal-400 shadow-[0_4px_15px_rgba(59,130,246,0.4)] hover:shadow-[0_6px_20px_rgba(59,130,246,0.6)] hover:-translate-y-0.5"
                                                             >
                                                                 Save
                                                             </button>
@@ -547,19 +547,19 @@ export const PeoplePage = () => {
                                                     }}
                                                 />
                                             </th>
-                                            <th className="px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider">Name</th>
-                                            {visibleColumns.status && <th className="px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider">Status</th>}
-                                            {visibleColumns.accountType && <th className="px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider">Account Type</th>}
-                                            {visibleColumns.email && <th className="px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider">Email</th>}
-                                            {visibleColumns.phone && <th className="px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider">Phone Number</th>}
-                                            {visibleColumns.jobTitle && <th className="px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider">Job Title</th>}
-                                            {visibleColumns.shift && <th className="px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider">Shift / Hours</th>}
-                                            {visibleColumns.hourlyRate && <th className="px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider">Hourly Rate</th>}
-                                            {visibleColumns.companyName && <th className="px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider">Company Name</th>}
-                                            {visibleColumns.lastLogin && <th className="px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider">Last Active</th>}
-                                            {visibleColumns.dateCreated && <th className="px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider">Date Created</th>}
-                                            {visibleColumns.categories && <th className="px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider">Categories</th>}
-                                            <th className="px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider text-right">Actions</th>
+                                            <th className="px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide">Name</th>
+                                            {visibleColumns.status && <th className="px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide">Status</th>}
+                                            {visibleColumns.accountType && <th className="px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide">Account Type</th>}
+                                            {visibleColumns.email && <th className="px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide">Email</th>}
+                                            {visibleColumns.phone && <th className="px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide">Phone Number</th>}
+                                            {visibleColumns.jobTitle && <th className="px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide">Job Title</th>}
+                                            {visibleColumns.shift && <th className="px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide">Shift / Hours</th>}
+                                            {visibleColumns.hourlyRate && <th className="px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide">Hourly Rate</th>}
+                                            {visibleColumns.companyName && <th className="px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide">Company Name</th>}
+                                            {visibleColumns.lastLogin && <th className="px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide">Last Active</th>}
+                                            {visibleColumns.dateCreated && <th className="px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide">Date Created</th>}
+                                            {visibleColumns.categories && <th className="px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide">Categories</th>}
+                                            <th className="px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide text-right">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-gray-50">
@@ -587,7 +587,7 @@ export const PeoplePage = () => {
                                                 <td className="px-3 py-2.5">
                                                     <div className="flex items-center gap-3">
                                                         <div className={cn(
-                                                            "w-8 h-8 rounded-[10px] flex items-center justify-center text-white text-xs font-black shadow-sm shrink-0",
+                                                            "w-8 h-8 rounded-[10px] flex items-center justify-center text-white text-xs font-semibold shadow-sm shrink-0",
                                                             user.isInvitation 
                                                                 ? "bg-gradient-to-tr from-amber-500 to-orange-500 shadow-amber-500/20" 
                                                                 : "bg-gradient-to-tr from-blue-500 to-indigo-600 shadow-primary/20"
@@ -596,7 +596,7 @@ export const PeoplePage = () => {
                                                         </div>
                                                         <div className="flex flex-col">
                                                             <span className="text-[13px] font-bold text-foreground group-hover:text-primary transition-colors">{user.name}</span>
-                                                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{user.roleName || user.role || 'NO ROLE'}</span>
+                                                            <span className="text-[11px] font-bold text-gray-400">{user.roleName || user.role || 'NO ROLE'}</span>
                                                             <MemberFlagBadges member={user} />
                                                         </div>
                                                     </div>
@@ -604,31 +604,31 @@ export const PeoplePage = () => {
                                                 {visibleColumns.status && (
                                                     <td className="px-3 py-2.5">
                                                         {user.status === 'Active' && (
-                                                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60 uppercase tracking-wide">
+                                                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60 tracking-wide">
                                                                 <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                                                                 Active
                                                             </div>
                                                         )}
                                                         {user.status === 'Pending' && (
-                                                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/60 uppercase tracking-wide">
+                                                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/60 tracking-wide">
                                                                 <div className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
                                                                 Pending
                                                             </div>
                                                         )}
                                                         {user.status === 'Invite Expired' && (
-                                                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200/60 uppercase tracking-wide">
+                                                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200/60 tracking-wide">
                                                                 <div className="w-1.5 h-1.5 rounded-full bg-rose-500" />
                                                                 Expired (48h)
                                                             </div>
                                                         )}
                                                         {user.status === 'Inactive' && (
-                                                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200 uppercase tracking-wide">
+                                                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200 tracking-wide">
                                                                 <div className="w-1.5 h-1.5 rounded-full bg-slate-400" />
                                                                 Inactive
                                                             </div>
                                                         )}
                                                         {!['Active', 'Pending', 'Invite Expired', 'Inactive'].includes(user.status) && (
-                                                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-600 border border-gray-200 uppercase tracking-wide">
+                                                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-600 border border-gray-200 tracking-wide">
                                                                 {user.status || 'Active'}
                                                             </div>
                                                         )}
@@ -745,13 +745,13 @@ export const PeoplePage = () => {
                                     <div className="flex gap-4">
                                         <button 
                                             onClick={() => setShowCreateTeamModal(true)}
-                                            className="px-5 py-2 rounded-full text-[12px] font-bold text-white uppercase tracking-wide transition-all duration-300 active:scale-95 bg-gradient-to-r from-purple-500 to-pink-500 shadow-[0_4px_15px_rgba(236,72,153,0.4)] hover:shadow-[0_6px_20px_rgba(236,72,153,0.6)] hover:-translate-y-0.5"
+                                            className="px-5 py-2 rounded-full text-[12px] font-bold text-white tracking-wide transition-all duration-300 active:scale-95 bg-gradient-to-r from-purple-500 to-pink-500 shadow-[0_4px_15px_rgba(236,72,153,0.4)] hover:shadow-[0_6px_20px_rgba(236,72,153,0.6)] hover:-translate-y-0.5"
                                         >
                                             Create Team
                                         </button>
                                         <button 
                                             onClick={() => setShowImportTeamsModal(true)}
-                                            className="px-5 py-2 rounded-full text-[12px] font-bold text-white uppercase tracking-wide transition-all duration-300 active:scale-95 bg-gradient-to-r from-orange-400 to-rose-400 shadow-[0_4px_15px_rgba(251,146,60,0.4)] hover:shadow-[0_6px_20px_rgba(251,146,60,0.6)] hover:-translate-y-0.5"
+                                            className="px-5 py-2 rounded-full text-[12px] font-bold text-white tracking-wide transition-all duration-300 active:scale-95 bg-gradient-to-r from-orange-400 to-rose-400 shadow-[0_4px_15px_rgba(251,146,60,0.4)] hover:shadow-[0_6px_20px_rgba(251,146,60,0.6)] hover:-translate-y-0.5"
                                         >
                                             Import Teams
                                         </button>
@@ -768,10 +768,10 @@ export const PeoplePage = () => {
                                             <th className="px-3 py-2.5 w-10 text-center cursor-default">
                                                 <input type="checkbox" className="w-4 h-4 rounded border-white/40 bg-white/10 text-primary focus:ring-white/20 cursor-pointer accent-white" />
                                             </th>
-                                            <th className="px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider cursor-default">Name</th>
-                                            <th className="px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider cursor-default">Description</th>
-                                            <th className="px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider cursor-default">Number of People</th>
-                                            <th className="px-3 py-2.5 text-[11px] font-black text-white/95 uppercase tracking-wider cursor-default">Date Created</th>
+                                            <th className="px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide cursor-default">Name</th>
+                                            <th className="px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide cursor-default">Description</th>
+                                            <th className="px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide cursor-default">Number of People</th>
+                                            <th className="px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide cursor-default">Date Created</th>
                                             <th className="px-3 py-2.5 w-14 cursor-default"></th>
                                         </tr>
                                     </thead>
@@ -793,7 +793,7 @@ export const PeoplePage = () => {
                                                         <div className="flex items-center gap-2">
                                                             <span className="text-[13px] font-bold text-foreground group-hover:text-primary transition-colors tracking-tight">{team.name}</span>
                                                             {team.isActive === false && (
-                                                                <span className="px-2 py-0.5 bg-muted text-muted-foreground rounded text-[10px] font-black uppercase">Inactive</span>
+                                                                <span className="px-2 py-0.5 bg-muted text-muted-foreground rounded text-[11px] font-semibold">Inactive</span>
                                                             )}
                                                         </div>
                                                     </div>
@@ -802,7 +802,7 @@ export const PeoplePage = () => {
                                                     {team.description || "Mission-critical maintenance division."}
                                                 </td>
                                                 <td className="px-3 py-2.5">
-                                                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-emerald-50 text-emerald-600 rounded-md text-[11px] font-bold uppercase tracking-tight">
+                                                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-emerald-50 text-emerald-600 rounded-md text-[11px] font-bold tracking-tight">
                                                         {team._count?.users || 0} Personnel Deployed
                                                     </div>
                                                 </td>
@@ -833,10 +833,10 @@ export const PeoplePage = () => {
                                             <Users2 className="w-32 h-32 text-primary" />
                                         </div>
                                         <div className="flex flex-col gap-4 relative z-10">
-                                            <h3 className="text-[20px] font-black text-foreground group-hover:text-primary transition-colors tracking-tight flex items-center gap-2">
+                                            <h3 className="text-[20px] font-semibold text-foreground group-hover:text-primary transition-colors tracking-tight flex items-center gap-2">
                                                 {team.name}
                                                 {team.isActive === false && (
-                                                    <span className="px-2 py-0.5 bg-muted text-muted-foreground rounded text-[10px] font-black uppercase">Inactive</span>
+                                                    <span className="px-2 py-0.5 bg-muted text-muted-foreground rounded text-[11px] font-semibold">Inactive</span>
                                                 )}
                                             </h3>
                                             <p className="text-[13px] text-muted-foreground font-medium leading-relaxed">
@@ -844,9 +844,9 @@ export const PeoplePage = () => {
                                             </p>
                                             <div className="flex items-center justify-between pt-4 border-t border-gray-50">
                                                 <div className="flex -space-x-2">
-                                                    <div className="w-8 h-8 rounded-full border-2 border-white bg-blue-100 text-primary flex items-center justify-center text-[10px] font-black">T</div>
+                                                    <div className="w-8 h-8 rounded-full border-2 border-white bg-blue-100 text-primary flex items-center justify-center text-[11px] font-semibold">T</div>
                                                 </div>
-                                                <span className="text-[12px] font-black text-primary uppercase tracking-widest">{team._count?.users || 0} Members</span>
+                                                <span className="text-[12px] font-semibold text-primary">{team._count?.users || 0} Members</span>
                                             </div>
                                         </div>
                                     </div>

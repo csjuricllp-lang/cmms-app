@@ -328,10 +328,10 @@ export const PMRollingScheduleView: React.FC<PMRollingScheduleViewProps> = ({
                         <CalendarClock className="w-4 h-4" />
                     </div>
                     <div className="flex items-center gap-2 min-w-0 flex-wrap">
-                        <h2 className="text-sm font-black text-foreground tracking-tight whitespace-nowrap">
+                        <h2 className="text-sm font-semibold text-foreground tracking-tight whitespace-nowrap">
                             Rolling Lookahead Schedule
                         </h2>
-                        <span className="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase bg-primary/10 text-primary border border-primary/20 shrink-0">
+                        <span className="px-1.5 py-0.5 rounded-md text-[11px] font-semibold bg-primary/10 text-primary border border-primary/20 shrink-0">
                             12W Matrix · 3W Horizon
                         </span>
                     </div>
@@ -354,7 +354,7 @@ export const PMRollingScheduleView: React.FC<PMRollingScheduleViewProps> = ({
                     </select>
 
                     {/* Live Database Status Indicator */}
-                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-black bg-primary/10 text-primary border border-primary/20 shadow-2xs">
+                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-primary/10 text-primary border border-primary/20 shadow-2xs">
                         <Database className="w-3.5 h-3.5" />
                         <span>Live Database PMs ({activeLiveSchedules.length})</span>
                     </div>
@@ -372,7 +372,7 @@ export const PMRollingScheduleView: React.FC<PMRollingScheduleViewProps> = ({
                         <button
                             type="button"
                             onClick={() => setBaseDate(new Date())}
-                            className="px-2 py-0.5 text-[10px] font-black text-foreground hover:bg-card rounded transition-all cursor-pointer"
+                            className="px-2 py-0.5 text-[11px] font-semibold text-foreground hover:bg-card rounded transition-all cursor-pointer"
                         >
                             Today
                         </button>
@@ -399,13 +399,13 @@ export const PMRollingScheduleView: React.FC<PMRollingScheduleViewProps> = ({
                             <span className="w-2.5 h-2.5 rounded-full bg-blue-500 ring-2 ring-blue-500/30 animate-pulse shrink-0" />
                             <span className="absolute w-1 h-1 rounded-full bg-white" />
                         </div>
-                        <span className="font-black text-foreground uppercase tracking-wider text-[10px]">
+                        <span className="font-semibold text-foreground text-[11px]">
                             WE ARE HERE:
                         </span>
-                        <span className="font-black text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded text-[10px] border border-blue-500/30">
+                        <span className="font-semibold text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded text-[11px] border border-blue-500/30">
                             W1 ({format(currentWeekStart, 'MMM d')} – {format(endOfWeek(currentWeekStart, { weekStartsOn: 1 }), 'MMM d')})
                         </span>
-                        <span className="text-[10px] text-muted-foreground font-semibold hidden md:inline">(Live Execution)</span>
+                        <span className="text-[11px] text-muted-foreground font-semibold hidden md:inline">(Live Execution)</span>
                     </div>
 
                     {/* Orange Circle: SCHEDULING (+3 Weeks Lookahead Staging) */}
@@ -414,13 +414,13 @@ export const PMRollingScheduleView: React.FC<PMRollingScheduleViewProps> = ({
                             <span className="w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-amber-500/30 shrink-0" />
                             <span className="absolute w-1 h-1 rounded-full bg-white" />
                         </div>
-                        <span className="font-black text-foreground uppercase tracking-wider text-[10px]">
+                        <span className="font-semibold text-foreground text-[11px]">
                             SCHEDULING (+{lookaheadWeeks}W):
                         </span>
-                        <span className="font-black text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded text-[10px] border border-amber-500/30">
+                        <span className="font-semibold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded text-[11px] border border-amber-500/30">
                             W{1 + lookaheadWeeks} ({format(schedulingWeekStart, 'MMM d')} – {format(endOfWeek(schedulingWeekStart, { weekStartsOn: 1 }), 'MMM d')})
                         </span>
-                        <span className="text-[10px] text-muted-foreground font-semibold hidden md:inline">(Advance Staging &amp; Spares)</span>
+                        <span className="text-[11px] text-muted-foreground font-semibold hidden md:inline">(Advance Staging &amp; Spares)</span>
                     </div>
                 </div>
             </div>
@@ -432,7 +432,7 @@ export const PMRollingScheduleView: React.FC<PMRollingScheduleViewProps> = ({
                 <table className="w-full text-left text-xs border-collapse">
                     {/* Top Month Header Row (JAN, FEB, MAR) */}
                     <thead className="sticky top-0 z-30 bg-card shadow-xs">
-                        <tr className="border-b border-border bg-card text-[10px] font-black uppercase text-foreground">
+                        <tr className="border-b border-border bg-card text-[11px] font-semibold text-foreground">
                             <th className="py-1 px-2.5 sticky left-0 z-40 bg-card border-r border-b border-border shadow-xs min-w-[260px]">
                                 ROLLING PM SCHEDULE
                             </th>
@@ -440,7 +440,7 @@ export const PMRollingScheduleView: React.FC<PMRollingScheduleViewProps> = ({
                                 <th
                                     key={idx}
                                     colSpan={g.span}
-                                    className="py-1 px-2 text-center border-r border-b border-border font-black tracking-widest bg-muted/60 text-primary text-[10px]"
+                                    className="py-1 px-2 text-center border-r border-b border-border font-semibold bg-muted/60 text-primary text-[11px]"
                                 >
                                     {g.month}
                                 </th>
@@ -448,7 +448,7 @@ export const PMRollingScheduleView: React.FC<PMRollingScheduleViewProps> = ({
                         </tr>
 
                         {/* Weekly Columns (W1, W2, ..., W12) */}
-                        <tr className="border-b border-border text-[9px] font-black uppercase text-muted-foreground bg-card">
+                        <tr className="border-b border-border text-[11px] font-semibold text-muted-foreground bg-card">
                             <th className="py-1 px-2.5 sticky left-0 z-40 bg-card border-r border-b border-border shadow-xs">
                                 Equipment &amp; PM Activities
                             </th>
@@ -457,13 +457,13 @@ export const PMRollingScheduleView: React.FC<PMRollingScheduleViewProps> = ({
                                     key={w.index}
                                     className={cn(
                                         "py-1 px-1 text-center min-w-[100px] border-r border-b border-border/60 transition-colors bg-card",
-                                        w.isExecutionWeek && "bg-blue-500/15 text-blue-600 dark:text-blue-400 font-black ring-1 ring-inset ring-blue-500/30",
-                                        w.isSchedulingWeek && "bg-amber-500/15 text-amber-600 dark:text-amber-400 font-black ring-1 ring-inset ring-amber-500/30"
+                                        w.isExecutionWeek && "bg-blue-500/15 text-blue-600 dark:text-blue-400 font-semibold ring-1 ring-inset ring-blue-500/30",
+                                        w.isSchedulingWeek && "bg-amber-500/15 text-amber-600 dark:text-amber-400 font-semibold ring-1 ring-inset ring-amber-500/30"
                                     )}
                                 >
                                     <div className="flex flex-col items-center gap-0">
                                         <div className="flex items-center gap-1">
-                                            <span className="text-[11px] font-black">{w.label}</span>
+                                            <span className="text-[11px] font-semibold">{w.label}</span>
                                             {w.isExecutionWeek && (
                                                 <span className="w-1.5 h-1.5 rounded-full bg-blue-500 ring-2 ring-blue-500/30" title="WE ARE HERE (Active Execution Week)" />
                                             )}
@@ -494,7 +494,7 @@ export const PMRollingScheduleView: React.FC<PMRollingScheduleViewProps> = ({
                         ) : (
                                 liveAssetRows.map(({ asset, items }) => (
                                     <React.Fragment key={asset?.id || 'unassigned'}>
-                                        <tr className="bg-muted/30 font-black text-xs text-foreground">
+                                        <tr className="bg-muted/30 font-semibold text-xs text-foreground">
                                             <td
                                                 colSpan={weekColumns.length + 1}
                                                 className="py-1 px-2.5 sticky left-0 z-20 bg-muted/80 backdrop-blur-xs border-r border-border"
@@ -502,14 +502,14 @@ export const PMRollingScheduleView: React.FC<PMRollingScheduleViewProps> = ({
                                                 <div className="flex items-center justify-between">
                                                     <div className="flex items-center gap-2">
                                                         <Wrench className="w-3.5 h-3.5 text-primary shrink-0" />
-                                                        <span className="font-black text-xs">{asset?.name || 'General Equipment Fleet'}</span>
+                                                        <span className="font-semibold text-xs">{asset?.name || 'General Equipment Fleet'}</span>
                                                         {asset?.assetNumber && (
-                                                            <span className="text-[9px] font-mono text-muted-foreground bg-card px-1.5 py-0.2 rounded border border-border">
+                                                            <span className="text-[11px] font-mono text-muted-foreground bg-card px-1.5 py-0.2 rounded border border-border">
                                                                 {asset.assetNumber}
                                                             </span>
                                                         )}
                                                     </div>
-                                                    <span className="text-[10px] font-bold text-muted-foreground">
+                                                    <span className="text-[11px] font-bold text-muted-foreground">
                                                         {items.length} Active Protocols
                                                     </span>
                                                 </div>
@@ -524,11 +524,11 @@ export const PMRollingScheduleView: React.FC<PMRollingScheduleViewProps> = ({
                                                             <span className="text-xs font-bold text-foreground block truncate">
                                                                 {schedule.woTitle || schedule.name}
                                                             </span>
-                                                            <span className="text-[9px] text-muted-foreground uppercase">
+                                                            <span className="text-[11px] text-muted-foreground">
                                                                 {getScheduleFrequencyInfo(schedule).label} · {schedule.durationHours ? `${Number(schedule.durationHours).toFixed(1)}h` : (schedule.estTime || '1h')}
                                                             </span>
                                                         </div>
-                                                        <span className="text-[9px] font-mono text-muted-foreground shrink-0">
+                                                        <span className="text-[11px] font-mono text-muted-foreground shrink-0">
                                                             #{actIdx + 1}
                                                         </span>
                                                     </div>
@@ -581,11 +581,11 @@ export const PMRollingScheduleView: React.FC<PMRollingScheduleViewProps> = ({
                                                                                 setDragOverCell(null);
                                                                             }}
                                                                             onClick={() => handleCellReschedule(cell)}
-                                                                            className="w-full py-0.5 px-1 rounded-md bg-rose-500/20 border border-rose-500/50 text-rose-600 dark:text-rose-400 font-black flex items-center justify-center gap-1 cursor-grab active:cursor-grabbing hover:bg-rose-500/30 transition-all shadow-xs"
+                                                                            className="w-full py-0.5 px-1 rounded-md bg-rose-500/20 border border-rose-500/50 text-rose-600 dark:text-rose-400 font-semibold flex items-center justify-center gap-1 cursor-grab active:cursor-grabbing hover:bg-rose-500/30 transition-all shadow-xs"
                                                                             title={`${cell.note} (Or drag onto another week)`}
                                                                         >
-                                                                            <span className="text-xs font-black">❌</span>
-                                                                            <span className="text-[9px] uppercase font-black">Missed</span>
+                                                                            <span className="text-xs font-semibold">❌</span>
+                                                                            <span className="text-[11px] font-semibold">Missed</span>
                                                                         </div>
                                                                     ) : cell.isRescheduled ? (
                                                                         <div
@@ -600,12 +600,12 @@ export const PMRollingScheduleView: React.FC<PMRollingScheduleViewProps> = ({
                                                                                 setDragOverCell(null);
                                                                             }}
                                                                             onClick={() => onSelectSchedule && onSelectSchedule(schedule)}
-                                                                            className="w-full py-0.5 px-1 rounded-md bg-amber-500/20 border border-amber-500/50 text-amber-700 dark:text-amber-300 font-black flex items-center justify-center gap-1 cursor-grab active:cursor-grabbing hover:bg-amber-500/30 transition-all shadow-xs"
+                                                                            className="w-full py-0.5 px-1 rounded-md bg-amber-500/20 border border-amber-500/50 text-amber-700 dark:text-amber-300 font-semibold flex items-center justify-center gap-1 cursor-grab active:cursor-grabbing hover:bg-amber-500/30 transition-all shadow-xs"
                                                                             title={`${cell.note} (Drag to another week to reschedule)`}
                                                                         >
                                                                             <ArrowRight className="w-3 h-3 text-amber-500 shrink-0" />
-                                                                            <span className="text-xs font-black">X</span>
-                                                                            <span className="text-[9px] uppercase font-black">Revised</span>
+                                                                            <span className="text-xs font-semibold">X</span>
+                                                                            <span className="text-[11px] font-semibold">Revised</span>
                                                                         </div>
                                                                     ) : (
                                                                         <div
@@ -620,16 +620,16 @@ export const PMRollingScheduleView: React.FC<PMRollingScheduleViewProps> = ({
                                                                                 setDragOverCell(null);
                                                                             }}
                                                                             onClick={() => onSelectSchedule && onSelectSchedule(schedule)}
-                                                                            className="w-full py-0.5 px-1 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 font-black flex items-center justify-center gap-1 cursor-grab active:cursor-grabbing hover:bg-emerald-500/25 transition-all shadow-xs"
+                                                                            className="w-full py-0.5 px-1 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 font-semibold flex items-center justify-center gap-1 cursor-grab active:cursor-grabbing hover:bg-emerald-500/25 transition-all shadow-xs"
                                                                             title={`${cell.note} (Drag to another week to reschedule)`}
                                                                         >
-                                                                            <span className="text-xs font-black">X</span>
-                                                                            <span className="text-[9px] uppercase font-bold">Sched</span>
+                                                                            <span className="text-xs font-semibold">X</span>
+                                                                            <span className="text-[11px] font-bold">Sched</span>
                                                                         </div>
                                                                     )}
                                                                 </div>
                                                             ) : (
-                                                                <span className={cn("text-[10px] font-mono", isHoveredDrop ? "text-primary font-black" : "text-muted-foreground/30")}>
+                                                                <span className={cn("text-[11px] font-mono", isHoveredDrop ? "text-primary font-semibold" : "text-muted-foreground/30")}>
                                                                     {isHoveredDrop ? 'Drop' : '—'}
                                                                 </span>
                                                             )}
@@ -651,15 +651,15 @@ export const PMRollingScheduleView: React.FC<PMRollingScheduleViewProps> = ({
             <div className="py-1.5 px-3 bg-card border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs shrink-0">
                 <div className="flex items-center gap-3 sm:gap-4 flex-wrap text-[11px]">
                     <div className="flex items-center gap-1.5 text-muted-foreground font-semibold">
-                        <span className="w-3 h-3 rounded bg-emerald-500/20 border border-emerald-500/50 text-emerald-600 flex items-center justify-center text-[9px] font-black">X</span>
+                        <span className="w-3 h-3 rounded bg-emerald-500/20 border border-emerald-500/50 text-emerald-600 flex items-center justify-center text-[11px] font-semibold">X</span>
                         <span>Green X = Scheduled Checkpoint</span>
                     </div>
                     <div className="flex items-center gap-1.5 text-muted-foreground font-semibold">
-                        <span className="w-3 h-3 rounded bg-rose-500/20 border border-rose-500/50 text-rose-600 flex items-center justify-center text-[9px] font-black">❌</span>
+                        <span className="w-3 h-3 rounded bg-rose-500/20 border border-rose-500/50 text-rose-600 flex items-center justify-center text-[11px] font-semibold">❌</span>
                         <span>Red X = Missed PM (Click to Reschedule)</span>
                     </div>
                     <div className="flex items-center gap-1.5 text-muted-foreground font-semibold">
-                        <span className="w-3 h-3 rounded bg-amber-500/20 border border-amber-500/50 text-amber-600 flex items-center justify-center text-[9px] font-black">➜</span>
+                        <span className="w-3 h-3 rounded bg-amber-500/20 border border-amber-500/50 text-amber-600 flex items-center justify-center text-[11px] font-semibold">➜</span>
                         <span>Revised X = Revised Schedule</span>
                     </div>
                     <div className="flex items-center gap-1.5 text-primary font-semibold">

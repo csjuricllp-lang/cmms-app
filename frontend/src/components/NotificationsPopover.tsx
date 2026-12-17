@@ -107,7 +107,7 @@ export const NotificationsPopover = () => {
             >
                 <Bell className={cn("w-5 h-5 transition-all", isOpen && "text-primary scale-110")} />
                 {unreadCount > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-primary text-white text-[10px] font-bold leading-none flex items-center justify-center rounded-full border-2 border-background shadow-sm animate-in zoom-in duration-300 pointer-events-none">
+                    <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-primary text-white text-[11px] font-bold leading-none flex items-center justify-center rounded-full border-2 border-background shadow-sm animate-in zoom-in duration-300 pointer-events-none">
                         {unreadCount > 9 ? '9+' : unreadCount}
                     </span>
                 )}
@@ -145,7 +145,7 @@ export const NotificationsPopover = () => {
                                     </button>
                                     <button
                                         onClick={clearAll}
-                                        className="px-3.5 py-1.5 hover:bg-foreground/5 rounded-xl text-[10px] font-black text-muted-foreground hover:text-primary uppercase tracking-widest transition-all border border-border hover:border-primary/20"
+                                        className="px-3.5 py-1.5 hover:bg-foreground/5 rounded-xl text-[11px] font-semibold text-muted-foreground hover:text-primary transition-all border border-border hover:border-primary/20"
                                     >
                                         Clear All
                                     </button>
@@ -159,8 +159,8 @@ export const NotificationsPopover = () => {
                                             <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
                                             <Bell className="w-10 h-10 text-muted-foreground/35 relative z-10" />
                                         </div>
-                                        <h4 className="text-foreground text-[18px] font-black italic uppercase tracking-tight">Silence is Golden</h4>
-                                        <p className="text-muted-foreground/50 text-[10px] uppercase tracking-[0.2em] font-black mt-3 leading-relaxed">
+                                        <h4 className="text-foreground text-[18px] font-semibold tracking-tight">Silence is Golden</h4>
+                                        <p className="text-muted-foreground/50 text-[11px] font-semibold mt-3 leading-relaxed">
                                             No active alerts detected. All systems are operating within nominal parameters.
                                         </p>
                                     </div>
@@ -187,10 +187,10 @@ export const NotificationsPopover = () => {
                                                 </div>
                                                 <div className="flex-1 min-w-0 space-y-1">
                                                     <div className="flex items-center justify-between gap-2">
-                                                        <span className="text-[13px] font-black italic text-foreground tracking-tight uppercase truncate">
+                                                        <span className="text-[13px] font-semibold text-foreground tracking-tight truncate">
                                                             {n.title}
                                                         </span>
-                                                        <span className="text-[9px] font-black text-muted-foreground/45 uppercase italic whitespace-nowrap">
+                                                        <span className="text-[11px] font-semibold text-muted-foreground/45 whitespace-nowrap">
                                                             {formatDistanceToNow(new Date(n.createdAt), { addSuffix: true })}
                                                         </span>
                                                     </div>
@@ -212,7 +212,7 @@ export const NotificationsPopover = () => {
                                     <Link
                                         to="/notifications"
                                         onClick={() => setIsOpen(false)}
-                                        className="w-full py-3 rounded-xl bg-foreground/5 hover:bg-foreground/10 text-[10px] font-black text-muted-foreground/75 hover:text-foreground uppercase tracking-[0.3em] italic transition-all flex items-center justify-center gap-2"
+                                        className="w-full py-3 rounded-xl bg-foreground/5 hover:bg-foreground/10 text-[11px] font-semibold text-muted-foreground/75 hover:text-foreground transition-all flex items-center justify-center gap-2"
                                     >
                                         View Full Audit Trail
                                         <ChevronRight className="w-3.5 h-3.5" />

@@ -50,7 +50,7 @@ const ChecklistCard = ({ checklist, onClick }: ChecklistCardProps) => {
                 </div>
                 <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-[14px] font-black text-foreground leading-snug line-clamp-1">
+                        <h3 className="text-[14px] font-semibold text-foreground leading-snug line-clamp-1">
                             {checklist.title || checklist.name}
                         </h3>
                         <ChevronRight className="w-4 h-4 text-slate-300 shrink-0 mt-0.5" />
@@ -68,7 +68,7 @@ const ChecklistCard = ({ checklist, onClick }: ChecklistCardProps) => {
                 {/* Task count */}
                 <div className="flex items-center gap-1.5">
                     <Hash className="w-3 h-3 text-slate-400" />
-                    <span className="text-[11px] font-black text-muted-foreground">{taskCount} Tasks</span>
+                    <span className="text-[11px] font-semibold text-muted-foreground">{taskCount} Tasks</span>
                 </div>
 
                 {/* Tags */}
@@ -77,7 +77,7 @@ const ChecklistCard = ({ checklist, onClick }: ChecklistCardProps) => {
                         <span
                             key={i}
                             className={cn(
-                                "px-2 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wider border shrink-0",
+                                "px-2 py-0.5 rounded text-[11px] font-semibold border shrink-0",
                                 tagColor(tag)
                             )}
                         >
@@ -85,7 +85,7 @@ const ChecklistCard = ({ checklist, onClick }: ChecklistCardProps) => {
                         </span>
                     ))}
                     {tags.length > 3 && (
-                        <span className="text-[10px] font-bold text-slate-400">+{tags.length - 3}</span>
+                        <span className="text-[11px] font-bold text-slate-400">+{tags.length - 3}</span>
                     )}
                 </div>
             </div>
@@ -100,14 +100,14 @@ const EmptyState = ({ onAdd }: { onAdd: () => void }) => (
             <ListChecks className="w-7 h-7 text-blue-400" />
         </div>
         <div className="space-y-1">
-            <p className="text-[15px] font-black text-foreground/90">No Checklists Found</p>
+            <p className="text-[15px] font-semibold text-foreground/90">No Checklists Found</p>
             <p className="text-[12px] text-slate-400 font-medium max-w-[240px] mx-auto">
                 Standardize safety and maintenance procedures by creating your first template.
             </p>
         </div>
         <button
             onClick={onAdd}
-            className="inline-flex items-center gap-2 text-primary font-black text-[13px] hover:underline"
+            className="inline-flex items-center gap-2 text-primary font-semibold text-[13px] hover:underline"
         >
             <Plus className="w-4 h-4" />
             Create your first checklist
@@ -152,7 +152,7 @@ const ChecklistDetailSheet = ({ checklist, onClose }: DetailSheetProps) => {
                         <CheckSquare className="w-4.5 h-4.5" style={{ width: '18px', height: '18px' }} />
                     </div>
                     <div className="flex-1 min-w-0">
-                        <h2 className="text-[16px] font-black text-foreground leading-tight line-clamp-2">
+                        <h2 className="text-[16px] font-semibold text-foreground leading-tight line-clamp-2">
                             {checklist.title || checklist.name}
                         </h2>
                         <p className="text-[11px] font-bold text-slate-400 mt-0.5">{(checklist.items || []).length} Tasks</p>
@@ -179,7 +179,7 @@ const ChecklistDetailSheet = ({ checklist, onClose }: DetailSheetProps) => {
                             <span
                                 key={i}
                                 className={cn(
-                                    "px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider border",
+                                    "px-2.5 py-1 rounded-lg text-[11px] font-semibold border",
                                     tagColor(tag)
                                 )}
                             >
@@ -191,12 +191,12 @@ const ChecklistDetailSheet = ({ checklist, onClose }: DetailSheetProps) => {
                     {/* Task Items */}
                     {items.length > 0 ? (
                         <div className="space-y-2">
-                            <p className="text-[11px] font-black text-muted-foreground uppercase tracking-wider">Tasks</p>
+                            <p className="text-[11px] font-semibold text-muted-foreground">Tasks</p>
                             {items.map((item: any, i: number) => (
                                 <div key={i} className="flex items-center gap-3 bg-transparent rounded-xl px-3 py-3 border border-slate-100">
                                     <div className="w-5 h-5 rounded border-2 border-slate-300 shrink-0" />
                                     <span className="text-[13px] font-bold text-foreground/90 flex-1">{item.label || item.name || `Task ${i + 1}`}</span>
-                                    <span className="text-[10px] font-bold text-slate-400 uppercase shrink-0">{item.type || 'Status'}</span>
+                                    <span className="text-[11px] font-bold text-slate-400 shrink-0">{item.type || 'Status'}</span>
                                 </div>
                             ))}
                         </div>
@@ -245,11 +245,11 @@ export const MobileChecklists = () => {
                         <div className="w-8 h-8 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-primary">
                             <ListChecks className="w-4 h-4" />
                         </div>
-                        <h1 className="text-[17px] font-black text-foreground tracking-tight">Checklists</h1>
+                        <h1 className="text-[17px] font-semibold text-foreground tracking-tight">Checklists</h1>
                     </div>
                     <button
                         onClick={() => setIsCreateModalOpen(true)}
-                        className="flex items-center gap-1.5 px-3.5 py-2 bg-primary text-white rounded-xl text-[12px] font-black shadow-lg shadow-primary/20 active:scale-95 transition-transform"
+                        className="flex items-center gap-1.5 px-3.5 py-2 bg-primary text-white rounded-xl text-[12px] font-semibold shadow-lg shadow-primary/20 active:scale-95 transition-transform"
                     >
                         <Plus className="w-3.5 h-3.5" />
                         Add Checklist
@@ -310,7 +310,7 @@ export const MobileChecklists = () => {
 
             {/* ── Count badge ─────────────────────────────────────────────────── */}
             <div className="px-4 py-2 flex items-center">
-                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                <span className="text-[11px] font-bold text-slate-400">
                     {filteredChecklists.length} {filteredChecklists.length === 1 ? 'Checklist' : 'Checklists'}
                 </span>
             </div>

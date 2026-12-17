@@ -58,11 +58,11 @@ export const VendorInspector = ({ vendor, onClose }: VendorInspectorProps) => {
                         <div>
                             <h2 className="text-2xl font-bold text-foreground tracking-tight">{vendor.name}</h2>
                             <div className="flex items-center gap-3 mt-1.5">
-                                <span className="text-[12px] font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full border border-primary/10 uppercase tracking-widest">
+                                <span className="text-[12px] font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full border border-primary/10">
                                     {vendor.type || 'Supplier'}
                                 </span>
                                 {vendor.isLocationBased && (
-                                    <span className="flex items-center gap-1 text-[11px] font-bold text-muted-foreground uppercase tracking-widest">
+                                    <span className="flex items-center gap-1 text-[11px] font-bold text-muted-foreground">
                                         <MapPin className="w-3 h-3" />
                                         Local Service
                                     </span>
@@ -104,7 +104,7 @@ export const VendorInspector = ({ vendor, onClose }: VendorInspectorProps) => {
                                 <ShieldCheck className="w-5 h-5" />
                             </div>
                             <div>
-                                <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-1">Status</p>
+                                <p className="text-[11px] font-semibold text-slate-400 mb-1">Status</p>
                                 <p className="text-[14px] font-bold text-foreground">Active Vendor</p>
                             </div>
                         </div>
@@ -113,7 +113,7 @@ export const VendorInspector = ({ vendor, onClose }: VendorInspectorProps) => {
                                 <DollarSign className="w-5 h-5" />
                             </div>
                             <div>
-                                <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-1">Hourly Rate</p>
+                                <p className="text-[11px] font-semibold text-slate-400 mb-1">Hourly Rate</p>
                                 <p className="text-[14px] font-bold text-foreground">
                                     {vendor.hourlyRate ? `$${vendor.hourlyRate}/hr` : 'Not Set'}
                                 </p>
@@ -123,7 +123,7 @@ export const VendorInspector = ({ vendor, onClose }: VendorInspectorProps) => {
 
                     {/* Contact Information */}
                     <div>
-                        <h3 className="text-[12px] font-black text-slate-400 uppercase tracking-[0.15em] border-b border-slate-100 pb-3 mb-4 flex items-center gap-2">
+                        <h3 className="text-[12px] font-semibold text-slate-400 border-b border-slate-100 pb-3 mb-4 flex items-center gap-2">
                             Contact Dossier
                         </h3>
                         <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
@@ -176,16 +176,16 @@ export const VendorInspector = ({ vendor, onClose }: VendorInspectorProps) => {
 
                     {/* Operational Details */}
                     <div>
-                        <h3 className="text-[12px] font-black text-slate-400 uppercase tracking-[0.15em] border-b border-slate-100 pb-3 mb-4">
+                        <h3 className="text-[12px] font-semibold text-slate-400 border-b border-slate-100 pb-3 mb-4">
                             Operational Profile
                         </h3>
                         <div className="bg-card border border-border rounded-2xl p-6 shadow-sm space-y-6">
                             <div>
-                                <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Primary Contact Name</p>
+                                <p className="text-[11px] font-semibold text-slate-400 mb-1.5">Primary Contact Name</p>
                                 <p className="text-[14px] font-medium text-foreground">{vendor.contactName || <span className="text-slate-300 italic">Not Provided</span>}</p>
                             </div>
                             <div>
-                                <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Business Description</p>
+                                <p className="text-[11px] font-semibold text-slate-400 mb-1.5">Business Description</p>
                                 <p className="text-[14px] font-medium text-foreground leading-relaxed">
                                     {vendor.description || <span className="text-slate-300 italic">No operational description available for this vendor.</span>}
                                 </p>
@@ -198,7 +198,7 @@ export const VendorInspector = ({ vendor, onClose }: VendorInspectorProps) => {
                 <div className="px-8 py-5 border-t border-slate-100 bg-muted/50 flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-2 text-slate-400">
                         <Clock className="w-4 h-4" />
-                        <span className="text-[11px] font-bold uppercase tracking-widest">
+                        <span className="text-[11px] font-bold">
                             Added: {new Date(vendor.createdAt).toLocaleDateString()}
                         </span>
                     </div>

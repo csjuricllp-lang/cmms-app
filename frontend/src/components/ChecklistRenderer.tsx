@@ -216,16 +216,16 @@ export const ChecklistRenderer = ({ workOrder }: ChecklistRendererProps) => {
         return (
             <div className="space-y-8">
                 <div className="flex items-center justify-between px-2">
-                    <h3 className="text-[20px] font-black italic uppercase tracking-tight text-slate-300">Tasks & Checklists</h3>
+                    <h3 className="text-[20px] font-semibold tracking-tight text-slate-300">Tasks & Checklists</h3>
                     <div className="flex items-center gap-3">
                         <button 
                             onClick={() => applyTemplateMutation.mutate('template_ac_comprehensive')}
                             disabled={applyTemplateMutation.isPending}
-                            className="px-6 py-2 bg-primary text-white rounded-xl text-[12px] font-black uppercase tracking-widest hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 disabled:opacity-50"
+                            className="px-6 py-2 bg-primary text-white rounded-xl text-[12px] font-semibold hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 disabled:opacity-50"
                         >
                             Apply Standard Protocol
                         </button>
-                        <button className="px-6 py-2 bg-card border border-border rounded-xl text-[12px] font-black uppercase tracking-widest hover:bg-muted/50 transition-all shadow-sm">
+                        <button className="px-6 py-2 bg-card border border-border rounded-xl text-[12px] font-semibold hover:bg-muted/50 transition-all shadow-sm">
                             Edit
                         </button>
                     </div>
@@ -234,7 +234,7 @@ export const ChecklistRenderer = ({ workOrder }: ChecklistRendererProps) => {
                     <div className="w-20 h-20 rounded-[32px] bg-card shadow-sm flex items-center justify-center mb-6">
                         <AlertTriangle className="w-8 h-8 text-slate-200" />
                     </div>
-                    <p className="text-[14px] font-black uppercase tracking-[0.2em] text-slate-300 italic mb-2">No Mission Protocols Attached</p>
+                    <p className="text-[14px] font-semibold text-slate-300 mb-2">No Mission Protocols Attached</p>
                     <p className="text-[11px] font-bold text-slate-400 opacity-60">Use the button above to apply the standard industrial AC maintenance protocol.</p>
                 </div>
             </div>
@@ -245,8 +245,8 @@ export const ChecklistRenderer = ({ workOrder }: ChecklistRendererProps) => {
         <div className="space-y-8 pb-20">
             {/* Header section matches image */}
             <div className="flex items-center justify-between px-2">
-                <h3 className="text-[20px] font-black italic uppercase tracking-tight">Tasks & Checklists</h3>
-                <button className="px-6 py-2 bg-card border border-border rounded-xl text-[12px] font-black uppercase tracking-widest hover:bg-muted/50 transition-all shadow-sm">
+                <h3 className="text-[20px] font-semibold tracking-tight">Tasks & Checklists</h3>
+                <button className="px-6 py-2 bg-card border border-border rounded-xl text-[12px] font-semibold hover:bg-muted/50 transition-all shadow-sm">
                     Edit
                 </button>
             </div>
@@ -279,28 +279,28 @@ export const ChecklistRenderer = ({ workOrder }: ChecklistRendererProps) => {
                             <div key={item.id} className="p-6 bg-card border border-slate-100 rounded-[24px] space-y-4 hover:border-blue-100 transition-all group/task">
                                 <div className="flex items-center justify-between gap-4">
                                     <div className="flex items-center gap-2 flex-wrap">
-                                        <h4 className="text-[14px] font-black text-foreground/90">
+                                        <h4 className="text-[14px] font-semibold text-foreground/90">
                                             <span className="text-slate-400 mr-2">{index + 1}.</span>
                                             {item.task}
                                         </h4>
                                         <div className="flex items-center gap-1.5 flex-wrap">
                                             {item.isRequired && (
-                                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 border border-rose-500/20">
+                                                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 border border-rose-500/20">
                                                     Required
                                                 </span>
                                             )}
                                             {item.requireNotes && (
-                                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 border border-amber-500/20 flex items-center gap-1">
+                                                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 border border-amber-500/20 flex items-center gap-1">
                                                     <FileText className="w-3 h-3 text-amber-600" /> Notes Req
                                                 </span>
                                             )}
                                             {item.requirePhoto && (
-                                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-700 border border-purple-500/20 flex items-center gap-1">
+                                                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-700 border border-purple-500/20 flex items-center gap-1">
                                                     <Camera className="w-3 h-3 text-purple-600" /> Photo Req
                                                 </span>
                                             )}
                                             {item.requireUrl && (
-                                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-700 border border-blue-500/20 flex items-center gap-1">
+                                                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-700 border border-blue-500/20 flex items-center gap-1">
                                                     <LinkIcon className="w-3 h-3 text-blue-600" /> URL Req
                                                 </span>
                                             )}
@@ -363,7 +363,7 @@ export const ChecklistRenderer = ({ workOrder }: ChecklistRendererProps) => {
                                         {/* Notes Textarea */}
                                         {isNotesVisible && (
                                             <div className="space-y-1">
-                                                <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                                                <label className="text-[11px] font-semibold text-slate-400 flex items-center justify-between">
                                                     <span>Task Notes</span>
                                                     {item.requireNotes && <span className="text-amber-600 font-bold">* Required</span>}
                                                 </label>
@@ -384,7 +384,7 @@ export const ChecklistRenderer = ({ workOrder }: ChecklistRendererProps) => {
                                         {/* URL Input */}
                                         {isUrlVisible && (
                                             <div className="space-y-1">
-                                                <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                                                <label className="text-[11px] font-semibold text-slate-400 flex items-center justify-between">
                                                     <span>Reference URL</span>
                                                     {item.requireUrl && <span className="text-blue-600 font-bold">* Required</span>}
                                                 </label>
@@ -417,7 +417,7 @@ export const ChecklistRenderer = ({ workOrder }: ChecklistRendererProps) => {
                                         {/* Attached Photo Preview / Uploading */}
                                         {(photo || isUploadingPhoto) && (
                                             <div className="space-y-1">
-                                                <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                                                <label className="text-[11px] font-semibold text-slate-400 flex items-center justify-between">
                                                     <span>Attached Photo</span>
                                                     {item.requirePhoto && <span className="text-purple-600 font-bold">✓ Attached</span>}
                                                 </label>
@@ -460,7 +460,7 @@ export const ChecklistRenderer = ({ workOrder }: ChecklistRendererProps) => {
                                     <button 
                                         onClick={() => fileInputRefs.current[item.id]?.click()}
                                         className={cn(
-                                            "flex items-center gap-2 text-[11px] font-black uppercase tracking-widest transition-all",
+                                            "flex items-center gap-2 text-[11px] font-semibold transition-all",
                                             item.requirePhoto && !photo ? "text-purple-600 font-[900]" : "text-slate-400 hover:text-primary"
                                         )}
                                     >
@@ -480,7 +480,7 @@ export const ChecklistRenderer = ({ workOrder }: ChecklistRendererProps) => {
                                     <button 
                                         onClick={() => setActiveNotesInput(prev => ({ ...prev, [item.id]: !prev[item.id] }))}
                                         className={cn(
-                                            "flex items-center gap-2 text-[11px] font-black uppercase tracking-widest transition-all",
+                                            "flex items-center gap-2 text-[11px] font-semibold transition-all",
                                             item.requireNotes && !notes ? "text-amber-600 font-[900]" : isNotesVisible ? "text-primary font-[900]" : "text-slate-400 hover:text-primary"
                                         )}
                                     >
@@ -493,7 +493,7 @@ export const ChecklistRenderer = ({ workOrder }: ChecklistRendererProps) => {
                                     <button 
                                         onClick={() => setActiveUrlInput(prev => ({ ...prev, [item.id]: !prev[item.id] }))}
                                         className={cn(
-                                            "flex items-center gap-2 text-[11px] font-black uppercase tracking-widest transition-all",
+                                            "flex items-center gap-2 text-[11px] font-semibold transition-all",
                                             item.requireUrl && !url ? "text-blue-600 font-[900]" : isUrlVisible ? "text-primary font-[900]" : "text-slate-400 hover:text-primary"
                                         )}
                                     >

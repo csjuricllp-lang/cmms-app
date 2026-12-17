@@ -73,7 +73,7 @@ export const CustomPrintModal: React.FC<CustomPrintModalProps> = ({
                             <SlidersHorizontal className="w-5 h-5" />
                         </div>
                         <div>
-                            <h3 className="text-[17px] font-black text-foreground tracking-tight">Custom Print PDF</h3>
+                            <h3 className="text-[17px] font-semibold text-foreground tracking-tight">Custom Print PDF</h3>
                             <p className="text-[12px] font-medium text-muted-foreground">Select sections to include for WO #{workOrderNo}</p>
                         </div>
                     </div>
@@ -88,7 +88,7 @@ export const CustomPrintModal: React.FC<CustomPrintModalProps> = ({
                 {/* Body */}
                 <div className="p-6 space-y-4 max-h-[60vh] overflow-y-auto">
                     <div className="flex items-center justify-between pb-2 border-b border-border">
-                        <span className="text-[11px] font-black uppercase tracking-wider text-muted-foreground">Document Sections</span>
+                        <span className="text-[11px] font-semibold text-muted-foreground">Document Sections</span>
                         <div className="flex gap-2">
                             <button
                                 onClick={() => toggleAll(true)}
@@ -147,7 +147,7 @@ export const CustomPrintModal: React.FC<CustomPrintModalProps> = ({
                             onPrint(sections);
                             onClose();
                         }}
-                        className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-[13px] font-black transition-all shadow-md shadow-primary/20"
+                        className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-[13px] font-semibold transition-all shadow-md shadow-primary/20"
                     >
                         <Printer className="w-4 h-4" />
                         <span>Print Custom PDF</span>

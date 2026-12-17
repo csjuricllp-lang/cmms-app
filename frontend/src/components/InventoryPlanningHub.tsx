@@ -90,8 +90,8 @@ export const InventoryPlanningHub: React.FC<InventoryPlanningHubProps> = ({ isOp
                             <Zap className="w-6 h-6 text-amber-500" />
                         </div>
                         <div>
-                            <h2 className="text-xl font-black text-foreground tracking-tight">Inventory Planning Hub</h2>
-                            <p className="text-[12px] text-muted-foreground font-bold uppercase tracking-wider">Automated Replenishment Engine</p>
+                            <h2 className="text-xl font-semibold text-foreground tracking-tight">Inventory Planning Hub</h2>
+                            <p className="text-[12px] text-muted-foreground font-bold">Automated Replenishment Engine</p>
                         </div>
                     </div>
                     <button onClick={onClose} className="p-2 hover:bg-muted rounded-xl transition-all">
@@ -104,18 +104,18 @@ export const InventoryPlanningHub: React.FC<InventoryPlanningHubProps> = ({ isOp
                     {/* Summary Cards */}
                     <div className="grid grid-cols-2 gap-4">
                         <div className="bg-card p-6 rounded-3xl border border-border shadow-sm space-y-1">
-                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Items Needing Action</p>
-                            <p className="text-3xl font-black text-foreground">{logicLowStockParts.length}</p>
+                            <p className="text-[11px] font-semibold text-slate-400">Items Needing Action</p>
+                            <p className="text-3xl font-bold text-foreground">{logicLowStockParts.length}</p>
                         </div>
                         <div className="bg-slate-900 p-6 rounded-3xl space-y-1 shadow-xl shadow-slate-900/20">
-                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Estimated Value</p>
-                            <p className="text-3xl font-black text-white">₹{totalOrderValue.toLocaleString()}</p>
+                            <p className="text-[11px] font-semibold text-slate-400">Estimated Value</p>
+                            <p className="text-3xl font-bold text-white">₹{totalOrderValue.toLocaleString()}</p>
                         </div>
                     </div>
 
                     {/* Planning List */}
                     <div className="space-y-4">
-                        <h3 className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em] px-2 flex items-center gap-2">
+                        <h3 className="text-[11px] font-semibold text-slate-400 px-2 flex items-center gap-2">
                             <ShoppingCart className="w-3.5 h-3.5" />
                             Suggested Restock List
                         </h3>
@@ -149,7 +149,7 @@ export const InventoryPlanningHub: React.FC<InventoryPlanningHubProps> = ({ isOp
 
                                             <div className="flex-1 space-y-1">
                                                 <div className="flex items-center gap-2">
-                                                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{part.partNumber || 'N/A'}</span>
+                                                    <span className="text-[11px] font-semibold text-slate-400">{part.partNumber || 'N/A'}</span>
                                                     <div className="w-1 h-1 rounded-full bg-slate-200" />
                                                     <AlertTriangle className={cn("w-3.5 h-3.5", part.quantity === 0 ? "text-red-500" : "text-amber-500")} />
                                                 </div>
@@ -158,13 +158,13 @@ export const InventoryPlanningHub: React.FC<InventoryPlanningHubProps> = ({ isOp
 
                                             <div className="flex items-center gap-4 text-right">
                                                 <div className="space-y-1">
-                                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest italic">Current</p>
-                                                    <p className="text-sm font-black text-foreground/90">{part.quantity}</p>
+                                                    <p className="text-[11px] font-semibold text-slate-400">Current</p>
+                                                    <p className="text-sm font-semibold text-foreground/90">{part.quantity}</p>
                                                 </div>
                                                 <ArrowRight className="w-4 h-4 text-slate-300" />
                                                 <div className="space-y-1">
-                                                    <p className="text-[10px] font-black text-primary uppercase tracking-widest italic">Order</p>
-                                                    <p className="text-sm font-black text-primary">+{suggestedQty}</p>
+                                                    <p className="text-[11px] font-semibold text-primary">Order</p>
+                                                    <p className="text-sm font-semibold text-primary">+{suggestedQty}</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -187,7 +187,7 @@ export const InventoryPlanningHub: React.FC<InventoryPlanningHubProps> = ({ isOp
                         onClick={() => createPOMutation.mutate(Array.from(selectedPartIds))}
                         disabled={selectedPartIds.size === 0 || createPOMutation.isPending}
                         className={cn(
-                            "w-full h-16 rounded-[1.5rem] font-bold text-sm tracking-widest uppercase flex items-center justify-center gap-3 transition-all",
+                            "w-full h-16 rounded-[1.5rem] font-bold text-sm flex items-center justify-center gap-3 transition-all",
                             selectedPartIds.size === 0 || createPOMutation.isPending
                                 ? "bg-slate-200 text-slate-400 cursor-not-allowed"
                                 : "bg-primary text-white hover:shadow-xl hover:shadow-primary/20 active:scale-[0.98]"
@@ -196,7 +196,7 @@ export const InventoryPlanningHub: React.FC<InventoryPlanningHubProps> = ({ isOp
                         {createPOMutation.isPending ? <RefreshCcw className="w-5 h-5 animate-spin" /> : <Box className="w-5 h-5" />}
                         {createPOMutation.isPending ? 'Propagating...' : `Process ${selectedPartIds.size} Replenishment Requests`}
                     </button>
-                    <p className="text-center text-[10px] text-slate-400 font-bold uppercase tracking-widest">Powered by CMMS Intelligence Engine</p>
+                    <p className="text-center text-[11px] text-slate-400 font-bold">Powered by CMMS Intelligence Engine</p>
                 </div>
             </div>
         </div>

@@ -34,17 +34,17 @@ export const AssetDowntime = ({ data }: { data: AnalyticsData }) => {
             <div className="space-y-4">
                 <div className="flex items-center gap-2 pl-1">
                     <Activity className="w-4 h-4 text-emerald-500" />
-                    <h3 className="text-[12px] font-bold text-muted-foreground uppercase tracking-widest">Fleet Availability & Health</h3>
+                    <h3 className="text-[12px] font-bold text-muted-foreground">Fleet Availability & Health</h3>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div className="bg-card rounded-xl border border-border p-5 shadow-sm hover:shadow-md transition-all">
                         <div className="flex items-center justify-between mb-2">
-                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Availability</span>
+                            <span className="text-[11px] font-bold text-slate-400">Availability</span>
                             <div className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 border border-emerald-100 dark:border-emerald-900/40">
                                 <Activity className="w-4 h-4" />
                             </div>
                         </div>
-                        <div className="text-3xl font-black text-emerald-600">
+                        <div className="text-3xl font-bold text-emerald-600">
                             {status?.utilization || "100.0"}%
                         </div>
                         <span className="text-xs text-slate-400 block mt-1">Fleet operational uptime</span>
@@ -52,12 +52,12 @@ export const AssetDowntime = ({ data }: { data: AnalyticsData }) => {
 
                     <div className="bg-card rounded-xl border border-border p-5 shadow-sm hover:shadow-md transition-all">
                         <div className="flex items-center justify-between mb-2">
-                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Operational</span>
+                            <span className="text-[11px] font-bold text-slate-400">Operational</span>
                             <div className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 border border-emerald-100 dark:border-emerald-900/40">
                                 <CircleCheck className="w-4 h-4" />
                             </div>
                         </div>
-                        <div className="text-3xl font-black text-slate-800 dark:text-slate-100">
+                        <div className="text-3xl font-bold text-slate-800 dark:text-slate-100">
                             {operationalCount}
                         </div>
                         <span className="text-xs text-slate-400 block mt-1">{fleetOnlinePct}% of assets online</span>
@@ -65,12 +65,12 @@ export const AssetDowntime = ({ data }: { data: AnalyticsData }) => {
 
                     <div className="bg-card rounded-xl border border-border p-5 shadow-sm hover:shadow-md transition-all">
                         <div className="flex items-center justify-between mb-2">
-                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Offline / Down</span>
+                            <span className="text-[11px] font-bold text-slate-400">Offline / Down</span>
                             <div className="p-2 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 border border-rose-100 dark:border-rose-900/40">
                                 <ShieldAlert className="w-4 h-4" />
                             </div>
                         </div>
-                        <div className="text-3xl font-black text-rose-600">
+                        <div className="text-3xl font-bold text-rose-600">
                             {nonOperationalCount}
                         </div>
                         <span className="text-xs text-slate-400 block mt-1">Requiring maintenance</span>
@@ -78,12 +78,12 @@ export const AssetDowntime = ({ data }: { data: AnalyticsData }) => {
 
                     <div className="bg-card rounded-xl border border-border p-5 shadow-sm hover:shadow-md transition-all">
                         <div className="flex items-center justify-between mb-2">
-                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Monitored Fleet</span>
+                            <span className="text-[11px] font-bold text-slate-400">Monitored Fleet</span>
                             <div className="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 border border-indigo-100 dark:border-indigo-900/40">
                                 <Layers className="w-4 h-4" />
                             </div>
                         </div>
-                        <div className="text-3xl font-black text-slate-800 dark:text-slate-100">
+                        <div className="text-3xl font-bold text-slate-800 dark:text-slate-100">
                             {totalFleet}
                         </div>
                         <span className="text-xs text-slate-400 block mt-1">Tracked physical equipment</span>
@@ -148,7 +148,7 @@ export const AssetDowntime = ({ data }: { data: AnalyticsData }) => {
                 <div className="flex items-center justify-between pl-1">
                     <div className="flex items-center gap-2">
                         <Wrench className="w-4 h-4 text-indigo-500" />
-                        <h3 className="text-[12px] font-bold text-muted-foreground uppercase tracking-widest">Assets With Most Downtime</h3>
+                        <h3 className="text-[12px] font-bold text-muted-foreground">Assets With Most Downtime</h3>
                     </div>
                     <span className="text-xs text-slate-400 font-medium">Ranked by accumulated downtime</span>
                 </div>
@@ -157,7 +157,7 @@ export const AssetDowntime = ({ data }: { data: AnalyticsData }) => {
                         <thead className="text-white/90 bg-primary">
                             <tr className="border-b border-primary/20">
                                 {['Asset Name', 'Location', 'Operational Status', 'Downtime (Hours)', 'Downtime Events', 'Availability %'].map((h, i) => (
-                                    <th key={i} className="px-6 py-4 text-[11px] font-black text-white/90 uppercase tracking-widest">{h}</th>
+                                    <th key={i} className="px-6 py-4 text-[11px] font-semibold text-white/90 uppercase tracking-wide">{h}</th>
                                 ))}
                             </tr>
                         </thead>
@@ -171,7 +171,7 @@ export const AssetDowntime = ({ data }: { data: AnalyticsData }) => {
                                             <td className="px-6 py-4 text-[13px] text-muted-foreground">{asset.location || 'Unassigned'}</td>
                                             <td className="px-6 py-4">
                                                 <div className={cn(
-                                                    "inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest border",
+                                                    "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border",
                                                     asset.status === 'OPERATIONAL'
                                                         ? "bg-emerald-50 text-emerald-600 border-emerald-200/50 dark:bg-emerald-950/30 dark:border-emerald-800"
                                                         : asset.status === 'MAINTENANCE'

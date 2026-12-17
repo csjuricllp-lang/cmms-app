@@ -109,7 +109,7 @@ export const BroadcastsPage = () => {
                         <span className="flex items-center gap-1">
                           <Clock size={12} /> {new Date(b.createdAt).toLocaleDateString()}
                         </span>
-                        <span className="uppercase font-medium tracking-wider">{b.type}</span>
+                        <span className="font-medium">{b.type}</span>
                         <span className={`flex items-center gap-1 font-medium ${b.isActive ? 'text-emerald-600' : 'text-gray-500'}`}>
                           {b.isActive ? <CheckCircle size={12} /> : <XCircle size={12} />}
                           {b.isActive ? 'Active' : 'Inactive'}

@@ -123,9 +123,9 @@ export const StatBox = ({
     return (
         <div className="bg-card p-4 rounded-xl border border-slate-100 shadow-2xs flex items-start justify-between group hover:shadow-md transition-all">
             <div className="space-y-1 min-w-0">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">{title}</p>
+                <p className="text-[11px] font-bold text-slate-400 whitespace-nowrap">{title}</p>
                 <div className="flex items-baseline gap-2">
-                    <p className="text-[24px] font-black text-slate-800 tracking-tight">{value}</p>
+                    <p className="text-[24px] font-bold text-slate-800 tracking-tight">{value}</p>
                     {trend && (
                         <span className={cn(
                             "text-[12px] font-bold px-1.5 py-0.5 rounded-lg",

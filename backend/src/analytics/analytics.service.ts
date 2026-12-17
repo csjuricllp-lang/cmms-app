@@ -2263,8 +2263,10 @@ export class AnalyticsService {
         if (diff === 0) return '0%';
         return (diff > 0 ? '+' : '') + diff.toFixed(1) + '%';
       } else {
+        // No previous value means there is nothing to compare against:
+        // return null rather than a misleading "+100%".
         if (prev === 0) {
-          return curr > 0 ? '+100%' : '0%';
+          return curr > 0 ? null : '0%';
         }
         const pct = ((curr - prev) / prev) * 100;
         if (pct === 0) return '0%';
@@ -2275,14 +2277,11 @@ export class AnalyticsService {
     const trends = {
       workOrders: calculateTrendString(totalWorkOrders, prevWorkOrdersCount),
       mttr: calculateTrendString(Number(mttrHours), prevMTTRHours),
-      loto:
-        Number(lotoComplianceRate) === prevLotoComplianceRate
-          ? 'Secure'
-          : calculateTrendString(
-              Number(lotoComplianceRate),
-              prevLotoComplianceRate,
-              true,
-            ),
+      loto: calculateTrendString(
+        Number(lotoComplianceRate),
+        prevLotoComplianceRate,
+        true,
+      ),
       pm: calculateTrendString(
         Number(pmComplianceRate),
         prevPmComplianceRate,

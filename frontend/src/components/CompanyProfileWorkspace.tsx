@@ -217,7 +217,7 @@ export const CompanyProfileWorkspace: React.FC = () => {
             {/* Top Workspace Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border">
                 <div>
-                    <h2 className="text-[20px] font-black text-foreground tracking-tight flex items-center gap-2.5">
+                    <h2 className="text-[20px] font-semibold text-foreground tracking-tight flex items-center gap-2.5">
                         <Building2 className="w-6 h-6 text-primary" />
                         Company Profile
                     </h2>
@@ -260,7 +260,7 @@ export const CompanyProfileWorkspace: React.FC = () => {
                             {form.logoUrl ? (
                                 <img src={form.logoUrl} alt="Company Logo" className="w-full h-full object-contain p-2" />
                             ) : (
-                                <div className="w-16 h-16 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-black text-2xl">
+                                <div className="w-16 h-16 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-2xl">
                                     {companyInitial}
                                 </div>
                             )}
@@ -396,7 +396,7 @@ export const CompanyProfileWorkspace: React.FC = () => {
                                         )}
                                     >
                                         <div className={cn(
-                                            "w-8 h-8 rounded-lg flex items-center justify-center font-black text-sm",
+                                            "w-8 h-8 rounded-lg flex items-center justify-center font-semibold text-sm",
                                             isSelected ? "bg-primary text-white" : "bg-muted text-foreground"
                                         )}>
                                             {cur.symbol}

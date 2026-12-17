@@ -424,7 +424,7 @@ export const ImportAssetsModal: React.FC<ImportAssetsModalProps> = ({
                                                     <span className="text-sm font-bold text-foreground truncate max-w-[280px]">
                                                         {file.name}
                                                     </span>
-                                                    <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                                                    <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
                                                         {(file.size / 1024).toFixed(1)} KB
                                                     </span>
                                                 </div>
@@ -496,7 +496,7 @@ export const ImportAssetsModal: React.FC<ImportAssetsModalProps> = ({
                                                                 {row['Category'] || row.category || '-'}
                                                             </td>
                                                             <td className="p-2">
-                                                                <span className="px-1.5 py-0.5 rounded bg-muted text-[10px] font-bold">
+                                                                <span className="px-1.5 py-0.5 rounded bg-muted text-[11px] font-bold">
                                                                     {row['Status'] || row.status || 'OPERATIONAL'}
                                                                 </span>
                                                             </td>
@@ -508,7 +508,7 @@ export const ImportAssetsModal: React.FC<ImportAssetsModalProps> = ({
                                                 </tbody>
                                             </table>
                                             {totalRows !== null && totalRows > previewRows.length && (
-                                                <div className="p-1.5 text-center text-[10px] text-muted-foreground bg-muted/40">
+                                                <div className="p-1.5 text-center text-[11px] text-muted-foreground bg-muted/40">
                                                     Showing first {previewRows.length} of {totalRows} rows
                                                 </div>
                                             )}
@@ -552,7 +552,7 @@ export const ImportAssetsModal: React.FC<ImportAssetsModalProps> = ({
                                             Import Completed Successfully
                                         </h4>
                                         <p className="text-xs text-emerald-700 dark:text-emerald-300 mt-0.5">
-                                            <span className="font-extrabold text-sm">{result.assetsCreated}</span> assets have been registered into your CMMS.
+                                            <span className="font-semibold text-sm">{result.assetsCreated}</span> assets have been registered into your CMMS.
                                         </p>
                                     </div>
                                 </div>

@@ -327,7 +327,7 @@ export const LocationsPage = () => {
                                         className="absolute top-full left-0 mt-2 w-56 bg-card rounded-xl shadow-2xl ring-1 ring-black/5 z-[120] overflow-hidden"
                                     >
                                         <div className="p-1">
-                                            <div className="px-3 py-2 text-[11px] font-black text-slate-400 uppercase tracking-widest">Your Saved Views</div>
+                                            <div className="px-3 py-2 text-[11px] font-semibold text-slate-400">Your Saved Views</div>
                                             <button 
                                                 onClick={() => { setIsSavedViewsOpen(false); handleResetFilters(); }}
                                                 className="w-full text-left px-3 py-2.5 rounded-lg text-[13px] font-semibold text-primary bg-primary/5 hover:bg-primary/10 transition-colors flex items-center justify-between"
@@ -515,7 +515,7 @@ export const LocationsPage = () => {
                         <Filter className={cn("w-3 h-3", (activeFilters.name || activeFilters.customerId || activeFilters.vendorIds?.length) ? "text-white" : "text-amber-600")} />
                         <span>Filters</span>
                         {(Boolean(activeFilters.name) || Boolean(activeFilters.customerId) || (activeFilters.vendorIds?.length || 0) > 0) && (
-                            <span className="px-1.5 py-0.2 bg-white text-amber-900 rounded-full text-[10px] font-black leading-none shadow-xs">
+                            <span className="px-1.5 py-0.2 bg-white text-amber-900 rounded-full text-[11px] font-semibold leading-none shadow-xs">
                                 {(activeFilters.name ? 1 : 0) + (activeFilters.customerId ? 1 : 0) + (activeFilters.vendorIds?.length || 0)}
                             </span>
                         )}
@@ -532,7 +532,7 @@ export const LocationsPage = () => {
                         <Users className={cn("w-3 h-3", ((activeFilters.selectedAssignees?.length || 0) + (activeFilters.selectedTeams?.length || 0)) > 0 ? "text-white" : "text-pink-600")} />
                         <span>Assigned To</span>
                         {((activeFilters.selectedAssignees?.length || 0) + (activeFilters.selectedTeams?.length || 0)) > 0 && (
-                            <span className="px-1.5 py-0.2 bg-white text-pink-900 rounded-full text-[10px] font-black leading-none shadow-xs">
+                            <span className="px-1.5 py-0.2 bg-white text-pink-900 rounded-full text-[11px] font-semibold leading-none shadow-xs">
                                 {(activeFilters.selectedAssignees?.length || 0) + (activeFilters.selectedTeams?.length || 0)}
                             </span>
                         )}
@@ -577,15 +577,15 @@ export const LocationsPage = () => {
                                             className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary" 
                                         />
                                     </th>
-                                    {visibleColumnIds.includes('Name') && <th className="px-2.5 py-2.5 text-[11px] font-black text-white/90 uppercase tracking-wider whitespace-nowrap">Name</th>}
-                                    {visibleColumnIds.includes('Hierarchy') && <th className="px-2.5 py-2.5 text-[11px] font-black text-white/90 uppercase tracking-wider whitespace-nowrap">Hierarchy</th>}
-                                    {visibleColumnIds.includes('Address') && <th className="px-2.5 py-2.5 text-[11px] font-black text-white/90 uppercase tracking-wider whitespace-nowrap">Address</th>}
-                                    {visibleColumnIds.includes('No. of Children') && <th className="px-2.5 py-2.5 text-[11px] font-black text-white/90 uppercase tracking-wider whitespace-nowrap">No. of Children</th>}
-                                    {visibleColumnIds.includes('Workers') && <th className="px-2.5 py-2.5 text-[11px] font-black text-white/90 uppercase tracking-wider whitespace-nowrap text-center">Workers</th>}
-                                    {visibleColumnIds.includes('Teams') && <th className="px-2.5 py-2.5 text-[11px] font-black text-white/90 uppercase tracking-wider whitespace-nowrap text-center">Teams</th>}
-                                    {visibleColumnIds.includes('Customers') && <th className="px-2.5 py-2.5 text-[11px] font-black text-white/90 uppercase tracking-wider whitespace-nowrap text-center">Customers</th>}
-                                    {visibleColumnIds.includes('Vendors') && <th className="px-2.5 py-2.5 text-[11px] font-black text-white/90 uppercase tracking-wider whitespace-nowrap text-center">Vendors</th>}
-                                    {visibleColumnIds.includes('Date Created') && <th className="px-2.5 py-2.5 text-[11px] font-black text-white/90 uppercase tracking-wider whitespace-nowrap">Date Created</th>}
+                                    {visibleColumnIds.includes('Name') && <th className="px-2.5 py-2.5 text-[11px] font-semibold text-white/90 uppercase tracking-wide whitespace-nowrap">Name</th>}
+                                    {visibleColumnIds.includes('Hierarchy') && <th className="px-2.5 py-2.5 text-[11px] font-semibold text-white/90 uppercase tracking-wide whitespace-nowrap">Hierarchy</th>}
+                                    {visibleColumnIds.includes('Address') && <th className="px-2.5 py-2.5 text-[11px] font-semibold text-white/90 uppercase tracking-wide whitespace-nowrap">Address</th>}
+                                    {visibleColumnIds.includes('No. of Children') && <th className="px-2.5 py-2.5 text-[11px] font-semibold text-white/90 uppercase tracking-wide whitespace-nowrap">No. of Children</th>}
+                                    {visibleColumnIds.includes('Workers') && <th className="px-2.5 py-2.5 text-[11px] font-semibold text-white/90 uppercase tracking-wide whitespace-nowrap text-center">Workers</th>}
+                                    {visibleColumnIds.includes('Teams') && <th className="px-2.5 py-2.5 text-[11px] font-semibold text-white/90 uppercase tracking-wide whitespace-nowrap text-center">Teams</th>}
+                                    {visibleColumnIds.includes('Customers') && <th className="px-2.5 py-2.5 text-[11px] font-semibold text-white/90 uppercase tracking-wide whitespace-nowrap text-center">Customers</th>}
+                                    {visibleColumnIds.includes('Vendors') && <th className="px-2.5 py-2.5 text-[11px] font-semibold text-white/90 uppercase tracking-wide whitespace-nowrap text-center">Vendors</th>}
+                                    {visibleColumnIds.includes('Date Created') && <th className="px-2.5 py-2.5 text-[11px] font-semibold text-white/90 uppercase tracking-wide whitespace-nowrap">Date Created</th>}
                                     <th className="w-10 px-2.5 py-2.5"></th>
                                 </tr>
                             </thead>
@@ -668,7 +668,7 @@ export const LocationsPage = () => {
                                                                     <span 
                                                                         data-hover-tooltip={`Nested Level ${location.level || 'Child'} within ${location.parent?.name || 'facility'}`}
                                                                         className={cn(
-                                                                            "text-[10px] font-extrabold px-1.5 py-0.2 rounded border shrink-0 tracking-wider uppercase cursor-pointer",
+                                                                            "text-[11px] font-semibold px-1.5 py-0.2 rounded border shrink-0 cursor-pointer",
                                                                             location.level === 2 ? "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/50 dark:text-violet-300 dark:border-violet-800" :
                                                                             location.level === 3 ? "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800" :
                                                                             "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800"
@@ -724,7 +724,7 @@ export const LocationsPage = () => {
                                                                 >
                                                                     <span>{direct} {direct === 1 ? 'unit' : 'units'}</span>
                                                                     {total > direct && (
-                                                                        <span className="text-[10px] text-muted-foreground font-semibold">
+                                                                        <span className="text-[11px] text-muted-foreground font-semibold">
                                                                             ({total} total)
                                                                         </span>
                                                                     )}

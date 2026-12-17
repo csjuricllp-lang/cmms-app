@@ -81,7 +81,7 @@ export const InventoryFiltersModal: React.FC<InventoryFiltersModalProps> = ({
                     {/* Header */}
                     <div className="px-6 py-5 flex items-center justify-between border-b border-slate-100">
                         <div className="flex items-center gap-2">
-                            <h2 className="text-[18px] font-black text-foreground tracking-tight">Advanced Filters</h2>
+                            <h2 className="text-[18px] font-semibold text-foreground tracking-tight">Advanced Filters</h2>
                             {activeFilterEntries.length > 0 && (
                                 <span className="text-[12px] font-bold bg-primary/10 text-primary px-2 py-0.5 rounded-full">
                                     {activeFilterEntries.length} active
@@ -187,7 +187,7 @@ export const InventoryFiltersModal: React.FC<InventoryFiltersModalProps> = ({
                                             exit={{ opacity: 0, y: -10, scale: 0.95 }}
                                             className="absolute bottom-full left-0 mb-2 w-[220px] bg-card rounded-xl shadow-2xl border border-slate-200 z-[120] py-2 overflow-hidden ring-1 ring-black/5"
                                         >
-                                            <div className="px-3 py-1.5 text-[11px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-50 mb-1">Select Field</div>
+                                            <div className="px-3 py-1.5 text-[11px] font-semibold text-slate-400 border-b border-slate-50 mb-1">Select Field</div>
                                             {filterOptions.filter(opt => !filters[opt.id]).map((option) => (
                                                 <button
                                                     key={option.id}

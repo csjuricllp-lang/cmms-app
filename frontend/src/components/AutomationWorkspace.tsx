@@ -94,7 +94,7 @@ export const AutomationWorkspace: React.FC = () => {
                         <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold">
                             <Zap className="w-5 h-5 text-primary" />
                         </div>
-                        <h1 className="text-2xl font-black text-foreground tracking-tight">Workflow Automations</h1>
+                        <h1 className="text-2xl font-bold text-foreground tracking-tight">Workflow Automations</h1>
                     </div>
                     <p className="text-[14px] text-muted-foreground font-medium mt-1">
                         Configure automated triggers, real-time alert routing, and auto-progression rules.
@@ -173,7 +173,7 @@ export const AutomationWorkspace: React.FC = () => {
                                 <div className="space-y-1.5">
                                     <div className="flex items-center gap-2.5 flex-wrap">
                                         <h3 className="text-[15px] font-bold text-foreground">{rule.name}</h3>
-                                        <span className="px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider rounded-md bg-muted text-muted-foreground border border-border">
+                                        <span className="px-2.5 py-0.5 text-[11px] font-semibold rounded-md bg-muted text-muted-foreground border border-border">
                                             {rule.entity}
                                         </span>
                                         <span className="px-2.5 py-0.5 text-[11px] font-bold rounded-md bg-primary/10 text-primary border border-primary/20">

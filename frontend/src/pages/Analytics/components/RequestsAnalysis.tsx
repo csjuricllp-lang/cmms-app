@@ -39,10 +39,10 @@ export const RequestsAnalysis = ({ data }: { data: AnalyticsData }) => {
                     <div className="w-16 h-16 bg-primary/10 rounded-[24px] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                         <CircleCheck className="w-8 h-8 text-primary" />
                     </div>
-                    <h2 className="text-[56px] font-black text-foreground tracking-tighter mb-4">
+                    <h2 className="text-[56px] font-bold text-foreground tracking-tight mb-4">
                         {approvedCount.toFixed(2)}
                     </h2>
-                    <p className="text-[14px] font-black text-slate-400 uppercase tracking-[0.2em] italic">Approved Requests</p>
+                    <p className="text-[14px] font-semibold text-slate-400">Approved Requests</p>
                     <div className="mt-4 text-[11px] font-bold text-slate-300 bg-transparent px-3 py-1 rounded-full border border-slate-100">
                         {approvedCount.toFixed(1)} of {(approvedCount + declinedCount + pendingCount).toFixed(1)} Total Requests
                     </div>
@@ -52,10 +52,10 @@ export const RequestsAnalysis = ({ data }: { data: AnalyticsData }) => {
                     <div className="w-16 h-16 bg-amber-50 rounded-[24px] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                         <XCircle className="w-8 h-8 text-amber-600" />
                     </div>
-                    <h2 className="text-[56px] font-black text-foreground tracking-tighter mb-4">
+                    <h2 className="text-[56px] font-bold text-foreground tracking-tight mb-4">
                         {declinedCount.toFixed(2)}
                     </h2>
-                    <p className="text-[14px] font-black text-slate-400 uppercase tracking-[0.2em] italic">Declined Requests</p>
+                    <p className="text-[14px] font-semibold text-slate-400">Declined Requests</p>
                     <div className="mt-4 text-[11px] font-bold text-slate-300 bg-transparent px-3 py-1 rounded-full border border-slate-100">
                         {declinedCount.toFixed(1)} Work Order Count
                     </div>
@@ -65,20 +65,20 @@ export const RequestsAnalysis = ({ data }: { data: AnalyticsData }) => {
                     <div className="w-16 h-16 bg-transparent rounded-[24px] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                         <Clock className="w-8 h-8 text-slate-600" />
                     </div>
-                    <h2 className="text-[56px] font-black text-foreground tracking-tighter mb-4">
+                    <h2 className="text-[56px] font-bold text-foreground tracking-tight mb-4">
                         {pendingCount.toFixed(2)}
                     </h2>
-                    <p className="text-[14px] font-black text-slate-400 uppercase tracking-[0.2em] italic">Request Pending Count</p>
+                    <p className="text-[14px] font-semibold text-slate-400">Request Pending Count</p>
                 </div>
 
                 <div className="bg-card p-10 rounded-[32px] border border-slate-100 shadow-sm flex flex-col items-center justify-center text-center min-h-[320px] group hover:border-primary/10 transition-all cursor-default">
                     <div className="w-16 h-16 bg-primary/10 rounded-[24px] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                         <TrendingUp className="w-8 h-8 text-primary" />
                     </div>
-                    <h2 className="text-[56px] font-black text-foreground tracking-tighter mb-4">
+                    <h2 className="text-[56px] font-bold text-foreground tracking-tight mb-4">
                         {avgCycleTime === 0 ? 'ø' : avgCycleTime.toFixed(1)}
                     </h2>
-                    <p className="text-[14px] font-black text-slate-400 uppercase tracking-[0.2em] italic">Average Cycle Time (days)</p>
+                    <p className="text-[14px] font-semibold text-slate-400">Average Cycle Time (days)</p>
                 </div>
             </div>
 
@@ -87,7 +87,7 @@ export const RequestsAnalysis = ({ data }: { data: AnalyticsData }) => {
                 {/* Priority Breakdown */}
                 <div className="bg-card p-10 rounded-[40px] border border-slate-100 shadow-sm min-h-[480px]">
                     <div className="flex items-center justify-between mb-10">
-                        <h3 className="text-[18px] font-black text-foreground flex items-center gap-4 italic uppercase">
+                        <h3 className="text-[18px] font-semibold text-foreground flex items-center gap-4">
                             <BarChart3 className="w-6 h-6 text-primary" />
                             Requests by Priority
                         </h3>
@@ -115,12 +115,12 @@ export const RequestsAnalysis = ({ data }: { data: AnalyticsData }) => {
                             {byPriority.length > 0 ? (byPriority || []).map((item: any, idx: number) => (
                                 <div key={item.name} className="flex items-center gap-2">
                                     <div className="w-3 h-3 rounded-full" style={{ backgroundColor: COLORS[idx % COLORS.length] }} />
-                                    <span className="text-[12px] font-black text-muted-foreground uppercase tracking-tighter italic">{item.name} {((item.value / byPriority.reduce((a: any, b: any) => a + b.value, 0)) * 100).toFixed(1)}%</span>
+                                    <span className="text-[12px] font-semibold text-muted-foreground tracking-tight">{item.name} {((item.value / byPriority.reduce((a: any, b: any) => a + b.value, 0)) * 100).toFixed(1)}%</span>
                                 </div>
                             )) : (
                                 <div className="flex items-center gap-2">
                                     <div className="w-3 h-3 rounded-full bg-muted" />
-                                    <span className="text-[12px] font-black text-slate-400 uppercase tracking-tighter italic">None 100.00%</span>
+                                    <span className="text-[12px] font-semibold text-slate-400 tracking-tight">None 100.00%</span>
                                 </div>
                             )}
                         </div>
@@ -130,7 +130,7 @@ export const RequestsAnalysis = ({ data }: { data: AnalyticsData }) => {
                 {/* Cycle Time Trend */}
                 <div className="bg-card p-10 rounded-[40px] border border-slate-100 shadow-sm min-h-[480px]">
                     <div className="flex items-center justify-between mb-10">
-                        <h3 className="text-[18px] font-black text-foreground flex items-center gap-4 italic uppercase">
+                        <h3 className="text-[18px] font-semibold text-foreground flex items-center gap-4">
                             <Clock className="w-6 h-6 text-primary" />
                             Cycle Time
                         </h3>
@@ -163,7 +163,7 @@ export const RequestsAnalysis = ({ data }: { data: AnalyticsData }) => {
                                 <div className="w-16 h-16 bg-transparent rounded-full flex items-center justify-center mb-4">
                                     <Clock className="w-8 h-8 text-slate-200" />
                                 </div>
-                                <p className="text-[14px] font-black text-slate-300 uppercase tracking-widest italic">No results</p>
+                                <p className="text-[14px] font-semibold text-slate-300">No results</p>
                             </div>
                         )}
                     </div>

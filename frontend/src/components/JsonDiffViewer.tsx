@@ -238,8 +238,8 @@ export const JsonDiffViewer = ({
         <div className="w-full space-y-2">
             {!compact && (
                 <div className="grid grid-cols-12 gap-4 pb-2 border-b border-border/80 px-3">
-                    <div className="col-span-4 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Property Field</div>
-                    <div className="col-span-8 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Audit Recorded State</div>
+                    <div className="col-span-4 text-[11px] font-bold text-muted-foreground">Property Field</div>
+                    <div className="col-span-8 text-[11px] font-bold text-muted-foreground">Audit Recorded State</div>
                 </div>
             )}
             
@@ -269,7 +269,7 @@ export const JsonDiffViewer = ({
                                     </span>
                                 )}
                                 {isModified && (
-                                    <span className="w-4 h-4 rounded flex items-center justify-center bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 shrink-0 text-[10px]" title="Modified property">
+                                    <span className="w-4 h-4 rounded flex items-center justify-center bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 shrink-0 text-[11px]" title="Modified property">
                                         <Edit2 className="w-2.5 h-2.5" />
                                     </span>
                                 )}

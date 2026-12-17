@@ -77,7 +77,7 @@ const ShiftModal = ({
                             <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
                                 <Clock className="w-3.5 h-3.5 text-primary" />
                             </div>
-                            <h2 className="text-[16px] font-black text-slate-800">
+                            <h2 className="text-[16px] font-semibold text-slate-800">
                                 {selectedShift ? 'Edit Shift' : 'Create New Shift'}
                             </h2>
                         </div>
@@ -93,7 +93,7 @@ const ShiftModal = ({
                     <div className="px-5 py-5 space-y-5">
                         {/* Name */}
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Shift Name</label>
+                            <label className="text-[11px] font-semibold text-muted-foreground">Shift Name</label>
                             <input
                                 type="text"
                                 value={name}
@@ -106,7 +106,7 @@ const ShiftModal = ({
                         {/* Time Range */}
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1.5">
-                                <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Start Time</label>
+                                <label className="text-[11px] font-semibold text-muted-foreground">Start Time</label>
                                 <input
                                     type="time"
                                     value={startTime}
@@ -115,7 +115,7 @@ const ShiftModal = ({
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">End Time</label>
+                                <label className="text-[11px] font-semibold text-muted-foreground">End Time</label>
                                 <input
                                     type="time"
                                     value={endTime}
@@ -127,14 +127,14 @@ const ShiftModal = ({
 
                         {/* Work Days */}
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Work Days</label>
+                            <label className="text-[11px] font-semibold text-muted-foreground">Work Days</label>
                             <div className="flex gap-2">
                                 {DAYS.map((day, i) => (
                                     <button
                                         key={day}
                                         onClick={() => onToggleDay(i)}
                                         className={cn(
-                                            "flex-1 h-10 rounded-xl flex items-center justify-center text-[12px] font-black transition-all active:scale-95",
+                                            "flex-1 h-10 rounded-xl flex items-center justify-center text-[12px] font-semibold transition-all active:scale-95",
                                             workDays.includes(i)
                                                 ? "bg-primary text-white shadow-lg shadow-primary/20"
                                                 : "bg-muted text-slate-400"
@@ -148,7 +148,7 @@ const ShiftModal = ({
 
                         {/* Assign Users */}
                         <div className="pt-3 border-t border-slate-100 space-y-2 relative">
-                            <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Team Members</label>
+                            <label className="text-[11px] font-semibold text-muted-foreground">Team Members</label>
                             
                             {/* Selected Members Chips */}
                             {selectedUserIds.length > 0 && (
@@ -212,7 +212,7 @@ const ShiftModal = ({
                     <div className="px-5 py-4 bg-transparent border-t border-slate-100 flex items-center gap-3">
                         <button
                             onClick={onClose}
-                            className="flex-[0.5] h-11 bg-card border border-border text-slate-600 text-[13px] font-black rounded-xl transition-all active:scale-95"
+                            className="flex-[0.5] h-11 bg-card border border-border text-slate-600 text-[13px] font-semibold rounded-xl transition-all active:scale-95"
                         >
                             Cancel
                         </button>
@@ -220,7 +220,7 @@ const ShiftModal = ({
                             <button
                                 onClick={() => onSave(true)}
                                 disabled={isSaving}
-                                className="flex-1 h-11 bg-slate-100 text-slate-600 text-[13px] font-black rounded-xl transition-all active:scale-95 disabled:opacity-50"
+                                className="flex-1 h-11 bg-slate-100 text-slate-600 text-[13px] font-semibold rounded-xl transition-all active:scale-95 disabled:opacity-50"
                             >
                                 Save & Add Another
                             </button>
@@ -228,7 +228,7 @@ const ShiftModal = ({
                         <button
                             onClick={() => onSave(false)}
                             disabled={isSaving}
-                            className="flex-1 h-11 bg-primary hover:bg-primary/90 text-white text-[13px] font-black rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
+                            className="flex-1 h-11 bg-primary hover:bg-primary/90 text-white text-[13px] font-semibold rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
                         >
                             {isSaving && <Loader2 className="w-4 h-4 animate-spin" />}
                             {selectedShift ? 'Save Changes' : 'Create Shift'}
@@ -336,7 +336,7 @@ export const MobileShifts = () => {
                         <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/10 flex items-center justify-center">
                             <Clock className="w-4 h-4 text-primary" />
                         </div>
-                        <h1 className="text-[17px] font-black text-foreground tracking-tight">Shifts Management</h1>
+                        <h1 className="text-[17px] font-semibold text-foreground tracking-tight">Shifts Management</h1>
                     </div>
 
                     {/* View toggle + Create */}
@@ -347,7 +347,7 @@ export const MobileShifts = () => {
                                     key={view}
                                     onClick={() => setCurrentView(view)}
                                     className={cn(
-                                        "flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all",
+                                        "flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all",
                                         currentView === view ? "bg-card text-primary shadow-sm" : "text-slate-400"
                                     )}
                                 >
@@ -358,7 +358,7 @@ export const MobileShifts = () => {
                         </div>
                         <button
                             onClick={handleCreateClick}
-                            className="flex items-center gap-1.5 px-3 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-[12px] font-black shadow-lg shadow-primary/20 active:scale-95 transition-transform"
+                            className="flex items-center gap-1.5 px-3 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-[12px] font-semibold shadow-lg shadow-primary/20 active:scale-95 transition-transform"
                         >
                             <Plus className="w-3.5 h-3.5" />
                             Create
@@ -394,12 +394,12 @@ export const MobileShifts = () => {
                                     <Clock className="w-7 h-7 text-slate-200" />
                                 </div>
                                 <div className="space-y-1">
-                                    <p className="text-[15px] font-black text-foreground/90">No Shifts Found</p>
+                                    <p className="text-[15px] font-semibold text-foreground/90">No Shifts Found</p>
                                     <p className="text-[12px] text-slate-400 font-medium">Create a shift to start managing schedules.</p>
                                 </div>
                                 <button
                                     onClick={handleCreateClick}
-                                    className="inline-flex items-center gap-2 text-primary font-black text-[13px] hover:underline"
+                                    className="inline-flex items-center gap-2 text-primary font-semibold text-[13px] hover:underline"
                                 >
                                     <Plus className="w-4 h-4" />
                                     Create your first shift
@@ -422,7 +422,7 @@ export const MobileShifts = () => {
                                         <div className="flex items-start justify-between gap-2">
                                             <div className="flex items-center gap-3 min-w-0">
                                                 <div className={cn("w-2.5 h-2.5 rounded-full shrink-0", color.dot)} />
-                                                <h3 className={cn("text-[15px] font-black leading-tight truncate", isDark ? 'text-white' : 'text-foreground')}>
+                                                <h3 className={cn("text-[15px] font-semibold leading-tight truncate", isDark ? 'text-white' : 'text-foreground')}>
                                                     {shift.name}
                                                 </h3>
                                             </div>
@@ -445,7 +445,7 @@ export const MobileShifts = () => {
                                         {/* Time */}
                                         <div className="flex items-center gap-2">
                                             <Clock className={cn("w-3.5 h-3.5 shrink-0", isDark ? 'text-slate-400' : 'text-slate-400')} />
-                                            <span className={cn("text-[13px] font-black", isDark ? 'text-slate-200' : 'text-foreground/90')}>
+                                            <span className={cn("text-[13px] font-semibold", isDark ? 'text-slate-200' : 'text-foreground/90')}>
                                                 {shift.startTime} – {shift.endTime}
                                             </span>
                                         </div>
@@ -458,7 +458,7 @@ export const MobileShifts = () => {
                                                     <div
                                                         key={day}
                                                         className={cn(
-                                                            "flex-1 h-7 rounded-lg flex items-center justify-center text-[10px] font-black transition-colors",
+                                                            "flex-1 h-7 rounded-lg flex items-center justify-center text-[11px] font-semibold transition-colors",
                                                             active
                                                                 ? isDark ? 'bg-white/20 text-white' : `${color.badge}`
                                                                 : isDark ? 'bg-white/5 text-slate-600' : 'bg-white/60 text-slate-300'
@@ -474,7 +474,7 @@ export const MobileShifts = () => {
                                         <div className="flex items-center gap-2 pt-1 border-t border-white/20">
                                             <div className="flex -space-x-1.5">
                                                 {[...Array(Math.min(3, shift.usersCount || 0))].map((_, i) => (
-                                                    <div key={i} className="w-6 h-6 rounded-full bg-white/80 border-2 border-white flex items-center justify-center text-[8px] font-bold text-slate-600">
+                                                    <div key={i} className="w-6 h-6 rounded-full bg-white/80 border-2 border-white flex items-center justify-center text-[11px] font-bold text-slate-600">
                                                         U{i + 1}
                                                     </div>
                                                 ))}
@@ -495,7 +495,7 @@ export const MobileShifts = () => {
                             {/* Day headers */}
                             <div className="grid grid-cols-7 border-b border-slate-100 bg-transparent">
                                 {DAYS.map((day) => (
-                                    <div key={day} className="py-2.5 text-center text-[11px] font-black text-muted-foreground uppercase tracking-wider">
+                                    <div key={day} className="py-2.5 text-center text-[11px] font-semibold text-muted-foreground">
                                         {day.charAt(0)}
                                     </div>
                                 ))}
@@ -519,10 +519,10 @@ export const MobileShifts = () => {
                                                             color.bg, color.border
                                                         )}
                                                     >
-                                                        <p className={cn("text-[9px] font-black leading-tight truncate", isDark ? 'text-white' : color.text)}>
+                                                        <p className={cn("text-[11px] font-semibold leading-tight truncate", isDark ? 'text-white' : color.text)}>
                                                             {shift.name}
                                                         </p>
-                                                        <p className={cn("text-[8px] font-bold mt-0.5 opacity-70", isDark ? 'text-slate-300' : color.text)}>
+                                                        <p className={cn("text-[11px] font-bold mt-0.5 opacity-70", isDark ? 'text-slate-300' : color.text)}>
                                                             {shift.startTime}–{shift.endTime}
                                                         </p>
                                                     </button>
@@ -536,7 +536,7 @@ export const MobileShifts = () => {
 
                         {/* Legend */}
                         <div className="bg-card rounded-2xl border border-slate-100 shadow-sm p-4 space-y-2">
-                            <p className="text-[11px] font-black text-muted-foreground uppercase tracking-wider">Shift Legend</p>
+                            <p className="text-[11px] font-semibold text-muted-foreground">Shift Legend</p>
                             {filteredShifts.map((shift, idx) => {
                                 const color = SHIFT_COLORS[idx % SHIFT_COLORS.length];
                                 return (

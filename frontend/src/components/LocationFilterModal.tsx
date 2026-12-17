@@ -184,7 +184,7 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
 
                 {/* Toggle Section */}
                 <div className="px-4 py-2 flex items-center justify-between border-b border-slate-50">
-                    <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Include Sub-locations</span>
+                    <span className="text-[11px] font-bold text-muted-foreground">Include Sub-locations</span>
                     <button 
                         onClick={() => setIncludeSublocations(!includeSublocations)}
                         className={`w-9 h-4.5 rounded-full transition-colors relative flex items-center px-1 ${
@@ -230,7 +230,7 @@ export const LocationFilterModal: React.FC<LocationFilterModalProps> = ({
 
                 {/* Footer */}
                 <div className="px-4 py-3 flex items-center justify-between border-t border-slate-100 bg-transparent">
-                    <span className="text-[11px] font-bold text-slate-400 uppercase">{selectedIds.length} Selected</span>
+                    <span className="text-[11px] font-bold text-slate-400">{selectedIds.length} Selected</span>
                     <div className="flex items-center gap-2">
                         <button 
                             onClick={() => {

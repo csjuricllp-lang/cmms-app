@@ -116,13 +116,13 @@ export const WorkOrderAnalysis: React.FC<{ data: AnalyticsData }> = ({ data }) =
                 {/* Total Work Orders */}
                 <div className="bg-card rounded-3xl border border-border p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
                     <div className="flex items-center justify-between">
-                        <span className="text-[12px] font-black uppercase tracking-wider text-muted-foreground">Total Work Orders</span>
+                        <span className="text-[12px] font-semibold text-muted-foreground">Total Work Orders</span>
                         <div className="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/40 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
                             <ClipboardList className="w-5 h-5" />
                         </div>
                     </div>
                     <div className="mt-4 flex items-baseline gap-2">
-                        <span className="text-4xl md:text-5xl font-black text-foreground tracking-tight">{summary.total}</span>
+                        <span className="text-4xl md:text-5xl font-bold text-foreground tracking-tight">{summary.total}</span>
                     </div>
                     <div className="mt-4 flex items-center gap-2 text-[11px] font-semibold text-muted-foreground">
                         <span className="inline-block w-2 h-2 rounded-full bg-amber-500" />
@@ -135,13 +135,13 @@ export const WorkOrderAnalysis: React.FC<{ data: AnalyticsData }> = ({ data }) =
                 {/* Completed Count */}
                 <div className="bg-card rounded-3xl border border-border p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
                     <div className="flex items-center justify-between">
-                        <span className="text-[12px] font-black uppercase tracking-wider text-muted-foreground">Completed</span>
+                        <span className="text-[12px] font-semibold text-muted-foreground">Completed</span>
                         <div className="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
                             <CheckCircle2 className="w-5 h-5" />
                         </div>
                     </div>
                     <div className="mt-4 flex items-baseline gap-2">
-                        <span className="text-4xl md:text-5xl font-black text-foreground tracking-tight">{summary.completed}</span>
+                        <span className="text-4xl md:text-5xl font-bold text-foreground tracking-tight">{summary.completed}</span>
                     </div>
                     <div className="mt-4 flex items-center gap-2 text-[11px] font-semibold text-muted-foreground">
                         <span className="text-emerald-600 dark:text-emerald-400 font-bold">
@@ -154,13 +154,13 @@ export const WorkOrderAnalysis: React.FC<{ data: AnalyticsData }> = ({ data }) =
                 {/* Compliance Rate */}
                 <div className="bg-card rounded-3xl border border-border p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
                     <div className="flex items-center justify-between">
-                        <span className="text-[12px] font-black uppercase tracking-wider text-muted-foreground">Compliance Rate</span>
+                        <span className="text-[12px] font-semibold text-muted-foreground">Compliance Rate</span>
                         <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/40 flex items-center justify-center text-blue-600 dark:text-blue-400">
                             <ShieldCheck className="w-5 h-5" />
                         </div>
                     </div>
                     <div className="mt-4 flex items-baseline gap-2">
-                        <span className="text-4xl md:text-5xl font-black text-foreground tracking-tight">{summary.complianceRate}%</span>
+                        <span className="text-4xl md:text-5xl font-bold text-foreground tracking-tight">{summary.complianceRate}%</span>
                     </div>
                     <div className="mt-4 flex items-center gap-2 text-[11px] font-semibold text-muted-foreground">
                         <span className="text-blue-600 dark:text-blue-400 font-bold">{summary.compliant} / {summary.completed}</span>
@@ -171,13 +171,13 @@ export const WorkOrderAnalysis: React.FC<{ data: AnalyticsData }> = ({ data }) =
                 {/* Average Cycle Time */}
                 <div className="bg-card rounded-3xl border border-border p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
                     <div className="flex items-center justify-between">
-                        <span className="text-[12px] font-black uppercase tracking-wider text-muted-foreground">Average Cycle Time</span>
+                        <span className="text-[12px] font-semibold text-muted-foreground">Average Cycle Time</span>
                         <div className="w-10 h-10 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-100 dark:border-amber-900/40 flex items-center justify-center text-amber-600 dark:text-amber-400">
                             <Clock className="w-5 h-5" />
                         </div>
                     </div>
                     <div className="mt-4 flex items-baseline gap-2">
-                        <span className="text-4xl md:text-5xl font-black text-foreground tracking-tight">{summary.avgCycleTimeDays}</span>
+                        <span className="text-4xl md:text-5xl font-bold text-foreground tracking-tight">{summary.avgCycleTimeDays}</span>
                         <span className="text-lg font-bold text-muted-foreground">days</span>
                     </div>
                     <div className="mt-4 flex items-center gap-2 text-[11px] font-semibold text-muted-foreground">
@@ -194,7 +194,7 @@ export const WorkOrderAnalysis: React.FC<{ data: AnalyticsData }> = ({ data }) =
                     {workByAssignee.length === 0 ? (
                         <div className="h-full flex flex-col items-center justify-center text-muted-foreground gap-3">
                             <Users className="w-10 h-10 opacity-30" />
-                            <p className="text-xs font-bold uppercase tracking-wider">No Work Order Assignments in Scope</p>
+                            <p className="text-xs font-bold">No Work Order Assignments in Scope</p>
                         </div>
                     ) : (
                         <ResponsiveContainer width="100%" height="100%">
@@ -231,7 +231,7 @@ export const WorkOrderAnalysis: React.FC<{ data: AnalyticsData }> = ({ data }) =
                     {summary.completed === 0 ? (
                         <div className="h-full flex flex-col items-center justify-center text-muted-foreground gap-3">
                             <ShieldCheck className="w-10 h-10 opacity-30" />
-                            <p className="text-xs font-bold uppercase tracking-wider">No Completed Work Orders to Assess</p>
+                            <p className="text-xs font-bold">No Completed Work Orders to Assess</p>
                             <span className="text-[11px] text-muted-foreground/60">Compliance rate evaluates completed orders against their due dates</span>
                         </div>
                     ) : (
@@ -262,8 +262,8 @@ export const WorkOrderAnalysis: React.FC<{ data: AnalyticsData }> = ({ data }) =
                                 </PieChart>
                             </ResponsiveContainer>
                             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none pr-28">
-                                <span className="text-3xl font-black text-foreground">{summary.complianceRate}%</span>
-                                <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Compliant</span>
+                                <span className="text-3xl font-bold text-foreground">{summary.complianceRate}%</span>
+                                <span className="text-[11px] font-bold text-muted-foreground">Compliant</span>
                             </div>
                         </div>
                     )}
@@ -274,7 +274,7 @@ export const WorkOrderAnalysis: React.FC<{ data: AnalyticsData }> = ({ data }) =
                     {priorityMix.length === 0 ? (
                         <div className="h-full flex flex-col items-center justify-center text-muted-foreground gap-3">
                             <Layers className="w-10 h-10 opacity-30" />
-                            <p className="text-xs font-bold uppercase tracking-wider">No Work Orders In Scope</p>
+                            <p className="text-xs font-bold">No Work Orders In Scope</p>
                         </div>
                     ) : (
                         <div className="h-full flex items-center justify-center">
@@ -313,7 +313,7 @@ export const WorkOrderAnalysis: React.FC<{ data: AnalyticsData }> = ({ data }) =
                     {categoryMix.length === 0 ? (
                         <div className="h-full flex flex-col items-center justify-center text-muted-foreground gap-3">
                             <PieChartIcon className="w-10 h-10 opacity-30" />
-                            <p className="text-xs font-bold uppercase tracking-wider">No Categorized Work Orders In Scope</p>
+                            <p className="text-xs font-bold">No Categorized Work Orders In Scope</p>
                         </div>
                     ) : (
                         <div className="h-full flex items-center justify-center">
@@ -400,16 +400,16 @@ export const WorkOrderAnalysis: React.FC<{ data: AnalyticsData }> = ({ data }) =
                         <DollarSign className="w-4 h-4" />
                     </div>
                     <div>
-                        <h4 className="text-sm font-black uppercase tracking-wider text-foreground">Financial Overview</h4>
+                        <h4 className="text-sm font-semibold text-foreground">Financial Overview</h4>
                         <p className="text-[11px] text-muted-foreground">Aggregated direct maintenance expenditure across all work orders in filter scope</p>
                     </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 divide-y md:divide-y-0 md:divide-x divide-border">
                     <div className="flex flex-col pr-0 md:pr-8">
-                        <span className="text-[11px] font-black text-muted-foreground uppercase tracking-widest mb-1">Total Maintenance Cost</span>
+                        <span className="text-[11px] font-semibold text-muted-foreground mb-1">Total Maintenance Cost</span>
                         <div className="flex items-baseline gap-1">
-                            <span className="text-3xl md:text-4xl font-black text-foreground tracking-tight">
+                            <span className="text-3xl md:text-4xl font-bold text-foreground tracking-tight">
                                 {currencySymbol}{totalCost.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
                             </span>
                             <span className="text-xs font-bold text-muted-foreground ml-2">({currency})</span>
@@ -418,9 +418,9 @@ export const WorkOrderAnalysis: React.FC<{ data: AnalyticsData }> = ({ data }) =
                     </div>
 
                     <div className="flex flex-col pt-6 md:pt-0 pl-0 md:pl-8">
-                        <span className="text-[11px] font-black text-muted-foreground uppercase tracking-widest mb-1">Average Cost Per Work Order</span>
+                        <span className="text-[11px] font-semibold text-muted-foreground mb-1">Average Cost Per Work Order</span>
                         <div className="flex items-baseline gap-1">
-                            <span className="text-3xl md:text-4xl font-black text-foreground tracking-tight">
+                            <span className="text-3xl md:text-4xl font-bold text-foreground tracking-tight">
                                 {currencySymbol}{avgCost.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
                             </span>
                             <span className="text-xs font-bold text-muted-foreground ml-2">({currency})</span>

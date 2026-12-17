@@ -187,7 +187,7 @@ export const TeamScheduleSection = ({
                                         ['HIGH', 'CRITICAL'].includes(String(w.priority || '').toUpperCase())
                                     ).length;
                                     return urgentCount > 0 ? (
-                                        <span className="absolute -top-1 -right-1 w-5 h-5 bg-rose-500 text-white text-[10px] font-black rounded-full flex items-center justify-center border-2 border-[#F8FAFC]">
+                                        <span className="absolute -top-1 -right-1 w-5 h-5 bg-rose-500 text-white text-[11px] font-semibold rounded-full flex items-center justify-center border-2 border-[#F8FAFC]">
                                             {urgentCount}
                                         </span>
                                     ) : null;
@@ -197,13 +197,13 @@ export const TeamScheduleSection = ({
                             {showAlerts && (
                                 <div className="absolute top-full right-0 mt-2 w-80 bg-card border border-gray-100 rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in slide-in-from-top-2 duration-200">
                                     <div className="px-4 py-3 bg-rose-50 border-b border-rose-100 flex items-center justify-between">
-                                        <span className="text-[12px] font-black text-rose-600 uppercase tracking-widest">Critical Missions</span>
+                                        <span className="text-[12px] font-semibold text-rose-600">Critical Missions</span>
                                         <button
                                             onClick={() => {
                                                 setShowRisksModal(true);
                                                 setShowAlerts(false);
                                             }}
-                                            className="text-[10px] font-black text-rose-500 hover:text-rose-700 underline underline-offset-4 uppercase transition-colors"
+                                            className="text-[11px] font-semibold text-rose-500 hover:text-rose-700 underline underline-offset-4 transition-colors"
                                         >
                                             Scale Assessment
                                         </button>
@@ -227,7 +227,7 @@ export const TeamScheduleSection = ({
                                                 >
                                                     <div className="w-2 h-2 mt-1.5 rounded-full bg-rose-500 animate-pulse ring-4 ring-rose-500/10" />
                                                     <div className="flex-1">
-                                                        <div className="text-[13px] font-black text-foreground/90 leading-none mb-1 group-hover:text-primary transition-colors">
+                                                        <div className="text-[13px] font-semibold text-foreground/90 leading-none mb-1 group-hover:text-primary transition-colors">
                                                             #{wo.workOrderNo || wo.woNumber?.padStart(3, '0') || 'WO'}: {wo.title}
                                                         </div>
                                                         <div className="text-[11px] font-bold text-slate-400 capitalize">
@@ -402,14 +402,14 @@ export const TeamScheduleSection = ({
                                     >
                                         <div className="sticky left-0 w-[220px] shrink-0 px-3 py-2.5 border-r border-border flex items-center justify-between gap-2 transition-colors z-20 scheduler-sidebar-bg scheduler-sidebar-bg-hover scheduler-sidebar-shadow">
                                             <div className="flex items-center gap-2.5 min-w-0">
-                                                <div className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-xs font-bold bg-[#EFF6FF] text-[#2563EB] border border-blue-100/80 shadow-sm uppercase">
+                                                <div className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-xs font-bold bg-[#EFF6FF] text-[#2563EB] border border-blue-100/80 shadow-sm">
                                                     {(user.name?.trim() || '?')[0]?.toUpperCase() || '?'}
                                                 </div>
                                                 <div className="min-w-0">
                                                     <div className="flex items-center gap-1.5 mb-0.5">
                                                         <div className="text-[13px] font-bold text-slate-800 tracking-tight leading-none truncate">{user.name || 'Unnamed Technician'}</div>
                                                         {(user.isActive === false || user.status === 'Inactive') && (
-                                                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 border border-rose-200 leading-none shrink-0">
+                                                            <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 border border-rose-200 leading-none shrink-0">
                                                                 Inactive
                                                             </span>
                                                         )}
@@ -589,7 +589,7 @@ function ShiftDropdown({ shifts, shiftFilter, setShiftFilter }: {
                             <p className="text-[13px] font-bold text-muted-foreground text-center">No shifts configured</p>
                             <button
                                 onClick={() => { setOpen(false); navigate('/shifts'); }}
-                                className="w-full px-4 py-2.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-xl text-[14px] font-black transition-all active:scale-95"
+                                className="w-full px-4 py-2.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-xl text-[14px] font-semibold transition-all active:scale-95"
                             >
                                 Set up shifts
                             </button>
@@ -839,7 +839,7 @@ function UserFilterDropdown({ users, userFilter, setUserFilter, includeDeactivat
                                         )}
                                     >
                                         <div
-                                            className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-white text-[13px] font-black"
+                                            className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-white text-[13px] font-semibold"
                                             style={{ backgroundColor: bg + '33', color: bg }}
                                         >
                                             {initial}
@@ -847,7 +847,7 @@ function UserFilterDropdown({ users, userFilter, setUserFilter, includeDeactivat
                                         <div className="flex-1 text-left flex items-center justify-between">
                                             <span>{name}</span>
                                             {(u.isActive === false || u.status === 'Inactive') && (
-                                                <span className="text-[10px] font-bold text-rose-500 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-100">
+                                                <span className="text-[11px] font-bold text-rose-500 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-100">
                                                     Inactive
                                                 </span>
                                             )}

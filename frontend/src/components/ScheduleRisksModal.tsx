@@ -34,8 +34,8 @@ export const ScheduleRisksModal: React.FC<ScheduleRisksModalProps> = ({
                 {/* Header */}
                 <div className="px-8 py-6 border-b border-gray-100 flex items-center justify-between bg-card sticky top-0 z-10">
                     <div>
-                        <h2 className="text-[24px] font-black text-slate-800 tracking-tight">Schedule Risks</h2>
-                        <p className="text-[14px] font-bold text-slate-400 mt-1 uppercase tracking-widest">We've detected some issues with your schedule.</p>
+                        <h2 className="text-[24px] font-bold text-slate-800 tracking-tight">Schedule Risks</h2>
+                        <p className="text-[14px] font-bold text-slate-400 mt-1">We've detected some issues with your schedule.</p>
                     </div>
                     <button onClick={onClose} className="p-2 hover:bg-muted/50 rounded-xl text-slate-400 transition-colors">
                         <X className="w-6 h-6" />
@@ -49,13 +49,13 @@ export const ScheduleRisksModal: React.FC<ScheduleRisksModalProps> = ({
                             <div className="flex items-center gap-4">
                                 <ChevronDown className="w-5 h-5 text-slate-400" />
                                 <div className="flex items-center gap-3">
-                                    <h3 className="text-[16px] font-black text-foreground/90">Work Orders Overdue</h3>
-                                    <span className="px-2 py-0.5 bg-orange-100 text-orange-600 rounded-md text-[11px] font-black">{overdueOrders.length}</span>
+                                    <h3 className="text-[16px] font-semibold text-foreground/90">Work Orders Overdue</h3>
+                                    <span className="px-2 py-0.5 bg-orange-100 text-orange-600 rounded-md text-[11px] font-semibold">{overdueOrders.length}</span>
                                 </div>
                             </div>
                             <button 
                                 onClick={() => onRemoveAll(overdueOrders.map(o => o.id))}
-                                className="px-4 py-2 bg-blue-50 text-primary text-[13px] font-black rounded-xl border border-blue-100 hover:bg-blue-100 transition-all active:scale-95"
+                                className="px-4 py-2 bg-blue-50 text-primary text-[13px] font-semibold rounded-xl border border-blue-100 hover:bg-blue-100 transition-all active:scale-95"
                             >
                                 Remove All
                             </button>
@@ -68,11 +68,11 @@ export const ScheduleRisksModal: React.FC<ScheduleRisksModalProps> = ({
                                 <table className="w-full text-left border-collapse">
                                     <thead>
                                         <tr className="bg-transparent border-b border-gray-100">
-                                            <th className="px-6 py-4 text-[12px] font-black text-slate-400 uppercase tracking-widest">Work Order</th>
-                                            <th className="px-6 py-4 text-[12px] font-black text-slate-400 uppercase tracking-widest">Due Date</th>
-                                            <th className="px-6 py-4 text-[12px] font-black text-slate-400 uppercase tracking-widest">Assigned To</th>
-                                            <th className="px-6 py-4 text-[12px] font-black text-slate-400 uppercase tracking-widest">Location</th>
-                                            <th className="px-6 py-4 text-[12px] font-black text-slate-400 uppercase tracking-widest">
+                                            <th className="px-6 py-4 text-[12px] font-semibold text-slate-400 uppercase tracking-wide">Work Order</th>
+                                            <th className="px-6 py-4 text-[12px] font-semibold text-slate-400 uppercase tracking-wide">Due Date</th>
+                                            <th className="px-6 py-4 text-[12px] font-semibold text-slate-400 uppercase tracking-wide">Assigned To</th>
+                                            <th className="px-6 py-4 text-[12px] font-semibold text-slate-400 uppercase tracking-wide">Location</th>
+                                            <th className="px-6 py-4 text-[12px] font-semibold text-slate-400 uppercase tracking-wide">
                                                 <div className="flex items-center gap-2">
                                                     Suggested Actions
                                                     <Info className="w-3.5 h-3.5" />
@@ -100,7 +100,7 @@ export const ScheduleRisksModal: React.FC<ScheduleRisksModalProps> = ({
                                                 <td className="px-6 py-5">
                                                     <button 
                                                         onClick={() => onRemoveFromSchedule(wo.id)}
-                                                        className="px-4 py-2 bg-blue-50 text-primary text-[12px] font-black rounded-lg border border-blue-100 hover:bg-blue-200 transition-all active:scale-95 whitespace-nowrap"
+                                                        className="px-4 py-2 bg-blue-50 text-primary text-[12px] font-semibold rounded-lg border border-blue-100 hover:bg-blue-200 transition-all active:scale-95 whitespace-nowrap"
                                                     >
                                                         Remove from Schedule
                                                     </button>
@@ -118,7 +118,7 @@ export const ScheduleRisksModal: React.FC<ScheduleRisksModalProps> = ({
                 <div className="px-8 py-5 border-t border-gray-100 bg-card flex justify-end">
                     <button 
                         onClick={onClose}
-                        className="px-6 py-2 bg-card border border-border text-slate-600 rounded-xl text-[14px] font-black hover:bg-muted/50 transition-all active:scale-95"
+                        className="px-6 py-2 bg-card border border-border text-slate-600 rounded-xl text-[14px] font-semibold hover:bg-muted/50 transition-all active:scale-95"
                     >
                         Close
                     </button>

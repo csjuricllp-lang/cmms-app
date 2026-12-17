@@ -36,9 +36,9 @@ export const UserLoginReport = ({ data, showFilters }: UserLoginReportProps) => 
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div className="space-y-1">
-                    <h2 className="text-[28px] font-black text-slate-800 tracking-tight italic uppercase">Last Login</h2>
+                    <h2 className="text-[28px] font-bold text-slate-800 tracking-tight">Last Login</h2>
                 </div>
-                <div className="flex items-center gap-4 text-slate-400 text-[12px] font-bold uppercase tracking-widest">
+                <div className="flex items-center gap-4 text-slate-400 text-[12px] font-bold">
                     <span className="opacity-60 italic">just now</span>
                     <RefreshCcw className="w-3.5 h-3.5 cursor-pointer hover:text-slate-600 transition-colors" />
                     <Filter className="w-3.5 h-3.5 cursor-pointer hover:text-slate-600 transition-colors" />
@@ -56,7 +56,7 @@ export const UserLoginReport = ({ data, showFilters }: UserLoginReportProps) => 
                     >
                         <div className="flex items-center gap-8 pb-4">
                             <div className="space-y-1.5 relative">
-                                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Account Type</span>
+                                <span className="text-[11px] font-bold text-slate-400">Account Type</span>
                                 <button 
                                     onClick={() => setIsAccountTypeOpen(!isAccountTypeOpen)}
                                     className={cn(
@@ -96,7 +96,7 @@ export const UserLoginReport = ({ data, showFilters }: UserLoginReportProps) => 
                             </div>
 
                             <div className="space-y-1.5">
-                                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Active (Yes / No)</span>
+                                <span className="text-[11px] font-bold text-slate-400">Active (Yes / No)</span>
                                 <div className="flex border border-border rounded overflow-hidden">
                                     <button 
                                         onClick={() => setActiveFilter('Yes')}
@@ -125,7 +125,7 @@ export const UserLoginReport = ({ data, showFilters }: UserLoginReportProps) => 
 
             <div className="bg-card rounded-xl border border-border overflow-hidden shadow-sm mt-4">
                 <div className="px-8 py-4 border-b border-slate-100 flex items-center justify-center gap-2 bg-transparent/30">
-                    <h3 className="text-[15px] font-bold text-slate-600 uppercase tracking-widest">Last Login</h3>
+                    <h3 className="text-[15px] font-bold text-slate-600">Last Login</h3>
                     <Info className="w-4 h-4 text-slate-300" />
                 </div>
 
@@ -134,7 +134,7 @@ export const UserLoginReport = ({ data, showFilters }: UserLoginReportProps) => 
                         <thead className="text-white/90 bg-primary">
                             <tr className="border-b border-primary/20">
                                 {(columns || []).map((col, idx) => (
-                                    <th key={idx} className="px-8 py-4 text-[12px] font-black text-white/90 uppercase tracking-widest border-b border-slate-100 whitespace-nowrap">
+                                    <th key={idx} className="px-8 py-4 text-[12px] font-semibold text-white/90 uppercase tracking-wide border-b border-slate-100 whitespace-nowrap">
                                         <div className="flex items-center gap-2">
                                             {col}
                                             {col === "Date of Last Login" && <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
@@ -159,7 +159,7 @@ export const UserLoginReport = ({ data, showFilters }: UserLoginReportProps) => 
                                 <tr>
                                     <td colSpan={columns.length} className="px-8 py-32 text-center">
                                         <div className="flex flex-col items-center gap-3">
-                                            <span className="text-slate-300 font-bold text-[14px] uppercase tracking-widest">No Results</span>
+                                            <span className="text-slate-300 font-bold text-[14px]">No Results</span>
                                         </div>
                                     </td>
                                 </tr>

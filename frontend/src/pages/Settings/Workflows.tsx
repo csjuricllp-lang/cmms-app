@@ -111,8 +111,8 @@ export const Workflows = () => {
                             <stat.icon className={cn("w-6 h-6", stat.color)} />
                         </div>
                         <div>
-                            <p className="text-muted-foreground text-[13px] font-bold uppercase tracking-wider">{stat.label}</p>
-                            <p className="text-2xl font-black text-foreground">{stat.value}</p>
+                            <p className="text-muted-foreground text-[13px] font-bold">{stat.label}</p>
+                            <p className="text-2xl font-bold text-foreground">{stat.value}</p>
                         </div>
                     </div>
                 ))}
@@ -155,12 +155,12 @@ export const Workflows = () => {
                                             <div className="flex items-center gap-3">
                                                 <h3 className="text-[17px] font-bold text-slate-800">{rule.name}</h3>
                                                 {rule.isActive ? (
-                                                    <span className="flex items-center gap-1 text-[11px] font-black uppercase tracking-tighter bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">
+                                                    <span className="flex items-center gap-1 text-[11px] font-semibold tracking-tight bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">
                                                         <Play className="w-2.5 h-2.5 fill-emerald-700" />
                                                         Active
                                                     </span>
                                                 ) : (
-                                                    <span className="text-[11px] font-black uppercase tracking-tighter bg-muted text-muted-foreground px-2 py-0.5 rounded-full">
+                                                    <span className="text-[11px] font-semibold tracking-tight bg-muted text-muted-foreground px-2 py-0.5 rounded-full">
                                                         Paused
                                                     </span>
                                                 )}
@@ -291,8 +291,8 @@ const CreateWorkflowModal = ({ isOpen, onClose }: { isOpen: boolean, onClose: ()
                 <div className="bg-slate-900 px-8 py-10 text-white relative">
                     <div className="flex items-center justify-between relative z-10">
                         <div>
-                            <span className="text-amber-400 font-black text-[11px] uppercase tracking-[0.2em]">Step {step} of 3</span>
-                            <h2 className="text-3xl font-black mt-1">Configure Automation</h2>
+                            <span className="text-amber-400 font-semibold text-[11px]">Step {step} of 3</span>
+                            <h2 className="text-3xl font-bold mt-1">Configure Automation</h2>
                         </div>
                         <div className="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-xl backdrop-blur-md">
                             <Zap className="w-5 h-5 text-amber-400 fill-amber-400" />
@@ -307,13 +307,13 @@ const CreateWorkflowModal = ({ isOpen, onClose }: { isOpen: boolean, onClose: ()
                     {step === 1 && (
                         <div className="space-y-8 animate-in slide-in-from-right-4 duration-500">
                             <div>
-                                <h3 className="text-[22px] font-black text-slate-800">Basic Information</h3>
+                                <h3 className="text-[22px] font-semibold text-slate-800">Basic Information</h3>
                                 <p className="text-muted-foreground font-medium">Give your workflow a clear name and description</p>
                             </div>
                             
                             <div className="grid grid-cols-1 gap-6">
                                 <div className="space-y-2">
-                                    <label className="text-[13px] font-black text-muted-foreground uppercase">Workflow Name</label>
+                                    <label className="text-[13px] font-semibold text-muted-foreground">Workflow Name</label>
                                     <input 
                                         type="text" 
                                         placeholder="e.g., High Priority Assignment"
@@ -323,7 +323,7 @@ const CreateWorkflowModal = ({ isOpen, onClose }: { isOpen: boolean, onClose: ()
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-[13px] font-black text-muted-foreground uppercase">Description</label>
+                                    <label className="text-[13px] font-semibold text-muted-foreground">Description</label>
                                     <textarea 
                                         placeholder="Explain what this automation does..."
                                         rows={3}
@@ -339,7 +339,7 @@ const CreateWorkflowModal = ({ isOpen, onClose }: { isOpen: boolean, onClose: ()
                     {step === 2 && (
                         <div className="space-y-8 animate-in slide-in-from-right-4 duration-500">
                             <div>
-                                <h3 className="text-[22px] font-black text-slate-800">Trigger Event</h3>
+                                <h3 className="text-[22px] font-semibold text-slate-800">Trigger Event</h3>
                                 <p className="text-muted-foreground font-medium">Select what event should start this workflow</p>
                             </div>
                             
@@ -365,10 +365,10 @@ const CreateWorkflowModal = ({ isOpen, onClose }: { isOpen: boolean, onClose: ()
                                         </div>
                                         <div>
                                             <p className={cn(
-                                                "font-black text-[15px]",
+                                                "font-semibold text-[15px]",
                                                 formData.entity === opt.entity && formData.trigger === opt.trigger ? "text-indigo-900" : "text-foreground/90"
                                             )}>{opt.label}</p>
-                                            <p className="text-[12px] text-muted-foreground font-bold uppercase">{opt.entity}</p>
+                                            <p className="text-[12px] text-muted-foreground font-bold">{opt.entity}</p>
                                         </div>
                                     </button>
                                 ))}
@@ -380,12 +380,12 @@ const CreateWorkflowModal = ({ isOpen, onClose }: { isOpen: boolean, onClose: ()
                         <div className="space-y-8 animate-in slide-in-from-right-4 duration-500">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <h3 className="text-[22px] font-black text-slate-800">Final Actions</h3>
+                                    <h3 className="text-[22px] font-semibold text-slate-800">Final Actions</h3>
                                     <p className="text-muted-foreground font-medium">Define what happens when the trigger fires</p>
                                 </div>
                                 <button 
                                     onClick={() => setFormData({ ...formData, actions: [...formData.actions, { type: 'NOTIFY_USER', value: '' }] })}
-                                    className="flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-xl font-black text-sm hover:bg-primary/15 transition-colors"
+                                    className="flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-xl font-semibold text-sm hover:bg-primary/15 transition-colors"
                                 >
                                     <Plus className="w-4 h-4" />
                                     Add Action
@@ -397,7 +397,7 @@ const CreateWorkflowModal = ({ isOpen, onClose }: { isOpen: boolean, onClose: ()
                                     <div key={idx} className="bg-transparent p-6 rounded-2xl border border-slate-100 flex items-center gap-4">
                                         <div className="flex-1 grid grid-cols-2 gap-4">
                                             <div className="space-y-1">
-                                                <label className="text-[11px] font-black text-slate-400 uppercase">Action Type</label>
+                                                <label className="text-[11px] font-semibold text-slate-400">Action Type</label>
                                                 <select 
                                                     className="w-full bg-card px-4 py-2 rounded-lg font-bold border border-border outline-none"
                                                     value={action.type}
@@ -411,7 +411,7 @@ const CreateWorkflowModal = ({ isOpen, onClose }: { isOpen: boolean, onClose: ()
                                                 </select>
                                             </div>
                                             <div className="space-y-1">
-                                                <label className="text-[11px] font-black text-slate-400 uppercase">Value / Target</label>
+                                                <label className="text-[11px] font-semibold text-slate-400">Value / Target</label>
                                                 <input 
                                                     type="text"
                                                     placeholder="Enter value"
@@ -447,7 +447,7 @@ const CreateWorkflowModal = ({ isOpen, onClose }: { isOpen: boolean, onClose: ()
                 <div className="p-8 bg-transparent border-t border-slate-100 flex items-center justify-between">
                     <button 
                         onClick={onClose}
-                        className="text-slate-400 font-black text-sm uppercase tracking-widest hover:text-slate-600 transition-colors"
+                        className="text-slate-400 font-semibold text-sm hover:text-slate-600 transition-colors"
                     >
                         Discard
                     </button>
@@ -455,7 +455,7 @@ const CreateWorkflowModal = ({ isOpen, onClose }: { isOpen: boolean, onClose: ()
                         {step > 1 && (
                             <button 
                                 onClick={() => setStep(step - 1)}
-                                className="px-8 py-3 rounded-2xl font-black text-slate-600 hover:bg-muted transition-all"
+                                className="px-8 py-3 rounded-2xl font-semibold text-slate-600 hover:bg-muted transition-all"
                             >
                                 Back
                             </button>
@@ -466,7 +466,7 @@ const CreateWorkflowModal = ({ isOpen, onClose }: { isOpen: boolean, onClose: ()
                                 else mutation.mutate(formData);
                             }}
                             disabled={mutation.isPending}
-                            className="bg-primary hover:bg-primary/90 text-white px-10 py-3 rounded-2xl font-black shadow-xl shadow-primary/20 transition-all active:scale-95 disabled:opacity-50 flex items-center gap-2"
+                            className="bg-primary hover:bg-primary/90 text-white px-10 py-3 rounded-2xl font-semibold shadow-xl shadow-primary/20 transition-all active:scale-95 disabled:opacity-50 flex items-center gap-2"
                         >
                             {mutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
                             {step === 3 ? 'Launch Workflow' : 'Continue'}

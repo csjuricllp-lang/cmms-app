@@ -174,7 +174,7 @@ export const ItemizedTimeReport = ({ data, datePreset, setDatePreset, showFilter
                         <thead className="text-white/90 bg-primary">
                             <tr className="border-b border-primary/20">
                                 {(columns || []).map((col, idx) => (
-                                    <th key={idx} className="px-6 py-4 text-[13px] font-black text-white/90 uppercase tracking-tight border-b border-slate-100 whitespace-nowrap">
+                                    <th key={idx} className="px-6 py-4 text-[13px] font-semibold text-white/90 uppercase tracking-tight border-b border-slate-100 whitespace-nowrap">
                                         <div className="flex items-center gap-2">
                                             {col}
                                             {col === "Start Time" && <ChevronDown className="w-4 h-4 text-slate-400" />}
@@ -221,7 +221,7 @@ export const ItemizedTimeReport = ({ data, datePreset, setDatePreset, showFilter
                         </span>
                         <div className="h-4 w-px bg-slate-200" />
                         <div className="flex items-center gap-2">
-                            <span className="text-[12px] text-slate-400 font-bold uppercase tracking-widest">Rows per page:</span>
+                            <span className="text-[12px] text-slate-400 font-bold">Rows per page:</span>
                             <select 
                                 value={pageSize}
                                 onChange={(e) => { setPageSize(Number(e.target.value)); setCurrentPage(1); }}
@@ -246,7 +246,7 @@ export const ItemizedTimeReport = ({ data, datePreset, setDatePreset, showFilter
                                     <button 
                                         onClick={() => setCurrentPage(p)}
                                         className={cn(
-                                            "w-8 h-8 rounded-lg text-[13px] font-black transition-all",
+                                            "w-8 h-8 rounded-lg text-[13px] font-semibold transition-all",
                                             currentPage === p ? "bg-primary text-white shadow-lg shadow-primary/20" : "text-muted-foreground hover:bg-card hover:text-foreground"
                                         )}
                                     >

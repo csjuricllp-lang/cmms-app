@@ -99,7 +99,7 @@ export const TagSettingsWorkspace: React.FC = () => {
                                     <td className="px-10 py-6">
                                         <div className="space-y-1">
                                             <div className="text-[15px] font-medium text-slate-700 italic">{tag.name}</div>
-                                            <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                            <div className="text-[11px] font-semibold text-slate-400">
                                                 {models.find(m => m.id === tag.model)?.label || tag.model}
                                             </div>
                                         </div>
@@ -201,7 +201,7 @@ export const TagSettingsWorkspace: React.FC = () => {
 
                                 <div className="space-y-6">
                                     <div className="space-y-2">
-                                        <label className="text-[13px] font-bold text-muted-foreground ml-1 uppercase tracking-widest">Tag Name</label>
+                                        <label className="text-[13px] font-bold text-muted-foreground ml-1">Tag Name</label>
                                         <input 
                                             autoFocus
                                             type="text"
@@ -214,7 +214,7 @@ export const TagSettingsWorkspace: React.FC = () => {
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-[13px] font-bold text-muted-foreground ml-1 uppercase tracking-widest">Models</label>
+                                        <label className="text-[13px] font-bold text-muted-foreground ml-1">Models</label>
                                         <select 
                                             value={selectedModel}
                                             onChange={(e) => setSelectedModel(e.target.value)}

@@ -259,7 +259,7 @@ export const CustomReportBuilder = ({ data, datePreset = 'Last 30 Days', setDate
                     </div>
                     <div>
                         <h3 className="text-[14px] font-bold text-slate-800 tracking-tight">Ad-Hoc BI Playground</h3>
-                        <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest leading-none mt-0.5">Drag & Drop Dimensions and Metrics to visualize</p>
+                        <p className="text-[11px] font-bold text-slate-400 leading-none mt-0.5">Drag & Drop Dimensions and Metrics to visualize</p>
                     </div>
                 </div>
                 <div className="flex items-center flex-wrap gap-2.5">
@@ -287,7 +287,7 @@ export const CustomReportBuilder = ({ data, datePreset = 'Last 30 Days', setDate
                             <option value="Year To Date">Year To Date</option>
                             <option value="This Year">This Year</option>
                         </select>
-                        <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 pointer-events-none">▼</span>
+                        <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 pointer-events-none">▼</span>
                     </div>
                     {savedReports.length > 0 && (
                         <div className="relative">
@@ -296,7 +296,7 @@ export const CustomReportBuilder = ({ data, datePreset = 'Last 30 Days', setDate
                                 <option value="" disabled>📁 Saved Reports ({savedReports.length})</option>
                                 {(savedReports || []).map(r => <option key={r.id} value={r.id}>{r.isShared ? '🌐 ' : '🔒 '}{r.name}</option>)}
                             </select>
-                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 pointer-events-none">▼</span>
+                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 pointer-events-none">▼</span>
                         </div>
                     )}
                     <button onClick={() => { setSelectedDimension(null); setSelectedMetric(null); toast.success('Canvas reset'); }}
@@ -317,7 +317,7 @@ export const CustomReportBuilder = ({ data, datePreset = 'Last 30 Days', setDate
                 <div className="lg:col-span-3 space-y-6">
                     <div className="bg-card rounded-2xl border border-border p-6 shadow-sm space-y-4">
                         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                            <span className="text-[11px] font-black text-muted-foreground uppercase tracking-widest">1. Dimensions (X-Axis)</span>
+                            <span className="text-[11px] font-semibold text-muted-foreground">1. Dimensions (X-Axis)</span>
                             <HelpCircle className="w-3.5 h-3.5 text-slate-300" />
                         </div>
                         <div className="space-y-2.5">
@@ -329,14 +329,14 @@ export const CustomReportBuilder = ({ data, datePreset = 'Last 30 Days', setDate
                                         <span className="text-[13px] font-bold text-foreground/90">{dim.label}</span>
                                         {selectedDimension === dim.id && <Check className="w-4 h-4 text-primary shrink-0" />}
                                     </div>
-                                    <p className="text-[10px] text-slate-400 font-medium leading-normal mt-1">{dim.description}</p>
+                                    <p className="text-[11px] text-slate-400 font-medium leading-normal mt-1">{dim.description}</p>
                                 </div>
                             ))}
                         </div>
                     </div>
                     <div className="bg-card rounded-2xl border border-border p-6 shadow-sm space-y-4">
                         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                            <span className="text-[11px] font-black text-muted-foreground uppercase tracking-widest">2. Metrics (Y-Axis)</span>
+                            <span className="text-[11px] font-semibold text-muted-foreground">2. Metrics (Y-Axis)</span>
                             <HelpCircle className="w-3.5 h-3.5 text-slate-300" />
                         </div>
                         <div className="space-y-2.5">
@@ -346,9 +346,9 @@ export const CustomReportBuilder = ({ data, datePreset = 'Last 30 Days', setDate
                                         selectedMetric === metric.id ? 'bg-emerald-50 border-emerald-200 ring-2 ring-emerald-500/20' : 'bg-transparent/50 border-slate-200/60 hover:bg-transparent hover:border-slate-300')}>
                                     <div className="flex items-center justify-between">
                                         <span className="text-[13px] font-bold text-foreground/90">{metric.label}</span>
-                                        <span className="px-1.5 py-0.5 rounded-md bg-card border border-border text-[9px] font-black text-muted-foreground font-mono">{metric.unit}</span>
+                                        <span className="px-1.5 py-0.5 rounded-md bg-card border border-border text-[11px] font-semibold text-muted-foreground font-mono">{metric.unit}</span>
                                     </div>
-                                    <p className="text-[10px] text-slate-400 font-medium leading-normal mt-1">{metric.description}</p>
+                                    <p className="text-[11px] text-slate-400 font-medium leading-normal mt-1">{metric.description}</p>
                                 </div>
                             ))}
                         </div>
@@ -362,7 +362,7 @@ export const CustomReportBuilder = ({ data, datePreset = 'Last 30 Days', setDate
                                 dragOverX ? 'border-primary/80 bg-primary/5 scale-[1.01]' : selectedDimension ? 'border-primary/20 bg-primary/5' : 'border-border bg-card')}>
                             {selectedDimension ? (
                                 <div className="space-y-1">
-                                    <span className="text-[10px] font-black text-primary uppercase tracking-widest block">X-Axis Grouping</span>
+                                    <span className="text-[11px] font-semibold text-primary block">X-Axis Grouping</span>
                                     <div className="flex items-center gap-2 bg-primary text-white px-3.5 py-1.5 rounded-full text-xs font-bold shadow-md shadow-primary/20">
                                         <span>{DIMENSIONS.find(d => d.id === selectedDimension)?.label}</span>
                                         <button onClick={() => setSelectedDimension(null)} className="hover:text-red-200 font-bold ml-1">×</button>
@@ -375,7 +375,7 @@ export const CustomReportBuilder = ({ data, datePreset = 'Last 30 Days', setDate
                                 dragOverY ? 'border-emerald-500 bg-emerald-50/40 scale-[1.01]' : selectedMetric ? 'border-emerald-100 bg-emerald-50/10' : 'border-border bg-card')}>
                             {selectedMetric ? (
                                 <div className="space-y-1">
-                                    <span className="text-[10px] font-black text-emerald-500 uppercase tracking-widest block">Y-Axis Metric</span>
+                                    <span className="text-[11px] font-semibold text-emerald-500 block">Y-Axis Metric</span>
                                     <div className="flex items-center gap-2 bg-emerald-600 text-white px-3.5 py-1.5 rounded-full text-xs font-bold">
                                         <span>{METRICS.find(m => m.id === selectedMetric)?.label}</span>
                                         <button onClick={() => setSelectedMetric(null)} className="hover:text-red-200 font-bold ml-1">×</button>
@@ -403,7 +403,7 @@ export const CustomReportBuilder = ({ data, datePreset = 'Last 30 Days', setDate
                             {!selectedDimension || !selectedMetric ? (
                                 <div className="text-center py-20 max-w-sm mx-auto space-y-4">
                                     <div className="w-16 h-16 bg-transparent rounded-2xl border border-slate-100 flex items-center justify-center text-slate-300 mx-auto"><LayoutGrid className="w-8 h-8" /></div>
-                                    <p className="text-[15px] font-black text-foreground/90">Canvas Awaiting Configuration</p>
+                                    <p className="text-[15px] font-semibold text-foreground/90">Canvas Awaiting Configuration</p>
                                     <p className="text-[12px] text-slate-400 font-medium leading-relaxed">Select fields from the left panel or drag them onto the drop zones.</p>
                                 </div>
                             ) : isLoading ? (
@@ -414,13 +414,13 @@ export const CustomReportBuilder = ({ data, datePreset = 'Last 30 Days', setDate
                             ) : isError ? (
                                 <div className="text-center py-20 space-y-4">
                                     <div className="w-16 h-16 bg-red-50 rounded-2xl flex items-center justify-center text-red-500 mx-auto border border-red-100"><AlertCircle className="w-8 h-8" /></div>
-                                    <p className="text-[15px] font-black text-foreground/90">Unable to Load Report</p>
+                                    <p className="text-[15px] font-semibold text-foreground/90">Unable to Load Report</p>
                                     <p className="text-[12px] text-slate-400 font-medium">An error occurred while fetching report data.</p>
                                 </div>
                             ) : chartData.length === 0 ? (
                                 <div className="text-center py-20 space-y-4 max-w-md mx-auto">
                                     <div className="w-16 h-16 bg-amber-50 rounded-2xl flex items-center justify-center text-amber-500 mx-auto border border-amber-100"><FileText className="w-8 h-8" /></div>
-                                    <p className="text-[15px] font-black text-foreground/90">No Data Found for Selection</p>
+                                    <p className="text-[15px] font-semibold text-foreground/90">No Data Found for Selection</p>
                                     <p className="text-[12px] text-slate-400 font-medium">
                                         No records found for this combination in <strong>{dataSource === 'TIME_LOGS' ? 'Time Logs' : 'Work Orders'}</strong>.
                                     </p>
@@ -438,8 +438,8 @@ export const CustomReportBuilder = ({ data, datePreset = 'Last 30 Days', setDate
                                         <div className="border border-slate-150 rounded-2xl overflow-hidden mt-2 max-h-[360px] overflow-y-auto">
                                             <table className="w-full text-left border-collapse">
                                                 <thead className="bg-primary"><tr>
-                                                    <th className="px-6 py-3 text-[11px] font-black uppercase tracking-widest text-white/90">{DIMENSIONS.find(d => d.id === selectedDimension)?.label}</th>
-                                                    <th className="px-6 py-3 text-[11px] font-black uppercase tracking-widest text-white/90 text-right">{METRICS.find(m => m.id === selectedMetric)?.label} ({currentUnit})</th>
+                                                    <th className="px-6 py-3 text-[11px] font-semibold uppercase tracking-wide text-white/90">{DIMENSIONS.find(d => d.id === selectedDimension)?.label}</th>
+                                                    <th className="px-6 py-3 text-[11px] font-semibold uppercase tracking-wide text-white/90 text-right">{METRICS.find(m => m.id === selectedMetric)?.label} ({currentUnit})</th>
                                                 </tr></thead>
                                                 <tbody className="divide-y divide-slate-100 text-[13px]">
                                                     {(chartData || []).map((d, i) => (
@@ -506,7 +506,7 @@ export const CustomReportBuilder = ({ data, datePreset = 'Last 30 Days', setDate
             {/* Saved Reports Ledger */}
             <div className="bg-card rounded-2xl border border-border p-6 shadow-sm space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <h4 className="text-[12px] font-black text-muted-foreground uppercase tracking-widest">📁 Saved Reports</h4>
+                    <h4 className="text-[12px] font-semibold text-muted-foreground">📁 Saved Reports</h4>
                     {reportsLoading && <Loader2 className="w-4 h-4 text-slate-400 animate-spin" />}
                 </div>
                 {savedReports.length === 0 && !reportsLoading && (
@@ -527,7 +527,7 @@ export const CustomReportBuilder = ({ data, datePreset = 'Last 30 Days', setDate
                                         <p className="text-[13px] font-bold text-foreground/90 truncate">{report.name}</p>
                                     </div>
                                     {report.description && <p className="text-[11px] text-slate-400 font-medium truncate">{report.description}</p>}
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{metricLabel} by {dimLabel} • <span className="font-mono text-[9px]">{report.config?.chartType?.toUpperCase()}</span></p>
+                                    <p className="text-[11px] font-bold text-slate-400">{metricLabel} by {dimLabel} • <span className="font-mono text-[11px]">{report.config?.chartType?.toUpperCase()}</span></p>
                                 </div>
                                 <div className="flex items-center gap-1 ml-2 shrink-0">
                                     {canEdit && (
@@ -559,12 +559,12 @@ export const CustomReportBuilder = ({ data, datePreset = 'Last 30 Days', setDate
                             </div>
                             <div className="space-y-3">
                                 <div className="space-y-1.5">
-                                    <label className="text-[10px] font-black uppercase text-muted-foreground tracking-wider">Report Name *</label>
+                                    <label className="text-[11px] font-semibold text-muted-foreground">Report Name *</label>
                                     <input type="text" value={reportName} onChange={(e) => setReportName(e.target.value)} placeholder="e.g., Q3 Mechanical Repairs Cost"
                                         className="w-full px-4 py-2 bg-transparent border border-border rounded-xl text-sm font-semibold text-foreground focus:border-primary/50 outline-none transition-colors placeholder:text-slate-400" />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-[10px] font-black uppercase text-muted-foreground tracking-wider">Description (optional)</label>
+                                    <label className="text-[11px] font-semibold text-muted-foreground">Description (optional)</label>
                                     <input type="text" value={reportDescription} onChange={(e) => setReportDescription(e.target.value)} placeholder="What does this report measure?"
                                         className="w-full px-4 py-2 bg-transparent border border-border rounded-xl text-sm font-semibold text-foreground focus:border-primary/50 outline-none transition-colors placeholder:text-slate-400" />
                                 </div>

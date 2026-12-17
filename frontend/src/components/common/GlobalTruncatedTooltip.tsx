@@ -325,7 +325,7 @@ export const GlobalTruncatedTooltip: React.FC = () => {
                 {tooltip.badgeText && (
                     <div className="flex items-center gap-1.5 mb-1.5">
                         <span 
-                            className="px-1.5 py-0.5 rounded text-[10px] font-black text-white shrink-0 shadow-2xs"
+                            className="px-1.5 py-0.5 rounded text-[11px] font-semibold text-white shrink-0 shadow-2xs"
                             style={{ backgroundColor: tooltip.badgeBg || tooltip.accentColor || '#507fe6' }}
                         >
                             {tooltip.badgeText}
@@ -339,7 +339,7 @@ export const GlobalTruncatedTooltip: React.FC = () => {
                             <div 
                                 key={idx} 
                                 className={cn(
-                                    isTitle ? "font-black text-[12px] tracking-tight border-b pb-1 mb-1.5" : "text-[11px]",
+                                    isTitle ? "font-semibold text-[12px] tracking-tight border-b pb-1 mb-1.5" : "text-[11px]",
                                     !tooltip.bg && isTitle && "border-[#507fe6]/20 text-[#14244d] dark:text-white",
                                     !tooltip.bg && !isTitle && "text-[#14244d]/90 dark:text-slate-200 font-semibold",
                                     tooltip.bg && isTitle && "border-current/15 opacity-100",

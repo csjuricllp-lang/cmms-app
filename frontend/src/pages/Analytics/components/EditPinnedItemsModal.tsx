@@ -46,7 +46,7 @@ export const EditPinnedItemsModal = ({
             >
                 <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between">
                     <div>
-                        <h2 className="text-[20px] font-black text-slate-800 tracking-tight italic uppercase">Edit Pinned Items</h2>
+                        <h2 className="text-[20px] font-semibold text-slate-800 tracking-tight">Edit Pinned Items</h2>
                         <p className="text-[13px] text-muted-foreground font-medium">Choose up to three dashboard views to pin for quick access on your tab list.</p>
                     </div>
                     <button onClick={onClose} className="p-2 hover:bg-transparent rounded-lg transition-colors"><X className="w-5 h-5 text-slate-400" /></button>
@@ -68,8 +68,8 @@ export const EditPinnedItemsModal = ({
                     {/* Pinned Section */}
                     <div className="space-y-4">
                         <div className="flex items-center justify-between">
-                            <span className="text-[13px] font-black text-slate-800 uppercase italic">Pinned</span>
-                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">{3 - tempIds.length} remaining</span>
+                            <span className="text-[13px] font-semibold text-slate-800">Pinned</span>
+                            <span className="text-[11px] font-bold text-slate-400">{3 - tempIds.length} remaining</span>
                         </div>
                         <div className="space-y-2">
                             {(ALL_DASHBOARDS || []).filter(d => tempIds.includes(d.id)).map(d => (
@@ -78,7 +78,7 @@ export const EditPinnedItemsModal = ({
                                         <input type="checkbox" checked={true} onChange={() => toggleId(d.id)} className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary" />
                                         <span className="text-[14px] font-bold text-indigo-900">{d.label}</span>
                                     </div>
-                                    <span className="text-[11px] font-bold text-indigo-400 uppercase tracking-widest">{d.recommended ? 'Recommended' : d.category}</span>
+                                    <span className="text-[11px] font-bold text-indigo-400">{d.recommended ? 'Recommended' : d.category}</span>
                                 </div>
                             ))}
                         </div>
@@ -87,7 +87,7 @@ export const EditPinnedItemsModal = ({
                     {/* Recommended Section */}
                     {(filteredDashboards || []).filter(d => d.recommended && !tempIds.includes(d.id)).length > 0 && (
                         <div className="space-y-4">
-                            <span className="text-[13px] font-black text-slate-800 uppercase italic">Recommended Dashboards</span>
+                            <span className="text-[13px] font-semibold text-slate-800">Recommended Dashboards</span>
                             <div className="space-y-2">
                                 {(filteredDashboards || []).filter(d => d.recommended && !tempIds.includes(d.id)).map(d => (
                                     <div key={d.id} className="flex items-center justify-between p-3 rounded-lg hover:bg-transparent border border-transparent hover:border-slate-100 transition-all cursor-pointer group" onClick={() => toggleId(d.id)}>
@@ -95,7 +95,7 @@ export const EditPinnedItemsModal = ({
                                             <input type="checkbox" checked={false} onChange={() => {}} className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary" />
                                             <span className="text-[14px] font-bold text-slate-600 group-hover:text-foreground">{d.label}</span>
                                         </div>
-                                        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Recommended</span>
+                                        <span className="text-[11px] font-bold text-slate-400">Recommended</span>
                                     </div>
                                 ))}
                             </div>
@@ -105,8 +105,8 @@ export const EditPinnedItemsModal = ({
                     {/* Other Dashboards Section */}
                     <div className="space-y-4">
                         <div className="flex items-center justify-between">
-                            <span className="text-[13px] font-black text-slate-800 uppercase italic">Other Dashboards</span>
-                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">{(filteredDashboards || []).filter(d => !d.recommended && !tempIds.includes(d.id)).length} available</span>
+                            <span className="text-[13px] font-semibold text-slate-800">Other Dashboards</span>
+                            <span className="text-[11px] font-bold text-slate-400">{(filteredDashboards || []).filter(d => !d.recommended && !tempIds.includes(d.id)).length} available</span>
                         </div>
                         <div className="space-y-2">
                             {(filteredDashboards || []).filter(d => !d.recommended && !tempIds.includes(d.id)).map(d => (
@@ -115,7 +115,7 @@ export const EditPinnedItemsModal = ({
                                         <input type="checkbox" checked={false} onChange={() => {}} className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary" />
                                         <span className="text-[14px] font-bold text-slate-600 group-hover:text-foreground">{d.label}</span>
                                     </div>
-                                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">{d.category}</span>
+                                    <span className="text-[11px] font-bold text-slate-400">{d.category}</span>
                                 </div>
                             ))}
                         </div>

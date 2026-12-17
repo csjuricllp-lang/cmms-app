@@ -43,7 +43,7 @@ export const ForgotPasswordPage = () => {
                     <div className="inline-flex p-3 rounded-2xl bg-white/5 border border-white/10 mb-4 shadow-2xl backdrop-blur-xl">
                         <Shield className="w-8 h-8 text-primary" />
                     </div>
-                    <h1 className="text-3xl font-black italic tracking-tighter text-white mb-1 uppercase">
+                    <h1 className="text-3xl font-bold tracking-tight text-white mb-1">
                         RECOVER ACCESS
                     </h1>
                     <p className="text-muted-foreground text-sm font-medium">Enter your email to receive a reset link</p>
@@ -79,7 +79,7 @@ export const ForgotPasswordPage = () => {
                         </AnimatePresence>
 
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">
+                            <label className="text-[11px] font-semibold text-muted-foreground ml-1">
                                 Email Address
                             </label>
                             <div className="relative group">
@@ -116,7 +116,7 @@ export const ForgotPasswordPage = () => {
                 
                 <div className="mt-8 text-center">
                     <Link to="/login" className="text-xs font-medium text-muted-foreground hover:text-white transition-colors">
-                        Remember your password? <span className="text-primary italic font-black uppercase tracking-wide">Return to Login</span>
+                        Remember your password? <span className="text-primary font-semibold tracking-wide">Return to Login</span>
                     </Link>
                 </div>
             </motion.div>

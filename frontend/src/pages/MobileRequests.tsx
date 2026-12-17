@@ -741,7 +741,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
             {/* Header & Search */}
             <div className="sticky top-0 z-40 bg-background/85 backdrop-blur-md px-4 py-3 border-b border-white/5 space-y-3">
                 <div className="flex items-center justify-between">
-                    <h1 className="text-xl font-black italic uppercase tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-foreground to-foreground/70">
+                    <h1 className="text-xl font-semibold text-foreground">
                         {isRequester ? 'My Requests' : 'Request Board'}
                     </h1>
                     <div className="flex items-center gap-2">
@@ -751,21 +751,21 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                     setIsMultiSelectMode(false);
                                     setSelectedRequestIds([]);
                                 }}
-                                className="px-3 py-1.5 bg-muted dark:bg-slate-800 text-foreground/90 dark:text-slate-300 rounded-full text-[11px] font-black uppercase tracking-wider transition-all"
+                                className="px-3 py-1.5 bg-muted dark:bg-slate-800 text-foreground/90 dark:text-slate-300 rounded-full text-[11px] font-semibold transition-all"
                             >
                                 Cancel
                             </button>
                         ) : (
                             <button
                                 onClick={() => setIsMultiSelectMode(true)}
-                                className="px-3 py-1.5 bg-primary/10 dark:bg-indigo-950/40 text-primary/90 dark:text-indigo-400 border border-primary/20/50 dark:border-indigo-900/50 rounded-full text-[11px] font-black uppercase tracking-wider transition-all"
+                                className="px-3 py-1.5 bg-primary/10 dark:bg-indigo-950/40 text-primary/90 dark:text-indigo-400 border border-primary/20/50 dark:border-indigo-900/50 rounded-full text-[11px] font-semibold transition-all"
                             >
                                 Select
                             </button>
                         )}
                         <button
                             onClick={() => setIsCreateDrawerOpen(true)}
-                            className="flex items-center gap-1 px-3 py-1.5 bg-primary hover:bg-primary/90 text-white rounded-full text-[11px] font-black uppercase tracking-wider shadow-[0_4px_12px_rgba(79,70,229,0.3)] active:scale-95 transition-all"
+                            className="flex items-center gap-1 px-3 py-1.5 bg-primary hover:bg-primary/90 text-white rounded-full text-[11px] font-semibold shadow-[0_4px_12px_rgba(79,70,229,0.3)] active:scale-95 transition-all"
                         >
                             <Plus className="w-3.5 h-3.5" />
                             Create
@@ -792,7 +792,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                     setIsMoreActionsOpen(false);
                                                     setView('settings');
                                                 }}
-                                                className="w-full text-left px-4 py-3 text-xs font-black uppercase tracking-wider text-foreground/90 dark:text-slate-300 hover:bg-transparent dark:hover:bg-slate-800 flex items-center gap-2 border-b border-border/50"
+                                                className="w-full text-left px-4 py-3 text-xs font-semibold text-foreground/90 dark:text-slate-300 hover:bg-transparent dark:hover:bg-slate-800 flex items-center gap-2 border-b border-border/50"
                                             >
                                                 <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400 rotate-90" />
                                                 Edit Form
@@ -802,7 +802,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                     setIsMoreActionsOpen(false);
                                                     setIsColumnsOpen(true);
                                                 }}
-                                                className="w-full text-left px-4 py-3 text-xs font-black uppercase tracking-wider text-foreground/90 dark:text-slate-300 hover:bg-transparent dark:hover:bg-slate-800 flex items-center gap-2 border-b border-border/50"
+                                                className="w-full text-left px-4 py-3 text-xs font-semibold text-foreground/90 dark:text-slate-300 hover:bg-transparent dark:hover:bg-slate-800 flex items-center gap-2 border-b border-border/50"
                                             >
                                                 <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400" />
                                                 Columns
@@ -812,7 +812,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                     setIsMoreActionsOpen(false);
                                                     onExportCSV();
                                                 }}
-                                                className="w-full text-left px-4 py-3 text-xs font-black uppercase tracking-wider text-foreground/90 dark:text-slate-300 hover:bg-transparent dark:hover:bg-slate-800 flex items-center gap-2"
+                                                className="w-full text-left px-4 py-3 text-xs font-semibold text-foreground/90 dark:text-slate-300 hover:bg-transparent dark:hover:bg-slate-800 flex items-center gap-2"
                                             >
                                                 <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 rotate-90" />
                                                 Export CSV
@@ -862,7 +862,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                         exit={{ opacity: 0, y: 8, scale: 0.95 }}
                                         className="absolute top-full right-0 mt-1 w-52 bg-card border border-border rounded-2xl shadow-2xl z-[110] py-1.5 overflow-hidden"
                                     >
-                                        <div className="px-4 py-1.5 text-[10px] font-black text-muted-foreground uppercase tracking-wider">Sort by</div>
+                                        <div className="px-4 py-1.5 text-[11px] font-semibold text-muted-foreground">Sort by</div>
                                         {[
                                             { id: 'requestNumber', label: 'Request No.' },
                                             { id: 'asset', label: 'Asset' },
@@ -885,7 +885,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                             </button>
                                         ))}
                                         <div className="h-px bg-border mx-3 my-1" />
-                                        <div className="px-4 py-1.5 text-[10px] font-black text-muted-foreground uppercase tracking-wider">Order</div>
+                                        <div className="px-4 py-1.5 text-[11px] font-semibold text-muted-foreground">Order</div>
                                         {(() => {
                                             const orderOpts = getOrderOptions();
                                             return (
@@ -932,7 +932,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                     >
                         <SlidersHorizontal className="w-4 h-4" />
                         {(selectedPriorityFilter !== 'ALL' || selectedLocationFilter !== 'ALL' || selectedAssigneeIds.length > 0 || selectedAssetIds.length > 0 || filterPeriodFrom || filterPeriodTo) && (
-                            <span className="absolute -top-1 -right-1 min-w-[14px] h-[14px] bg-primary text-white text-[8px] font-black rounded-full flex items-center justify-center px-0.5">
+                            <span className="absolute -top-1 -right-1 min-w-[14px] h-[14px] bg-primary text-white text-[10px] font-semibold rounded-full flex items-center justify-center px-0.5">
                                 {[selectedPriorityFilter !== 'ALL' ? 1 : 0, selectedLocationFilter !== 'ALL' ? 1 : 0, selectedAssigneeIds.length > 0 ? 1 : 0, selectedAssetIds.length > 0 ? 1 : 0, (filterPeriodFrom || filterPeriodTo) ? 1 : 0].reduce((a, b) => a + b, 0)}
                             </span>
                         )}
@@ -984,7 +984,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                             </button>
                         ))}
                     </div>
-                    <span className="text-[11px] font-black text-muted-foreground shrink-0">
+                    <span className="text-[11px] font-semibold text-muted-foreground shrink-0">
                         <span className="text-foreground">{filteredRequests.length}</span> Result{filteredRequests.length !== 1 ? 's' : ''}
                     </span>
                 </div>
@@ -995,7 +995,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                 {isLoading ? (
                     <div className="flex flex-col items-center justify-center py-20 gap-3">
                         <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-                        <span className="text-[12px] font-bold text-muted-foreground uppercase tracking-widest">Loading Requests...</span>
+                        <span className="text-[12px] font-bold text-muted-foreground">Loading Requests...</span>
                     </div>
                 ) : filteredRequests.length > 0 ? (
                     <div className="space-y-3 animate-in fade-in duration-300">
@@ -1044,7 +1044,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                     <div className="flex-1 min-w-0">
                                         {/* Card top: ID + Status + WO Status */}
                                         <div className="flex items-center justify-between px-4 pt-3 pb-2 border-b border-border/50">
-                                            <span className="text-[10px] font-black font-mono text-muted-foreground uppercase tracking-widest">
+                                            <span className="text-[11px] font-semibold font-mono text-muted-foreground">
                                                 {formatRequestCode(req)}
                                             </span>
                                             <div className="flex items-center gap-1.5">
@@ -1057,7 +1057,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                             setStatusPreviewRequest(req);
                                                         }}
                                                         className={cn(
-                                                            "text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md border shrink-0 whitespace-nowrap",
+                                                            "text-[11px] font-semibold px-2 py-0.5 rounded-md border shrink-0 whitespace-nowrap",
                                                             getStatusStyle(req.status)
                                                         )}
                                                     >
@@ -1068,11 +1068,11 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                 {visibleColumns.woStatus && (
                                                     <>
                                                         {woProgress ? (
-                                                            <span className="text-[10px] font-bold uppercase tracking-wider text-foreground/90 shrink-0 whitespace-nowrap">
+                                                            <span className="text-[11px] font-bold text-foreground/90 shrink-0 whitespace-nowrap">
                                                                 {woProgress}
                                                             </span>
                                                         ) : (
-                                                            <span className="text-[10px] font-medium text-muted-foreground/60 shrink-0">
+                                                            <span className="text-[11px] font-medium text-muted-foreground/60 shrink-0">
                                                                 —
                                                             </span>
                                                         )}
@@ -1119,7 +1119,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
 
                                             <div className="min-w-0 flex-1 space-y-1">
                                                 <div className="flex flex-wrap items-center gap-1.5">
-                                                    <h3 className="text-[14px] font-black leading-tight text-foreground">
+                                                    <h3 className="text-[14px] font-semibold leading-tight text-foreground">
                                                         {req.title || (req as any).problem}
                                                     </h3>
                                                     <ConditionBadge condition={req.condition} size="xs" />
@@ -1133,7 +1133,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                     <div className="text-[11px] text-muted-foreground/80">
                                                         <p>Submitted by: <span className="font-semibold text-foreground/80">{requesterName}</span></p>
                                                         {isTransferred && (
-                                                            <p className="text-[10px] text-indigo-600 font-medium">
+                                                            <p className="text-[11px] text-indigo-600 font-medium">
                                                                 Transferred to {req.requester?.user?.name}
                                                             </p>
                                                         )}
@@ -1181,13 +1181,13 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                             <div className="flex items-center gap-2 shrink-0">
                                                 {/* Category */}
                                                 {visibleColumns.category && category && (
-                                                    <span className="text-[10px] font-bold text-muted-foreground/70 bg-muted border border-border px-1.5 py-0.5 rounded">
+                                                    <span className="text-[11px] font-bold text-muted-foreground/70 bg-muted border border-border px-1.5 py-0.5 rounded">
                                                         {category}
                                                     </span>
                                                 )}
                                                 {/* Submitted date */}
                                                 {visibleColumns.submittedDate && req.createdAt && (
-                                                    <span className="text-[10px] font-medium text-muted-foreground/70">
+                                                    <span className="text-[11px] font-medium text-muted-foreground/70">
                                                         {format(new Date(req.createdAt), 'MM/dd/yy, h:mm a')}
                                                     </span>
                                                 )}
@@ -1201,7 +1201,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                 ) : (
                     <div className="flex flex-col items-center justify-center py-20 gap-3 border-2 border-dashed border-border rounded-3xl">
                         <AlertCircle className="w-8 h-8 text-muted-foreground opacity-30" />
-                        <span className="text-[12px] font-black text-muted-foreground uppercase tracking-widest">No matching requests</span>
+                        <span className="text-[12px] font-semibold text-muted-foreground">No matching requests</span>
                     </div>
                 )}
             </div>
@@ -1220,7 +1220,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                             <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-card dark:bg-slate-900 sticky top-0 shrink-0">
                                 <div className="flex items-center gap-2">
                                     <SlidersHorizontal className="w-5 h-5 text-primary" />
-                                    <span className="text-[16px] font-black text-slate-800 dark:text-slate-200 uppercase tracking-tight">Toggle Columns</span>
+                                    <span className="text-[16px] font-semibold text-slate-800 dark:text-slate-200 tracking-tight">Toggle Columns</span>
                                 </div>
                                 <button onClick={() => setIsColumnsOpen(false)} className="p-2 hover:bg-transparent dark:hover:bg-slate-800 rounded-full transition-colors">
                                     <X className="w-5 h-5 text-slate-400" />
@@ -1253,7 +1253,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                             <div className="p-5 bg-transparent dark:bg-slate-800 flex items-center justify-end border-t border-slate-100 dark:border-slate-700 shrink-0">
                                 <button
                                     onClick={() => setIsColumnsOpen(false)}
-                                    className="w-full py-3 bg-primary text-white font-black text-[15px] rounded-2xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all text-center"
+                                    className="w-full py-3 bg-primary text-white font-semibold text-[15px] rounded-2xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all text-center"
                                 >
                                     Done
                                 </button>
@@ -1274,25 +1274,25 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                     >
                         <div className="flex flex-col pl-2">
                             <span className="text-xs font-bold text-slate-400">Selection</span>
-                            <span className="text-[15px] font-black">{selectedRequestIds.length} Selected</span>
+                            <span className="text-[15px] font-semibold">{selectedRequestIds.length} Selected</span>
                         </div>
                         <div className="flex gap-2">
                             <button
                                 onClick={handleBulkDelete}
-                                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 shadow-md active:scale-95"
+                                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 shadow-md active:scale-95"
                             >
                                 <Trash2 className="w-3.5 h-3.5" />
                                 Delete
                             </button>
                             <button
                                 onClick={handleBulkReject}
-                                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all"
+                                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-semibold transition-all"
                             >
                                 Reject
                             </button>
                             <button
                                 onClick={handleBulkApprove}
-                                className="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-[0_4px_12px_rgba(79,70,229,0.3)]"
+                                className="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-semibold transition-all shadow-[0_4px_12px_rgba(79,70,229,0.3)]"
                             >
                                 Approve
                             </button>
@@ -1315,11 +1315,11 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                             {/* Drawer Drag handle / Header */}
                             <div className="relative shrink-0 px-4 py-3 border-b border-border bg-card flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                    <span className="text-xs font-black uppercase bg-muted border border-border px-2.5 py-0.5 rounded-md text-muted-foreground">
+                                    <span className="text-xs font-semibold bg-muted border border-border px-2.5 py-0.5 rounded-md text-muted-foreground">
                                         {formatRequestCode(selectedRequest)}
                                     </span>
                                     <span className={cn(
-                                        "text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded border shrink-0",
+                                        "text-[11px] font-semibold px-2 py-0.5 rounded border shrink-0",
                                         getStatusStyle(selectedRequest.status)
                                     )}>
                                         {REQUEST_STATUS_META[normalizeStageKey(selectedRequest.status)]?.label || 'To Acknowledge'}
@@ -1367,7 +1367,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                 >
                                     Discussion
                                     {(requestComments[selectedRequest.id] || []).length > 0 && (
-                                        <span className="px-1.5 py-0.25 bg-primary text-white text-[9px] rounded-full font-black">
+                                        <span className="px-1.5 py-0.25 bg-primary text-white text-[11px] rounded-full font-semibold">
                                             {(requestComments[selectedRequest.id] || []).length}
                                         </span>
                                     )}
@@ -1408,7 +1408,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
 
                                         {(selectedRequest.relatedRequestNumber || selectedRequest.relatedRequest) && (
                                             <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl space-y-1">
-                                                <span className="text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300 flex items-center gap-1">
+                                                <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300 flex items-center gap-1">
                                                     <Link2 className="w-3.5 h-3.5" />
                                                     <span>Repeat Fault — Related Request</span>
                                                 </span>
@@ -1422,7 +1422,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
 
                                         {Array.isArray(selectedRequest.repeatingRequests) && selectedRequest.repeatingRequests.length > 0 && (
                                             <div className="p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl space-y-1.5">
-                                                <span className="text-[10px] font-black uppercase tracking-wider text-rose-700 dark:text-rose-300 flex items-center gap-1">
+                                                <span className="text-[11px] font-semibold text-rose-700 dark:text-rose-300 flex items-center gap-1">
                                                     <RotateCcw className="w-3 h-3" />
                                                     <span>Subsequent Repeat Failures ({selectedRequest.repeatingRequests.length})</span>
                                                 </span>
@@ -1463,7 +1463,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                         type="button"
                                                         onClick={() => selectedRequestId && transitionStage.mutate({ id: selectedRequestId, stage: 'RESOLVED' })}
                                                         disabled={transitionStage.isPending}
-                                                        className="px-3 py-1.5 bg-[#22C55E] hover:bg-[#16A34A] text-white text-[11px] font-black uppercase tracking-wider rounded-lg transition-all shrink-0 active:scale-95 disabled:opacity-50"
+                                                        className="px-3 py-1.5 bg-[#22C55E] hover:bg-[#16A34A] text-white text-[11px] font-semibold rounded-lg transition-all shrink-0 active:scale-95 disabled:opacity-50"
                                                     >
                                                         Resolve
                                                     </button>
@@ -1516,7 +1516,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                         <div className="space-y-4">
                                             {fieldSettings.title?.approve !== 'Hidden' && (
                                                 <div className="space-y-1">
-                                                    <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                                    <label className="text-[11px] font-semibold text-muted-foreground">
                                                         Problem {fieldSettings.title?.approve === 'Required' && <span className="text-rose-500">*</span>}
                                                     </label>
                                                     <input
@@ -1531,7 +1531,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
 
                                             {fieldSettings.description?.approve !== 'Hidden' && (
                                                 <div className="space-y-1">
-                                                    <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                                    <label className="text-[11px] font-semibold text-muted-foreground">
                                                         Details of the Problem {fieldSettings.description?.approve === 'Required' && <span className="text-rose-500">*</span>}
                                                     </label>
                                                     <textarea
@@ -1547,7 +1547,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
 
                                             {fieldSettings.priority?.approve !== 'Hidden' && (
                                                 <div className="space-y-1">
-                                                    <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                                    <label className="text-[11px] font-semibold text-muted-foreground">
                                                         Priority {fieldSettings.priority?.approve === 'Required' && <span className="text-rose-500">*</span>}
                                                     </label>
                                                     <select
@@ -1564,7 +1564,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                             )}
 
                                             <div className="space-y-1.5">
-                                                <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                                <label className="text-[11px] font-semibold text-muted-foreground">
                                                     Condition
                                                 </label>
                                                 <ConditionSelect
@@ -1601,7 +1601,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                         <div className="flex items-center justify-between text-[11px] font-bold text-amber-900 dark:text-amber-300">
                                                             <span>Admin Correction Remark:</span>
                                                             {selectedRequest.conditionCorrectedAt && (
-                                                                <span className="text-[10px] font-normal text-amber-700 dark:text-amber-400">
+                                                                <span className="text-[11px] font-normal text-amber-700 dark:text-amber-400">
                                                                     {new Date(selectedRequest.conditionCorrectedAt).toLocaleDateString()}
                                                                 </span>
                                                             )}
@@ -1616,7 +1616,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                         {/* Image Upload */}
                                         {fieldSettings.images?.approve !== 'Hidden' && (
                                             <div className="space-y-1">
-                                                <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                                <label className="text-[11px] font-semibold text-muted-foreground">
                                                     Image {fieldSettings.images?.approve === 'Required' && <span className="text-rose-500">*</span>}
                                                 </label>
                                                 {detailImageUrl ? (
@@ -1697,7 +1697,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                             <>
                                                                 <Paperclip className="w-5 h-5 text-muted-foreground/50 mb-1" />
                                                                 <span className="text-[11px] font-bold text-muted-foreground">Upload Image</span>
-                                                                <span className="text-[9px] text-muted-foreground/50">or drop image here</span>
+                                                                <span className="text-[11px] text-muted-foreground/50">or drop image here</span>
                                                             </>
                                                         )}
                                                     </label>
@@ -1708,7 +1708,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                         {/* File Attachment */}
                                         {fieldSettings.files?.approve !== 'Hidden' && (
                                             <div className="space-y-1">
-                                                <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                                <label className="text-[11px] font-semibold text-muted-foreground">
                                                     Files {fieldSettings.files?.approve === 'Required' && <span className="text-rose-500">*</span>}
                                                 </label>
                                                 <input
@@ -1727,7 +1727,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                         <div className="space-y-4 border-t border-border/40 pt-4">
                                             {fieldSettings.start?.approve !== 'Hidden' && (
                                                 <div className="space-y-1">
-                                                    <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                                    <label className="text-[11px] font-semibold text-muted-foreground">
                                                         Start Date {fieldSettings.start?.approve === 'Required' && <span className="text-rose-500">*</span>}
                                                     </label>
                                                     <div className="grid grid-cols-2 gap-2">
@@ -1751,7 +1751,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
 
                                             {fieldSettings.dueDate?.approve !== 'Hidden' && (
                                                 <div className="space-y-1">
-                                                    <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                                    <label className="text-[11px] font-semibold text-muted-foreground">
                                                         Due Date {fieldSettings.dueDate?.approve === 'Required' && <span className="text-rose-500">*</span>}
                                                     </label>
                                                     <div className="grid grid-cols-2 gap-2">
@@ -1775,7 +1775,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
 
                                             {fieldSettings.category?.approve !== 'Hidden' && (
                                                 <div className="space-y-1">
-                                                    <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                                    <label className="text-[11px] font-semibold text-muted-foreground">
                                                         Category {fieldSettings.category?.approve === 'Required' && <span className="text-rose-500">*</span>}
                                                     </label>
                                                     <select
@@ -1794,7 +1794,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
 
                                             {fieldSettings.location?.approve !== 'Hidden' && (
                                                 <div className="space-y-1">
-                                                    <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                                    <label className="text-[11px] font-semibold text-muted-foreground">
                                                         Location {fieldSettings.location?.approve === 'Required' && <span className="text-rose-500">*</span>}
                                                     </label>
                                                     <select
@@ -1813,7 +1813,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
 
                                             {fieldSettings.asset?.approve !== 'Hidden' && (
                                                 <div className="space-y-1">
-                                                    <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                                    <label className="text-[11px] font-semibold text-muted-foreground">
                                                         Asset {fieldSettings.asset?.approve === 'Required' && <span className="text-rose-500">*</span>}
                                                     </label>
                                                     <select
@@ -1834,13 +1834,13 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                         {/* Approval Options Section (Only when status is PENDING) */}
                                         {!isReadOnly && (
                                             <div className="bg-card border border-border rounded-2xl p-4 space-y-4 mt-6">
-                                                <h4 className="text-xs font-black uppercase tracking-wider text-primary/80 border-b border-border pb-2">
+                                                <h4 className="text-xs font-semibold text-primary/80 border-b border-border pb-2">
                                                     Dispatch & Approval Configuration
                                                 </h4>
 
                                                 {fieldSettings.worker?.approve !== 'Hidden' && (
                                                     <div className="space-y-1">
-                                                        <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                                        <label className="text-[11px] font-semibold text-muted-foreground">
                                                             Assign Worker (Primary) {fieldSettings.worker?.approve === 'Required' && <span className="text-rose-500">*</span>}
                                                         </label>
                                                         <select
@@ -1858,7 +1858,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
 
                                                 {fieldSettings.team?.approve !== 'Hidden' && (
                                                     <div className="space-y-1">
-                                                        <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                                        <label className="text-[11px] font-semibold text-muted-foreground">
                                                             Assign Team {fieldSettings.team?.approve === 'Required' && <span className="text-rose-500">*</span>}
                                                         </label>
                                                         <select
@@ -1876,7 +1876,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
 
                                                 {fieldSettings.checklists?.approve !== 'Hidden' && (
                                                     <div className="space-y-1">
-                                                        <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                                        <label className="text-[11px] font-semibold text-muted-foreground">
                                                             Checklist {fieldSettings.checklists?.approve === 'Required' && <span className="text-rose-500">*</span>}
                                                         </label>
                                                         <select
@@ -1894,7 +1894,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
 
                                                 {fieldSettings.duration?.approve !== 'Hidden' && (
                                                     <div className="space-y-1">
-                                                        <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                                        <label className="text-[11px] font-semibold text-muted-foreground">
                                                             Est. Duration (Hours) {fieldSettings.duration?.approve === 'Required' && <span className="text-rose-500">*</span>}
                                                         </label>
                                                         <input
@@ -1931,7 +1931,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                                 <p className="text-xs font-bold text-foreground truncate" title={selectedRequest.documentUrl.split('/').pop()}>
                                                                     {selectedRequest.documentUrl.split('/').pop()?.replace(/^\d+-\d+-?/, '') || 'Attached Document'}
                                                                 </p>
-                                                                <p className="text-[10px] text-muted-foreground font-semibold">Document Attachment</p>
+                                                                <p className="text-[11px] text-muted-foreground font-semibold">Document Attachment</p>
                                                             </div>
                                                         </div>
                                                         <a
@@ -1959,7 +1959,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                         <MessageSquare className="w-5 h-5 text-muted-foreground" />
                                                     </div>
                                                     <p className="text-xs font-bold text-muted-foreground">No updates yet</p>
-                                                    <p className="text-[10px] text-muted-foreground/60 max-w-[200px]">
+                                                    <p className="text-[11px] text-muted-foreground/60 max-w-[200px]">
                                                         Post a message to append information to this request thread.
                                                     </p>
                                                 </div>
@@ -1968,12 +1968,12 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                     <div key={comment.id} className="bg-card border border-border rounded-2xl p-3 shadow-sm space-y-2 animate-in fade-in slide-in-from-bottom duration-300">
                                                         <div className="flex items-center justify-between">
                                                             <div className="flex items-center gap-2">
-                                                                <div className="w-6 h-6 rounded-full bg-primary/10 dark:bg-indigo-950 border border-primary/10 dark:border-indigo-900 flex items-center justify-center text-[10px] font-bold text-primary/90 dark:text-indigo-300 uppercase shrink-0">
+                                                                <div className="w-6 h-6 rounded-full bg-primary/10 dark:bg-indigo-950 border border-primary/10 dark:border-indigo-900 flex items-center justify-center text-[11px] font-bold text-primary/90 dark:text-indigo-300 shrink-0">
                                                                     {getInitials(comment.sender)}
                                                                 </div>
                                                                 <span className="text-[11px] font-bold text-foreground lowercase">{comment.sender}</span>
                                                             </div>
-                                                            <span className="text-[9px] text-muted-foreground font-bold">
+                                                            <span className="text-[11px] text-muted-foreground font-bold">
                                                                 {new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(comment.timestamp))}
                                                             </span>
                                                         </div>
@@ -2027,7 +2027,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                         setIsDissatisfied(false);
                                                         setDissatisfiedReasonInput('');
                                                     }}
-                                                    className="flex-1 py-2.5 bg-muted border border-border text-foreground text-xs font-black uppercase tracking-wider rounded-xl"
+                                                    className="flex-1 py-2.5 bg-muted border border-border text-foreground text-xs font-semibold rounded-xl"
                                                 >
                                                     Back
                                                 </button>
@@ -2048,7 +2048,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                         }
                                                     }}
                                                     disabled={!dissatisfiedReasonInput.trim() || transitionStage?.isPending}
-                                                    className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-black uppercase tracking-wider rounded-xl disabled:opacity-50"
+                                                    className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-xl disabled:opacity-50"
                                                 >
                                                     {transitionStage?.isPending ? 'Submitting...' : 'Return to Allocated'}
                                                 </button>
@@ -2070,7 +2070,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                         setIsCancelling(false);
                                                         setCancelReasonInput('');
                                                     }}
-                                                    className="flex-1 py-2.5 bg-muted border border-border text-foreground text-xs font-black uppercase tracking-wider rounded-xl"
+                                                    className="flex-1 py-2.5 bg-muted border border-border text-foreground text-xs font-semibold rounded-xl"
                                                 >
                                                     Back
                                                 </button>
@@ -2088,7 +2088,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                         }
                                                     }}
                                                     disabled={!cancelReasonInput.trim() || transitionStage?.isPending}
-                                                    className="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-black uppercase tracking-wider rounded-xl disabled:opacity-50"
+                                                    className="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-xl disabled:opacity-50"
                                                 >
                                                     {transitionStage?.isPending ? 'Cancelling...' : 'Confirm Cancel'}
                                                 </button>
@@ -2108,7 +2108,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                         }
                                                     }}
                                                     disabled={transitionStage?.isPending}
-                                                    className="w-full py-3 bg-[#15803D] hover:bg-[#166534] text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all shadow-md active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50"
+                                                    className="w-full py-3 bg-[#15803D] hover:bg-[#166534] text-white text-xs font-semibold rounded-xl transition-all shadow-md active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50"
                                                 >
                                                     <CheckCircle2 className="w-4 h-4" />
                                                     {transitionStage?.isPending ? 'Closing...' : 'Accept & Close'}
@@ -2121,7 +2121,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                     type="button"
                                                     onClick={() => setIsDissatisfied(true)}
                                                     disabled={transitionStage?.isPending}
-                                                    className="w-full py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 border border-rose-500/30 text-xs font-black uppercase tracking-wider rounded-xl transition-all active:scale-95 disabled:opacity-50"
+                                                    className="w-full py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 border border-rose-500/30 text-xs font-semibold rounded-xl transition-all active:scale-95 disabled:opacity-50"
                                                 >
                                                     Not Satisfied
                                                 </button>
@@ -2129,7 +2129,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
 
                                             {/* Non-requester notice when request is Resolved */}
                                             {!canAcceptSelectedRequest && normalizedStage === 'RESOLVED' && (
-                                                <div className="w-full flex items-center justify-center gap-2 p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 rounded-xl text-emerald-800 dark:text-emerald-300 text-xs font-black uppercase tracking-wider text-center">
+                                                <div className="w-full flex items-center justify-center gap-2 p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 rounded-xl text-emerald-800 dark:text-emerald-300 text-xs font-semibold text-center">
                                                     <Clock className="w-4 h-4 shrink-0" />
                                                     <span>Resolved — Awaiting Requester Acceptance (or 7-day auto-close)</span>
                                                 </div>
@@ -2141,7 +2141,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                     type="button"
                                                     onClick={() => selectedRequestId && transitionStage.mutate({ id: selectedRequestId, stage: 'RESOLVED' })}
                                                     disabled={transitionStage?.isPending}
-                                                    className="w-full py-2.5 bg-[#22C55E] hover:bg-[#16A34A] text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all shadow-md active:scale-95 disabled:opacity-50"
+                                                    className="w-full py-2.5 bg-[#22C55E] hover:bg-[#16A34A] text-white text-xs font-semibold rounded-xl transition-all shadow-md active:scale-95 disabled:opacity-50"
                                                 >
                                                     Mark as Resolved
                                                 </button>
@@ -2153,7 +2153,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                     type="button"
                                                     onClick={() => selectedRequestId && transitionStage.mutate({ id: selectedRequestId, stage: 'ALLOCATED' })}
                                                     disabled={transitionStage?.isPending}
-                                                    className="w-full py-2.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 border border-amber-500/30 text-xs font-black uppercase tracking-wider rounded-xl transition-all active:scale-95 disabled:opacity-50"
+                                                    className="w-full py-2.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 border border-amber-500/30 text-xs font-semibold rounded-xl transition-all active:scale-95 disabled:opacity-50"
                                                 >
                                                     Return to Allocated
                                                 </button>
@@ -2164,7 +2164,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                     <button
                                                         type="button"
                                                         onClick={() => selectedRequest && handleDeleteSingle(selectedRequest.id, selectedRequest.title)}
-                                                        className="px-3.5 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 border border-rose-500/30 text-xs font-black uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-1.5 active:scale-95"
+                                                        className="px-3.5 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 border border-rose-500/30 text-xs font-semibold rounded-xl transition-all flex items-center justify-center gap-1.5 active:scale-95"
                                                     >
                                                         <Trash2 className="w-3.5 h-3.5" />
                                                         Delete
@@ -2174,7 +2174,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                     <button
                                                         type="button"
                                                         onClick={() => setIsCancelling(true)}
-                                                        className="flex-1 py-2.5 bg-slate-600 hover:bg-slate-700 text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all shadow-md active:scale-95"
+                                                        className="flex-1 py-2.5 bg-slate-600 hover:bg-slate-700 text-white text-xs font-semibold rounded-xl transition-all shadow-md active:scale-95"
                                                     >
                                                         Cancel Request
                                                     </button>
@@ -2184,7 +2184,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                         type="button"
                                                         onClick={handleSaveRequestOnly}
                                                         disabled={updateRequest.isPending || !detailTitle.trim()}
-                                                        className="flex-1 py-2.5 bg-muted border border-border text-foreground hover:bg-card text-xs font-black uppercase tracking-wider rounded-xl transition-all active:scale-95 disabled:opacity-50"
+                                                        className="flex-1 py-2.5 bg-muted border border-border text-foreground hover:bg-card text-xs font-semibold rounded-xl transition-all active:scale-95 disabled:opacity-50"
                                                     >
                                                         Save Details
                                                     </button>
@@ -2196,7 +2196,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                     type="button"
                                                     onClick={() => selectedRequestId && acknowledgeRequest.mutate(selectedRequestId)}
                                                     disabled={acknowledgeRequest.isPending}
-                                                    className="w-full py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all shadow-sm active:scale-95 disabled:opacity-50"
+                                                    className="w-full py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold rounded-xl transition-all shadow-sm active:scale-95 disabled:opacity-50"
                                                 >
                                                     {acknowledgeRequest.isPending ? 'Acknowledging...' : 'Acknowledge'}
                                                 </button>
@@ -2207,7 +2207,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                     type="button"
                                                     onClick={handleApproveRequest}
                                                     disabled={approveRequest.isPending || !detailTitle.trim()}
-                                                    className="w-full py-3 bg-primary hover:bg-primary/90 text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all shadow-md hover:shadow-primary/20 active:scale-95 disabled:opacity-50"
+                                                    className="w-full py-3 bg-primary hover:bg-primary/90 text-white text-xs font-semibold rounded-xl transition-all shadow-md hover:shadow-primary/20 active:scale-95 disabled:opacity-50"
                                                 >
                                                     {approveRequest.isPending ? 'Allocating...' : 'Allocate & Dispatch'}
                                                 </button>
@@ -2216,7 +2216,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                             {/* Admin Stage Dropdown Selector */}
                                             {isOwnerOrAdmin && transitionStage && (
                                                 <div className="w-full space-y-1.5 pt-1">
-                                                    <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block">
+                                                    <label className="text-[11px] font-bold text-muted-foreground block">
                                                         Change Stage Status
                                                     </label>
                                                     <StageSelect
@@ -2239,7 +2239,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                     type="button"
                                                     onClick={() => selectedRequestId && transitionStage.mutate({ id: selectedRequestId, stage: 'UNDER_OBSERVATION' })}
                                                     disabled={transitionStage.isPending}
-                                                    className="w-full py-3 bg-purple-600 hover:bg-purple-700 text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all active:scale-95 disabled:opacity-50"
+                                                    className="w-full py-3 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-xl transition-all active:scale-95 disabled:opacity-50"
                                                 >
                                                     Mark Under Observation
                                                 </button>
@@ -2252,7 +2252,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                             {detailSubTab === 'overview' && normalizedStage === 'CLOSED' && (
                                 <div className="p-4 border-t border-border bg-card flex flex-col gap-2 shrink-0">
                                     <div className="p-3 bg-emerald-500/10 border border-[#15803D]/40 rounded-xl space-y-1">
-                                        <div className="flex items-center justify-between gap-1.5 text-[#15803D] text-xs font-black uppercase tracking-wider">
+                                        <div className="flex items-center justify-between gap-1.5 text-[#15803D] text-xs font-semibold">
                                             <div className="flex items-center gap-1.5">
                                                 <Lock className="w-3.5 h-3.5" />
                                                 <span>Closed (Final Close)</span>
@@ -2263,7 +2263,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                         (item.reason?.includes('Auto-closed') || item.changedByName?.includes('Auto-closed'))
                                                 )
                                             ) && (
-                                                <span className="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 text-[10px] font-black uppercase tracking-wider border border-emerald-300 dark:border-emerald-700">
+                                                <span className="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 text-[11px] font-semibold border border-emerald-300 dark:border-emerald-700">
                                                     Auto-closed
                                                 </span>
                                             )}
@@ -2289,7 +2289,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                             setSelectedRequestId(null);
                                             setIsCreateDrawerOpen(true);
                                         }}
-                                        className="w-full py-3 bg-[#15803D] hover:bg-[#166534] text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all shadow-md active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
+                                        className="w-full py-3 bg-[#15803D] hover:bg-[#166534] text-white text-xs font-semibold rounded-xl transition-all shadow-md active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
                                     >
                                         <RotateCcw className="w-4 h-4" />
                                         <span>Raise Repeat Request</span>
@@ -2314,7 +2314,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                         >
                             {/* Drawer Header */}
                             <div className="px-4 py-4 border-b border-border bg-card flex items-center justify-between shrink-0">
-                                <h2 className="text-[17px] font-black uppercase tracking-wider text-foreground">Raise a Request</h2>
+                                <h2 className="text-[17px] font-semibold text-foreground">Raise a Request</h2>
                                 <button
                                     onClick={() => setIsCreateDrawerOpen(false)}
                                     className="p-1.5 hover:bg-muted rounded-full text-muted-foreground transition-colors"
@@ -2327,7 +2327,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                             <div className="flex-1 overflow-y-auto p-4 space-y-4 min-h-0 custom-scrollbar">
                                 {/* 1. Asset */}
                                 <div className="space-y-1">
-                                    <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                    <label className="text-[11px] font-semibold text-muted-foreground">
                                         Asset <span className="text-rose-500">*</span>
                                     </label>
                                     <select
@@ -2353,7 +2353,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
 
                                 {/* 2. Condition */}
                                 <div className="space-y-1">
-                                    <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                    <label className="text-[11px] font-semibold text-muted-foreground">
                                         Condition <span className="text-rose-500">*</span>
                                     </label>
                                     <ConditionSelect
@@ -2372,7 +2372,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
 
                                 {/* 3. Problem */}
                                 <div className="space-y-1">
-                                    <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                    <label className="text-[11px] font-semibold text-muted-foreground">
                                         Problem <span className="text-rose-500">*</span>
                                     </label>
                                     <input
@@ -2381,7 +2381,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                         placeholder="One line, e.g. Hydraulic oil leaking near injection unit"
                                         className="w-full h-11 bg-card border border-border rounded-xl px-3 text-sm focus:outline-none focus:border-primary transition-all font-semibold"
                                     />
-                                    <p className="text-[10px] text-muted-foreground">
+                                    <p className="text-[11px] text-muted-foreground">
                                         One line, e.g. Hydraulic oil leaking near injection unit
                                     </p>
                                 </div>
@@ -2389,10 +2389,10 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                 {/* 4. Details of the Problem */}
                                 <div className="space-y-1">
                                     <div className="flex items-center justify-between">
-                                        <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                        <label className="text-[11px] font-semibold text-muted-foreground">
                                             Details of the Problem
                                         </label>
-                                        <span className="text-[10px] text-muted-foreground">(Optional)</span>
+                                        <span className="text-[11px] text-muted-foreground">(Optional)</span>
                                     </div>
                                     <textarea
                                         value={createForm.description}
@@ -2401,7 +2401,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                         rows={3}
                                         className="w-full bg-card border border-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-primary transition-all font-medium resize-none"
                                     />
-                                    <p className="text-[10px] text-muted-foreground">
+                                    <p className="text-[11px] text-muted-foreground">
                                         When did it start? What did you notice? Anything already tried?
                                     </p>
                                 </div>
@@ -2409,7 +2409,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                 {/* Custom Form Tasks */}
                                 {formTasks.length > 0 && (
                                     <div className="space-y-2.5 pt-2">
-                                        <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">Form Checklist Items</label>
+                                        <label className="text-[11px] font-semibold text-muted-foreground">Form Checklist Items</label>
                                         <div className="space-y-2">
                                             {(formTasks || []).map(task => (
                                                 <div key={task.id} className="flex items-center gap-3 p-3 bg-card rounded-xl border border-border">
@@ -2429,10 +2429,10 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                 {/* 5. Photos */}
                                 <div className="space-y-1.5 pt-1">
                                     <div className="flex items-center justify-between">
-                                        <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                        <label className="text-[11px] font-semibold text-muted-foreground">
                                             Photos
                                         </label>
-                                        <span className="text-[10px] text-muted-foreground">(Optional)</span>
+                                        <span className="text-[11px] text-muted-foreground">(Optional)</span>
                                     </div>
                                     <div className="border border-dashed border-border rounded-xl p-4 bg-card relative flex flex-col items-center justify-center hover:border-primary/80 transition-all">
                                         <input
@@ -2445,7 +2445,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                         <span className="text-xs font-bold text-muted-foreground text-center">
                                             {selectedFile ? selectedFile.name : 'Take a photo or upload'}
                                         </span>
-                                        <span className="text-[10px] text-muted-foreground text-center mt-1">
+                                        <span className="text-[11px] text-muted-foreground text-center mt-1">
                                             Photos up to 10 MB each, video up to 150 MB.
                                         </span>
                                     </div>
@@ -2454,10 +2454,10 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                 {/* 6. Documents */}
                                 <div className="space-y-1.5 pt-1">
                                     <div className="flex items-center justify-between">
-                                        <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                        <label className="text-[11px] font-semibold text-muted-foreground">
                                             Documents
                                         </label>
-                                        <span className="text-[10px] text-muted-foreground">(Optional)</span>
+                                        <span className="text-[11px] text-muted-foreground">(Optional)</span>
                                     </div>
                                     <div className="border border-dashed border-border rounded-xl p-4 bg-card relative flex flex-col items-center justify-center hover:border-primary/80 transition-all">
                                         <input
@@ -2476,12 +2476,12 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                 {/* 7. Related Request */}
                                 <div className="space-y-1">
                                     <div className="flex items-center justify-between">
-                                        <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider flex items-center gap-1">
+                                        <label className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
                                             <Link2 className="w-3.5 h-3.5 text-amber-500" />
                                             <span>Related Request</span>
-                                            <span className="font-normal lowercase text-[10px]">(optional)</span>
+                                            <span className="font-normal lowercase text-[11px]">(optional)</span>
                                         </label>
-                                        <span className="text-[10px] text-muted-foreground">Previous fault #</span>
+                                        <span className="text-[11px] text-muted-foreground">Previous fault #</span>
                                     </div>
                                     <input
                                         type="text"
@@ -2490,20 +2490,20 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                         onChange={(e) => setCreateForm({ ...createForm, relatedRequestNumber: e.target.value })}
                                         className="w-full h-11 bg-card border border-border rounded-xl px-3 text-sm focus:outline-none focus:border-primary transition-all font-semibold"
                                     />
-                                    <p className="text-[10px] text-muted-foreground">
+                                    <p className="text-[11px] text-muted-foreground">
                                         Has this happened before? Pick the earlier request.
                                     </p>
                                 </div>
 
                                 {/* 8. Department */}
                                 <div className="space-y-1">
-                                    <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">
+                                    <label className="text-[11px] font-semibold text-muted-foreground">
                                         Department
                                     </label>
                                     <div className="w-full h-11 bg-muted/40 border border-border rounded-xl px-3 flex items-center text-sm font-semibold text-foreground">
                                         Department: {requesterDepartmentName}
                                     </div>
-                                    <p className="text-[10px] text-muted-foreground">
+                                    <p className="text-[11px] text-muted-foreground">
                                         Taken from your login. The request number depends on it.
                                     </p>
                                 </div>
@@ -2519,14 +2519,14 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                 <div className="flex gap-2">
                                     <button
                                         onClick={() => setIsCreateDrawerOpen(false)}
-                                        className="flex-1 py-3 bg-muted border border-border text-foreground hover:bg-card text-xs font-black uppercase tracking-wider rounded-xl transition-all shadow-sm"
+                                        className="flex-1 py-3 bg-muted border border-border text-foreground hover:bg-card text-xs font-semibold rounded-xl transition-all shadow-sm"
                                     >
                                         Cancel
                                     </button>
                                     <button
                                         onClick={handleCreateRequest}
                                         disabled={createRequest.isPending || missingCreateFields.length > 0}
-                                        className="flex-1 py-3 bg-primary hover:bg-primary/90 text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all shadow-md disabled:opacity-50"
+                                        className="flex-1 py-3 bg-primary hover:bg-primary/90 text-white text-xs font-semibold rounded-xl transition-all shadow-md disabled:opacity-50"
                                     >
                                         {createRequest.isPending ? 'Submitting...' : 'Submit'}
                                     </button>
@@ -2550,7 +2550,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                         >
                             {/* Drawer Header */}
                             <div className="px-4 py-4 border-b border-border bg-card flex items-center justify-between shrink-0">
-                                <h2 className="text-[17px] font-black uppercase tracking-wider text-foreground flex items-center gap-2">
+                                <h2 className="text-[17px] font-semibold text-foreground flex items-center gap-2">
                                     <SlidersHorizontal className="w-5 h-5 text-indigo-650" />
                                     Filter Registry
                                 </h2>
@@ -2567,7 +2567,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                 {/* Period (Raised On) */}
                                 <div className="space-y-2">
                                     <div className="flex items-center justify-between">
-                                        <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider flex items-center gap-1.5">
+                                        <label className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
                                             <Calendar className="w-3.5 h-3.5 text-primary" />
                                             <span>Period (Raised On)</span>
                                         </label>
@@ -2586,7 +2586,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                     </div>
                                     <div className="grid grid-cols-2 gap-2">
                                         <div>
-                                            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">From</span>
+                                            <span className="text-[11px] font-bold text-muted-foreground block mb-1">From</span>
                                             <input
                                                 type="date"
                                                 aria-label="Filter period from date"
@@ -2596,7 +2596,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                             />
                                         </div>
                                         <div>
-                                            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">To</span>
+                                            <span className="text-[11px] font-bold text-muted-foreground block mb-1">To</span>
                                             <input
                                                 type="date"
                                                 aria-label="Filter period to date"
@@ -2610,7 +2610,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
 
                                 {/* Priority */}
                                 <div className="space-y-2">
-                                    <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">Priority</label>
+                                    <label className="text-[11px] font-semibold text-muted-foreground">Priority</label>
                                     <div className="grid grid-cols-4 gap-2">
                                         {['ALL', 'HIGH', 'MEDIUM', 'LOW'].map((prio) => (
                                             <button
@@ -2618,7 +2618,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                 type="button"
                                                 onClick={() => setSelectedPriorityFilter(prio)}
                                                 className={cn(
-                                                    "py-2.5 rounded-xl text-xs font-black uppercase border transition-all active:scale-95",
+                                                    "py-2.5 rounded-xl text-xs font-semibold border transition-all active:scale-95",
                                                     selectedPriorityFilter === prio
                                                         ? "bg-primary border-primary text-white shadow-md shadow-primary/20"
                                                         : "bg-card border-border text-muted-foreground hover:text-foreground"
@@ -2632,7 +2632,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
 
                                 {/* Location */}
                                 <div className="space-y-1.5 relative">
-                                    <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider block">Operational Location</label>
+                                    <label className="text-[11px] font-semibold text-muted-foreground block">Operational Location</label>
                                     <button
                                         type="button"
                                         onClick={() => setIsLocationFilterOpen(!isLocationFilterOpen)}
@@ -2656,7 +2656,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                 }}
                                                 className={cn(
                                                     "w-full text-left px-4 py-3 text-xs font-bold transition-colors border-b border-border/30 last:border-0",
-                                                    selectedLocationFilter === 'ALL' ? "bg-primary/10/20 text-primary font-black" : "text-muted-foreground hover:bg-muted/10 hover:text-foreground"
+                                                    selectedLocationFilter === 'ALL' ? "bg-primary/10/20 text-primary font-semibold" : "text-muted-foreground hover:bg-muted/10 hover:text-foreground"
                                                 )}
                                             >
                                                 All Locations
@@ -2671,7 +2671,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                     }}
                                                     className={cn(
                                                         "w-full text-left px-4 py-3 text-xs font-bold transition-colors border-b border-border/30 last:border-0",
-                                                        selectedLocationFilter === loc.id ? "bg-primary/10/20 text-primary font-black" : "text-muted-foreground hover:bg-muted/10 hover:text-foreground"
+                                                        selectedLocationFilter === loc.id ? "bg-primary/10/20 text-primary font-semibold" : "text-muted-foreground hover:bg-muted/10 hover:text-foreground"
                                                     )}
                                                 >
                                                     {loc.name}
@@ -2683,7 +2683,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
 
                                 {/* Assigned To */}
                                 <div className="space-y-2">
-                                    <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">Assigned To</label>
+                                    <label className="text-[11px] font-semibold text-muted-foreground">Assigned To</label>
                                     <div className="space-y-1 max-h-40 overflow-y-auto custom-scrollbar">
                                         {(users || []).map((u: any) => {
                                             const uid = u.userOrgId || u.id;
@@ -2698,7 +2698,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                     )}
                                                 >
                                                     <div className="flex items-center gap-2">
-                                                        <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-[10px] font-black text-muted-foreground shrink-0">
+                                                        <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-[11px] font-semibold text-muted-foreground shrink-0">
                                                             {(u.name || '?')[0].toUpperCase()}
                                                         </div>
                                                         <span className="truncate">{u.name || 'Unknown'}</span>
@@ -2715,7 +2715,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
 
                                 {/* Asset */}
                                 <div className="space-y-2">
-                                    <label className="text-[11px] font-black uppercase text-muted-foreground tracking-wider">Asset</label>
+                                    <label className="text-[11px] font-semibold text-muted-foreground">Asset</label>
                                     <div className="space-y-1 max-h-40 overflow-y-auto custom-scrollbar">
                                         {(assets || []).map((a: any) => {
                                             const isSelected = selectedAssetIds.includes(a.id);
@@ -2753,13 +2753,13 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                         setIsFilterDrawerOpen(false);
                                         toast.success('Filters cleared');
                                     }}
-                                    className="flex-1 py-3 bg-muted border border-border text-foreground hover:bg-card text-xs font-black uppercase tracking-wider rounded-xl transition-all active:scale-95"
+                                    className="flex-1 py-3 bg-muted border border-border text-foreground hover:bg-card text-xs font-semibold rounded-xl transition-all active:scale-95"
                                 >
                                     Reset All
                                 </button>
                                 <button
                                     onClick={() => setIsFilterDrawerOpen(false)}
-                                    className="flex-1 py-3 bg-primary hover:bg-primary/90 text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all shadow-md active:scale-95"
+                                    className="flex-1 py-3 bg-primary hover:bg-primary/90 text-white text-xs font-semibold rounded-xl transition-all shadow-md active:scale-95"
                                 >
                                     Apply Filters
                                 </button>

@@ -58,7 +58,7 @@ export const FeatureFlagsPage = () => {
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <table className="w-full text-left border-collapse">
           <thead className="bg-gray-50 border-b border-gray-100">
-            <tr className="text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <tr className="text-xs font-medium text-gray-500">
               <th className="px-6 py-4">Feature Name & ID</th>
               <th className="px-6 py-4">Description</th>
               <th className="px-6 py-4 text-center">Global Status</th>
@@ -208,7 +208,7 @@ const OverrideScreen = ({ flag, onClose, onOverridesChanged }: { flag: any, onCl
 
       <div className="flex gap-6">
         <div className="flex-1 space-y-3 border-r border-gray-100 pr-6">
-          <h5 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Add Override</h5>
+          <h5 className="text-xs font-bold text-gray-400">Add Override</h5>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <Search className="text-gray-400" size={16} />
@@ -241,7 +241,7 @@ const OverrideScreen = ({ flag, onClose, onOverridesChanged }: { flag: any, onCl
         </div>
 
         <div className="flex-1 space-y-3">
-          <h5 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Active Overrides ({overrides.length})</h5>
+          <h5 className="text-xs font-bold text-gray-400">Active Overrides ({overrides.length})</h5>
           <div className="space-y-2">
             {overrides.map(org => (
               <div key={org.id} className="flex justify-between items-center p-2 bg-gray-50 border border-gray-200 rounded-md">

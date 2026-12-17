@@ -103,9 +103,9 @@ export const RegisterPage = () => {
                         transition={{ duration: 0.8, type: 'spring', damping: 25 }}
                     >
                         <div className="inline-flex w-12 h-12 rounded-2xl bg-card border border-border mb-3 shadow-sm items-center justify-center">
-                            <span className="text-primary font-black text-2xl italic leading-none pr-1">J</span>
+                            <span className="text-primary font-bold text-2xl leading-none pr-1">J</span>
                         </div>
-                        <h1 className="text-5xl font-black italic tracking-tighter uppercase leading-[0.9] mb-6 text-foreground">
+                        <h1 className="text-5xl font-bold tracking-tight leading-[0.9] mb-6 text-foreground">
                             Start Managing <br/>
                             <span className="text-primary">Maintenance</span> <br/>
                             Smarter
@@ -130,7 +130,7 @@ export const RegisterPage = () => {
                                     <div className="p-1 rounded-full bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white transition-colors">
                                         <CircleCheck className="w-5 h-5" />
                                     </div>
-                                    <span className="font-bold italic uppercase tracking-wider text-sm text-slate-600 group-hover:text-foreground transition-colors">
+                                    <span className="font-bold text-sm text-slate-600 group-hover:text-foreground transition-colors">
                                         {feature}
                                     </span>
                                 </motion.div>
@@ -141,7 +141,7 @@ export const RegisterPage = () => {
                 
                 <div className="absolute bottom-8 left-12 flex items-center gap-3 opacity-40 select-none">
                     <div className="h-[1px] w-8 bg-slate-400" />
-                    <span className="text-[10px] uppercase font-black tracking-[0.4em] italic text-muted-foreground">CMMS Engine v2.1.0</span>
+                    <span className="text-[11px] font-semibold text-muted-foreground">CMMS Engine v2.1.0</span>
                 </div>
             </div>
 
@@ -155,16 +155,16 @@ export const RegisterPage = () => {
                 >
                     <div className="mb-6 lg:hidden text-center">
                         <div className="inline-flex w-12 h-12 rounded-2xl bg-card border border-border mb-3 shadow-sm items-center justify-center">
-                            <span className="text-primary font-black text-2xl italic leading-none pr-1">J</span>
+                            <span className="text-primary font-bold text-2xl leading-none pr-1">J</span>
                         </div>
-                        <h1 className="text-2xl sm:text-3xl font-black italic tracking-tighter text-foreground mb-1 uppercase">
+                        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mb-1">
                             CMMS Juric
                         </h1>
                     </div>
 
                     <div className="relative p-6 sm:p-8 rounded-[32px] shadow-2xl shadow-slate-200/50 border border-slate-100 bg-card">
                         <div className="mb-6 text-center lg:text-left relative z-10">
-                            <h2 className="text-2xl font-black italic uppercase tracking-tight mb-1 text-foreground">Get Started Free</h2>
+                            <h2 className="text-2xl font-bold tracking-tight mb-1 text-foreground">Get Started Free</h2>
                             <p className="text-muted-foreground text-xs font-medium italic">Create your enterprise organization ID</p>
                         </div>
 
@@ -185,7 +185,7 @@ export const RegisterPage = () => {
                                         <CircleCheck className="w-10 h-10" />
                                     </motion.div>
                                     <div>
-                                        <h3 className="text-xl font-black italic uppercase tracking-tight text-emerald-900 mb-2">Tenant Deployed</h3>
+                                        <h3 className="text-xl font-semibold tracking-tight text-emerald-900 mb-2">Tenant Deployed</h3>
                                         <p className="text-xs text-emerald-700 font-medium leading-relaxed italic opacity-90">
                                             Initializing secure environment for <span className="font-bold">{companyNameValue || 'your team' }</span>. Redirecting to workspace...
                                         </p>
@@ -224,7 +224,7 @@ export const RegisterPage = () => {
 
                                     <div className="grid grid-cols-2 gap-3">
                                         <motion.div variants={itemVariants} className="space-y-1">
-                                            <label className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1 italic opacity-80">First Name</label>
+                                            <label className="text-[11px] font-semibold text-muted-foreground ml-1 opacity-80">First Name</label>
                                             <div className="relative group">
                                                 <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-primary transition-colors" />
                                                 <input 
@@ -233,10 +233,10 @@ export const RegisterPage = () => {
                                                     placeholder="Jane"
                                                 />
                                             </div>
-                                            {errors.firstName && <span className="text-[9px] text-rose-500 font-bold italic ml-1">{errors.firstName.message}</span>}
+                                            {errors.firstName && <span className="text-[11px] text-rose-500 font-bold italic ml-1">{errors.firstName.message}</span>}
                                         </motion.div>
                                         <motion.div variants={itemVariants} className="space-y-1">
-                                            <label className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1 italic opacity-80">Last Name</label>
+                                            <label className="text-[11px] font-semibold text-muted-foreground ml-1 opacity-80">Last Name</label>
                                             <div className="relative group">
                                                 <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-primary transition-colors" />
                                                 <input 
@@ -245,12 +245,12 @@ export const RegisterPage = () => {
                                                     placeholder="Doe"
                                                 />
                                             </div>
-                                            {errors.lastName && <span className="text-[9px] text-rose-500 font-bold italic ml-1">{errors.lastName.message}</span>}
+                                            {errors.lastName && <span className="text-[11px] text-rose-500 font-bold italic ml-1">{errors.lastName.message}</span>}
                                         </motion.div>
                                     </div>
 
                                     <motion.div variants={itemVariants} className="space-y-1">
-                                        <label className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1 italic opacity-80">Work Email</label>
+                                        <label className="text-[11px] font-semibold text-muted-foreground ml-1 opacity-80">Work Email</label>
                                         <div className="relative group">
                                             <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-primary transition-colors" />
                                             <input 
@@ -260,11 +260,11 @@ export const RegisterPage = () => {
                                                 placeholder="jane@company.com"
                                             />
                                         </div>
-                                        {errors.email && <span className="text-[9px] text-rose-500 font-bold italic ml-1">{errors.email.message}</span>}
+                                        {errors.email && <span className="text-[11px] text-rose-500 font-bold italic ml-1">{errors.email.message}</span>}
                                     </motion.div>
 
                                     <motion.div variants={itemVariants} className="space-y-1">
-                                        <label className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1 italic opacity-80">Company Name</label>
+                                        <label className="text-[11px] font-semibold text-muted-foreground ml-1 opacity-80">Company Name</label>
                                         <div className="relative group">
                                             <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-primary transition-colors" />
                                             <input 
@@ -273,12 +273,12 @@ export const RegisterPage = () => {
                                                 placeholder="Acme Manufacturing"
                                             />
                                         </div>
-                                        {errors.companyName && <span className="text-[9px] text-rose-500 font-bold italic ml-1">{errors.companyName.message}</span>}
+                                        {errors.companyName && <span className="text-[11px] text-rose-500 font-bold italic ml-1">{errors.companyName.message}</span>}
                                     </motion.div>
 
                                     <div className="grid grid-cols-2 gap-3">
                                         <motion.div variants={itemVariants} className="space-y-1">
-                                            <label className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1 italic opacity-80">Team Size</label>
+                                            <label className="text-[11px] font-semibold text-muted-foreground ml-1 opacity-80">Team Size</label>
                                             <div className="relative group">
                                                 <Users className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-primary pointer-events-none transition-colors" />
                                                 <select 
@@ -293,11 +293,11 @@ export const RegisterPage = () => {
                                                     <option value="100+">100+ Employees</option>
                                                 </select>
                                                 <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 group-hover:text-primary transition-colors">▼</div>
-                                                {errors.teamSize && <span className="text-[9px] text-rose-500 font-bold italic ml-1">{errors.teamSize.message}</span>}
+                                                {errors.teamSize && <span className="text-[11px] text-rose-500 font-bold italic ml-1">{errors.teamSize.message}</span>}
                                             </div>
                                         </motion.div>
                                         <motion.div variants={itemVariants} className="space-y-1">
-                                            <label className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1 italic opacity-80">Phone</label>
+                                            <label className="text-[11px] font-semibold text-muted-foreground ml-1 opacity-80">Phone</label>
                                             <div className="relative group">
                                                 <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-primary transition-colors" />
                                                 <input 
@@ -306,12 +306,12 @@ export const RegisterPage = () => {
                                                     placeholder="+1 (555) 000-0000"
                                                 />
                                             </div>
-                                            {errors.phone && <span className="text-[9px] text-rose-500 font-bold italic ml-1">{errors.phone.message}</span>}
+                                            {errors.phone && <span className="text-[11px] text-rose-500 font-bold italic ml-1">{errors.phone.message}</span>}
                                         </motion.div>
                                     </div>
 
                                     <motion.div variants={itemVariants} className="space-y-1">
-                                        <label className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1 italic opacity-80">Account Password</label>
+                                        <label className="text-[11px] font-semibold text-muted-foreground ml-1 opacity-80">Account Password</label>
                                         <div className="relative group">
                                             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-primary transition-colors" />
                                             <input 
@@ -329,7 +329,7 @@ export const RegisterPage = () => {
                                                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                             </button>
                                         </div>
-                                        {errors.password && <span className="text-[9px] text-rose-500 font-bold italic ml-1">{errors.password.message}</span>}
+                                        {errors.password && <span className="text-[11px] text-rose-500 font-bold italic ml-1">{errors.password.message}</span>}
                                     </motion.div>
 
                                     <motion.button 
@@ -354,9 +354,9 @@ export const RegisterPage = () => {
                         </AnimatePresence>
 
                         <div className="mt-5 text-center relative z-10 pt-3 border-t border-slate-100">
-                            <p className="text-muted-foreground text-[10px] font-bold italic uppercase tracking-widest">
+                            <p className="text-muted-foreground text-[11px] font-bold">
                                 Already have an account?{' '}
-                                <Link to="/login" className="text-primary hover:underline underline-offset-4 transition-all font-black">Sign in</Link>
+                                <Link to="/login" className="text-primary hover:underline underline-offset-4 transition-all font-semibold">Sign in</Link>
                             </p>
                         </div>
                     </div>

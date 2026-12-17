@@ -150,9 +150,9 @@ export const StageSelect: React.FC<StageSelectProps> = ({
                 }}
                 className="bg-card border border-border rounded-xl shadow-2xl p-1.5 space-y-1 animate-in fade-in zoom-in-95 duration-150 text-foreground font-outfit"
             >
-                <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground border-b border-border/50 flex items-center justify-between">
+                <div className="px-3 py-1.5 text-[11px] font-bold text-muted-foreground border-b border-border/50 flex items-center justify-between">
                     <span>Change Stage</span>
-                    <span className="text-[9px] text-primary/80 font-bold uppercase">Admin Direct Access</span>
+                    <span className="text-[11px] text-primary/80 font-bold">Admin Direct Access</span>
                 </div>
                 <div className="max-h-[340px] overflow-y-auto space-y-1 custom-scrollbar py-1">
                     {ORDERED_STAGE_KEYS.map((stageKey) => {
@@ -174,7 +174,7 @@ export const StageSelect: React.FC<StageSelectProps> = ({
                                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
                                     <span
                                         className={cn(
-                                            'w-[145px] h-7 inline-flex items-center justify-center px-2 rounded-md text-[11px] font-bold uppercase tracking-wider shrink-0 whitespace-nowrap',
+                                            'w-[145px] h-7 inline-flex items-center justify-center px-2 rounded-md text-[11px] font-bold shrink-0 whitespace-nowrap',
                                             meta.badgeClass,
                                         )}
                                     >
@@ -216,7 +216,7 @@ export const StageSelect: React.FC<StageSelectProps> = ({
                     <div className="flex items-center gap-2.5 min-w-0">
                         <span
                             className={cn(
-                                'w-[145px] h-7 inline-flex items-center justify-center px-2.5 rounded-md text-[11px] font-bold uppercase tracking-wider shrink-0 whitespace-nowrap',
+                                'w-[145px] h-7 inline-flex items-center justify-center px-2.5 rounded-md text-[11px] font-bold shrink-0 whitespace-nowrap',
                                 currentMeta.badgeClass,
                             )}
                         >
@@ -253,7 +253,7 @@ export const StageSelect: React.FC<StageSelectProps> = ({
                     }
                 }}
                 className={cn(
-                    'w-[155px] h-7 inline-flex items-center justify-center text-center px-2.5 rounded-md text-[11px] font-bold uppercase tracking-wider border cursor-pointer hover:ring-2 hover:ring-primary/30 transition-all focus:outline-none focus:ring-2 focus:ring-primary/40 whitespace-nowrap gap-1',
+                    'w-[155px] h-7 inline-flex items-center justify-center text-center px-2.5 rounded-md text-[11px] font-bold border cursor-pointer hover:ring-2 hover:ring-primary/30 transition-all focus:outline-none focus:ring-2 focus:ring-primary/40 whitespace-nowrap gap-1',
                     currentMeta.badgeClass,
                 )}
             >

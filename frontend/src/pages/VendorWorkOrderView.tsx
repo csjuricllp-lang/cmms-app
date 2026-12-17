@@ -38,7 +38,7 @@ export const VendorWorkOrderView = () => {
     if (isLoading) return (
         <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-center p-8">
             <div className="w-16 h-16 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mb-4" />
-            <span className="text-white font-black uppercase tracking-widest italic text-[10px]">Authenticating Token...</span>
+            <span className="text-white font-semibold text-[11px]">Authenticating Token...</span>
         </div>
     );
 
@@ -47,8 +47,8 @@ export const VendorWorkOrderView = () => {
             <div className="w-24 h-24 rounded-full bg-rose-500/10 flex items-center justify-center mb-8">
                 <AlertTriangle className="w-12 h-12 text-rose-500" />
             </div>
-            <h1 className="text-3xl font-black italic text-white uppercase tracking-tight mb-4">Link Expired</h1>
-            <p className="text-slate-400 font-bold uppercase tracking-widest text-[11px] leading-relaxed max-w-xs mx-auto">
+            <h1 className="text-3xl font-bold text-white tracking-tight mb-4">Link Expired</h1>
+            <p className="text-slate-400 font-bold text-[11px] leading-relaxed max-w-xs mx-auto">
                 This secure access bridge has been revoked by the facility manager or the link is invalid.
             </p>
         </div>
@@ -71,8 +71,8 @@ export const VendorWorkOrderView = () => {
                         <ShieldCheck className="w-6 h-6 text-white" />
                     </div>
                     <div>
-                        <span className="text-[10px] font-black uppercase tracking-widest text-emerald-500 block">External Portal</span>
-                        <span className="text-white font-black italic uppercase tracking-tight">Mission Critical Access</span>
+                        <span className="text-[11px] font-semibold text-emerald-500 block">External Portal</span>
+                        <span className="text-white font-semibold tracking-tight">Mission Critical Access</span>
                     </div>
                 </div>
             </div>
@@ -81,15 +81,15 @@ export const VendorWorkOrderView = () => {
                 {/* Mission Summary Card */}
                 <div className="bg-card rounded-[40px] p-8 shadow-xl shadow-slate-200/50 border border-white">
                     <div className="flex items-center gap-3 mb-6">
-                        <span className={`px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest italic text-white ${getStatusColor(wo.status)}`}>
+                        <span className={`px-4 py-1 rounded-full text-[11px] font-semibold text-white ${getStatusColor(wo.status)}`}>
                             {wo.status}
                         </span>
-                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 italic">
+                        <span className="text-[11px] font-semibold text-slate-400">
                             WO #{wo.workOrderNo}
                         </span>
                     </div>
 
-                    <h1 className="text-[28px] font-black italic tracking-tight uppercase text-slate-800 leading-tight mb-4">
+                    <h1 className="text-[28px] font-bold tracking-tight text-slate-800 leading-tight mb-4">
                         {wo.title}
                     </h1>
 
@@ -99,8 +99,8 @@ export const VendorWorkOrderView = () => {
                                 <MapPin className="w-5 h-5 text-slate-400" />
                             </div>
                             <div>
-                                <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block">Location</span>
-                                <span className="text-[13px] font-black italic uppercase text-foreground/90">{wo.location?.name || 'Main Facility'}</span>
+                                <span className="text-[11px] font-semibold text-slate-400 block">Location</span>
+                                <span className="text-[13px] font-semibold text-foreground/90">{wo.location?.name || 'Main Facility'}</span>
                             </div>
                         </div>
 
@@ -109,8 +109,8 @@ export const VendorWorkOrderView = () => {
                                 <Calendar className="w-5 h-5 text-slate-400" />
                             </div>
                             <div>
-                                <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block">Deadline</span>
-                                <span className="text-[13px] font-black italic uppercase text-foreground/90">
+                                <span className="text-[11px] font-semibold text-slate-400 block">Deadline</span>
+                                <span className="text-[13px] font-semibold text-foreground/90">
                                     {wo.dueDate ? format(new Date(wo.dueDate), 'MMMM dd, yyyy') : 'As Soon As Possible'}
                                 </span>
                             </div>
@@ -122,7 +122,7 @@ export const VendorWorkOrderView = () => {
                 <div className="bg-card rounded-[40px] p-8 shadow-lg shadow-slate-200/40">
                     <div className="flex items-center gap-3 mb-4">
                         <Info className="w-5 h-5 text-primary" />
-                        <h2 className="text-[14px] font-black uppercase tracking-widest italic text-slate-800">Job Description</h2>
+                        <h2 className="text-[14px] font-semibold text-slate-800">Job Description</h2>
                     </div>
                     <p className="text-[14px] font-medium text-slate-600 leading-relaxed italic">
                         {wo.description || 'No detailed instructions provided. Please inspect the site.'}
@@ -134,7 +134,7 @@ export const VendorWorkOrderView = () => {
                     {wo.status === 'OPEN' && (
                         <button 
                             onClick={() => updateStatus.mutate('IN_PROGRESS')}
-                            className="w-full py-6 bg-emerald-500 text-white rounded-[32px] text-[15px] font-black uppercase tracking-widest italic shadow-xl shadow-emerald-500/20 active:scale-95 transition-all flex items-center justify-center gap-4"
+                            className="w-full py-6 bg-emerald-500 text-white rounded-[32px] text-[15px] font-semibold shadow-xl shadow-emerald-500/20 active:scale-95 transition-all flex items-center justify-center gap-4"
                         >
                             Start Mission <ArrowRight className="w-5 h-5" />
                         </button>
@@ -143,13 +143,13 @@ export const VendorWorkOrderView = () => {
                     {wo.status === 'IN_PROGRESS' && (
                         <button 
                             onClick={() => updateStatus.mutate('COMPLETED')}
-                            className="w-full py-6 bg-slate-900 text-white rounded-[32px] text-[15px] font-black uppercase tracking-widest italic shadow-xl shadow-slate-900/20 active:scale-95 transition-all flex items-center justify-center gap-4"
+                            className="w-full py-6 bg-slate-900 text-white rounded-[32px] text-[15px] font-semibold shadow-xl shadow-slate-900/20 active:scale-95 transition-all flex items-center justify-center gap-4"
                         >
                             Mark Completed <CircleCheck className="w-5 h-5" />
                         </button>
                     )}
 
-                    <button className="w-full py-6 bg-card border-2 border-slate-100 text-slate-400 rounded-[32px] text-[13px] font-black uppercase tracking-widest italic flex items-center justify-center gap-4">
+                    <button className="w-full py-6 bg-card border-2 border-slate-100 text-slate-400 rounded-[32px] text-[13px] font-semibold flex items-center justify-center gap-4">
                         <Camera className="w-5 h-5" /> Evidence Capture
                     </button>
                 </div>
@@ -158,13 +158,13 @@ export const VendorWorkOrderView = () => {
                 <div className="bg-slate-100/50 rounded-[40px] p-8">
                     <div className="flex items-center gap-3 mb-6">
                         <MessageSquare className="w-5 h-5 text-slate-400" />
-                        <h2 className="text-[12px] font-black uppercase tracking-widest italic text-muted-foreground">Service Notes</h2>
+                        <h2 className="text-[12px] font-semibold text-muted-foreground">Service Notes</h2>
                     </div>
                     
                     <div className="space-y-4 mb-6">
                         {wo.comments?.map((c: any) => (
                             <div key={c.id} className="bg-card p-4 rounded-3xl shadow-sm border border-white">
-                                <span className="text-[9px] font-black uppercase tracking-widest text-primary block mb-1">
+                                <span className="text-[11px] font-semibold text-primary block mb-1">
                                     {c.user?.user?.name || 'System'}
                                 </span>
                                 <p className="text-[12px] font-medium text-foreground/90 italic">{c.text}</p>
@@ -185,7 +185,7 @@ export const VendorWorkOrderView = () => {
             </div>
             
             <div className="p-12 text-center">
-                <p className="text-[9px] font-black uppercase tracking-widest text-slate-300 italic">
+                <p className="text-[11px] font-semibold text-slate-300">
                     Secure End-to-End Encryption Enabled • CMMS Pro Cloud
                 </p>
             </div>

@@ -91,7 +91,7 @@ export const JuricAdoption = ({ data }: { data: AnalyticsData }) => {
             <div className="bg-card rounded-xl border border-border p-5 shadow-sm flex flex-col items-center justify-between h-[230px] hover:shadow-md transition-all">
                 <div className="flex items-center gap-1.5 text-center">
                     {icon}
-                    <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{title}</span>
+                    <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">{title}</span>
                 </div>
                 
                 <div className="relative w-[130px] h-[130px] flex items-center justify-center">
@@ -121,8 +121,8 @@ export const JuricAdoption = ({ data }: { data: AnalyticsData }) => {
                         </PieChart>
                     </ResponsiveContainer>
                     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                        <span className="text-[22px] font-black text-slate-800 dark:text-slate-100 tracking-tight leading-none">{pct}%</span>
-                        <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Compliant</span>
+                        <span className="text-[22px] font-semibold text-slate-800 dark:text-slate-100 tracking-tight leading-none">{pct}%</span>
+                        <span className="text-[11px] font-bold text-slate-400 mt-1">Compliant</span>
                     </div>
                 </div>
 
@@ -172,16 +172,16 @@ export const JuricAdoption = ({ data }: { data: AnalyticsData }) => {
 
             {/* Section 1: Work Order Health */}
             <div className="space-y-6">
-                <h3 className="text-[14px] font-bold text-muted-foreground uppercase tracking-widest text-center">Work Order Health</h3>
+                <h3 className="text-[14px] font-bold text-muted-foreground text-center">Work Order Health</h3>
                 <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
                     <div className="lg:col-span-1 space-y-6">
                         <div className="bg-card rounded-xl border border-border p-8 flex flex-col items-center justify-center text-center shadow-sm h-[200px] hover:shadow-md transition-all">
-                            <span className="text-[42px] font-black tracking-tighter text-slate-800 dark:text-slate-100 mb-1">{health.completionPercentage}%</span>
-                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Completion Percentage</span>
+                            <span className="text-[42px] font-bold tracking-tight text-slate-800 dark:text-slate-100 mb-1">{health.completionPercentage}%</span>
+                            <span className="text-[11px] font-bold text-slate-400">Completion Percentage</span>
                         </div>
                         <div className="bg-card rounded-xl border border-border p-8 flex flex-col items-center justify-center text-center shadow-sm h-[200px] hover:shadow-md transition-all">
-                            <span className="text-[42px] font-black tracking-tighter text-slate-800 dark:text-slate-100 mb-1">{health.onTimePercentage}%</span>
-                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">On-Time Percentage</span>
+                            <span className="text-[42px] font-bold tracking-tight text-slate-800 dark:text-slate-100 mb-1">{health.onTimePercentage}%</span>
+                            <span className="text-[11px] font-bold text-slate-400">On-Time Percentage</span>
                         </div>
                     </div>
                     <div className="lg:col-span-3 space-y-6">
@@ -225,7 +225,7 @@ export const JuricAdoption = ({ data }: { data: AnalyticsData }) => {
 
             {/* Section 2: PM Health */}
             <div className="space-y-6">
-                <h3 className="text-[14px] font-bold text-muted-foreground uppercase tracking-widest text-center">PM Health</h3>
+                <h3 className="text-[14px] font-bold text-muted-foreground text-center">PM Health</h3>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     <Widget title="Reactive vs Recurring Work Orders" className="h-[320px]" data={reactiveVsRecurringData}>
                         {totalPMWOs === 0 ? (
@@ -257,8 +257,8 @@ export const JuricAdoption = ({ data }: { data: AnalyticsData }) => {
                                         </PieChart>
                                     </ResponsiveContainer>
                                     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none pb-8">
-                                        <span className="text-[20px] font-black text-slate-800 dark:text-slate-100 tracking-tight leading-none">{recurringPct}%</span>
-                                        <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">Recurring</span>
+                                        <span className="text-[20px] font-semibold text-slate-800 dark:text-slate-100 tracking-tight leading-none">{recurringPct}%</span>
+                                        <span className="text-[11px] font-bold text-slate-400 mt-0.5">Recurring</span>
                                     </div>
                                 </div>
                                 <div className="flex items-center justify-between px-4 py-2.5 bg-slate-50 dark:bg-slate-850 rounded-lg text-[12px] font-medium text-slate-600 dark:text-slate-300 border border-slate-100 dark:border-slate-800">
@@ -299,8 +299,8 @@ export const JuricAdoption = ({ data }: { data: AnalyticsData }) => {
                                         </PieChart>
                                     </ResponsiveContainer>
                                     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none pb-8">
-                                        <span className="text-[20px] font-black text-slate-800 dark:text-slate-100 tracking-tight leading-none">{coveragePct}%</span>
-                                        <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">Covered</span>
+                                        <span className="text-[20px] font-semibold text-slate-800 dark:text-slate-100 tracking-tight leading-none">{coveragePct}%</span>
+                                        <span className="text-[11px] font-bold text-slate-400 mt-0.5">Covered</span>
                                     </div>
                                 </div>
                                 <div className="flex items-center justify-between px-4 py-2.5 bg-slate-50 dark:bg-slate-850 rounded-lg text-[12px] font-medium text-slate-600 dark:text-slate-300 border border-slate-100 dark:border-slate-800">
@@ -315,14 +315,14 @@ export const JuricAdoption = ({ data }: { data: AnalyticsData }) => {
 
             {/* Section 3: User Adoption Health */}
             <div className="space-y-6">
-                <h3 className="text-[14px] font-bold text-muted-foreground uppercase tracking-widest text-center">User Adoption Health</h3>
+                <h3 className="text-[14px] font-bold text-muted-foreground text-center">User Adoption Health</h3>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     <Widget title="Users Active within 7 Days" className="h-[280px]">
                         <div className="h-full flex flex-col justify-between py-2">
                             <div className="flex items-center justify-between">
                                 <div>
                                     <div className="flex items-baseline gap-2">
-                                        <span className="text-[48px] font-black text-slate-800 dark:text-slate-100 tracking-tight leading-none">
+                                        <span className="text-[48px] font-bold text-slate-800 dark:text-slate-100 tracking-tight leading-none">
                                             {userAdoption.activeUsersLast7Days}
                                         </span>
                                         <span className="text-[14px] font-bold text-slate-500 dark:text-slate-400">Active Users</span>
@@ -367,18 +367,18 @@ export const JuricAdoption = ({ data }: { data: AnalyticsData }) => {
 
             {/* Section 4: Time by Worker Report */}
             <div className="space-y-6">
-                <h3 className="text-[14px] font-bold text-muted-foreground uppercase tracking-widest text-center">Time by Worker Report</h3>
+                <h3 className="text-[14px] font-bold text-muted-foreground text-center">Time by Worker Report</h3>
                 <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
                     <div className="lg:col-span-1 flex flex-col items-center justify-center bg-card rounded-xl border border-border p-8 shadow-sm h-[300px] hover:shadow-md transition-all">
-                        <span className="text-[42px] font-black text-slate-800 dark:text-slate-100 mb-1">{timeReport.percentWithTime}%</span>
-                        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest text-center">Percent of Work Orders with Time Logged</span>
+                        <span className="text-[42px] font-bold text-slate-800 dark:text-slate-100 mb-1">{timeReport.percentWithTime}%</span>
+                        <span className="text-[11px] font-bold text-slate-400 text-center">Percent of Work Orders with Time Logged</span>
                     </div>
                     <div className="lg:col-span-3 bg-card rounded-xl border border-border shadow-sm overflow-hidden h-[300px]">
                         <table className="w-full text-left">
                             <thead className="text-white/90 bg-primary">
                                 <tr className="border-b border-primary/20">
                                     {['Full Name', 'Last Logged Date', 'Time Recorded', 'Work Order Count'].map((h, i) => (
-                                        <th key={i} className="px-6 py-4 text-[11px] font-black text-white/90 uppercase tracking-wider">{h}</th>
+                                        <th key={i} className="px-6 py-4 text-[11px] font-semibold text-white/90 uppercase tracking-wide">{h}</th>
                                     ))}
                                 </tr>
                             </thead>

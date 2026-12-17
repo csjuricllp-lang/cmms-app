@@ -133,7 +133,7 @@ export const ApprovalChainsWorkspace = () => {
     return (
         <div className="space-y-8 pb-12 animate-in fade-in duration-500 slide-in-from-bottom-4">
             <div>
-                <h2 className="text-2xl font-black text-foreground tracking-tight">Approval Chains</h2>
+                <h2 className="text-2xl font-bold text-foreground tracking-tight">Approval Chains</h2>
                 <p className="text-muted-foreground font-medium mt-1 text-[15px]">Design multi-step, role-based approval workflows for critical platform actions.</p>
             </div>
 
@@ -146,7 +146,7 @@ export const ApprovalChainsWorkspace = () => {
                     {/* Left: Chain List */}
                     <div className="col-span-4 bg-card rounded-2xl border border-border shadow-sm flex flex-col overflow-hidden">
                         <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-muted/50">
-                            <h3 className="text-[13px] font-black text-slate-800 uppercase tracking-widest">Configured Chains</h3>
+                            <h3 className="text-[13px] font-semibold text-slate-800">Configured Chains</h3>
                             <button 
                                 onClick={handleCreateChain}
                                 className="p-1.5 hover:bg-primary/15 text-primary rounded-lg transition-colors"
@@ -167,11 +167,11 @@ export const ApprovalChainsWorkspace = () => {
                                     )}
                                 >
                                     <div className="flex items-start justify-between">
-                                        <h4 className={cn("text-[14px] font-black leading-tight", selectedChainId === chain.id ? "text-white" : "text-slate-800")}>{chain.name}</h4>
+                                        <h4 className={cn("text-[14px] font-semibold leading-tight", selectedChainId === chain.id ? "text-white" : "text-slate-800")}>{chain.name}</h4>
                                     </div>
                                     <div className="mt-3 flex items-center gap-2">
                                         <span className={cn(
-                                            "px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider",
+                                            "px-2 py-0.5 rounded text-[11px] font-semibold",
                                             selectedChainId === chain.id ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
                                         )}>
                                             {chain.module.replace('_', ' ')}
@@ -198,7 +198,7 @@ export const ApprovalChainsWorkspace = () => {
                                             type="text" 
                                             value={activeChain.name}
                                             onChange={(e) => setChains(chains.map(c => c.id === activeChain.id ? { ...c, name: e.target.value } : c))}
-                                            className="text-2xl font-black text-foreground bg-transparent border-none outline-none w-full focus:ring-0 p-0 placeholder-slate-300"
+                                            className="text-2xl font-bold text-foreground bg-transparent border-none outline-none w-full focus:ring-0 p-0 placeholder-slate-300"
                                             placeholder="Chain Name"
                                         />
                                         <div className="flex gap-2 shrink-0">
@@ -211,7 +211,7 @@ export const ApprovalChainsWorkspace = () => {
                                             <button 
                                                 onClick={() => handleSaveChain(activeChain)}
                                                 disabled={createApprovalChain.isPending || updateApprovalChain.isPending}
-                                                className="px-4 py-1.5 bg-primary hover:bg-primary/90 text-white rounded-lg text-[13px] font-black transition-all shadow-sm active:scale-95 disabled:opacity-50"
+                                                className="px-4 py-1.5 bg-primary hover:bg-primary/90 text-white rounded-lg text-[13px] font-semibold transition-all shadow-sm active:scale-95 disabled:opacity-50"
                                             >
                                                 {(createApprovalChain.isPending || updateApprovalChain.isPending) ? 'Saving...' : 'Save Chain'}
                                             </button>
@@ -219,7 +219,7 @@ export const ApprovalChainsWorkspace = () => {
                                     </div>
                                     <div className="flex items-center gap-4">
                                         <div className="flex flex-col gap-1.5">
-                                            <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Trigger Module</label>
+                                            <label className="text-[11px] font-semibold text-slate-400">Trigger Module</label>
                                             <select 
                                                 value={activeChain.module}
                                                 onChange={(e) => setChains(chains.map(c => c.id === activeChain.id ? { ...c, module: e.target.value as any } : c))}
@@ -230,7 +230,7 @@ export const ApprovalChainsWorkspace = () => {
                                             </select>
                                         </div>
                                         <div className="flex flex-col gap-1.5">
-                                            <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Trigger Condition (Optional)</label>
+                                            <label className="text-[11px] font-semibold text-slate-400">Trigger Condition (Optional)</label>
                                             <div className="flex items-center gap-2">
                                                 <span className="text-[13px] font-bold text-muted-foreground">Amount &gt; $</span>
                                                 <input 
@@ -264,7 +264,7 @@ export const ApprovalChainsWorkspace = () => {
                                                     {/* Card */}
                                                     <div className="bg-card rounded-xl border border-border shadow-sm p-4 group hover:border-indigo-300 transition-all">
                                                         <div className="flex justify-between items-center mb-3">
-                                                            <span className="text-[10px] font-black uppercase tracking-widest text-primary/80 bg-primary/10 px-2 py-0.5 rounded">Step {step.order}</span>
+                                                            <span className="text-[11px] font-semibold text-primary/80 bg-primary/10 px-2 py-0.5 rounded">Step {step.order}</span>
                                                             <button 
                                                                 onClick={() => handleRemoveStep(step.id)}
                                                                 className="text-slate-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"
@@ -278,7 +278,7 @@ export const ApprovalChainsWorkspace = () => {
                                                                 <select 
                                                                     value={step.role}
                                                                     onChange={(e) => handleUpdateStepRole(step.id, e.target.value)}
-                                                                    className="w-full pl-3 pr-8 py-2 bg-muted/50 border border-border rounded-lg text-[14px] font-black text-slate-800 appearance-none outline-none focus:border-primary/80"
+                                                                    className="w-full pl-3 pr-8 py-2 bg-muted/50 border border-border rounded-lg text-[14px] font-semibold text-slate-800 appearance-none outline-none focus:border-primary/80"
                                                                 >
                                                                     {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
                                                                 </select>
@@ -295,7 +295,7 @@ export const ApprovalChainsWorkspace = () => {
                                             <div className="absolute left-[26px] top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-slate-200 ring-4 ring-slate-50 z-10" />
                                             <button 
                                                 onClick={handleAddStep}
-                                                className="flex items-center gap-2 px-4 py-3 bg-card border border-border hover:border-indigo-300 hover:bg-primary/10/50 rounded-xl text-[13px] font-black text-primary transition-all shadow-sm group"
+                                                className="flex items-center gap-2 px-4 py-3 bg-card border border-border hover:border-indigo-300 hover:bg-primary/10/50 rounded-xl text-[13px] font-semibold text-primary transition-all shadow-sm group"
                                             >
                                                 <div className="w-5 h-5 rounded-md bg-primary/15 flex items-center justify-center group-hover:scale-110 transition-transform">
                                                     <Plus className="w-3.5 h-3.5" />
@@ -311,7 +311,7 @@ export const ApprovalChainsWorkspace = () => {
                                 <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-4">
                                     <GitCommit className="w-8 h-8 text-indigo-300" />
                                 </div>
-                                <h3 className="text-lg font-black text-slate-800">Select a Chain</h3>
+                                <h3 className="text-lg font-semibold text-slate-800">Select a Chain</h3>
                                 <p className="text-[14px] text-muted-foreground max-w-[250px] mt-2">Choose an existing approval chain to edit, or create a new one to get started.</p>
                             </div>
                         )}

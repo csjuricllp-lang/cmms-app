@@ -191,7 +191,7 @@ export const SavedFilesPickerModal: React.FC<SavedFilesPickerModalProps> = ({
                                             <div className="flex items-center gap-2 mt-0.5">
                                                 <span className="text-[11px] font-medium text-slate-400">{formatFileSize(doc.size)}</span>
                                                 {doc.tags && doc.tags.length > 0 && (
-                                                    <span className="text-[10px] font-medium px-1.5 py-0.2 bg-slate-100 text-slate-600 rounded">
+                                                    <span className="text-[11px] font-medium px-1.5 py-0.2 bg-slate-100 text-slate-600 rounded">
                                                         {doc.tags.join(', ')}
                                                     </span>
                                                 )}

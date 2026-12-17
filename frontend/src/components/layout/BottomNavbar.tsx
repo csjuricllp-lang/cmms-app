@@ -32,7 +32,7 @@ export const BottomNavbar = () => {
             }
           >
             <Icon className="w-5 h-5 shrink-0" />
-            <span className="text-[10px] font-bold tracking-tight">
+            <span className="text-[11px] font-bold tracking-tight">
               {item.label}
             </span>
           </NavLink>

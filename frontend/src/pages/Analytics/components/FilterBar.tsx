@@ -137,7 +137,7 @@ const SimpleDropdown = ({ options, onSelect }: { options: any[], onSelect: (val:
             className="w-full px-6 py-2.5 text-left text-[13px] font-semibold text-slate-400 hover:bg-slate-50 transition-colors border-b border-slate-100 flex items-center justify-between"
         >
             <span>is any value</span>
-            <span className="text-[10px] uppercase font-bold text-slate-400 bg-slate-200/60 px-1.5 py-0.5 rounded">Reset</span>
+            <span className="text-[11px] font-bold text-slate-400 bg-slate-200/60 px-1.5 py-0.5 rounded">Reset</span>
         </button>
         {(options || []).map((opt) => {
             const optValue = typeof opt === 'object' ? (opt.id || opt.name) : opt;
@@ -204,7 +204,7 @@ const MultiSelectDropdown = ({
                     <div className="flex items-center gap-1">
                         <span className="text-[14px] font-bold text-foreground">{selected.length} of {options.length} selected</span>
                         <div className="w-4 h-4 rounded-full border border-slate-300 flex items-center justify-center bg-card cursor-help">
-                            <span className="text-[10px] text-slate-400 font-bold">i</span>
+                            <span className="text-[11px] text-slate-400 font-bold">i</span>
                         </div>
                     </div>
                 </div>
@@ -731,8 +731,8 @@ export const FilterBar = ({
                                         onKeyDown={(e) => e.key === 'Enter' && setOpenDropdown(null)}
                                     />
                                     <div className="flex justify-end gap-3">
-                                        <button onClick={() => { setPartNumberFilter(''); setOpenDropdown(null); }} className="text-[12px] font-bold text-slate-400 uppercase tracking-widest hover:text-slate-600">Clear</button>
-                                        <button onClick={() => setOpenDropdown(null)} className="text-[12px] font-bold text-primary uppercase tracking-widest hover:text-primary/90">Apply</button>
+                                        <button onClick={() => { setPartNumberFilter(''); setOpenDropdown(null); }} className="text-[12px] font-bold text-slate-400 hover:text-slate-600">Clear</button>
+                                        <button onClick={() => setOpenDropdown(null)} className="text-[12px] font-bold text-primary hover:text-primary/90">Apply</button>
                                     </div>
                                 </motion.div>
                             )
@@ -820,7 +820,7 @@ export const FilterBar = ({
 
             <button 
                 onClick={resetFilters}
-                className="text-[11px] font-black text-slate-300 hover:text-rose-500 uppercase tracking-widest transition-colors flex items-center gap-2 group shrink-0"
+                className="text-[11px] font-semibold text-slate-300 hover:text-rose-500 transition-colors flex items-center gap-2 group shrink-0"
             >
                 <X className="w-4 h-4 group-hover:rotate-90 transition-transform" />
                 Clear all

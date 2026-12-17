@@ -67,13 +67,13 @@ export const Reliability: React.FC<{ data: AnalyticsData }> = ({ data }) => {
                 {/* 1. Uptime Reliability */}
                 <div className="bg-card rounded-3xl border border-border p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
                     <div className="flex items-center justify-between">
-                        <span className="text-[12px] font-black uppercase tracking-wider text-muted-foreground">Uptime Reliability</span>
+                        <span className="text-[12px] font-semibold text-muted-foreground">Uptime Reliability</span>
                         <div className="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
                             <Activity className="w-5 h-5" />
                         </div>
                     </div>
                     <div className="mt-4 flex items-baseline gap-1">
-                        <span className="text-3xl md:text-4xl xl:text-5xl font-black text-foreground tracking-tight">{availability}</span>
+                        <span className="text-3xl md:text-4xl xl:text-5xl font-bold text-foreground tracking-tight">{availability}</span>
                         <span className="text-lg font-bold text-muted-foreground">%</span>
                     </div>
                     <div className="mt-4 flex items-center gap-2 text-[11px] font-semibold text-muted-foreground">
@@ -85,13 +85,13 @@ export const Reliability: React.FC<{ data: AnalyticsData }> = ({ data }) => {
                 {/* 2. Mean Time to Repair (MTTR) */}
                 <div className="bg-card rounded-3xl border border-border p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
                     <div className="flex items-center justify-between">
-                        <span className="text-[12px] font-black uppercase tracking-wider text-muted-foreground">MTTR (Repair)</span>
+                        <span className="text-[12px] font-semibold text-muted-foreground">MTTR (Repair)</span>
                         <div className="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/40 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
                             <Wrench className="w-5 h-5" />
                         </div>
                     </div>
                     <div className="mt-4 flex items-baseline gap-1">
-                        <span className="text-3xl md:text-4xl xl:text-5xl font-black text-foreground tracking-tight">{mttr.toFixed(1)}</span>
+                        <span className="text-3xl md:text-4xl xl:text-5xl font-bold text-foreground tracking-tight">{mttr.toFixed(1)}</span>
                         <span className="text-lg font-bold text-muted-foreground">h</span>
                     </div>
                     <div className="mt-4 flex items-center gap-2 text-[11px] font-semibold text-muted-foreground">
@@ -103,13 +103,13 @@ export const Reliability: React.FC<{ data: AnalyticsData }> = ({ data }) => {
                 {/* 3. Mean Waiting Time (MWT) */}
                 <div className="bg-card rounded-3xl border border-border p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
                     <div className="flex items-center justify-between">
-                        <span className="text-[12px] font-black uppercase tracking-wider text-muted-foreground">MWT (Response)</span>
+                        <span className="text-[12px] font-semibold text-muted-foreground">MWT (Response)</span>
                         <div className="w-10 h-10 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-100 dark:border-amber-900/40 flex items-center justify-center text-amber-600 dark:text-amber-400">
                             <Clock className="w-5 h-5" />
                         </div>
                     </div>
                     <div className="mt-4 flex items-baseline gap-1">
-                        <span className="text-3xl md:text-4xl xl:text-5xl font-black text-foreground tracking-tight">{mwt.toFixed(1)}</span>
+                        <span className="text-3xl md:text-4xl xl:text-5xl font-bold text-foreground tracking-tight">{mwt.toFixed(1)}</span>
                         <span className="text-lg font-bold text-muted-foreground">h</span>
                     </div>
                     <div className="mt-4 flex items-center gap-2 text-[11px] font-semibold text-muted-foreground">
@@ -121,13 +121,13 @@ export const Reliability: React.FC<{ data: AnalyticsData }> = ({ data }) => {
                 {/* 4. Mean Time To Failure (MTTF) */}
                 <div className="bg-card rounded-3xl border border-border p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
                     <div className="flex items-center justify-between">
-                        <span className="text-[12px] font-black uppercase tracking-wider text-muted-foreground">MTTF (Failure)</span>
+                        <span className="text-[12px] font-semibold text-muted-foreground">MTTF (Failure)</span>
                         <div className="w-10 h-10 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-100 dark:border-purple-900/40 flex items-center justify-center text-purple-600 dark:text-purple-400">
                             <ShieldAlert className="w-5 h-5" />
                         </div>
                     </div>
                     <div className="mt-4 flex items-baseline gap-1">
-                        <span className="text-3xl md:text-4xl xl:text-5xl font-black text-foreground tracking-tight">{mttf.toFixed(1)}</span>
+                        <span className="text-3xl md:text-4xl xl:text-5xl font-bold text-foreground tracking-tight">{mttf.toFixed(1)}</span>
                         <span className="text-lg font-bold text-muted-foreground">h</span>
                     </div>
                     <div className="mt-4 flex items-center gap-2 text-[11px] font-semibold text-muted-foreground">
@@ -139,13 +139,13 @@ export const Reliability: React.FC<{ data: AnalyticsData }> = ({ data }) => {
                 {/* 5. Mean Time Between Failures (MTBF) */}
                 <div className="bg-card rounded-3xl border border-border p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
                     <div className="flex items-center justify-between">
-                        <span className="text-[12px] font-black uppercase tracking-wider text-muted-foreground">MTBF (Cycle)</span>
+                        <span className="text-[12px] font-semibold text-muted-foreground">MTBF (Cycle)</span>
                         <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/40 flex items-center justify-center text-blue-600 dark:text-blue-400">
                             <RotateCcw className="w-5 h-5" />
                         </div>
                     </div>
                     <div className="mt-4 flex items-baseline gap-1">
-                        <span className="text-3xl md:text-4xl xl:text-5xl font-black text-foreground tracking-tight">{mtbf.toFixed(1)}</span>
+                        <span className="text-3xl md:text-4xl xl:text-5xl font-bold text-foreground tracking-tight">{mtbf.toFixed(1)}</span>
                         <span className="text-lg font-bold text-muted-foreground">h</span>
                     </div>
                     <div className="mt-4 flex items-center gap-2 text-[11px] font-semibold text-muted-foreground">
@@ -226,7 +226,7 @@ export const Reliability: React.FC<{ data: AnalyticsData }> = ({ data }) => {
                             <div className="w-14 h-14 rounded-2xl bg-muted/30 flex items-center justify-center border border-border">
                                 <PieIcon className="w-7 h-7 text-muted-foreground/40" />
                             </div>
-                            <p className="text-xs font-bold uppercase tracking-wider">No Root Causes Recorded Yet</p>
+                            <p className="text-xs font-bold">No Root Causes Recorded Yet</p>
                             <span className="text-[11px] text-muted-foreground/60 text-center max-w-xs">
                                 Populate root cause or failure code on completed work orders to view automated RCA breakdowns
                             </span>
@@ -241,27 +241,27 @@ export const Reliability: React.FC<{ data: AnalyticsData }> = ({ data }) => {
                 <div className="space-y-2 relative z-10 max-w-2xl">
                     <div className="flex items-center gap-2">
                         <ShieldCheck className="w-5 h-5 text-emerald-300" />
-                        <h3 className="text-xl md:text-2xl font-black uppercase tracking-tight">Reliability Insights</h3>
+                        <h3 className="text-xl md:text-2xl font-bold tracking-tight">Reliability Insights</h3>
                     </div>
                     <p className="text-white/80 text-sm font-medium leading-relaxed">{insightMessage}</p>
                 </div>
                 <div className="flex items-center gap-8 relative z-10 w-full md:w-auto justify-between md:justify-end border-t md:border-t-0 border-white/10 pt-4 md:pt-0">
                     <div className="text-left md:text-center">
-                        <p className="text-white/70 text-[10px] font-black uppercase tracking-widest mb-1">MTTR Trend</p>
+                        <p className="text-white/70 text-[11px] font-semibold mb-1">MTTR Trend</p>
                         <div className="flex items-center gap-1.5">
                             {mttrChangeHours <= 0 ? (
                                 <TrendingDown className="w-5 h-5 text-emerald-300" />
                             ) : (
                                 <TrendingUp className="w-5 h-5 text-amber-300" />
                             )}
-                            <p className="text-2xl md:text-3xl font-black tracking-tight">
+                            <p className="text-2xl md:text-3xl font-bold tracking-tight">
                                 {mttrChangeHours > 0 ? `+${mttrChangeHours}h` : `${mttrChangeHours}h`}
                             </p>
                         </div>
                     </div>
                     <div className="text-right md:text-center">
-                        <p className="text-white/70 text-[10px] font-black uppercase tracking-widest mb-1">PM Compliance</p>
-                        <p className="text-2xl md:text-3xl font-black tracking-tight text-emerald-300">
+                        <p className="text-white/70 text-[11px] font-semibold mb-1">PM Compliance</p>
+                        <p className="text-2xl md:text-3xl font-bold tracking-tight text-emerald-300">
                             {pmComplianceRate}%
                         </p>
                     </div>

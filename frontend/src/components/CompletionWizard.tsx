@@ -74,12 +74,12 @@ export const CompletionWizard: React.FC<Props> = ({
                         <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center">
                             <CircleCheck className="w-7 h-7 text-emerald-400" />
                         </div>
-                        <div className="px-4 py-1.5 rounded-full bg-white/10 border border-white/10 text-[10px] font-black uppercase tracking-[0.2em]">
+                        <div className="px-4 py-1.5 rounded-full bg-white/10 border border-white/10 text-[11px] font-semibold">
                             Mission Completion Protocol
                         </div>
                     </div>
 
-                    <h2 className="text-[32px] font-black italic tracking-tight uppercase leading-none mb-2">
+                    <h2 className="text-[32px] font-bold tracking-tight leading-none mb-2">
                         Close Work Order
                     </h2>
                     <p className="text-white/40 text-[14px] font-bold italic truncate max-w-[80%]">
@@ -101,11 +101,11 @@ export const CompletionWizard: React.FC<Props> = ({
                         <div className="space-y-8 animate-in slide-in-from-right-8 duration-500">
                             <div className="flex items-center gap-4 pb-2">
                                 <MessageSquare className="w-6 h-6 text-primary" />
-                                <h3 className="text-[20px] font-black italic uppercase">Resolution Logistics</h3>
+                                <h3 className="text-[20px] font-semibold">Resolution Logistics</h3>
                             </div>
                             
                             <div className="space-y-4">
-                                <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest italic ml-2">What was the final outcome?</label>
+                                <label className="text-[11px] font-semibold text-slate-400 ml-2">What was the final outcome?</label>
                                 <textarea
                                     value={resolutionNotes}
                                     onChange={(e) => setResolutionNotes(e.target.value)}
@@ -149,7 +149,7 @@ export const CompletionWizard: React.FC<Props> = ({
                             <button 
                                 onClick={() => resolutionNotes && setStep(2)}
                                 disabled={!resolutionNotes}
-                                className="w-full py-6 bg-slate-900 hover:bg-black text-white rounded-[24px] text-[15px] font-black uppercase tracking-widest italic flex items-center justify-center gap-3 transition-all active:scale-95 disabled:opacity-20 shadow-xl"
+                                className="w-full py-6 bg-slate-900 hover:bg-black text-white rounded-[24px] text-[15px] font-semibold flex items-center justify-center gap-3 transition-all active:scale-95 disabled:opacity-20 shadow-xl"
                             >
                                 Identify Root Cause
                                 <ArrowRight className="w-5 h-5" />
@@ -161,7 +161,7 @@ export const CompletionWizard: React.FC<Props> = ({
                         <div className="space-y-8 animate-in slide-in-from-right-8 duration-500">
                             <div className="flex items-center gap-4 pb-2">
                                 <AlertTriangle className="w-6 h-6 text-amber-500" />
-                                <h3 className="text-[20px] font-black italic uppercase">Root Cause Analysis</h3>
+                                <h3 className="text-[20px] font-semibold">Root Cause Analysis</h3>
                             </div>
 
                             <div className="grid grid-cols-1 gap-4">
@@ -190,10 +190,10 @@ export const CompletionWizard: React.FC<Props> = ({
                                                 </div>
                                                 <div>
                                                     <div className="flex items-center gap-2">
-                                                        <span className="px-2 py-0.5 bg-muted text-slate-600 text-[10px] font-black uppercase tracking-widest rounded">{item.code}</span>
-                                                        <p className={cn("text-[15px] font-black italic uppercase", selectedRca === item.id ? "text-primary" : "text-foreground/90")}>{item.name}</p>
+                                                        <span className="px-2 py-0.5 bg-muted text-slate-600 text-[11px] font-semibold rounded">{item.code}</span>
+                                                        <p className={cn("text-[15px] font-semibold", selectedRca === item.id ? "text-primary" : "text-foreground/90")}>{item.name}</p>
                                                     </div>
-                                                    <p className="text-[11px] font-bold text-slate-400 italic opacity-60 uppercase tracking-tight mt-1">{item.description}</p>
+                                                    <p className="text-[11px] font-bold text-slate-400 opacity-60 tracking-tight mt-1">{item.description}</p>
                                                 </div>
                                             </div>
                                         </button>
@@ -204,7 +204,7 @@ export const CompletionWizard: React.FC<Props> = ({
                             <div className="flex gap-4">
                                 <button 
                                     onClick={() => setStep(1)}
-                                    className="px-8 py-6 bg-muted/50 hover:bg-muted text-slate-600 rounded-[24px] text-[15px] font-black uppercase tracking-widest italic transition-all"
+                                    className="px-8 py-6 bg-muted/50 hover:bg-muted text-slate-600 rounded-[24px] text-[15px] font-semibold transition-all"
                                 >
                                     Back
                                 </button>
@@ -212,7 +212,7 @@ export const CompletionWizard: React.FC<Props> = ({
                                     <button 
                                         onClick={() => setStep(3)}
                                         disabled={failureCodes.data && failureCodes.data.length > 0 ? !selectedRca : false}
-                                        className="flex-1 py-6 bg-slate-900 hover:bg-black text-white rounded-[24px] text-[15px] font-black uppercase tracking-widest italic flex items-center justify-center gap-3 transition-all active:scale-95 disabled:opacity-20 shadow-xl"
+                                        className="flex-1 py-6 bg-slate-900 hover:bg-black text-white rounded-[24px] text-[15px] font-semibold flex items-center justify-center gap-3 transition-all active:scale-95 disabled:opacity-20 shadow-xl"
                                     >
                                         Final Certification
                                         <ClipboardCheck className="w-5 h-5" />
@@ -221,7 +221,7 @@ export const CompletionWizard: React.FC<Props> = ({
                                     <button 
                                         onClick={handleFinish}
                                         disabled={failureCodes.data && failureCodes.data.length > 0 ? !selectedRca : false}
-                                        className="flex-1 py-6 bg-emerald-500 hover:bg-emerald-600 text-white rounded-[24px] text-[15px] font-black uppercase tracking-widest italic flex items-center justify-center gap-3 transition-all active:scale-95 disabled:opacity-20 shadow-xl shadow-emerald-500/20"
+                                        className="flex-1 py-6 bg-emerald-500 hover:bg-emerald-600 text-white rounded-[24px] text-[15px] font-semibold flex items-center justify-center gap-3 transition-all active:scale-95 disabled:opacity-20 shadow-xl shadow-emerald-500/20"
                                     >
                                         Finalize Mission
                                         <CircleCheck className="w-5 h-5" />
@@ -237,7 +237,7 @@ export const CompletionWizard: React.FC<Props> = ({
                                 <div className="w-16 h-16 rounded-[24px] bg-emerald-500 shadow-[0_10px_20px_rgba(16,185,129,0.3)] flex items-center justify-center text-white mb-2">
                                     <ShieldCheck className="w-8 h-8" />
                                 </div>
-                                <h3 className="text-[24px] font-black italic uppercase tracking-tight leading-none">
+                                <h3 className="text-[24px] font-bold tracking-tight leading-none">
                                     Technician Sign-Off {!signatureRequired && <span className="text-[14px] text-slate-400 font-bold ml-2">(Optional)</span>}
                                 </h3>
                                 <p className="text-slate-400 font-bold italic text-[13px] max-w-sm">
@@ -255,7 +255,7 @@ export const CompletionWizard: React.FC<Props> = ({
                                     <div className="w-12 h-12 rounded-xl bg-card flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
                                         <PenTool className="w-6 h-6 text-slate-400 group-hover:text-primary transition-colors" />
                                     </div>
-                                    <span className="text-[12px] font-black italic uppercase tracking-[0.1em] text-slate-400 group-hover:text-slate-600 transition-colors">
+                                    <span className="text-[12px] font-semibold text-slate-400 group-hover:text-slate-600 transition-colors">
                                         Capture Official Signature {signatureRequired ? '(Required)' : '(Optional)'}
                                     </span>
                                 </button>
@@ -270,25 +270,25 @@ export const CompletionWizard: React.FC<Props> = ({
                                             <X className="w-4 h-4" />
                                         </button>
                                         <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/60 to-transparent flex items-center justify-between">
-                                            <span className="text-[10px] font-black text-emerald-400 uppercase tracking-widest italic">Authenticity Verified</span>
+                                            <span className="text-[11px] font-semibold text-emerald-400">Authenticity Verified</span>
                                             <ShieldCheck className="w-4 h-4 text-emerald-400" />
                                         </div>
                                     </div>
-                                    <p className="text-center text-[10px] font-bold text-slate-400 uppercase italic opacity-60">Verified {new Date().toLocaleTimeString()}</p>
+                                    <p className="text-center text-[11px] font-bold text-slate-400 opacity-60">Verified {new Date().toLocaleTimeString()}</p>
                                 </div>
                             )}
 
                             <div className="flex gap-4">
                                 <button 
                                     onClick={() => setStep(2)}
-                                    className="px-6 py-4 bg-muted/50 hover:bg-muted text-slate-600 rounded-[20px] text-[14px] font-black uppercase tracking-widest italic transition-all"
+                                    className="px-6 py-4 bg-muted/50 hover:bg-muted text-slate-600 rounded-[20px] text-[14px] font-semibold transition-all"
                                 >
                                     Back
                                 </button>
                                 <button 
                                     onClick={handleFinish}
                                     disabled={signatureRequired ? !signature : false}
-                                    className="flex-1 py-4 bg-emerald-500 hover:bg-emerald-600 text-white rounded-[20px] text-[14px] font-black uppercase tracking-widest italic flex items-center justify-center gap-3 transition-all active:scale-95 disabled:opacity-20 shadow-xl shadow-emerald-500/20"
+                                    className="flex-1 py-4 bg-emerald-500 hover:bg-emerald-600 text-white rounded-[20px] text-[14px] font-semibold flex items-center justify-center gap-3 transition-all active:scale-95 disabled:opacity-20 shadow-xl shadow-emerald-500/20"
                                 >
                                     Finalize Mission
                                     <CircleCheck className="w-5 h-5" />

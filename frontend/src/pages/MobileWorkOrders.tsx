@@ -174,14 +174,14 @@ export const MobileWorkOrders = () => {
         {/* Search Header */}
         <div className="sticky top-0 z-40 bg-background/85 backdrop-blur-md px-4 py-3 border-b border-white/5 space-y-3">
           <div className="flex items-center justify-between">
-            <h1 className="text-xl font-black italic uppercase tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-foreground to-foreground/70">
+            <h1 className="text-xl font-semibold text-foreground">
               My Protocols
             </h1>
             <div className="flex items-center gap-2">
               {allowDirectJobCards && (
                 <button
                   onClick={() => setIsCreateModalOpen(true)}
-                  className="flex items-center gap-1.5 px-3 py-2 bg-primary text-primary-foreground rounded-xl text-[12px] font-black shadow-lg shadow-primary/20 active:scale-95 transition-transform"
+                  className="flex items-center gap-1.5 px-3 py-2 bg-primary text-primary-foreground rounded-xl text-[12px] font-semibold shadow-lg shadow-primary/20 active:scale-95 transition-transform"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Create WO
@@ -204,7 +204,7 @@ export const MobileWorkOrders = () => {
                 key={view}
                 onClick={() => setCurrentView(view)}
                 className={cn(
-                  "flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all",
+                  "flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all",
                   currentView === view ? "bg-card text-primary shadow-sm" : "text-muted-foreground"
                 )}
               >
@@ -246,7 +246,7 @@ export const MobileWorkOrders = () => {
                     key={status.id}
                     onClick={() => setActiveStatus(status.id)}
                     className={cn(
-                      "px-4 py-1.5 rounded-xl text-[12px] font-black uppercase tracking-tight whitespace-nowrap border transition-all active:scale-95",
+                      "px-4 py-1.5 rounded-xl text-[12px] font-semibold tracking-tight whitespace-nowrap border transition-all active:scale-95",
                       activeStatus === status.id
                         ? "bg-primary border-primary text-primary-foreground shadow-lg shadow-primary/20"
                         : "bg-muted border-border text-muted-foreground hover:bg-muted/75"
@@ -280,7 +280,7 @@ export const MobileWorkOrders = () => {
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              <span className="text-[12px] font-black uppercase tracking-widest text-foreground">
+              <span className="text-[12px] font-semibold text-foreground">
                 {calendarDate.toLocaleString('default', { month: 'long', year: 'numeric' })}
               </span>
               <button
@@ -298,7 +298,7 @@ export const MobileWorkOrders = () => {
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-20 gap-3">
               <Loader2 className="w-8 h-8 text-primary animate-spin" />
-              <span className="text-[12px] font-bold text-muted-foreground uppercase tracking-widest">Hydrating Protocols...</span>
+              <span className="text-[12px] font-bold text-muted-foreground">Hydrating Protocols...</span>
             </div>
           ) : (
             <>
@@ -310,15 +310,15 @@ export const MobileWorkOrders = () => {
                       <table className="w-full min-w-[1000px] text-left border-collapse">
                         <thead className="bg-primary/40 border-b border-border">
                           <tr>
-                            <th className="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-muted-foreground whitespace-nowrap sticky top-0 left-0 z-30 bg-muted/90 backdrop-blur-sm">WO #</th>
-                            <th className="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-muted-foreground whitespace-nowrap sticky top-0 left-[60px] z-30 bg-muted/90 backdrop-blur-sm border-r border-border/40">Title</th>
-                            <th className="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-muted-foreground whitespace-nowrap sticky top-0 z-20 bg-muted/90 backdrop-blur-sm">Status</th>
-                            <th className="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-muted-foreground whitespace-nowrap sticky top-0 z-20 bg-muted/90 backdrop-blur-sm">Priority</th>
-                            <th className="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-muted-foreground whitespace-nowrap sticky top-0 z-20 bg-muted/90 backdrop-blur-sm">Due Date</th>
-                            <th className="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-muted-foreground whitespace-nowrap sticky top-0 z-20 bg-muted/90 backdrop-blur-sm">Assigned To</th>
-                            <th className="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-muted-foreground whitespace-nowrap sticky top-0 z-20 bg-muted/90 backdrop-blur-sm">Asset</th>
-                            <th className="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-muted-foreground whitespace-nowrap sticky top-0 z-20 bg-muted/90 backdrop-blur-sm">Location</th>
-                            <th className="px-4 py-3 text-[10px] font-black uppercase tracking-widest text-muted-foreground whitespace-nowrap sticky top-0 z-20 bg-muted/90 backdrop-blur-sm">Category</th>
+                            <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground whitespace-nowrap sticky top-0 left-0 z-30 bg-muted/90 backdrop-blur-sm">WO #</th>
+                            <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground whitespace-nowrap sticky top-0 left-[60px] z-30 bg-muted/90 backdrop-blur-sm border-r border-border/40">Title</th>
+                            <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground whitespace-nowrap sticky top-0 z-20 bg-muted/90 backdrop-blur-sm">Status</th>
+                            <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground whitespace-nowrap sticky top-0 z-20 bg-muted/90 backdrop-blur-sm">Priority</th>
+                            <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground whitespace-nowrap sticky top-0 z-20 bg-muted/90 backdrop-blur-sm">Due Date</th>
+                            <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground whitespace-nowrap sticky top-0 z-20 bg-muted/90 backdrop-blur-sm">Assigned To</th>
+                            <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground whitespace-nowrap sticky top-0 z-20 bg-muted/90 backdrop-blur-sm">Asset</th>
+                            <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground whitespace-nowrap sticky top-0 z-20 bg-muted/90 backdrop-blur-sm">Location</th>
+                            <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground whitespace-nowrap sticky top-0 z-20 bg-muted/90 backdrop-blur-sm">Category</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-border">
@@ -333,19 +333,19 @@ export const MobileWorkOrders = () => {
                                 className="hover:bg-muted/30 transition-colors cursor-pointer group"
                               >
                                 {/* WO # sticky */}
-                                <td className="px-4 py-3 text-[12px] font-black text-primary sticky left-0 z-10 bg-card group-hover:bg-muted/30">
+                                <td className="px-4 py-3 text-[12px] font-semibold text-primary sticky left-0 z-10 bg-card group-hover:bg-muted/30">
                                   #{String(order.woNumber || '').padStart(3, '0')}
                                 </td>
 
                                 {/* Title sticky */}
-                                <td className="px-4 py-3 text-[12px] font-black text-foreground sticky left-[60px] z-10 bg-card group-hover:bg-muted/30 border-r border-border/40 max-w-[200px] truncate">
+                                <td className="px-4 py-3 text-[12px] font-semibold text-foreground sticky left-[60px] z-10 bg-card group-hover:bg-muted/30 border-r border-border/40 max-w-[200px] truncate">
                                   {order.title}
                                 </td>
 
                                 {/* Status */}
                                 <td className="px-4 py-3 whitespace-nowrap">
                                   <span className={cn(
-                                    "text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded border",
+                                    "text-[11px] font-semibold px-2 py-0.5 rounded border",
                                     order.status === 'Complete' ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-500" :
                                       order.status === 'In Progress' ? "bg-primary/10 border-primary/80/20 text-primary" :
                                         order.status === 'On Hold' ? "bg-amber-500/10 border-amber-500/20 text-amber-500" :
@@ -358,7 +358,7 @@ export const MobileWorkOrders = () => {
                                 {/* Priority */}
                                 <td className="px-4 py-3 whitespace-nowrap">
                                   <span className={cn(
-                                    "text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded border",
+                                    "text-[11px] font-semibold px-2 py-0.5 rounded border",
                                     order.priority === 'High' ? "bg-rose-500/10 border-rose-500/20 text-rose-500" :
                                       order.priority === 'Medium' ? "bg-amber-500/10 border-amber-500/20 text-amber-500" :
                                         "bg-emerald-500/10 border-emerald-500/20 text-emerald-500"
@@ -369,7 +369,7 @@ export const MobileWorkOrders = () => {
 
                                 {/* Due Date */}
                                 <td className="px-4 py-3 whitespace-nowrap text-[12px] font-bold text-foreground">
-                                  <span className={cn(isOverdue && "text-rose-500 font-extrabold")}>
+                                  <span className={cn(isOverdue && "text-rose-500 font-semibold")}>
                                     {order.dueDate ? new Date(order.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Flexible'}
                                   </span>
                                 </td>
@@ -377,7 +377,7 @@ export const MobileWorkOrders = () => {
                                 {/* Assigned To */}
                                 <td className="px-4 py-3 whitespace-nowrap">
                                   <div className="flex items-center gap-2">
-                                    <div className="w-6 h-6 rounded-full bg-muted border border-border flex items-center justify-center text-[9px] font-black text-muted-foreground">
+                                    <div className="w-6 h-6 rounded-full bg-muted border border-border flex items-center justify-center text-[11px] font-semibold text-muted-foreground">
                                       {initials}
                                     </div>
                                     <span className="text-[12px] font-bold text-foreground">
@@ -410,7 +410,7 @@ export const MobileWorkOrders = () => {
                 ) : (
                   <div className="flex flex-col items-center justify-center py-20 gap-3 border-2 border-dashed border-border rounded-3xl">
                     <AlertTriangle className="w-8 h-8 text-muted-foreground opacity-30" />
-                    <span className="text-[12px] font-black text-muted-foreground uppercase tracking-widest">No Active Work Orders</span>
+                    <span className="text-[12px] font-semibold text-muted-foreground">No Active Work Orders</span>
                   </div>
                 )
               )}
@@ -432,7 +432,7 @@ export const MobileWorkOrders = () => {
                       return (
                         <div className="flex flex-col items-center justify-center py-20 gap-3 border-2 border-dashed border-border rounded-3xl">
                           <AlertTriangle className="w-8 h-8 text-muted-foreground opacity-30" />
-                          <span className="text-[12px] font-black text-muted-foreground uppercase tracking-widest">No Active Work Orders</span>
+                          <span className="text-[12px] font-semibold text-muted-foreground">No Active Work Orders</span>
                         </div>
                       );
                     }
@@ -452,11 +452,11 @@ export const MobileWorkOrders = () => {
                             className="w-full flex items-center justify-between p-4 bg-muted/40 hover:bg-muted/60 transition-colors text-left"
                           >
                             <div className="flex items-center gap-3">
-                              <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-[11px] font-black text-primary border border-primary/20">
+                              <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-[11px] font-semibold text-primary border border-primary/20">
                                 {initials}
                               </div>
                               <div className="flex flex-col">
-                                <span className="text-[14px] font-black text-foreground tracking-tight">{assignee}</span>
+                                <span className="text-[14px] font-semibold text-foreground tracking-tight">{assignee}</span>
                                 <span className="text-[11px] text-muted-foreground font-bold">{userOrders.length} WO • {totalHours}h workload</span>
                               </div>
                             </div>
@@ -477,10 +477,10 @@ export const MobileWorkOrders = () => {
                                 return (
                                   <div key={status} className="snap-center shrink-0 w-[260px] bg-muted/20 border border-border rounded-xl p-3 flex flex-col gap-2">
                                     <div className="flex items-center justify-between mb-1">
-                                      <span className="text-[11px] font-black uppercase tracking-wider text-muted-foreground">
+                                      <span className="text-[11px] font-semibold text-muted-foreground">
                                         {userFriendlyStatus}
                                       </span>
-                                      <span className="text-[10px] font-black bg-muted px-2 py-0.5 rounded-full text-foreground border border-border/40">
+                                      <span className="text-[11px] font-semibold bg-muted px-2 py-0.5 rounded-full text-foreground border border-border/40">
                                         {statusOrders.length}
                                       </span>
                                     </div>
@@ -500,17 +500,17 @@ export const MobileWorkOrders = () => {
                                             >
                                               <div className="flex justify-between items-start mb-1.5 flex-wrap gap-1">
                                                 <div className="flex items-center gap-1">
-                                                  <span className="text-[9px] font-bold text-muted-foreground">
+                                                  <span className="text-[11px] font-bold text-muted-foreground">
                                                     #{String(order.woNumber || order.id.slice(0, 3)).padStart(3, '0')}
                                                   </span>
                                                   {((order as any).request?.id || (order as any).requestId) && (
-                                                    <span className="text-[8px] font-black uppercase tracking-wider px-1 py-0.5 bg-primary/80/10 text-primary/80 rounded">
+                                                    <span className="text-[11px] font-semibold px-1 py-0.5 bg-primary/80/10 text-primary/80 rounded">
                                                       From {formatRequestCode((order as any).request, (order as any).requestId)}
                                                     </span>
                                                   )}
                                                 </div>
                                                 <span className={cn(
-                                                  "text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded",
+                                                  "text-[11px] font-semibold px-1.5 py-0.5 rounded",
                                                   order.priority === 'High' ? "bg-rose-500/10 text-rose-500" :
                                                     order.priority === 'Medium' ? "bg-amber-500/10 text-amber-500" :
                                                       "bg-emerald-500/10 text-emerald-500"
@@ -518,13 +518,13 @@ export const MobileWorkOrders = () => {
                                                   {order.priority || 'Normal'}
                                                 </span>
                                               </div>
-                                              <h4 className="text-[12px] font-black leading-tight text-foreground mb-2 line-clamp-2">
+                                              <h4 className="text-[12px] font-semibold leading-tight text-foreground mb-2 line-clamp-2">
                                                 {order.title}
                                               </h4>
-                                              <div className="flex items-center justify-between text-[10px] text-muted-foreground">
+                                              <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                                                 <div className="flex items-center gap-1">
                                                   <Calendar className="w-3 h-3 opacity-70" />
-                                                  <span className={isOverdue ? "text-rose-500 font-extrabold" : ""}>
+                                                  <span className={isOverdue ? "text-rose-500 font-semibold" : ""}>
                                                     {order.dueDate ? new Date(order.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Flexible'}
                                                   </span>
                                                 </div>
@@ -537,7 +537,7 @@ export const MobileWorkOrders = () => {
                                         })
                                       ) : (
                                         <div className="py-6 text-center border border-dashed border-border rounded-xl">
-                                          <span className="text-[10px] text-muted-foreground/60 font-bold uppercase tracking-wider">Empty Column</span>
+                                          <span className="text-[11px] text-muted-foreground/60 font-bold">Empty Column</span>
                                         </div>
                                       )}
                                     </div>
@@ -560,7 +560,7 @@ export const MobileWorkOrders = () => {
                     {/* Days of Week headers */}
                     <div className="grid grid-cols-7 text-center mb-2">
                       {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, idx) => (
-                        <span key={idx} className="text-[10px] font-black text-muted-foreground uppercase opacity-60">
+                        <span key={idx} className="text-[11px] font-semibold text-muted-foreground opacity-60">
                           {day}
                         </span>
                       ))}
@@ -584,12 +584,12 @@ export const MobileWorkOrders = () => {
                               isSelected
                                 ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20"
                                 : "hover:bg-muted/50",
-                              isToday && !isSelected && "border border-primary/50 text-primary font-black",
+                              isToday && !isSelected && "border border-primary/50 text-primary font-semibold",
                               isOutsideMonth && "opacity-35"
                             )}
                           >
                             <span className={cn(
-                              "text-[13px] font-black",
+                              "text-[13px] font-semibold",
                               isSelected ? "text-primary-foreground" : "text-foreground"
                             )}>
                               {day}
@@ -612,7 +612,7 @@ export const MobileWorkOrders = () => {
 
                   {/* Detailed list for the selected day */}
                   <div className="space-y-3">
-                    <h3 className="text-[12px] font-black text-muted-foreground uppercase tracking-widest">
+                    <h3 className="text-[12px] font-semibold text-muted-foreground">
                       Schedule for {selectedDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
                     </h3>
 
@@ -622,7 +622,7 @@ export const MobileWorkOrders = () => {
                       if (dayWorkOrders.length === 0) {
                         return (
                           <div className="flex flex-col items-center justify-center py-10 gap-2 border-2 border-dashed border-border rounded-2xl bg-card/40">
-                            <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">No Protocols Scheduled</span>
+                            <span className="text-[11px] font-bold text-muted-foreground">No Protocols Scheduled</span>
                           </div>
                         );
                       }
@@ -646,28 +646,28 @@ export const MobileWorkOrders = () => {
                               >
                                 <div className="space-y-1.5 min-w-0 flex-1">
                                   <div className="flex items-center gap-1.5 flex-wrap">
-                                    <span className="px-1.5 py-0.5 bg-muted rounded text-[9px] font-bold text-muted-foreground border border-border uppercase tracking-wider">
+                                    <span className="px-1.5 py-0.5 bg-muted rounded text-[11px] font-bold text-muted-foreground border border-border">
                                       #{String(order.woNumber || order.id.slice(0, 3)).padStart(3, '0')}
                                     </span>
                                     {((order as any).request?.id || (order as any).requestId) && (
-                                      <span className="px-1.5 py-0.5 bg-primary/80/10 text-primary/80 rounded text-[8px] font-black uppercase tracking-wider">
+                                      <span className="px-1.5 py-0.5 bg-primary/80/10 text-primary/80 rounded text-[11px] font-semibold">
                                         From {formatRequestCode((order as any).request, (order as any).requestId)}
                                       </span>
                                     )}
                                     <div className={cn(
-                                      "px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider",
+                                      "px-2 py-0.5 rounded text-[11px] font-semibold",
                                       order.priority === 'High' ? "bg-rose-500/10 text-rose-500 border border-rose-500/10" :
                                         order.priority === 'Medium' ? "bg-amber-500/10 text-amber-500 border border-amber-500/10" :
                                           "bg-emerald-500/10 text-emerald-500 border border-emerald-500/10"
                                     )}>
                                       {order.priority || 'Normal'}
                                     </div>
-                                    <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">
+                                    <span className="text-[11px] font-semibold text-muted-foreground">
                                       {order.status?.replace('_', ' ')}
                                     </span>
                                   </div>
 
-                                  <h4 className="text-[14px] font-black leading-tight text-foreground line-clamp-1">
+                                  <h4 className="text-[14px] font-semibold leading-tight text-foreground line-clamp-1">
                                     {order.title}
                                   </h4>
 
@@ -679,7 +679,7 @@ export const MobileWorkOrders = () => {
                                 </div>
 
                                 <div className="text-right shrink-0">
-                                  <span className="text-[10px] font-black text-muted-foreground bg-muted border border-border px-2 py-0.5 rounded uppercase block w-fit ml-auto">
+                                  <span className="text-[11px] font-semibold text-muted-foreground bg-muted border border-border px-2 py-0.5 rounded block w-fit ml-auto">
                                     {order.dueDate
                                       ? new Date(order.dueDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                                       : '00:00'}

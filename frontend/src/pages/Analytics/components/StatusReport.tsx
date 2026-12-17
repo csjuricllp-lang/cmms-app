@@ -40,7 +40,7 @@ export const StatusReport = ({ data }: { data: AnalyticsData }) => {
             {/* KPIs */}
             <div className="space-y-4">
                 <div className="flex items-center gap-2">
-                    <h3 className="text-[18px] font-black text-slate-800 tracking-tight italic uppercase">By the numbers</h3>
+                    <h3 className="text-[18px] font-semibold text-slate-800 tracking-tight">By the numbers</h3>
                     <Info className="w-4 h-4 text-slate-300" />
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-6">
@@ -53,11 +53,11 @@ export const StatusReport = ({ data }: { data: AnalyticsData }) => {
                     ].map((stat, i) => (
                         <div key={i} className="bg-card rounded-2xl border border-border p-8 flex flex-col items-center justify-center text-center shadow-sm hover:shadow-md transition-shadow">
                             <div className="flex flex-col items-center gap-1">
-                                <span className="text-[44px] font-black text-slate-800 tracking-tighter flex items-center gap-2">
+                                <span className="text-[44px] font-bold text-slate-800 tracking-tight flex items-center gap-2">
                                     {stat.icon && <span className="text-[28px] text-slate-300 font-normal">{stat.icon}</span>}
                                     {stat.value}
                                 </span>
-                                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-[0.15em]">{stat.label}</span>
+                                <span className="text-[11px] font-bold text-slate-400">{stat.label}</span>
                             </div>
                         </div>
                     ))}
@@ -104,15 +104,15 @@ export const StatusReport = ({ data }: { data: AnalyticsData }) => {
                                     </PieChart>
                                 </ResponsiveContainer>
                                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none pb-9">
-                                    <span className="text-[28px] font-black text-slate-800 tracking-tight leading-none">
+                                    <span className="text-[28px] font-bold text-slate-800 tracking-tight leading-none">
                                         {summarySafe.total}
                                     </span>
-                                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Total WOs</span>
+                                    <span className="text-[11px] font-bold text-slate-400 mt-0.5">Total WOs</span>
                                 </div>
                             </div>
                         ) : (
                             <div className="flex flex-col items-center gap-2 text-slate-400">
-                                <span className="text-[12px] font-bold uppercase tracking-widest">No work orders recorded</span>
+                                <span className="text-[12px] font-bold">No work orders recorded</span>
                             </div>
                         )}
                     </div>
@@ -184,16 +184,16 @@ export const StatusReport = ({ data }: { data: AnalyticsData }) => {
             {/* Bottom Row */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="bg-card rounded-2xl border border-border p-10 flex flex-col items-center justify-center text-center shadow-sm">
-                    <span className="text-[56px] font-black text-slate-800 tracking-tighter leading-none">
+                    <span className="text-[56px] font-bold text-slate-800 tracking-tight leading-none">
                         {Number(totalsSafe.estimatedHours ?? 0).toFixed(1)}
                     </span>
-                    <span className="text-[12px] font-bold text-slate-400 uppercase tracking-widest mt-3">Estimated Hours</span>
+                    <span className="text-[12px] font-bold text-slate-400 mt-3">Estimated Hours</span>
                 </div>
                 <div className="bg-card rounded-2xl border border-border p-10 flex flex-col items-center justify-center text-center shadow-sm">
-                    <span className="text-[56px] font-black text-emerald-600 tracking-tighter leading-none">
+                    <span className="text-[56px] font-bold text-emerald-600 tracking-tight leading-none">
                         {actualHoursFormatted}
                     </span>
-                    <span className="text-[12px] font-bold text-slate-400 uppercase tracking-widest mt-3">Total Time Spent (hours)</span>
+                    <span className="text-[12px] font-bold text-slate-400 mt-3">Total Time Spent (hours)</span>
                 </div>
             </div>
         </div>

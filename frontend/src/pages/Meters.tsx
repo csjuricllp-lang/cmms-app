@@ -560,7 +560,7 @@ export const MetersPage = () => {
                     {selectedRows.length > 0 && canManageData && (
                         <button 
                             onClick={handleDeleteSelected}
-                            className="flex items-center gap-2 bg-red-50 text-red-600 px-4 py-1.5 rounded-xl text-[13px] font-black hover:bg-red-100 transition-all border border-red-100 shadow-sm"
+                            className="flex items-center gap-2 bg-red-50 text-red-600 px-4 py-1.5 rounded-xl text-[13px] font-semibold hover:bg-red-100 transition-all border border-red-100 shadow-sm"
                         >
                             <Trash2 className="w-4 h-4" />
                             Delete ({selectedRows.length})
@@ -588,7 +588,7 @@ export const MetersPage = () => {
                                         className="absolute right-0 top-full mt-2 w-56 bg-card rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden origin-top-right"
                                     >
                                         <div className="p-4 border-b border-gray-50 bg-background/50">
-                                            <h3 className="text-xs font-bold text-foreground uppercase tracking-widest">Sort By</h3>
+                                            <h3 className="text-xs font-bold text-foreground">Sort By</h3>
                                         </div>
                                         <div className="p-1.5">
                                             <button 
@@ -608,7 +608,7 @@ export const MetersPage = () => {
                                         </div>
 
                                         <div className="p-4 border-t border-b border-gray-50 bg-background/50">
-                                            <h3 className="text-xs font-bold text-foreground uppercase tracking-widest">Order</h3>
+                                            <h3 className="text-xs font-bold text-foreground">Order</h3>
                                         </div>
                                         <div className="p-1.5">
                                             <button 
@@ -717,7 +717,7 @@ export const MetersPage = () => {
                         <Filter className={cn("w-3.5 h-3.5", activeFilters.length > 0 ? "text-white" : "text-amber-600")} />
                         <span>Filters</span>
                         {activeFilters.length > 0 && (
-                            <span className="px-1.5 py-0.2 bg-white text-amber-900 rounded-full text-[10px] font-black leading-none shadow-xs">
+                            <span className="px-1.5 py-0.2 bg-white text-amber-900 rounded-full text-[11px] font-semibold leading-none shadow-xs">
                                 {activeFilters.length}
                             </span>
                         )}
@@ -738,7 +738,7 @@ export const MetersPage = () => {
                             <MapPin className={cn("w-3.5 h-3.5", selectedLocationIds.length > 0 ? "text-white" : "text-emerald-600")} />
                             <span>Location</span>
                             {selectedLocationIds.length > 0 && (
-                                <span className="px-1.5 py-0.2 bg-white text-emerald-900 rounded-full text-[10px] font-black leading-none shadow-xs">
+                                <span className="px-1.5 py-0.2 bg-white text-emerald-900 rounded-full text-[11px] font-semibold leading-none shadow-xs">
                                     {selectedLocationIds.length}
                                 </span>
                             )}
@@ -916,16 +916,16 @@ export const MetersPage = () => {
                                         className="w-4 h-4 rounded border-white/40 bg-white/10 text-white focus:ring-white/20 accent-primary cursor-pointer" 
                                     />
                                 </th>
-                                <th className="px-3 py-2.5 text-[11px] font-black text-white uppercase tracking-wider whitespace-nowrap">Meter Name</th>
-                                {visibleColumns.nextReading && <th className="px-3 py-2.5 text-[11px] font-black text-white uppercase tracking-wider whitespace-nowrap">Next Reading</th>}
-                                {visibleColumns.unit && <th className="px-3 py-2.5 text-[11px] font-black text-white uppercase tracking-wider whitespace-nowrap" title="Unit of Measurement">Unit</th>}
-                                {visibleColumns.lastReading && <th className="px-3 py-2.5 text-[11px] font-black text-white uppercase tracking-wider whitespace-nowrap">Last Reading</th>}
-                                {visibleColumns.frequency && <th className="px-3 py-2.5 text-[11px] font-black text-white uppercase tracking-wider whitespace-nowrap">Frequency</th>}
-                                {visibleColumns.category && <th className="px-3 py-2.5 text-[11px] font-black text-white uppercase tracking-wider whitespace-nowrap">Category</th>}
-                                {visibleColumns.location && <th className="px-3 py-2.5 text-[11px] font-black text-white uppercase tracking-wider whitespace-nowrap">Location</th>}
-                                {visibleColumns.asset && <th className="px-3 py-2.5 text-[11px] font-black text-white uppercase tracking-wider whitespace-nowrap">Asset</th>}
-                                {visibleColumns.automated && <th className="px-3 py-2.5 text-[11px] font-black text-white uppercase tracking-wider whitespace-nowrap text-center">Automated</th>}
-                                {visibleColumns.dateCreated && <th className="px-3 py-2.5 text-[11px] font-black text-white uppercase tracking-wider whitespace-nowrap">Date Created</th>}
+                                <th className="px-3 py-2.5 text-[11px] font-semibold text-white uppercase tracking-wide whitespace-nowrap">Meter Name</th>
+                                {visibleColumns.nextReading && <th className="px-3 py-2.5 text-[11px] font-semibold text-white uppercase tracking-wide whitespace-nowrap">Next Reading</th>}
+                                {visibleColumns.unit && <th className="px-3 py-2.5 text-[11px] font-semibold text-white uppercase tracking-wide whitespace-nowrap" title="Unit of Measurement">Unit</th>}
+                                {visibleColumns.lastReading && <th className="px-3 py-2.5 text-[11px] font-semibold text-white uppercase tracking-wide whitespace-nowrap">Last Reading</th>}
+                                {visibleColumns.frequency && <th className="px-3 py-2.5 text-[11px] font-semibold text-white uppercase tracking-wide whitespace-nowrap">Frequency</th>}
+                                {visibleColumns.category && <th className="px-3 py-2.5 text-[11px] font-semibold text-white uppercase tracking-wide whitespace-nowrap">Category</th>}
+                                {visibleColumns.location && <th className="px-3 py-2.5 text-[11px] font-semibold text-white uppercase tracking-wide whitespace-nowrap">Location</th>}
+                                {visibleColumns.asset && <th className="px-3 py-2.5 text-[11px] font-semibold text-white uppercase tracking-wide whitespace-nowrap">Asset</th>}
+                                {visibleColumns.automated && <th className="px-3 py-2.5 text-[11px] font-semibold text-white uppercase tracking-wide whitespace-nowrap text-center">Automated</th>}
+                                {visibleColumns.dateCreated && <th className="px-3 py-2.5 text-[11px] font-semibold text-white uppercase tracking-wide whitespace-nowrap">Date Created</th>}
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100">

@@ -330,7 +330,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
     return (
       <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center gap-3">
         <Loader2 className="w-8 h-8 text-primary animate-spin" />
-        <span className="text-[12px] font-bold text-muted-foreground uppercase tracking-widest">Hydrating details...</span>
+        <span className="text-[12px] font-bold text-muted-foreground">Hydrating details...</span>
       </div>
     );
   }
@@ -532,12 +532,12 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
           className="flex items-center gap-1 text-muted-foreground active:scale-95 transition-all py-1.5 pr-2 pl-1"
         >
           <ChevronLeft className="w-5 h-5" />
-          <span className="text-[12px] font-black uppercase tracking-widest">Back</span>
+          <span className="text-[12px] font-semibold">Back</span>
         </button>
 
         <div className="flex items-center gap-2">
           <span className="w-1.5 h-4 bg-primary rounded-full shrink-0" />
-          <span className="text-[14px] font-black tracking-widest uppercase">
+          <span className="text-[14px] font-semibold">
             {formatJobCardCode(order, departments, locations)}
           </span>
         </div>
@@ -564,7 +564,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
       <div className="bg-card px-4 py-3 border-b border-white/5 flex flex-col gap-3">
         {(order as any).deferredUntilDate && (
           <div className="flex items-center gap-2 px-3 py-2 bg-orange-50 border border-orange-200 rounded-xl">
-            <span className="text-[12px] font-black text-orange-700 uppercase tracking-tight">
+            <span className="text-[12px] font-semibold text-orange-700 tracking-tight">
               Deferred to {new Date((order as any).deferredUntilDate).toLocaleDateString()}
             </span>
           </div>
@@ -593,7 +593,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                   }
                 });
               }}
-              className="flex items-center gap-2 px-3 py-2 bg-background border border-border rounded-xl text-[12px] font-black uppercase tracking-wider text-foreground outline-none cursor-pointer"
+              className="flex items-center gap-2 px-3 py-2 bg-background border border-border rounded-xl text-[12px] font-semibold text-foreground outline-none cursor-pointer"
             >
               {(order.status?.toUpperCase().replace(' ', '_') !== 'IN_PROGRESS' || isManagerOrAdmin) && (
                 <option value="OPEN">🟢 OPEN</option>
@@ -608,14 +608,14 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
           {(order as any).deferredUntilDate ? (
             <button
               onClick={() => resumeWorkOrder.mutate(id)}
-              className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-[12px] font-black uppercase tracking-widest shadow-lg shadow-emerald-500/20 active:scale-95 transition-all"
+              className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-[12px] font-semibold shadow-lg shadow-emerald-500/20 active:scale-95 transition-all"
             >
               Resume
             </button>
           ) : (
             <button
               onClick={() => setIsDeferModalOpen(true)}
-              className="px-4 py-2 bg-card border border-orange-200 text-orange-600 hover:bg-orange-50 rounded-xl text-[12px] font-black uppercase tracking-widest shadow-sm active:scale-95 transition-all"
+              className="px-4 py-2 bg-card border border-orange-200 text-orange-600 hover:bg-orange-50 rounded-xl text-[12px] font-semibold shadow-sm active:scale-95 transition-all"
             >
               Defer
             </button>
@@ -633,7 +633,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
             disabled={startTimer.isPending || pauseTimer.isPending}
             title="Records manpower time automatically."
             className={cn(
-              "flex items-center gap-2 px-4 py-2 border rounded-xl text-[12px] font-black transition-all shadow-sm active:scale-95 disabled:opacity-50",
+              "flex items-center gap-2 px-4 py-2 border rounded-xl text-[12px] font-semibold transition-all shadow-sm active:scale-95 disabled:opacity-50",
               activeTimeLog
                 ? "bg-rose-500/10 border-rose-500/20 text-rose-500 hover:bg-rose-500/20"
                 : "bg-background border-border text-primary hover:bg-muted"
@@ -652,7 +652,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
             title="Add Time"
           >
             <Clock className="w-5 h-5 text-primary" />
-            <span className="text-[9px] font-bold uppercase tracking-tight">Time</span>
+            <span className="text-[11px] font-bold tracking-tight">Time</span>
           </button>
 
           <button
@@ -661,7 +661,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
             title="Add Cost"
           >
             <IndianRupee className="w-5 h-5 text-emerald-500" />
-            <span className="text-[9px] font-bold uppercase tracking-tight">Cost</span>
+            <span className="text-[11px] font-bold tracking-tight">Cost</span>
           </button>
 
           <button
@@ -670,7 +670,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
             title="Add Part"
           >
             <Package className="w-5 h-5 text-amber-500" />
-            <span className="text-[9px] font-bold uppercase tracking-tight">Part</span>
+            <span className="text-[11px] font-bold tracking-tight">Part</span>
           </button>
 
           <button
@@ -682,7 +682,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
             title="Bookmark"
           >
             <Bookmark className={cn("w-5 h-5", order.isBookmarked && "fill-current")} />
-            <span className="text-[9px] font-bold uppercase tracking-tight">Save</span>
+            <span className="text-[11px] font-bold tracking-tight">Save</span>
           </button>
 
           {isManagerOrAdmin && (
@@ -692,7 +692,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               title="Edit Detail"
             >
               <Edit3 className="w-5 h-5 text-primary" />
-              <span className="text-[9px] font-bold uppercase tracking-tight">Edit</span>
+              <span className="text-[11px] font-bold tracking-tight">Edit</span>
             </button>
           )}
 
@@ -702,7 +702,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
             title="Link Work Order"
           >
             <Link className="w-5 h-5 text-primary/80" />
-            <span className="text-[9px] font-bold uppercase tracking-tight">Link</span>
+            <span className="text-[11px] font-bold tracking-tight">Link</span>
           </button>
 
           <div className="relative">
@@ -715,7 +715,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               title="More Actions"
             >
               <MoreHorizontal className="w-5 h-5" />
-              <span className="text-[9px] font-bold uppercase tracking-tight">More</span>
+              <span className="text-[11px] font-bold tracking-tight">More</span>
             </button>
 
             {isMoreMenuOpen && (
@@ -725,7 +725,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                     setIsMoreMenuOpen(false);
                     window.print();
                   }}
-                  className="w-full text-left px-4 py-3 text-[12px] font-bold text-foreground hover:bg-muted transition-all uppercase tracking-wider flex items-center gap-2"
+                  className="w-full text-left px-4 py-3 text-[12px] font-bold text-foreground hover:bg-muted transition-all flex items-center gap-2"
                 >
                   <Printer className="w-4 h-4 text-muted-foreground" />
                   Print Mission
@@ -735,7 +735,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                     setIsMoreMenuOpen(false);
                     setIsHoldReasonModalOpen(true);
                   }}
-                  className="w-full text-left px-4 py-3 text-[12px] font-bold text-foreground hover:bg-muted transition-all uppercase tracking-wider flex items-center gap-2"
+                  className="w-full text-left px-4 py-3 text-[12px] font-bold text-foreground hover:bg-muted transition-all flex items-center gap-2"
                 >
                   <AlertTriangle className="w-4 h-4 text-amber-500" />
                   Hold Reason
@@ -752,7 +752,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                       toast.error("Failed to generate share link");
                     }
                   }}
-                  className="w-full text-left px-4 py-3 text-[12px] font-bold text-foreground hover:bg-muted transition-all uppercase tracking-wider flex items-center gap-2"
+                  className="w-full text-left px-4 py-3 text-[12px] font-bold text-foreground hover:bg-muted transition-all flex items-center gap-2"
                 >
                   <Link className="w-4 h-4 text-primary/80" />
                   Share Order
@@ -762,7 +762,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                     setIsMoreMenuOpen(false);
                     setIsAddSavedFileModalOpen(true);
                   }}
-                  className="w-full text-left px-4 py-3 text-[12px] font-bold text-foreground hover:bg-muted transition-all uppercase tracking-wider flex items-center gap-2"
+                  className="w-full text-left px-4 py-3 text-[12px] font-bold text-foreground hover:bg-muted transition-all flex items-center gap-2"
                 >
                   <Box className="w-4 h-4 text-primary" />
                   Add Saved File
@@ -780,9 +780,9 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
             key={tab.id}
             onClick={() => setActiveTab(tab.id as any)}
             className={cn(
-              "px-5 py-3.5 text-[11px] font-black uppercase tracking-widest relative border-b-2 transition-colors shrink-0",
+              "px-5 py-3.5 text-[11px] font-semibold relative border-b-2 transition-colors shrink-0",
               activeTab === tab.id
-                ? "border-primary text-primary font-black"
+                ? "border-primary text-primary font-semibold"
                 : "border-transparent text-muted-foreground hover:text-foreground"
             )}
           >
@@ -810,10 +810,10 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                       <ShieldAlert className="w-5 h-5" />
                     </div>
                     <div>
-                      <span className="text-[9px] font-black uppercase tracking-wider text-red-500 bg-red-500/10 px-2 py-0.5 rounded">
+                      <span className="text-[11px] font-semibold text-red-500 bg-red-500/10 px-2 py-0.5 rounded">
                         OSHA 1910.147
                       </span>
-                      <h4 className="text-[14px] font-black uppercase italic text-foreground mt-0.5">
+                      <h4 className="text-[14px] font-semibold text-foreground mt-0.5">
                         LOTO Safety Audit Pending
                       </h4>
                     </div>
@@ -824,7 +824,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                   <button
                     type="button"
                     onClick={() => setIsLOTOWizardOpen(true)}
-                    className="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2 shadow-md active:scale-95"
+                    className="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-xl transition-all flex items-center justify-center gap-2 shadow-md active:scale-95"
                   >
                     <Lock className="w-3.5 h-3.5" />
                     Perform LOTO Audit
@@ -839,7 +839,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                       <ShieldCheck className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="text-[13px] font-black uppercase text-foreground">
+                      <h4 className="text-[13px] font-semibold text-foreground">
                         LOTO Verified & Locked
                       </h4>
                       <p className="text-[11px] text-muted-foreground">
@@ -850,7 +850,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                   <button
                     type="button"
                     onClick={() => setIsLOTOWizardOpen(true)}
-                    className="px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 rounded-lg text-[11px] font-bold uppercase tracking-wider shrink-0"
+                    className="px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 rounded-lg text-[11px] font-bold shrink-0"
                   >
                     View Log
                   </button>
@@ -858,7 +858,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               )}
 
               <div>
-                <h2 className="text-[18px] font-black uppercase tracking-tight mb-2">{order.title}</h2>
+                <h2 className="text-[18px] font-semibold tracking-tight mb-2">{order.title}</h2>
                 {order.description && (
                   <p className="text-[14px] text-muted-foreground font-medium leading-relaxed bg-card border border-border p-4 rounded-2xl">
                     {order.description}
@@ -870,18 +870,18 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               <div className="bg-card rounded-2xl border border-border p-4 flex items-center justify-between shadow-sm">
                 <div className="flex items-center gap-4">
                   <div className="space-y-1">
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest leading-none">Spares Used</p>
-                    <p className="text-[16px] font-black text-foreground mt-1">{order.partsUsed?.length || 0}</p>
+                    <p className="text-[11px] font-bold text-muted-foreground leading-none">Spares Used</p>
+                    <p className="text-[16px] font-semibold text-foreground mt-1">{order.partsUsed?.length || 0}</p>
                   </div>
                   <div className="w-px h-8 bg-white/5" />
                   <div className="space-y-1">
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest leading-none">Manpower Hours</p>
-                    <p className="text-[16px] font-black text-foreground mt-1">{formatManpowerHours(totalLoggedHours)}</p>
+                    <p className="text-[11px] font-bold text-muted-foreground leading-none">Manpower Hours</p>
+                    <p className="text-[16px] font-semibold text-foreground mt-1">{formatManpowerHours(totalLoggedHours)}</p>
                   </div>
                   <div className="w-px h-8 bg-white/5" />
                   <div className="space-y-1">
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest leading-none">Total Cost</p>
-                    <p className="text-[16px] font-black text-foreground mt-1">
+                    <p className="text-[11px] font-bold text-muted-foreground leading-none">Total Cost</p>
+                    <p className="text-[16px] font-semibold text-foreground mt-1">
                       {totalCost === 0 ? '₹0' : `₹${totalCost.toFixed(2)}`}
                     </p>
                   </div>
@@ -906,14 +906,14 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                   <div className="flex items-center gap-3">
                     <Box className="w-5 h-5 text-primary/75" />
                     <div>
-                      <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest leading-none">Asset</p>
-                      <button className="text-[14px] font-black mt-1 text-primary hover:underline text-left">
+                      <p className="text-[11px] font-bold text-muted-foreground leading-none">Asset</p>
+                      <button className="text-[14px] font-semibold mt-1 text-primary hover:underline text-left">
                         {(order.asset as any)?.name || order.assetName || 'No Asset Assigned'}
                       </button>
                     </div>
                   </div>
                   {/* Asset status badge */}
-                  <span className="px-3 py-1 bg-emerald-500/15 text-emerald-500 border border-emerald-500/10 rounded-lg text-[10px] font-bold uppercase tracking-wider shrink-0">
+                  <span className="px-3 py-1 bg-emerald-500/15 text-emerald-500 border border-emerald-500/10 rounded-lg text-[11px] font-bold shrink-0">
                     {(order.asset as any)?.status || 'OPERATION'}
                   </span>
                 </div>
@@ -922,7 +922,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                   <div className="flex items-center gap-3">
                     <AlertTriangle className="w-5 h-5 text-primary/75" />
                     <div>
-                      <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest leading-none">Priority</p>
+                      <p className="text-[11px] font-bold text-muted-foreground leading-none">Priority</p>
                       <select
                         value={order.priority || 'MEDIUM'}
                         onChange={(e) => {
@@ -933,7 +933,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                             }
                           });
                         }}
-                        className="text-[14px] font-black mt-1 bg-transparent border-none text-primary uppercase outline-none cursor-pointer font-sans"
+                        className="text-[14px] font-semibold mt-1 bg-transparent border-none text-primary outline-none cursor-pointer font-sans"
                       >
                         <option value="LOW">LOW</option>
                         <option value="MEDIUM">MEDIUM</option>
@@ -947,8 +947,8 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                 <div className="flex items-center gap-3">
                   <MapPin className="w-5 h-5 text-primary/75" />
                   <div>
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest leading-none">Sector Location</p>
-                    <p className="text-[14px] font-black mt-1">{order.locationName || 'N/A'}</p>
+                    <p className="text-[11px] font-bold text-muted-foreground leading-none">Sector Location</p>
+                    <p className="text-[14px] font-semibold mt-1">{order.locationName || 'N/A'}</p>
                   </div>
                 </div>
 
@@ -964,15 +964,15 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                     <Calendar className="w-5 h-5 text-primary/75" />
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest leading-none">Due By</p>
+                        <p className="text-[11px] font-bold text-muted-foreground leading-none">Due By</p>
                         {isManagerOrAdmin && <Edit3 className="w-3 h-3 text-primary" />}
                       </div>
                       <div className="flex items-center gap-1.5 mt-1">
-                        <p className="text-[14px] font-black">
+                        <p className="text-[14px] font-semibold">
                           {order.dueDate ? new Date(order.dueDate).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'Flexible'}
                         </p>
                         {order.customFields?.originalDueDate && new Date(order.customFields.originalDueDate).toDateString() !== new Date(order.dueDate).toDateString() && (
-                          <span className="text-[10px] font-bold text-amber-600 bg-amber-500/10 px-1.5 py-0.5 rounded">
+                          <span className="text-[11px] font-bold text-amber-600 bg-amber-500/10 px-1.5 py-0.5 rounded">
                             Promised: {new Date(order.customFields.originalDueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                           </span>
                         )}
@@ -980,7 +980,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                     </div>
                   </div>
                   {isManagerOrAdmin && (
-                    <span className="text-[10px] font-black uppercase text-primary tracking-wider">
+                    <span className="text-[11px] font-semibold text-primary">
                       Change Due By
                     </span>
                   )}
@@ -992,7 +992,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                 <div className="pt-2">
                   <button
                     onClick={() => setShowCompleteForm(true)}
-                    className="w-full py-4 bg-emerald-600 text-white rounded-xl text-[13px] font-black uppercase tracking-widest shadow-lg shadow-emerald-500/10 active:scale-95 flex items-center justify-center gap-2"
+                    className="w-full py-4 bg-emerald-600 text-white rounded-xl text-[13px] font-semibold shadow-lg shadow-emerald-500/10 active:scale-95 flex items-center justify-center gap-2"
                   >
                     <Check className="w-4 h-4" />
                     Sign-Off Work Order
@@ -1010,7 +1010,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               exit={{ opacity: 0, y: -10 }}
               className="space-y-4"
             >
-              <h3 className="text-[16px] font-black uppercase tracking-tight mb-2">Checklist</h3>
+              <h3 className="text-[16px] font-semibold tracking-tight mb-2">Checklist</h3>
 
               {order.checklist?.items?.length > 0 ? (
                 <div className="space-y-3">
@@ -1029,22 +1029,22 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                           </h4>
                           <div className="flex items-center gap-1 flex-wrap shrink-0">
                             {item.isRequired && (
-                              <span className="text-[8px] bg-rose-500/15 text-rose-500 border border-rose-500/10 rounded px-1.5 py-0.5 font-bold uppercase tracking-wider">
+                              <span className="text-[11px] bg-rose-500/15 text-rose-500 border border-rose-500/10 rounded px-1.5 py-0.5 font-bold">
                                 Req
                               </span>
                             )}
                             {item.requireNotes && (
-                              <span className="text-[8px] bg-amber-500/15 text-amber-500 border border-amber-500/10 rounded px-1.5 py-0.5 font-bold uppercase tracking-wider">
+                              <span className="text-[11px] bg-amber-500/15 text-amber-500 border border-amber-500/10 rounded px-1.5 py-0.5 font-bold">
                                 Notes
                               </span>
                             )}
                             {item.requirePhoto && (
-                              <span className="text-[8px] bg-purple-500/15 text-purple-500 border border-purple-500/10 rounded px-1.5 py-0.5 font-bold uppercase tracking-wider">
+                              <span className="text-[11px] bg-purple-500/15 text-purple-500 border border-purple-500/10 rounded px-1.5 py-0.5 font-bold">
                                 Photo
                               </span>
                             )}
                             {item.requireUrl && (
-                              <span className="text-[8px] bg-blue-500/15 text-blue-500 border border-blue-500/10 rounded px-1.5 py-0.5 font-bold uppercase tracking-wider">
+                              <span className="text-[11px] bg-blue-500/15 text-blue-500 border border-blue-500/10 rounded px-1.5 py-0.5 font-bold">
                                 URL
                               </span>
                             )}
@@ -1080,7 +1080,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                         {/* Mobile Notes Input */}
                         {(item.requireNotes || hasNotes) && (
                           <div className="space-y-1 pt-1">
-                            <label className="text-[10px] font-bold text-muted-foreground uppercase flex items-center justify-between">
+                            <label className="text-[11px] font-bold text-muted-foreground flex items-center justify-between">
                               <span className="flex items-center gap-1">
                                 <FileText className="w-3 h-3 text-amber-500" />
                                 Task Notes
@@ -1104,7 +1104,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                         {/* Mobile Photo Upload Input */}
                         {(item.requirePhoto || hasPhoto) && (
                           <div className="space-y-1 pt-1">
-                            <label className="text-[10px] font-bold text-muted-foreground uppercase flex items-center justify-between">
+                            <label className="text-[11px] font-bold text-muted-foreground flex items-center justify-between">
                               <span className="flex items-center gap-1">
                                 <Camera className="w-3 h-3 text-purple-500" />
                                 Task Photo
@@ -1152,7 +1152,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                         {/* Mobile URL Input */}
                         {(item.requireUrl || hasUrl) && (
                           <div className="space-y-1 pt-1">
-                            <label className="text-[10px] font-bold text-muted-foreground uppercase flex items-center justify-between">
+                            <label className="text-[11px] font-bold text-muted-foreground flex items-center justify-between">
                               <span className="flex items-center gap-1">
                                 <Link className="w-3 h-3 text-blue-500" />
                                 Reference URL
@@ -1186,7 +1186,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               ) : (
                 <div className="p-12 border-2 border-dashed border-border rounded-3xl text-center flex flex-col items-center justify-center gap-2">
                   <AlertTriangle className="w-7 h-7 text-muted-foreground opacity-30" />
-                  <p className="text-[12px] font-bold text-muted-foreground uppercase tracking-widest">No active checklists</p>
+                  <p className="text-[12px] font-bold text-muted-foreground">No active checklists</p>
                 </div>
               )}
             </motion.div>
@@ -1201,10 +1201,10 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               className="space-y-4"
             >
               <div className="flex justify-between items-center pb-2 border-b border-white/5">
-                <h3 className="text-[16px] font-black uppercase tracking-tight">Manpower Hours</h3>
+                <h3 className="text-[16px] font-semibold tracking-tight">Manpower Hours</h3>
                 <button
                   onClick={() => setIsAddTimeModalOpen(true)}
-                  className="px-4 py-2 bg-primary text-primary-foreground text-[11px] font-black uppercase tracking-wider rounded-xl active:scale-95 transition-all flex items-center gap-1.5"
+                  className="px-4 py-2 bg-primary text-primary-foreground text-[11px] font-semibold rounded-xl active:scale-95 transition-all flex items-center gap-1.5"
                 >
                   <Clock className="w-3.5 h-3.5" />
                   Add Time
@@ -1221,13 +1221,13 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                     <div key={log.id} className="p-4 bg-card border border-border rounded-2xl flex justify-between items-center shadow-sm">
                       <div>
                         <p className="text-[14px] font-bold text-foreground">{workerName}</p>
-                        <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-0.5">
+                        <p className="text-[11px] text-muted-foreground mt-0.5">
                           {log.startTime ? new Date(log.startTime).toLocaleDateString() : 'N/A'} • {log.category?.replace('_', ' ') || 'Wrench Time'}
                         </p>
                         {log.description && <p className="text-[11px] text-muted-foreground/80 mt-1 italic">"{log.description}"</p>}
                       </div>
                       <div className="text-right">
-                        <p className="text-[14px] font-black text-foreground">{durationStr} hrs</p>
+                        <p className="text-[14px] font-semibold text-foreground">{durationStr} hrs</p>
                         {costVal > 0 && <p className="text-[11px] text-emerald-500 font-bold mt-0.5">₹{costVal.toFixed(2)}</p>}
                       </div>
                     </div>
@@ -1235,7 +1235,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                 })}
 
                 {(!order.timeLogs || order.timeLogs.length === 0) && (
-                  <div className="py-12 border border-border border-dashed rounded-3xl text-center text-muted-foreground/60 italic text-[12px] font-bold uppercase tracking-widest">
+                  <div className="py-12 border border-border border-dashed rounded-3xl text-center text-muted-foreground/60 text-[12px] font-bold">
                     No manpower hours logged yet.
                   </div>
                 )}
@@ -1252,10 +1252,10 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               className="space-y-4"
             >
               <div className="flex justify-between items-center pb-2 border-b border-white/5">
-                <h3 className="text-[16px] font-black uppercase tracking-tight">Spares Used</h3>
+                <h3 className="text-[16px] font-semibold tracking-tight">Spares Used</h3>
                 <button
                   onClick={() => setIsAddPartModalOpen(true)}
-                  className="px-4 py-2 bg-primary text-primary-foreground text-[11px] font-black uppercase tracking-wider rounded-xl active:scale-95 transition-all flex items-center gap-1.5"
+                  className="px-4 py-2 bg-primary text-primary-foreground text-[11px] font-semibold rounded-xl active:scale-95 transition-all flex items-center gap-1.5"
                 >
                   <Package className="w-3.5 h-3.5" />
                   Add Spare
@@ -1272,12 +1272,12 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                     <div key={part.id} className="p-4 bg-card border border-border rounded-2xl flex justify-between items-center shadow-sm">
                       <div>
                         <p className="text-[14px] font-bold text-foreground">{part.part?.name || 'Unknown Part'}</p>
-                        <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-0.5">
+                        <p className="text-[11px] text-muted-foreground mt-0.5">
                           {part.part?.partNumber || 'No Ref'} • {part.part?.location?.name || 'No Location'}
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="text-[14px] font-black text-foreground">Qty: {qty}</p>
+                        <p className="text-[14px] font-semibold text-foreground">Qty: {qty}</p>
                         <p className="text-[11px] text-emerald-500 font-bold mt-0.5">₹{partTotalCost.toFixed(2)}</p>
                       </div>
                     </div>
@@ -1285,7 +1285,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                 })}
 
                 {(!order.partsUsed || order.partsUsed.length === 0) && (
-                  <div className="py-12 border border-border border-dashed rounded-3xl text-center text-muted-foreground/60 italic text-[12px] font-bold uppercase tracking-widest">
+                  <div className="py-12 border border-border border-dashed rounded-3xl text-center text-muted-foreground/60 text-[12px] font-bold">
                     No spares used yet.
                   </div>
                 )}
@@ -1303,29 +1303,29 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
             >
               {/* Cost Reconciliation Breakdown Card */}
               <div className="p-4 bg-card border border-border rounded-2xl space-y-3 shadow-sm">
-                <h4 className="text-[12px] font-black uppercase tracking-wider text-muted-foreground">Cost Breakdown (₹)</h4>
+                <h4 className="text-[12px] font-semibold text-muted-foreground">Cost Breakdown (₹)</h4>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="p-3 bg-muted/40 rounded-xl border border-border/50">
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase">Spares Cost</span>
-                    <p className="text-[15px] font-black text-foreground mt-0.5">
+                    <span className="text-[11px] font-bold text-muted-foreground">Spares Cost</span>
+                    <p className="text-[15px] font-semibold text-foreground mt-0.5">
                       ₹{((order.partsUsed || []).reduce((acc: number, p: any) => acc + Number(p.totalCost || 0), 0)).toFixed(2)}
                     </p>
                   </div>
                   <div className="p-3 bg-muted/40 rounded-xl border border-border/50">
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase">Manpower Cost</span>
-                    <p className="text-[15px] font-black text-foreground mt-0.5">
+                    <span className="text-[11px] font-bold text-muted-foreground">Manpower Cost</span>
+                    <p className="text-[15px] font-semibold text-foreground mt-0.5">
                       ₹{((order.timeLogs || []).reduce((acc: number, l: any) => acc + Number(l.totalCost || 0), 0)).toFixed(2)}
                     </p>
                   </div>
                   <div className="p-3 bg-muted/40 rounded-xl border border-border/50">
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase">Vendor / Expenses</span>
-                    <p className="text-[15px] font-black text-foreground mt-0.5">
+                    <span className="text-[11px] font-bold text-muted-foreground">Vendor / Expenses</span>
+                    <p className="text-[15px] font-semibold text-foreground mt-0.5">
                       ₹{(((order as any).expenses || []).reduce((acc: number, e: any) => acc + Number(e.amount || 0), 0)).toFixed(2)}
                     </p>
                   </div>
                   <div className="p-3 bg-primary/10 rounded-xl border border-primary/20">
-                    <span className="text-[10px] font-black text-primary uppercase">Total Job Cost</span>
-                    <p className="text-[15px] font-black text-primary mt-0.5">
+                    <span className="text-[11px] font-semibold text-primary">Total Job Cost</span>
+                    <p className="text-[15px] font-semibold text-primary mt-0.5">
                       ₹{totalCost.toFixed(2)}
                     </p>
                   </div>
@@ -1333,10 +1333,10 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               </div>
 
               <div className="flex justify-between items-center pb-2 border-b border-white/5">
-                <h3 className="text-[16px] font-black uppercase tracking-tight">Expenses</h3>
+                <h3 className="text-[16px] font-semibold tracking-tight">Expenses</h3>
                 <button
                   onClick={() => setIsAddCostModalOpen(true)}
-                  className="px-4 py-2 bg-primary text-primary-foreground text-[11px] font-black uppercase tracking-wider rounded-xl active:scale-95 transition-all flex items-center gap-1.5"
+                  className="px-4 py-2 bg-primary text-primary-foreground text-[11px] font-semibold rounded-xl active:scale-95 transition-all flex items-center gap-1.5"
                 >
                   <IndianRupee className="w-3.5 h-3.5" />
                   Add Cost
@@ -1348,18 +1348,18 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                   <div key={expense.id} className="p-4 bg-card border border-border rounded-2xl flex justify-between items-center shadow-sm">
                     <div>
                       <p className="text-[14px] font-bold text-foreground">{expense.description || 'Miscellaneous Expense'}</p>
-                      <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-0.5">
+                      <p className="text-[11px] text-muted-foreground mt-0.5">
                         {new Date(expense.createdAt).toLocaleDateString()} • {expense.category || 'Maintenance Expense'}
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-[14px] font-black text-foreground">₹{Number(expense.amount || 0).toFixed(2)}</p>
+                      <p className="text-[14px] font-semibold text-foreground">₹{Number(expense.amount || 0).toFixed(2)}</p>
                     </div>
                   </div>
                 ))}
 
                 {(!((order as any).expenses) || (order as any).expenses.length === 0) && (
-                  <div className="py-12 border border-border border-dashed rounded-3xl text-center text-muted-foreground/60 italic text-[12px] font-bold uppercase tracking-widest">
+                  <div className="py-12 border border-border border-dashed rounded-3xl text-center text-muted-foreground/60 text-[12px] font-bold">
                     No additional expenses logged yet.
                   </div>
                 )}
@@ -1377,13 +1377,13 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
             >
               <div className="flex justify-between items-center pb-2 border-b border-white/5">
                 <div>
-                  <h3 className="text-[16px] font-black uppercase tracking-tight">Documents and Photos</h3>
+                  <h3 className="text-[16px] font-semibold tracking-tight">Documents and Photos</h3>
                   <p className="text-[11px] text-muted-foreground font-medium">Drawings, photos and reports for this job.</p>
                 </div>
                 <div className="flex gap-2">
                   <button
                     onClick={() => setIsAddSavedFileModalOpen(true)}
-                    className="px-3 py-2 bg-card border border-border text-muted-foreground text-[10px] font-black uppercase tracking-wider rounded-xl active:scale-95 transition-all"
+                    className="px-3 py-2 bg-card border border-border text-muted-foreground text-[11px] font-semibold rounded-xl active:scale-95 transition-all"
                   >
                     From Saved
                   </button>
@@ -1394,7 +1394,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                       className="hidden"
                       onChange={handleCameraCapture}
                     />
-                    <div className="px-3 py-2 bg-primary text-primary-foreground text-[10px] font-black uppercase tracking-wider rounded-xl active:scale-95 transition-all flex items-center gap-1">
+                    <div className="px-3 py-2 bg-primary text-primary-foreground text-[11px] font-semibold rounded-xl active:scale-95 transition-all flex items-center gap-1">
                       <Camera className="w-3 h-3" />
                       Upload
                     </div>
@@ -1411,12 +1411,12 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                       ) : (
                         <div className="flex flex-col items-center justify-center text-muted-foreground/50 p-2 text-center">
                           <FileText className="w-12 h-12 mb-1 text-primary" />
-                          <span className="text-[10px] font-bold uppercase text-primary/80">Tap to Open</span>
+                          <span className="text-[11px] font-bold text-primary/80">Tap to Open</span>
                         </div>
                       )}
                     </a>
                     <div className="absolute inset-x-0 bottom-0 bg-background/80 p-2.5 flex items-center justify-between gap-1.5 backdrop-blur-sm z-10">
-                      <a href={file.url} target="_blank" rel="noreferrer" className="text-[11px] font-black text-white truncate flex-1 uppercase tracking-tight hover:underline flex items-center gap-1">
+                      <a href={file.url} target="_blank" rel="noreferrer" className="text-[11px] font-semibold text-white truncate flex-1 tracking-tight hover:underline flex items-center gap-1">
                         <span className="truncate">{file.filename}</span>
                       </a>
                       <div className="flex items-center gap-1 shrink-0">
@@ -1439,7 +1439,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                 ))}
 
                 {(!order.files || order.files.length === 0) && (
-                  <div className="col-span-2 py-12 border border-border border-dashed rounded-3xl text-center text-muted-foreground/60 italic text-[12px] font-bold uppercase tracking-widest">
+                  <div className="col-span-2 py-12 border border-border border-dashed rounded-3xl text-center text-muted-foreground/60 text-[12px] font-bold">
                     No files uploaded yet.
                   </div>
                 )}
@@ -1455,16 +1455,16 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               exit={{ opacity: 0, y: -10 }}
               className="space-y-4"
             >
-              <h3 className="text-[16px] font-black uppercase tracking-tight">History</h3>
+              <h3 className="text-[16px] font-semibold tracking-tight">History</h3>
 
               <div className="space-y-4 max-h-[350px] overflow-y-auto pr-1">
                 {/* Cornerstone event */}
                 <div className="flex items-start gap-2.5">
-                  <div className="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center text-[11px] font-black shrink-0 italic">
+                  <div className="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center text-[11px] font-semibold shrink-0">
                     {(order as any).creator?.name?.[0] || 'S'}
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                    <p className="text-[11px] font-bold text-muted-foreground">
                       {(order as any).creator?.name || 'System Agent'} • {order.createdAt ? new Date(order.createdAt).toLocaleDateString() : ''}
                     </p>
                     <p className="text-[13px] font-bold text-foreground mt-0.5">Mission Established: {order.title}</p>
@@ -1491,11 +1491,11 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
 
                   return (
                     <div key={`hist-${idx}`} className="flex items-start gap-2.5">
-                      <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-[12px] font-black text-slate-400 shrink-0 uppercase">
+                      <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-[12px] font-semibold text-slate-400 shrink-0">
                         {history.user?.name?.[0] || 'U'}
                       </div>
                       <div>
-                        <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                        <p className="text-[11px] font-bold text-muted-foreground">
                           {history.user?.name || 'System Agent'} • {new Date(history.createdAt).toLocaleDateString()}
                         </p>
                         <p className="text-[13px] font-bold text-foreground mt-0.5">
@@ -1527,12 +1527,12 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                       )}
                     >
                       {!isSelf && (
-                        <div className="w-6 h-6 rounded-full bg-slate-700 text-white flex items-center justify-center text-[10px] font-black shrink-0">
+                        <div className="w-6 h-6 rounded-full bg-slate-700 text-white flex items-center justify-center text-[11px] font-semibold shrink-0">
                           {initials}
                         </div>
                       )}
                       <div>
-                        <p className="font-bold text-[10px] opacity-60 leading-none mb-1">
+                        <p className="font-bold text-[11px] opacity-60 leading-none mb-1">
                           {comment.user?.name || 'Worker'}
                         </p>
                         <p className="font-medium leading-relaxed">{comment.text}</p>
@@ -1571,10 +1571,10 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               className="space-y-4"
             >
               <div className="flex justify-between items-center pb-2 border-b border-white/5">
-                <h3 className="text-[16px] font-black uppercase tracking-tight">Related Request & Linked Jobs</h3>
+                <h3 className="text-[16px] font-semibold tracking-tight">Related Request & Linked Jobs</h3>
                 <button
                   onClick={() => setIsLinkModalOpen(true)}
-                  className="px-4 py-2 bg-primary text-primary-foreground text-[11px] font-black uppercase tracking-wider rounded-xl active:scale-95 transition-all flex items-center gap-1.5"
+                  className="px-4 py-2 bg-primary text-primary-foreground text-[11px] font-semibold rounded-xl active:scale-95 transition-all flex items-center gap-1.5"
                 >
                   <Link className="w-3.5 h-3.5" />
                   Link Order
@@ -1583,8 +1583,8 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
 
               {(order.requestId || order.request) && (
                 <div className="p-4 bg-primary/5 border border-primary/20 rounded-2xl space-y-1 shadow-sm">
-                  <span className="text-[9px] font-black uppercase text-primary tracking-widest">Originated Request</span>
-                  <p className="text-[14px] font-black text-foreground">
+                  <span className="text-[11px] font-semibold text-primary">Originated Request</span>
+                  <p className="text-[14px] font-semibold text-foreground">
                     {order.request?.requestCode || (order.request ? formatRequestCode(order.request) : 'Maintenance Request')}
                   </p>
                   <p className="text-[12px] text-muted-foreground font-medium">{order.request?.title || order.title}</p>
@@ -1598,12 +1598,12 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                   return (
                     <div key={link.id} className="p-4 bg-card border border-border rounded-2xl flex items-center justify-between shadow-sm">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-xl bg-muted flex items-center justify-center text-[11px] font-black text-muted-foreground">
+                        <div className="w-8 h-8 rounded-xl bg-muted flex items-center justify-center text-[11px] font-semibold text-muted-foreground">
                           #{String(target.workOrderNo || '').padStart(3, '0')}
                         </div>
                         <div>
                           <p className="text-[13px] font-bold text-foreground">{target.title}</p>
-                          <p className="text-[10px] text-primary font-bold uppercase tracking-widest mt-0.5">
+                          <p className="text-[11px] text-primary font-bold mt-0.5">
                             {isSource ? `→ ${link.linkType || 'RELATED'}` : `← ${link.linkType || 'RELATED'}`}
                           </p>
                         </div>
@@ -1623,7 +1623,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                 })}
 
                 {(!order.linkedWorkOrders?.length && !order.linkedFromOrders?.length) && (
-                  <div className="py-12 border border-border border-dashed rounded-3xl text-center text-muted-foreground/60 italic text-[12px] font-bold uppercase tracking-widest">
+                  <div className="py-12 border border-border border-dashed rounded-3xl text-center text-muted-foreground/60 text-[12px] font-bold">
                     No work orders linked yet.
                   </div>
                 )}
@@ -1640,7 +1640,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               className="space-y-4"
             >
               <div className="flex items-center justify-between pb-2 border-b border-white/5">
-                <h3 className="text-[16px] font-black uppercase tracking-tight">Vendor</h3>
+                <h3 className="text-[16px] font-semibold tracking-tight">Vendor</h3>
                 <div className="relative inline-flex items-center cursor-pointer select-none">
                   <input
                     type="checkbox"
@@ -1658,8 +1658,8 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               {order.isShared && order.shareToken && (
                 <div className="p-4 bg-primary/10 border border-primary/20 rounded-2xl space-y-3">
                   <div>
-                    <h4 className="text-[12px] font-black text-primary uppercase tracking-widest">Collaborator Access Link</h4>
-                    <p className="text-[10px] text-muted-foreground mt-0.5">Share with external agents for secure updates.</p>
+                    <h4 className="text-[12px] font-semibold text-primary">Collaborator Access Link</h4>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">Share with external agents for secure updates.</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="flex-1 px-3 py-2 bg-background border border-border rounded-xl text-[12px] font-bold text-muted-foreground truncate shadow-inner">
@@ -1670,7 +1670,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                         navigator.clipboard.writeText(`${window.location.origin}/public/wo/${order.shareToken}`);
                         toast.success('Link copied!');
                       }}
-                      className="px-4 py-2 bg-primary text-primary-foreground rounded-xl text-[11px] font-black uppercase tracking-wider transition-all active:scale-95"
+                      className="px-4 py-2 bg-primary text-primary-foreground rounded-xl text-[11px] font-semibold transition-all active:scale-95"
                     >
                       Copy
                     </button>
@@ -1679,7 +1679,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               )}
 
               <div className="p-6 bg-card border border-border rounded-2xl text-center space-y-2">
-                <h4 className="text-[14px] font-black text-foreground uppercase tracking-tight">Outside Vendor / OEM Collaboration</h4>
+                <h4 className="text-[14px] font-semibold text-foreground tracking-tight">Outside Vendor / OEM Collaboration</h4>
                 <p className="text-[12px] text-muted-foreground leading-relaxed">
                   Outside vendor or OEM work: quotation, visit report, invoice. Enable the collaborator portal link above to share with external technicians without requiring system login.
                 </p>
@@ -1696,7 +1696,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               className="space-y-4"
             >
               <div className="pb-2 border-b border-white/5 space-y-1">
-                <h3 className="text-[16px] font-black uppercase tracking-tight">Work Permit (PTW)</h3>
+                <h3 className="text-[16px] font-semibold tracking-tight">Work Permit (PTW)</h3>
                 <p className="text-[11px] text-muted-foreground font-medium">
                   Hot work, work at height, electrical isolation / LOTO. Common safety requirement in Indian plants.
                 </p>
@@ -1706,10 +1706,10 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <ShieldAlert className="w-4 h-4 text-primary" />
-                    <span className="text-[13px] font-black uppercase">LOTO Safety Audit</span>
+                    <span className="text-[13px] font-semibold">LOTO Safety Audit</span>
                   </div>
                   <span className={cn(
-                    "px-2.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider",
+                    "px-2.5 py-0.5 rounded text-[11px] font-semibold",
                     order.lotoVerified ? "bg-emerald-500/15 text-emerald-500" : "bg-amber-500/15 text-amber-500"
                   )}>
                     {order.lotoVerified ? 'Verified' : 'Audit Required'}
@@ -1718,7 +1718,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                 <button
                   type="button"
                   onClick={() => setIsLOTOWizardOpen(true)}
-                  className="w-full py-2.5 bg-primary text-primary-foreground text-xs font-black uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm active:scale-95"
+                  className="w-full py-2.5 bg-primary text-primary-foreground text-xs font-semibold rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm active:scale-95"
                 >
                   <Lock className="w-3.5 h-3.5" />
                   {order.lotoVerified ? 'Review LOTO Protocol' : 'Perform LOTO Audit'}
@@ -1777,20 +1777,20 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               className="relative w-full max-w-md bg-card border-t border-border rounded-t-[32px] p-6 space-y-6 shadow-2xl z-10 pb-safe-bottom"
             >
               <div className="flex items-center justify-between">
-                <h3 className="text-[18px] font-black uppercase tracking-tight flex items-center gap-2">
+                <h3 className="text-[18px] font-semibold tracking-tight flex items-center gap-2">
                   <FileSignature className="w-5 h-5 text-emerald-500" />
                   Sign-Off Mission
                 </h3>
                 <button
                   onClick={() => setShowCompleteForm(false)}
-                  className="px-3 py-1 bg-muted text-muted-foreground rounded-lg text-[10px] font-bold uppercase tracking-wider"
+                  className="px-3 py-1 bg-muted text-muted-foreground rounded-lg text-[11px] font-bold"
                 >
                   Cancel
                 </button>
               </div>
 
               <div className="space-y-2">
-                <label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Closeout Resolution Notes</label>
+                <label className="text-[11px] font-semibold text-muted-foreground">Closeout Resolution Notes</label>
                 <textarea
                   value={resolutionNotes}
                   onChange={(e) => setResolutionNotes(e.target.value)}
@@ -1802,11 +1802,11 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
               {order.signatureRequired && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Draw Hand Signature</label>
+                    <label className="text-[11px] font-semibold text-muted-foreground">Draw Hand Signature</label>
                     {hasSignature && (
                       <button
                         onClick={clearSignature}
-                        className="text-[10px] font-black text-rose-500 hover:text-rose-600 uppercase tracking-widest flex items-center gap-1"
+                        className="text-[11px] font-semibold text-rose-500 hover:text-rose-600 flex items-center gap-1"
                       >
                         <RotateCcw className="w-3 h-3" /> Clear
                       </button>
@@ -1825,7 +1825,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                       className="w-full h-full cursor-crosshair touch-none"
                     />
                     {!hasSignature && (
-                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none text-muted-foreground/45 text-[11px] font-bold uppercase tracking-widest">
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none text-muted-foreground/45 text-[11px] font-bold">
                         Sign with finger here
                       </div>
                     )}
@@ -1837,7 +1837,7 @@ export const MobileWorkOrderDetail: React.FC<MobileWorkOrderDetailProps> = ({ id
                 onClick={handleCompleteWorkOrder}
                 disabled={!resolutionNotes.trim()}
                 className={cn(
-                  "w-full py-4 text-white rounded-xl text-[13px] font-black uppercase tracking-widest shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50",
+                  "w-full py-4 text-white rounded-xl text-[13px] font-semibold shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50",
                   resolutionNotes.trim()
                     ? "bg-emerald-600 shadow-emerald-500/10"
                     : "bg-muted text-muted-foreground cursor-not-allowed border border-border shadow-none"

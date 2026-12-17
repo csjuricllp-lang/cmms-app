@@ -214,10 +214,10 @@ export const RescheduleJobCardModal: React.FC<RescheduleJobCardModalProps> = ({
                             </div>
                             <div>
                                 <div className="flex items-center gap-2">
-                                    <h3 className="text-lg font-black tracking-tight text-foreground">
+                                    <h3 className="text-lg font-semibold tracking-tight text-foreground">
                                         Reschedule Due By
                                     </h3>
-                                    <span className="text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
                                         Admin Only
                                     </span>
                                 </div>
@@ -251,7 +251,7 @@ export const RescheduleJobCardModal: React.FC<RescheduleJobCardModalProps> = ({
                                     <Clock className="w-3.5 h-3.5" />
                                     Current Due By:
                                 </span>
-                                <span className="text-foreground font-black">
+                                <span className="text-foreground font-semibold">
                                     {workOrder.dueDate
                                         ? new Date(workOrder.dueDate).toLocaleString('en-US', {
                                               month: 'short',
@@ -270,7 +270,7 @@ export const RescheduleJobCardModal: React.FC<RescheduleJobCardModalProps> = ({
                                         <ShieldCheck className="w-3.5 h-3.5" />
                                         Original Promised Target:
                                     </span>
-                                    <span className="text-amber-700 dark:text-amber-400 font-black">
+                                    <span className="text-amber-700 dark:text-amber-400 font-semibold">
                                         {new Date(originalDueDate).toLocaleString('en-US', {
                                             month: 'short',
                                             day: 'numeric',
@@ -285,7 +285,7 @@ export const RescheduleJobCardModal: React.FC<RescheduleJobCardModalProps> = ({
 
                         {/* New Due Date & Time Picker */}
                         <div className="space-y-1.5">
-                            <label className="block text-xs font-black uppercase tracking-wider text-muted-foreground">
+                            <label className="block text-xs font-semibold text-muted-foreground">
                                 New Target Due Date & Time <span className="text-rose-500">*</span>
                             </label>
                             <input
@@ -302,7 +302,7 @@ export const RescheduleJobCardModal: React.FC<RescheduleJobCardModalProps> = ({
 
                         {/* Mandatory Audit Reason */}
                         <div className="space-y-1.5">
-                            <label className="block text-xs font-black uppercase tracking-wider text-muted-foreground">
+                            <label className="block text-xs font-semibold text-muted-foreground">
                                 Reason for Change (Mandatory) <span className="text-rose-500">*</span>
                             </label>
                             <select
@@ -320,7 +320,7 @@ export const RescheduleJobCardModal: React.FC<RescheduleJobCardModalProps> = ({
 
                         {/* Additional Custom Details / Reason Notes */}
                         <div className="space-y-1.5">
-                            <label className="block text-xs font-black uppercase tracking-wider text-muted-foreground">
+                            <label className="block text-xs font-semibold text-muted-foreground">
                                 {selectedReason.startsWith('Other')
                                     ? 'Detailed Reason (Required) *'
                                     : 'Audit Notes / Context (Optional)'}
@@ -341,7 +341,7 @@ export const RescheduleJobCardModal: React.FC<RescheduleJobCardModalProps> = ({
                         {/* Revision History If Present */}
                         {historyEntries.length > 0 && (
                             <div className="space-y-2 pt-2 border-t border-border">
-                                <div className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-muted-foreground">
+                                <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
                                     <History className="w-3.5 h-3.5 text-primary" />
                                     Previous Rescheduling Audits ({historyEntries.length})
                                 </div>
@@ -353,11 +353,11 @@ export const RescheduleJobCardModal: React.FC<RescheduleJobCardModalProps> = ({
                                         >
                                             <div className="flex items-center justify-between font-bold text-foreground">
                                                 <span>Reason: {entry.reason || 'Rescheduled'}</span>
-                                                <span className="text-muted-foreground font-semibold text-[10px]">
+                                                <span className="text-muted-foreground font-semibold text-[11px]">
                                                     {entry.changedAt ? new Date(entry.changedAt).toLocaleDateString() : ''}
                                                 </span>
                                             </div>
-                                            <div className="text-muted-foreground text-[10px]">
+                                            <div className="text-muted-foreground text-[11px]">
                                                 Changed to: {entry.newDueDate ? new Date(entry.newDueDate).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : '—'}
                                             </div>
                                         </div>
@@ -390,7 +390,7 @@ export const RescheduleJobCardModal: React.FC<RescheduleJobCardModalProps> = ({
                             <button
                                 type="submit"
                                 disabled={isSubmitting}
-                                className="px-5 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-primary hover:bg-primary/90 text-primary-foreground transition-all shadow-md active:scale-95 disabled:opacity-50 flex items-center gap-2"
+                                className="px-5 py-2 rounded-xl text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground transition-all shadow-md active:scale-95 disabled:opacity-50 flex items-center gap-2"
                             >
                                 {isSubmitting ? (
                                     <>

@@ -53,10 +53,10 @@ export const Stopwatch = ({ workOrderId }: StopwatchProps) => {
             <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
                     <Timer className="w-5 h-5 text-primary" />
-                    <h3 className="font-bold uppercase tracking-widest text-[10px]">Work Timer</h3>
+                    <h3 className="font-bold text-[11px]">Work Timer</h3>
                 </div>
                 {isCurrentOrder && isRunning && (
-                    <span className="flex items-center gap-1.5 text-[10px] font-bold text-green-500 animate-pulse">
+                    <span className="flex items-center gap-1.5 text-[11px] font-bold text-green-500 animate-pulse">
                         <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
                         RECORDING
                     </span>
@@ -98,7 +98,7 @@ export const Stopwatch = ({ workOrderId }: StopwatchProps) => {
             </div>
 
             {isCurrentOrder && !isRunning && elapsed > 0 && (
-                <p className="text-[10px] text-center text-muted-foreground mt-4 italic">
+                <p className="text-[11px] text-center text-muted-foreground mt-4 italic">
                     Timer paused at {formatTime(elapsed)}. Re-start or Sync to log to backend.
                 </p>
             )}

@@ -171,7 +171,7 @@ export const RolesWorkspace: React.FC = () => {
                                 <th
                                     key={i}
                                     className={cn(
-                                        "px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground sticky top-0 bg-card z-10 whitespace-nowrap",
+                                        "px-4 py-2.5 text-[11px] font-semibold tracking-wide text-muted-foreground sticky top-0 bg-card z-10 whitespace-nowrap",
                                         i === 3 ? 'text-right' : 'text-left'
                                     )}
                                 >

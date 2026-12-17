@@ -557,22 +557,22 @@ export const FilesPage = () => {
                                                 </div>
                                             </div>
                                         </th>
-                                        <th className="px-3 py-2.5 text-[11px] font-black text-white uppercase tracking-wider min-w-[200px]">
+                                        <th className="px-3 py-2.5 text-[11px] font-semibold text-white uppercase tracking-wide min-w-[200px]">
                                             File Name
                                         </th>
-                                        <th className="px-3 py-2.5 text-[11px] font-black text-white uppercase tracking-wider min-w-[110px]">
+                                        <th className="px-3 py-2.5 text-[11px] font-semibold text-white uppercase tracking-wide min-w-[110px]">
                                             Tags
                                         </th>
-                                        <th className="px-3 py-2.5 text-[11px] font-black text-white uppercase tracking-wider min-w-[90px]">
+                                        <th className="px-3 py-2.5 text-[11px] font-semibold text-white uppercase tracking-wide min-w-[90px]">
                                             Size
                                         </th>
-                                        <th className="px-3 py-2.5 text-[11px] font-black text-white uppercase tracking-wider min-w-[90px]">
+                                        <th className="px-3 py-2.5 text-[11px] font-semibold text-white uppercase tracking-wide min-w-[90px]">
                                             Type
                                         </th>
-                                        <th className="px-3 py-2.5 text-[11px] font-black text-white uppercase tracking-wider min-w-[120px]">
+                                        <th className="px-3 py-2.5 text-[11px] font-semibold text-white uppercase tracking-wide min-w-[120px]">
                                             Uploaded On
                                         </th>
-                                        <th className="px-3 py-2.5 text-[11px] font-black text-white uppercase tracking-wider text-right min-w-[110px]">
+                                        <th className="px-3 py-2.5 text-[11px] font-semibold text-white uppercase tracking-wide text-right min-w-[110px]">
                                             Actions
                                         </th>
                                     </tr>
@@ -648,7 +648,7 @@ export const FilesPage = () => {
                                                 </td>
 
                                                 <td className="px-3 py-2.5 whitespace-nowrap">
-                                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 text-slate-700 uppercase">
+                                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 text-slate-700">
                                                         {ext}
                                                     </span>
                                                 </td>
@@ -785,7 +785,7 @@ export const FilesPage = () => {
                     >
                         <div className="flex items-center gap-2">
                             <span className="w-2.5 h-2.5 rounded-full bg-primary animate-pulse" />
-                            <span className="text-[13px] font-black tracking-wide">
+                            <span className="text-[13px] font-semibold tracking-wide">
                                 {selectedDocIds.length} FILE{selectedDocIds.length > 1 ? 'S' : ''} SELECTED
                             </span>
                         </div>
@@ -797,7 +797,7 @@ export const FilesPage = () => {
                                 type="button"
                                 data-testid="dock-delete-button"
                                 onClick={() => setIsBulkDeleteModalOpen(true)}
-                                className="flex items-center gap-2 px-5 py-2.5 bg-rose-500 hover:bg-rose-600 rounded-xl text-[12px] font-black uppercase tracking-widest text-white shadow-lg shadow-rose-500/20 active:scale-95 transition-all cursor-pointer"
+                                className="flex items-center gap-2 px-5 py-2.5 bg-rose-500 hover:bg-rose-600 rounded-xl text-[12px] font-semibold text-white shadow-lg shadow-rose-500/20 active:scale-95 transition-all cursor-pointer"
                             >
                                 <Trash2 className="w-4 h-4" />
                                 Delete Selected

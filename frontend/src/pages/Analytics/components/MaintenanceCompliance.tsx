@@ -68,10 +68,10 @@ export const MaintenanceCompliance = ({ data }: { data: AnalyticsData }) => {
                         className="bg-card rounded-3xl border border-border p-10 flex flex-col items-center justify-center text-center shadow-sm relative overflow-hidden group hover:shadow-md transition-all"
                     >
                         <div className="flex items-center gap-2 mb-2">
-                            <span className="text-[12px] font-black text-slate-400 uppercase tracking-[0.2em]">{stat.label}</span>
+                            <span className="text-[12px] font-semibold text-slate-400">{stat.label}</span>
                             {stat.info && <Info className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600" />}
                         </div>
-                        <span className={`text-[64px] font-black tracking-tighter leading-none ${
+                        <span className={`text-[64px] font-bold tracking-tight leading-none ${
                             stat.highlight === 'emerald' && stat.value > 0 ? 'text-emerald-600 dark:text-emerald-400' :
                             stat.highlight === 'rose' && stat.value > 0 ? 'text-rose-500 dark:text-rose-400' :
                             'text-slate-800 dark:text-slate-100'
@@ -118,10 +118,10 @@ export const MaintenanceCompliance = ({ data }: { data: AnalyticsData }) => {
                                         </PieChart>
                                     </ResponsiveContainer>
                                     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none pb-9">
-                                        <span className="text-[26px] font-black text-slate-800 dark:text-slate-100 tracking-tight leading-none">
+                                        <span className="text-[26px] font-bold text-slate-800 dark:text-slate-100 tracking-tight leading-none">
                                             {summarySafe.total}
                                         </span>
-                                        <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-0.5">Total WOs</span>
+                                        <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 mt-0.5">Total WOs</span>
                                     </div>
                                 </div>
                             ) : (
@@ -129,7 +129,7 @@ export const MaintenanceCompliance = ({ data }: { data: AnalyticsData }) => {
                                     <div className="w-12 h-12 rounded-full border-2 border-dashed border-border flex items-center justify-center">
                                         <Info className="w-6 h-6 text-slate-400 dark:text-slate-500" />
                                     </div>
-                                    <span className="text-[12px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">No completed work orders</span>
+                                    <span className="text-[12px] font-bold text-slate-400 dark:text-slate-500">No completed work orders</span>
                                 </div>
                             )}
                         </div>
@@ -171,8 +171,8 @@ export const MaintenanceCompliance = ({ data }: { data: AnalyticsData }) => {
                         <div className="h-full flex items-center justify-center relative">
                             <div className="relative w-36 h-36 flex items-center justify-center rounded-full border-[12px] border-slate-100 dark:border-slate-800 shadow-inner">
                                 <div className="text-center">
-                                    <span className="text-[32px] font-black text-slate-800 dark:text-slate-100 tracking-tight leading-none">{summarySafe.rate ?? "0.0"}%</span>
-                                    <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-1">Rate</p>
+                                    <span className="text-[32px] font-bold text-slate-800 dark:text-slate-100 tracking-tight leading-none">{summarySafe.rate ?? "0.0"}%</span>
+                                    <p className="text-[11px] font-bold text-slate-400 dark:text-slate-500 mt-1">Rate</p>
                                 </div>
                                 <svg className="absolute -inset-[12px] w-[168px] h-[168px] -rotate-90">
                                     <circle 
@@ -205,8 +205,8 @@ export const MaintenanceCompliance = ({ data }: { data: AnalyticsData }) => {
                                 />
                                 <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-4 bg-slate-700 dark:bg-slate-300 rounded-full border-2 border-white dark:border-slate-900 shadow-sm" />
                             </div>
-                            <span className="text-[28px] font-black text-slate-800 dark:text-slate-100 mt-3">{Math.round(scheduleComplianceRate)}%</span>
-                            <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest italic">Schedule Compliance</span>
+                            <span className="text-[28px] font-bold text-slate-800 dark:text-slate-100 mt-3">{Math.round(scheduleComplianceRate)}%</span>
+                            <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500">Schedule Compliance</span>
                         </div>
                     </Widget>
 
@@ -214,16 +214,16 @@ export const MaintenanceCompliance = ({ data }: { data: AnalyticsData }) => {
                     <Widget title="Actual Hours vs Planned" className="h-[200px]">
                         <div className="h-full grid grid-cols-2">
                             <div className="flex flex-col items-center justify-center border-r border-slate-100 dark:border-slate-800 px-3">
-                                <span className="text-[34px] font-black text-slate-800 dark:text-slate-100 tracking-tighter">
+                                <span className="text-[34px] font-bold text-slate-800 dark:text-slate-100 tracking-tight">
                                     {Number(hoursToPlanningSafe.estimated ?? 0).toFixed(1)}
                                 </span>
-                                <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest text-center mt-1">Estimated Hours</span>
+                                <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 text-center mt-1">Estimated Hours</span>
                             </div>
                             <div className="flex flex-col items-center justify-center px-3">
-                                <span className="text-[34px] font-black text-emerald-600 dark:text-emerald-400 tracking-tighter">
+                                <span className="text-[34px] font-bold text-emerald-600 dark:text-emerald-400 tracking-tight">
                                     {Number(hoursToPlanningSafe.actual ?? 0).toFixed(2)}
                                 </span>
-                                <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest text-center mt-1">Total Time Spent (hrs)</span>
+                                <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 text-center mt-1">Total Time Spent (hrs)</span>
                             </div>
                         </div>
                     </Widget>
