@@ -51,7 +51,7 @@ export class NotificationsService {
         // Native PWA Push Notification
         await this.pushService.sendNotification(
           wo.assignedToId,
-          '⚠️ Mission Overdue',
+          '⚠️ Job card overdue',
           `Work Order #${wo.workOrderNo || wo.id.substring(0, 8)} is past due. Action required.`,
           `/work-orders/${wo.id}`,
         );
@@ -97,7 +97,7 @@ export class NotificationsService {
     const notification = await this.prisma.notification.create({
       data: {
         type: 'WORK_ORDER_ASSIGNED',
-        title: 'New Mission Assigned',
+        title: 'New job card assigned',
         content: `You have been assigned to Work Order #${workOrder.workOrderNo || workOrder.id.substring(0, 8)}: "${workOrder.title}"`,
         userId: workOrder.assignedToId,
         organizationId: workOrder.organizationId,
@@ -115,7 +115,7 @@ export class NotificationsService {
     this.pushService
       .sendNotification(
         workOrder.assignedToId,
-        '🚀 New Mission Assigned',
+        'New job card assigned',
         `You have been assigned to: ${workOrder.title}`,
         `/work-orders/${workOrder.id}`,
       )
@@ -131,8 +131,8 @@ export class NotificationsService {
       this.mailService
         .sendWorkOrderNotification(
           assignee.user.email,
-          'Mission Assigned',
-          `Engineer, you have been assigned a new mission: "${workOrder.title}". Priority: ${workOrder.priority}.`,
+          'Job card assigned',
+          `You have been assigned a new job card: "${workOrder.title}". Priority: ${workOrder.priority}.`,
           `/work-orders/${workOrder.id}`,
         )
         .catch((err) =>
@@ -347,7 +347,7 @@ export class NotificationsService {
         const notification = await this.prisma.notification.create({
           data: {
             type: 'WORK_ORDER_COMPLETED',
-            title: 'Mission Completed',
+            title: 'Job card completed',
             content: `Work Order #${workOrder.workOrderNo || workOrder.id.substring(0, 8)}: "${workOrder.title}" has been completed.`,
             userId: manager.id,
             organizationId: workOrder.organizationId,
@@ -362,7 +362,7 @@ export class NotificationsService {
         this.pushService
           .sendNotification(
             manager.id,
-            '✅ Mission Completed',
+            '✅ Job card completed',
             `Work Order: ${workOrder.title} has been completed.`,
             `/work-orders/${workOrder.id}`,
           )
@@ -373,7 +373,7 @@ export class NotificationsService {
           this.mailService
             .sendWorkOrderNotification(
               manager.user.email,
-              'Mission Completed',
+              'Job card completed',
               `Work Order #${workOrder.workOrderNo || workOrder.id.substring(0, 8)}: "${workOrder.title}" has been successfully completed.`,
               `/work-orders/${workOrder.id}`,
             )
@@ -410,8 +410,8 @@ export class NotificationsService {
       const isApproved = status === 'CLOSED';
       const type = isApproved ? 'WORK_ORDER_APPROVED' : 'WORK_ORDER_REJECTED';
       const title = isApproved
-        ? 'Mission Approved & Closed'
-        : 'Mission Returned for Review';
+        ? 'Job card approved & closed'
+        : 'Job card returned for rework';
       const content = isApproved
         ? `Work Order #${workOrder.workOrderNo || workOrder.id.substring(0, 8)}: "${workOrder.title}" has been reviewed and closed by management.`
         : `Work Order #${workOrder.workOrderNo || workOrder.id.substring(0, 8)}: "${workOrder.title}" was returned to In Progress. Please check closeout comments.`;
@@ -432,7 +432,7 @@ export class NotificationsService {
       this.pushService
         .sendNotification(
           userOrg.id,
-          isApproved ? '🎉 Mission Approved' : '⚠️ Mission Returned',
+          isApproved ? 'Job card approved' : '⚠️ Job card returned',
           content,
           `/work-orders/${workOrder.id}`,
         )

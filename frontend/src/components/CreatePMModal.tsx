@@ -757,7 +757,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                 }
             }
 
-            toast.success(schedule ? 'PM Strategy updated successfully' : 'PM Strategy deployed successfully');
+            toast.success(schedule ? 'PM schedule updated' : 'PM schedule created');
             onClose();
         } catch (error: any) {
             console.error('Failed to create/update PM:', error);
@@ -804,7 +804,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                             {(schedule ? updatePM.isPending : createPM.isPending) && (
                                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                             )}
-                            <span>{schedule ? 'Save Strategy' : 'Deploy PM Strategy'}</span>
+                            <span>{schedule ? 'Save changes' : 'Create PM'}</span>
                         </button>
                     </div>
                 </div>
@@ -820,7 +820,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/60 pb-2.5">
                             <h3 className="text-[15px] font-semibold text-foreground flex items-center gap-2">
                                 <Layers className="w-4 h-4 text-primary" />
-                                Equipment &amp; Routine Identification
+                                Machine and routine
                             </h3>
 
                             <button
@@ -1148,9 +1148,9 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                             <div>
                                 <h3 className="text-[15px] font-semibold text-foreground flex items-center gap-2">
                                     <Sparkles className="w-4 h-4 text-primary" />
-                                    Trigger Strategy
+                                    When it is due
                                 </h3>
-                                <p className="text-[11.5px] text-muted-foreground">Calendar intervals, equipment meter readings, or whichever arrives first.</p>
+                                <p className="text-[11.5px] text-muted-foreground">By date, by meter reading, or whichever comes first.</p>
                             </div>
 
                             {/* 3-Way Strategy Segmented Switch */}
@@ -1203,7 +1203,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                 <div className="flex items-center justify-between">
                                     <span className="text-[12px] font-semibold text-primary flex items-center gap-1.5">
                                         <CalendarIcon className="w-3.5 h-3.5" />
-                                        Calendar Recurrence Parameters
+                                        Repeat by date
                                     </span>
                                     {triggerStrategy === 'HYBRID' && (
                                         <span className="text-[10.5px] font-semibold px-2 py-0.5 bg-purple-50 text-purple-700 rounded-full border border-purple-200">
@@ -1534,7 +1534,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                 <div className="flex items-center gap-3 p-3 bg-amber-50/60 border border-amber-100 rounded-xl text-[12px] text-amber-800 font-medium">
                                     <Info className="w-4 h-4 text-amber-600 shrink-0" />
                                     <span>
-                                        When technicians or telemetry log meter readings, the CMMS calculates remaining operating interval and spawns the Work Order with a due date of {meterWODueValue} {meterWODueUnit.toLowerCase()} after threshold.
+                                        When a meter reading is logged, the app works out the remaining interval and creates the job card with a due date of {meterWODueValue} {meterWODueUnit.toLowerCase()} after threshold.
                                     </span>
                                 </div>
                             </div>
@@ -1893,7 +1893,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                             <div>
                                 <h3 className="text-[16px] font-semibold text-foreground flex items-center gap-2">
                                     <ClipboardList className="w-4 h-4 text-primary" />
-                                    Standard Operating Checklist & Protocols
+                                    Checklist
                                 </h3>
                                 <p className="text-[12px] text-muted-foreground font-medium">Attach an existing checklist procedure or configure custom inspection checks.</p>
                             </div>
@@ -2047,7 +2047,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                             {(schedule ? updatePM.isPending : createPM.isPending) && (
                                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                             )}
-                            <span>{schedule ? 'Save Strategy Changes' : 'Deploy PM Strategy'}</span>
+                            <span>{schedule ? 'Save changes' : 'Create PM'}</span>
                         </button>
                     </div>
                 </div>

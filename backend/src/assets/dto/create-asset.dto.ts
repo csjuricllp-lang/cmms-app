@@ -172,6 +172,16 @@ export class CreateAssetDto {
   @IsBoolean()
   isMobile?: boolean;
 
+  // Lock-out / tag-out: the asset form always sends this flag
+  @ValidateIf((o, v) => v !== null && v !== undefined)
+  @IsBoolean()
+  requiresLOTO?: boolean;
+
+  @ValidateIf((o, v) => v !== null && v !== undefined)
+  @IsString()
+  @MaxLength(5000)
+  lockoutProcedure?: string;
+
   @ValidateIf((o, v) => v !== null && v !== undefined)
   @IsArray()
   @IsString({ each: true })

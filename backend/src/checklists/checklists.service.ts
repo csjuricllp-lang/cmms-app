@@ -7,6 +7,20 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateChecklistDto, UpdateChecklistDto } from './dto/checklist.dto';
 import { TenancyContext } from '../common/tenancy.context';
 
+/** Maps an incoming checklist item onto the ChecklistItem columns. */
+function normalizeChecklistItem(item: any) {
+  const mapped = { ...item };
+  const kind = mapped.dataType ?? mapped.type;
+  delete mapped.type;
+  if (kind !== undefined) {
+    mapped.dataType = kind === 'BOOLEAN' ? 'CHECKBOX' : kind;
+  }
+  if (mapped.options !== undefined && !Array.isArray(mapped.options)) {
+    mapped.options = mapped.options === null ? [] : [String(mapped.options)];
+  }
+  return mapped;
+}
+
 @Injectable()
 export class ChecklistsService {
   constructor(private prisma: PrismaService) {}
@@ -23,12 +37,7 @@ export class ChecklistsService {
         items: {
           create:
             items?.map((item: any) => {
-              const mapped = { ...item, organizationId };
-              if (mapped.type !== undefined) {
-                mapped.dataType = mapped.type;
-                delete mapped.type;
-              }
-              return mapped;
+              return normalizeChecklistItem({ ...item, organizationId });
             }) || [],
         },
       },
@@ -98,12 +107,10 @@ export class ChecklistsService {
       updateData.items = {
         deleteMany: {}, // Clean slate safe since it has no history
         create: items.map((item: any) => {
-          const mapped = { ...item };
-          if (mapped.type !== undefined) {
-            mapped.dataType = mapped.type;
-            delete mapped.type;
-          }
-          return mapped;
+          return normalizeChecklistItem({
+            ...item,
+            organizationId: TenancyContext.organizationId || '',
+          });
         }), // Add all
       };
     }

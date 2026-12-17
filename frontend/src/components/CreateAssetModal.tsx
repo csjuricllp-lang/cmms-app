@@ -438,6 +438,8 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
 
     // LOTO Safety & Machine Checklist State
     const [requiresLOTO, setRequiresLOTO] = useState(false);
+    // Show "required" hints only after the first save attempt, not on an empty new form
+    const [triedSubmit, setTriedSubmit] = useState(false);
     const [lockoutProcedure, setLockoutProcedure] = useState('');
     const [lotoChecklist, setLotoChecklist] = useState<Array<{ id: string; title: string; description?: string }>>([]);
     const [newLotoStepTitle, setNewLotoStepTitle] = useState('');
@@ -1044,6 +1046,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
     };
 
     const handleSubmit = async () => {
+        setTriedSubmit(true);
         if (!name) {
             toast.error('Asset Name is required');
             return;
@@ -1358,7 +1361,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                                 <section className="space-y-6">
                             <SectionHeader 
                                 title="Asset Information" 
-                                subtitle="Core telemetry and identity parameters for the new asset node." 
+                                subtitle="Name, make and identity details." 
                             />
 
                             <div className="space-y-6">
@@ -1370,11 +1373,11 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                                         onChange={(e) => setName(e.target.value)}
                                         className={cn(
                                             "w-full h-11 bg-card border rounded-xl px-4 text-[14px] font-medium text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:ring-2 focus:ring-primary/20",
-                                            !name ? "border-rose-200 focus:border-rose-400" : "border-border focus:border-primary"
+                                            triedSubmit && !name ? "border-rose-200 focus:border-rose-400" : "border-border focus:border-primary"
                                         )}
                                         placeholder="e.g. Centrifugal Pump CP-01"
                                     />
-                                    {!name && <p className="text-[11px] font-medium text-rose-500 mt-1">This field is required</p>}
+                                    {triedSubmit && !name && <p className="text-[12px] font-medium text-rose-500 mt-1">Name is required</p>}
                                 </div>
 
                                 <div>
@@ -1386,7 +1389,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                                         value={description}
                                         onChange={(e) => setDescription(e.target.value)}
                                         className="w-full min-h-[100px] bg-card border border-border rounded-xl p-4 text-[14px] font-medium text-slate-800 outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all placeholder:text-slate-400 resize-none shadow-2xs"
-                                        placeholder="Operational context or identification notes..."
+                                        placeholder="What it does, where it sits, anything useful to know…"
                                     />
                                 </div>
 
@@ -1686,7 +1689,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                         <section className="space-y-4">
                             <SectionHeader 
                                 title="Main Image" 
-                                subtitle="High-fidelity visual blueprint for Field ID." 
+                                subtitle="A clear photo helps technicians find it." 
                             />
 
                             <input 
@@ -1733,7 +1736,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                         <section className="space-y-6">
                             <SectionHeader 
                                 title="Depreciation" 
-                                subtitle="Lifecycle valuation data for procurement synchronization." 
+                                subtitle="Purchase cost, dates and warranty." 
                             />
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -1857,7 +1860,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                         <section className="space-y-6">
                             <SectionHeader 
                                 title="Assigned To" 
-                                subtitle="Mission specialists and tactical teams maintaining the asset node." 
+                                subtitle="People and teams who look after this asset." 
                             />
 
                             <div className="space-y-5">
@@ -2035,7 +2038,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                         <section className="space-y-6">
                             <SectionHeader 
                                 title="More Information" 
-                                subtitle="Extended telemetry and third-party entity associations." 
+                                subtitle="Extra details, vendor and customer." 
                             />
 
                             <div className="space-y-5">
@@ -2156,7 +2159,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                                         onChange={(e) => setNotes(e.target.value)} 
                                         rows={4} 
                                         className="w-full bg-card border border-border rounded-xl p-4 text-[14px] font-medium text-slate-800 outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none placeholder:text-slate-400 shadow-2xs" 
-                                        placeholder="Extended tactical specifications..." 
+                                        placeholder="Any other details…" 
                                     />
                                 </div>
 
@@ -2810,7 +2813,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                                                             />
                                                             {!name.trim() && (
                                                                 <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium mt-1">
-                                                                    Name required for this primary asset node (configured above)
+                                                                    Enter the main asset name above first
                                                                 </p>
                                                             )}
                                                         </div>
@@ -2910,7 +2913,7 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                 <aside className="w-full md:w-[340px] border-t md:border-t-0 md:border-l border-border bg-slate-50/40 flex flex-col p-6 md:p-8 overflow-y-visible md:overflow-y-auto h-auto md:h-full space-y-8">
                     <div className="space-y-1">
                         <h4 className="text-[15px] font-bold text-slate-900 tracking-tight">Structure and Settings</h4>
-                        <p className="text-[12px] text-slate-500 font-normal leading-relaxed">Topographical logic and environmental parameters.</p>
+                        <p className="text-[12px] text-slate-500 font-normal leading-relaxed">Where the asset sits and how it runs.</p>
                     </div>
 
                     {/* Sub-Section: Asset Hierarchy */}
@@ -3033,8 +3036,10 @@ export const CreateAssetModal: React.FC<CreateAssetModalProps> = ({
                     <div className="space-y-4 pt-6 border-t border-slate-200">
                         <div className="flex items-center justify-between">
                             <div>
-                                <h5 className="text-[13px] font-bold text-slate-800">Location</h5>
-                                <p className="text-[12px] text-slate-500 font-normal mt-0.5">Assign the physical site or facility room for this asset.</p>
+                                <h5 className="text-[13px] font-bold text-slate-800">Location <span className="text-red-500">*</span></h5>
+                                <p className={cn("text-[12px] font-normal mt-0.5", triedSubmit && !selectedLocationId ? "text-rose-500" : "text-slate-500")}>
+                                    {triedSubmit && !selectedLocationId ? 'Pick a location to save this asset.' : 'Where this asset is installed.'}
+                                </p>
                             </div>
                             {parentAssetId && lockLocationToParent && (
                                 <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 flex items-center gap-1">

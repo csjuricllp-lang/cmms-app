@@ -291,6 +291,15 @@ export const POModal = ({ onClose, initialData }: POModalProps) => {
                         {initialData?.id ? 'Edit Purchase Order' : 'New Purchase Order'}
                     </h2>
                     <div className="flex items-center gap-3">
+                        {(!formData.vendorId || formData.items.length === 0) && (
+                            <span className="hidden sm:inline text-[12px] font-medium text-amber-600">
+                                {!formData.vendorId && formData.items.length === 0
+                                    ? 'Pick a supplier and add at least one part'
+                                    : !formData.vendorId
+                                    ? 'Pick a supplier'
+                                    : 'Add at least one part'}
+                            </span>
+                        )}
                         <button onClick={onClose} className="px-4 py-2 text-[13px] font-bold text-muted-foreground hover:text-foreground">Cancel</button>
                         <button
                             onClick={() => saveMutation.mutate(formData)}

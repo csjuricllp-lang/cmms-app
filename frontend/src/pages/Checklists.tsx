@@ -373,6 +373,7 @@ export const ChecklistsPage = () => {
             <CreateChecklistModal 
                 isOpen={isCreateModalOpen}
                 onClose={() => setIsCreateModalOpen(false)}
+                onUseTemplate={() => setActiveTab('library')}
             />
         </div>
     );

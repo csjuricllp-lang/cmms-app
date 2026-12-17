@@ -19,6 +19,8 @@ import { ImportChecklistsModal } from './ImportChecklistsModal';
 interface CreateChecklistModalProps {
     isOpen: boolean;
     onClose: () => void;
+    /** Opens the template library (the card is hidden when not provided). */
+    onUseTemplate?: () => void;
 }
 
 type Step = 'builder' | 'blank';
@@ -36,7 +38,7 @@ const TASK_TYPES = [
     { name: 'Multiselect', icon: List, color: 'text-pink-500' },
 ];
 
-export const CreateChecklistModal: React.FC<CreateChecklistModalProps> = ({ isOpen, onClose }) => {
+export const CreateChecklistModal: React.FC<CreateChecklistModalProps> = ({ isOpen, onClose, onUseTemplate }) => {
     const queryClient = useQueryClient();
     const [step, setStep] = useState<Step>('builder');
     const [title, setTitle] = useState('');
@@ -121,7 +123,7 @@ export const CreateChecklistModal: React.FC<CreateChecklistModalProps> = ({ isOp
 
     const handleCreateChecklist = async () => {
         if (!title) {
-            toast.error('Procedure Title is required');
+            toast.error('Checklist name is required');
             return;
         }
         setIsSaving(true);
@@ -475,7 +477,7 @@ export const CreateChecklistModal: React.FC<CreateChecklistModalProps> = ({ isOp
                                         className="w-full py-4 bg-blue-50/20 hover:bg-blue-50 text-primary rounded-[24px] border-2 border-dashed border-blue-100 text-[14px] font-semibold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-[0.99] mt-4"
                                     >
                                         <Plus className="w-5 h-5 stroke-[3px]" />
-                                        Add Protocol Step
+                                        Add step
                                     </button>
                                 </div>
                             </div>
@@ -590,11 +592,13 @@ export const CreateChecklistModal: React.FC<CreateChecklistModalProps> = ({ isOp
                                     <h3 className="text-[15px] font-bold text-foreground mb-1">Create from blank</h3>
                                     <p className="text-[13px] text-muted-foreground font-medium leading-relaxed">Write your checklist from scratch</p>
                                 </button>
-                                <button className="flex flex-col items-start p-6 bg-card border border-gray-100 rounded-2xl hover:border-primary/80 transition-all text-left shadow-sm hover:shadow-md group">
+                                {onUseTemplate && (
+                                <button onClick={() => { onClose(); onUseTemplate(); }} className="flex flex-col items-start p-6 bg-card border border-gray-100 rounded-2xl hover:border-primary/80 transition-all text-left shadow-sm hover:shadow-md group">
                                     <div className="w-10 h-10 rounded-xl bg-muted/50 flex items-center justify-center mb-4 border border-gray-100 group-hover:bg-blue-50 group-hover:text-primary transition-all"><Layout className="w-5 h-5" /></div>
                                     <h3 className="text-[15px] font-bold text-foreground mb-1">Use a template</h3>
                                     <p className="text-[13px] text-muted-foreground font-medium leading-relaxed">Search the checklist library</p>
                                 </button>
+                                )}
                                 <button onClick={() => setShowImportModal(true)} className="flex flex-col items-start p-6 bg-card border border-gray-100 rounded-2xl hover:border-primary/80 transition-all text-left shadow-sm hover:shadow-md group">
                                     <div className="w-10 h-10 rounded-xl bg-muted/50 flex items-center justify-center mb-4 border border-gray-100 group-hover:bg-blue-50 group-hover:text-primary transition-all"><FileSpreadsheet className="w-5 h-5" /></div>
                                     <h3 className="text-[15px] font-bold text-foreground mb-1">Bulk Data Import</h3>

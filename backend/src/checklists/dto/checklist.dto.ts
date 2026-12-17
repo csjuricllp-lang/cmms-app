@@ -6,8 +6,29 @@ import {
   IsString,
   ValidateNested,
   IsIn,
+  IsInt,
+  Min,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+
+// Database enum values, plus BOOLEAN which some built-in templates use (stored as CHECKBOX)
+export const CHECKLIST_ITEM_TYPES = [
+  'CHECKBOX',
+  'PASS_FAIL',
+  'TEXT_INPUT',
+  'NUMBER',
+  'METER_READING',
+  'SELECT',
+  'STATUS',
+  'TEXT',
+  'INSPECTION',
+  'MULTIPLE_CHOICE',
+  'METER',
+  'SIGNATURE',
+  'WARNING',
+  'MULTISELECT',
+  'BOOLEAN',
+];
 
 class CreateChecklistItemDto {
   @IsString()
@@ -18,22 +39,23 @@ class CreateChecklistItemDto {
   @IsOptional()
   isRequired?: boolean;
 
-  @IsIn([
-    'CHECKBOX',
-    'PASS_FAIL',
-    'TEXT_INPUT',
-    'NUMBER',
-    'METER_READING',
-    'SELECT',
-    'STATUS',
-    'TEXT',
-    'INSPECTION',
-    'MULTIPLE_CHOICE',
-    'METER',
-    'SIGNATURE',
-  ])
+  @IsIn(CHECKLIST_ITEM_TYPES)
   @IsOptional()
   type?: string;
+
+  // The checklist builder sends the item type as `dataType` (the column name)
+  @IsIn(CHECKLIST_ITEM_TYPES)
+  @IsOptional()
+  dataType?: string;
+
+  @IsInt()
+  @Min(0)
+  @IsOptional()
+  order?: number;
+
+  @IsBoolean()
+  @IsOptional()
+  failTriggerWO?: boolean;
 
   @IsOptional()
   options?: any;

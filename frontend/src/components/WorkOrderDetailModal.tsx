@@ -1537,7 +1537,7 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                 <span>
                                                     {order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''}{' '}
                                                     {order.createdAt ? new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
-                                                </span> <span className="text-muted-foreground">by</span> <button className="text-primary font-medium hover:underline">{(order as any).creator?.name || 'System'}</button>
+                                                </span>{(order as any).creator?.name && (<> <span className="text-muted-foreground">by</span> <span className="text-primary font-medium">{(order as any).creator.name}</span></>)}
                                             </p>
                                         </div>
 

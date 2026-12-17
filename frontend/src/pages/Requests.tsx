@@ -1294,7 +1294,7 @@ export const RequestsPage = () => {
                     <td key={col.id} style={cellStickyStyle} className={cn("px-3 py-2.5 text-center", cellStickyClasses)}>
                         {request.workOrder?.id ? (
                             <button className="text-sm font-semibold text-primary hover:text-indigo-800 hover:underline">
-                                WO-{request.workOrder.id.split('-')[0].toUpperCase()}
+                                {formatRequestCode(request)}
                             </button>
                         ) : <span className="text-gray-400">-</span>}
                     </td>
@@ -5449,11 +5449,11 @@ export const RequestsPage = () => {
                                 <div className="flex items-center gap-3">
                                     {!isReadOnly && (
                                         <span className="px-3 py-1 bg-primary/10 text-primary/90 text-xs font-semibold rounded-md">
-                                            REQ-{selectedRequest.id.split('-')[0].toUpperCase()}
+                                            {formatRequestCode(selectedRequest)}
                                         </span>
                                     )}
                                     <h2 className="text-[20px] font-semibold text-foreground leading-tight">
-                                        {isReadOnly ? `Request #${selectedRequest.id.split('-')[0].toUpperCase()}` : 'Request Details'}
+                                        {isReadOnly ? `Request ${formatRequestCode(selectedRequest)}` : 'Request Details'}
                                     </h2>
                                 </div>
                                 <div className="flex items-center gap-3">
@@ -5515,7 +5515,7 @@ export const RequestsPage = () => {
                                             <button
                                                 type="button"
                                                 onClick={() => {
-                                                    const reqNum = selectedRequest?.requestNumber || (selectedRequest?.id ? `REQ-${selectedRequest.id.split('-')[0].toUpperCase()}` : '');
+                                                    const reqNum = formatRequestCode(selectedRequest);
                                                     setFormData({
                                                         title: selectedRequest?.title ? `Repeat: ${selectedRequest.title}` : '',
                                                         description: `Repeat fault on asset following request ${reqNum}.`,
@@ -5572,7 +5572,7 @@ export const RequestsPage = () => {
                                                 <Check className="w-5 h-5 text-emerald-500 stroke-[3px] shrink-0" />
                                                 <div className="space-y-0.5">
                                                     <span className="text-sm font-bold text-emerald-800 dark:text-emerald-300 block">
-                                                        Stage: {REQUEST_STATUS_META[normalizedDetailStatus]?.label || selectedRequest.status} — Work Order <span className="underline">#{selectedRequest.workOrder?.id?.split('-')[0].toUpperCase()}</span>
+                                                        Stage: {REQUEST_STATUS_META[normalizedDetailStatus]?.label || selectedRequest.status} — Job card <span className="underline">{formatRequestCode(selectedRequest)}</span>
                                                     </span>
                                                     <span className="text-xs font-semibold text-emerald-700/90 dark:text-emerald-300/90 block">
                                                         Progress: {isProgressVisibleForStage(normalizedDetailStatus) ? (selectedRequest.workOrder.progress || 'Yet to Attend') : '—'}
@@ -5607,7 +5607,7 @@ export const RequestsPage = () => {
                                                 <Check className="w-3.5 h-3.5 stroke-[3.5]" />
                                             </div>
                                             <span className="text-[14px] font-medium text-emerald-800">
-                                                This request was approved and turned into Work Order <span className="text-primary font-bold">#{selectedRequest.workOrder?.id?.split('-')[0].toUpperCase()}</span>
+                                                This request was approved and turned into job card <span className="text-primary font-bold">{formatRequestCode(selectedRequest)}</span>
                                             </span>
                                         </div>
                                     )}
@@ -5741,7 +5741,7 @@ export const RequestsPage = () => {
 
                                     {/* Start Date & Due Date pickers */}
                                     {(fieldSettings.start?.approve !== 'Hidden' || fieldSettings.dueDate?.approve !== 'Hidden') && (
-                                    <div className="grid grid-cols-2 gap-6">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         {fieldSettings.start?.approve !== 'Hidden' && (
                                         <div className="space-y-1.5">
                                             <label className="text-[13px] font-bold text-foreground/90">
@@ -5754,19 +5754,17 @@ export const RequestsPage = () => {
                                                         value={detailStartDate}
                                                         onChange={(e) => setDetailStartDate(e.target.value)}
                                                         disabled={isReadOnly}
-                                                        className="w-full h-10 bg-card border border-gray-300 rounded-md pl-9 pr-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/80 transition-all font-medium disabled:bg-muted/50 disabled:text-muted-foreground disabled:border-border"
+                                                        className="w-full h-10 bg-card border border-gray-300 rounded-md px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/80 transition-all font-medium disabled:bg-muted/50 disabled:text-muted-foreground disabled:border-border"
                                                     />
-                                                    <Calendar className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
                                                 </div>
-                                                <div className="relative w-28">
+                                                <div className="relative w-32 shrink-0">
                                                     <input 
                                                         type="time"
                                                         value={detailStartTime}
                                                         onChange={(e) => setDetailStartTime(e.target.value)}
                                                         disabled={isReadOnly}
-                                                        className="w-full h-10 bg-card border border-gray-300 rounded-md pl-9 pr-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/80 transition-all font-medium disabled:bg-muted/50 disabled:text-muted-foreground disabled:border-border"
+                                                        className="w-full h-10 bg-card border border-gray-300 rounded-md px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/80 transition-all font-medium disabled:bg-muted/50 disabled:text-muted-foreground disabled:border-border"
                                                     />
-                                                    <Clock className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
                                                 </div>
                                             </div>
                                         </div>
@@ -5784,19 +5782,17 @@ export const RequestsPage = () => {
                                                         value={detailDueDate}
                                                         onChange={(e) => setDetailDueDate(e.target.value)}
                                                         disabled={isReadOnly}
-                                                        className="w-full h-10 bg-card border border-gray-300 rounded-md pl-9 pr-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/80 transition-all font-medium disabled:bg-muted/50 disabled:text-muted-foreground disabled:border-border"
+                                                        className="w-full h-10 bg-card border border-gray-300 rounded-md px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/80 transition-all font-medium disabled:bg-muted/50 disabled:text-muted-foreground disabled:border-border"
                                                     />
-                                                    <Calendar className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
                                                 </div>
-                                                <div className="relative w-28">
+                                                <div className="relative w-32 shrink-0">
                                                     <input 
                                                         type="time"
                                                         value={detailDueTime}
                                                         onChange={(e) => setDetailDueTime(e.target.value)}
                                                         disabled={isReadOnly}
-                                                        className="w-full h-10 bg-card border border-gray-300 rounded-md pl-9 pr-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/80 transition-all font-medium disabled:bg-muted/50 disabled:text-muted-foreground disabled:border-border"
+                                                        className="w-full h-10 bg-card border border-gray-300 rounded-md px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/80 transition-all font-medium disabled:bg-muted/50 disabled:text-muted-foreground disabled:border-border"
                                                     />
-                                                    <Clock className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
                                                 </div>
                                             </div>
                                         </div>

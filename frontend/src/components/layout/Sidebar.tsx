@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
     ClipboardList,
     BarChart3,
@@ -91,7 +91,12 @@ export const Sidebar = () => {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const userStr = localStorage.getItem('user');
-    const user = userStr && userStr !== 'undefined' ? JSON.parse(userStr) : { name: "Guest User", email: "guest@example.com" };
+    // Parse once per stored value. A fresh object on every render re-ran the
+    // organization sync effect below on every render, which looped forever.
+    const user = useMemo(
+        () => (userStr && userStr !== 'undefined' ? JSON.parse(userStr) : { name: "Guest User", email: "guest@example.com" }),
+        [userStr],
+    );
 
     const userName = user?.name || "Guest User";
     const initials = userName.split(' ').map((n: string) => n[0]).join('').toUpperCase().substring(0, 2);
@@ -141,7 +146,10 @@ export const Sidebar = () => {
                     const merged = { ...existing, ...orgData };
                     localStorage.setItem('organization', JSON.stringify(merged));
                     if (Array.isArray(orgData.modules)) {
-                        setCurrentOrgModules(orgData.modules);
+                        const next: string[] = orgData.modules;
+                        setCurrentOrgModules(prev =>
+                            prev.length === next.length && prev.every((m, i) => m === next[i]) ? prev : next,
+                        );
                     }
                 }
             } catch (_) {}

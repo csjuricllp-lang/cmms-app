@@ -65,7 +65,7 @@ export const RequestStatusModal: React.FC<RequestStatusModalProps> = ({
 
     const reqCode = formatRequestCode(request);
     const woCode = request?.workOrder?.id
-        ? `WO-${String(request.workOrder.id).split('-')[0].toUpperCase()}`
+        ? reqCode
         : null;
     const submitter = request?.guestName || request?.requester?.user?.name || '—';
     const showProgress = isProgressVisibleForStage(normalizedStatus);
