@@ -43,6 +43,26 @@ export class AnalyticsController {
     };
   }
 
+  /** Just the numbers the Dashboard page shows; much faster than /dashboard. */
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @CheckPermissions('analytics.read')
+  @Get('dashboard-summary')
+  async getDashboardSummary(@Req() req: any, @Query() filters: any) {
+    const organizationId = req.user.organizationId;
+    const data = await this.analyticsService.getDashboardSummary(
+      organizationId,
+      filters,
+      {
+        userId: req.user.userId,
+        role: req.user.role,
+        userOrgId: req.user.userOrgId,
+        permissions: req.user.permissions,
+        systemRole: req.user.systemRole,
+      },
+    );
+    return { status: 'success', timestamp: new Date().toISOString(), data };
+  }
+
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions('analytics.read')
   @Get('build-report')

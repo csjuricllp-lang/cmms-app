@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL || 'https://cmms-app-rsrp.onrender.com';
+const API_URL = import.meta.env.VITE_API_URL || 'https://cmms-app-1-zmfn.onrender.com';
 
 // A dedicated axios instance for super admin routes.
 export const superAdminClient = axios.create({

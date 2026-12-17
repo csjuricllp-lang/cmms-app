@@ -65,6 +65,7 @@ describe('Settings Component', () => {
             </MemoryRouter>
         );
         
-        expect(screen.getByText('Organization')).toBeDefined();
+        // The page title; the sidebar also has an "Organization" group heading (h2)
+        expect(screen.getByRole('heading', { level: 1, name: 'Organization' })).toBeDefined();
     });
 });

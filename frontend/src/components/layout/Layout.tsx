@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, Suspense } from 'react';
 import { motion } from 'framer-motion';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
@@ -67,7 +67,9 @@ export const Layout = () => {
                 <Header />
 
                 <div className="flex-1 min-h-0 flex flex-col overflow-auto pb-16 md:pb-0">
-                    <Outlet />
+                    <Suspense fallback={<div className="flex-1 min-h-[40vh] flex items-center justify-center" role="status" aria-label="Loading"><div className="w-6 h-6 rounded-full border-2 border-primary/20 border-t-primary animate-spin" /></div>}>
+                        <Outlet />
+                    </Suspense>
                 </div>
             </main>
 

@@ -3,7 +3,7 @@ import { io, Socket } from 'socket.io-client';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAlertStore } from '../store/useAlertStore';
 
-const SOCKET_URL = import.meta.env.VITE_API_URL || 'https://cmms-app-rsrp.onrender.com';
+const SOCKET_URL = import.meta.env.VITE_API_URL || 'https://cmms-app-1-zmfn.onrender.com';
 
 let sharedSocket: Socket | null = null;
 let sharedToken: string | null = null;

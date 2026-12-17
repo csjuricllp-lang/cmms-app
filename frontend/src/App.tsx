@@ -1,48 +1,9 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { Layout } from './components/layout/Layout';
 import { GlobalAlerts } from './components/GlobalAlerts';
 import { GlobalTruncatedTooltip } from './components/common/GlobalTruncatedTooltip';
-import { Dashboard } from './pages/Dashboard';
-import { WorkOrdersPage } from './pages/WorkOrders';
-import { AssetsPage } from './pages/Assets';
-import { PurchaseOrdersPage } from './pages/PurchaseOrders';
-import { PreventiveMaintenancePage } from './pages/PreventiveMaintenance';
-import { PreventiveMaintenanceDetailPage } from './pages/PreventiveMaintenanceDetail';
-import { AssetDetailPage } from './pages/AssetDetailPage';
-import { FilesPage } from './pages/Files';
-import { ChecklistsPage } from './pages/Checklists';
-import { ShiftsPage } from './pages/Shifts';
-import { PeoplePage } from './pages/People';
-import { AuditLogPage } from './pages/AuditLog';
-import { AcceptInvitationPage } from './pages/AcceptInvitation';
-import { InventoryPage } from './pages/Inventory';
-import { VendorsPage } from './pages/Vendors';
-import { VendorDetailPage } from './pages/VendorDetailPage';
-import { CustomersPage } from './pages/Customers';
-import { Scheduler } from './pages/Scheduler';
-import { LoginPage } from './pages/Login';
-import { ForgotPasswordPage } from './pages/ForgotPassword';
-import { ResetPasswordPage } from './pages/ResetPassword';
-import { LocationsPage } from './pages/Locations';
-import { LocationDetailPage } from './pages/LocationDetailPage';
-import { RequestsPage } from './pages/Requests';
-import { MetersPage } from './pages/Meters';
-import { AnalyticsPage } from './pages/Analytics';
-import { RegisterPage } from './pages/Register';
-import { LandingPage } from './pages/LandingPage';
-import { MaintenanceScreen } from './pages/MaintenanceScreen';
-import { PublicRequestPortal } from './pages/PublicRequestPortal';
-import { SharedOrders } from './pages/SharedOrders';
-import { VendorWorkOrderView } from './pages/VendorWorkOrderView';
-import { SettingsPage } from './pages/Settings';
-import { SsoCallbackPage } from './pages/SsoCallback';
-import { Workflows } from './pages/Settings/Workflows';
-import { CreateAssetPage } from './pages/CreateAsset';
-import { NotificationsPage } from './pages/Notifications';
-import { JoinPage } from './pages/Join';
-import { MobileScanner } from './pages/MobileScanner';
 import { useThemeStore } from './store/useThemeStore';
 import { DEFAULT_ACCENT, isAccent } from './constants/theme';
 import { OfflineSyncProvider } from './contexts/OfflineSyncContext';
@@ -51,23 +12,71 @@ import { PWAUpdateNotification } from './components/PWAUpdateNotification';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { RequireSystemAdmin } from './components/RequireSystemAdmin';
-import { SuperAdminLayout } from './features/super-admin/routes/SuperAdminLayout';
-import { OverviewPage } from './features/super-admin/routes/OverviewPage';
-import { OrganizationsPage } from './features/super-admin/routes/OrganizationsPage';
-import { OrganizationDetailPage } from './features/super-admin/routes/OrganizationDetailPage';
-import { UsersPage } from './features/super-admin/routes/UsersPage';
-import { AuditLogPage as SuperAdminAuditLogPage } from './features/super-admin/routes/AuditLogPage';
-import { FeatureFlagsPage } from './features/super-admin/routes/FeatureFlagsPage';
 import { ImpersonationBanner } from './components/ImpersonationBanner';
-import { SystemHealthPage } from './features/super-admin/routes/SystemHealthPage';
-import { BroadcastsPage } from './features/super-admin/routes/BroadcastsPage';
-import { SubscriptionsPage } from './features/super-admin/routes/SubscriptionsPage';
-import { SystemSettingsPage } from './features/super-admin/routes/SystemSettingsPage';
-import { SecurityDashboardPage } from './features/super-admin/routes/SecurityDashboardPage';
-import { SystemLogsPage } from './features/super-admin/routes/SystemLogsPage';
-import { DataManagementPage } from './features/super-admin/routes/DataManagementPage';
-import { SupportPage } from './features/super-admin/routes/SupportPage';
-import { InternalToolsPage } from './features/super-admin/routes/InternalToolsPage';
+
+// Each page is its own download, fetched the first time someone opens it.
+const Dashboard = lazy(() => import('./pages/Dashboard').then((m) => ({ default: m.Dashboard })));
+const WorkOrdersPage = lazy(() => import('./pages/WorkOrders').then((m) => ({ default: m.WorkOrdersPage })));
+const AssetsPage = lazy(() => import('./pages/Assets').then((m) => ({ default: m.AssetsPage })));
+const PurchaseOrdersPage = lazy(() => import('./pages/PurchaseOrders').then((m) => ({ default: m.PurchaseOrdersPage })));
+const PreventiveMaintenancePage = lazy(() => import('./pages/PreventiveMaintenance').then((m) => ({ default: m.PreventiveMaintenancePage })));
+const PreventiveMaintenanceDetailPage = lazy(() => import('./pages/PreventiveMaintenanceDetail').then((m) => ({ default: m.PreventiveMaintenanceDetailPage })));
+const AssetDetailPage = lazy(() => import('./pages/AssetDetailPage').then((m) => ({ default: m.AssetDetailPage })));
+const FilesPage = lazy(() => import('./pages/Files').then((m) => ({ default: m.FilesPage })));
+const ChecklistsPage = lazy(() => import('./pages/Checklists').then((m) => ({ default: m.ChecklistsPage })));
+const ShiftsPage = lazy(() => import('./pages/Shifts').then((m) => ({ default: m.ShiftsPage })));
+const PeoplePage = lazy(() => import('./pages/People').then((m) => ({ default: m.PeoplePage })));
+const AuditLogPage = lazy(() => import('./pages/AuditLog').then((m) => ({ default: m.AuditLogPage })));
+const AcceptInvitationPage = lazy(() => import('./pages/AcceptInvitation').then((m) => ({ default: m.AcceptInvitationPage })));
+const InventoryPage = lazy(() => import('./pages/Inventory').then((m) => ({ default: m.InventoryPage })));
+const VendorsPage = lazy(() => import('./pages/Vendors').then((m) => ({ default: m.VendorsPage })));
+const VendorDetailPage = lazy(() => import('./pages/VendorDetailPage').then((m) => ({ default: m.VendorDetailPage })));
+const CustomersPage = lazy(() => import('./pages/Customers').then((m) => ({ default: m.CustomersPage })));
+const Scheduler = lazy(() => import('./pages/Scheduler').then((m) => ({ default: m.Scheduler })));
+const LoginPage = lazy(() => import('./pages/Login').then((m) => ({ default: m.LoginPage })));
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPassword').then((m) => ({ default: m.ForgotPasswordPage })));
+const ResetPasswordPage = lazy(() => import('./pages/ResetPassword').then((m) => ({ default: m.ResetPasswordPage })));
+const LocationsPage = lazy(() => import('./pages/Locations').then((m) => ({ default: m.LocationsPage })));
+const LocationDetailPage = lazy(() => import('./pages/LocationDetailPage').then((m) => ({ default: m.LocationDetailPage })));
+const RequestsPage = lazy(() => import('./pages/Requests').then((m) => ({ default: m.RequestsPage })));
+const MetersPage = lazy(() => import('./pages/Meters').then((m) => ({ default: m.MetersPage })));
+const AnalyticsPage = lazy(() => import('./pages/Analytics').then((m) => ({ default: m.AnalyticsPage })));
+const RegisterPage = lazy(() => import('./pages/Register').then((m) => ({ default: m.RegisterPage })));
+const LandingPage = lazy(() => import('./pages/LandingPage').then((m) => ({ default: m.LandingPage })));
+const MaintenanceScreen = lazy(() => import('./pages/MaintenanceScreen').then((m) => ({ default: m.MaintenanceScreen })));
+const PublicRequestPortal = lazy(() => import('./pages/PublicRequestPortal').then((m) => ({ default: m.PublicRequestPortal })));
+const SharedOrders = lazy(() => import('./pages/SharedOrders').then((m) => ({ default: m.SharedOrders })));
+const VendorWorkOrderView = lazy(() => import('./pages/VendorWorkOrderView').then((m) => ({ default: m.VendorWorkOrderView })));
+const SettingsPage = lazy(() => import('./pages/Settings').then((m) => ({ default: m.SettingsPage })));
+const SsoCallbackPage = lazy(() => import('./pages/SsoCallback').then((m) => ({ default: m.SsoCallbackPage })));
+const Workflows = lazy(() => import('./pages/Settings/Workflows').then((m) => ({ default: m.Workflows })));
+const CreateAssetPage = lazy(() => import('./pages/CreateAsset').then((m) => ({ default: m.CreateAssetPage })));
+const NotificationsPage = lazy(() => import('./pages/Notifications').then((m) => ({ default: m.NotificationsPage })));
+const JoinPage = lazy(() => import('./pages/Join').then((m) => ({ default: m.JoinPage })));
+const MobileScanner = lazy(() => import('./pages/MobileScanner').then((m) => ({ default: m.MobileScanner })));
+const SuperAdminLayout = lazy(() => import('./features/super-admin/routes/SuperAdminLayout').then((m) => ({ default: m.SuperAdminLayout })));
+const OverviewPage = lazy(() => import('./features/super-admin/routes/OverviewPage').then((m) => ({ default: m.OverviewPage })));
+const OrganizationsPage = lazy(() => import('./features/super-admin/routes/OrganizationsPage').then((m) => ({ default: m.OrganizationsPage })));
+const OrganizationDetailPage = lazy(() => import('./features/super-admin/routes/OrganizationDetailPage').then((m) => ({ default: m.OrganizationDetailPage })));
+const UsersPage = lazy(() => import('./features/super-admin/routes/UsersPage').then((m) => ({ default: m.UsersPage })));
+const SuperAdminAuditLogPage = lazy(() => import('./features/super-admin/routes/AuditLogPage').then((m) => ({ default: m.AuditLogPage })));
+const FeatureFlagsPage = lazy(() => import('./features/super-admin/routes/FeatureFlagsPage').then((m) => ({ default: m.FeatureFlagsPage })));
+const SystemHealthPage = lazy(() => import('./features/super-admin/routes/SystemHealthPage').then((m) => ({ default: m.SystemHealthPage })));
+const BroadcastsPage = lazy(() => import('./features/super-admin/routes/BroadcastsPage').then((m) => ({ default: m.BroadcastsPage })));
+const SubscriptionsPage = lazy(() => import('./features/super-admin/routes/SubscriptionsPage').then((m) => ({ default: m.SubscriptionsPage })));
+const SystemSettingsPage = lazy(() => import('./features/super-admin/routes/SystemSettingsPage').then((m) => ({ default: m.SystemSettingsPage })));
+const SecurityDashboardPage = lazy(() => import('./features/super-admin/routes/SecurityDashboardPage').then((m) => ({ default: m.SecurityDashboardPage })));
+const SystemLogsPage = lazy(() => import('./features/super-admin/routes/SystemLogsPage').then((m) => ({ default: m.SystemLogsPage })));
+const DataManagementPage = lazy(() => import('./features/super-admin/routes/DataManagementPage').then((m) => ({ default: m.DataManagementPage })));
+const SupportPage = lazy(() => import('./features/super-admin/routes/SupportPage').then((m) => ({ default: m.SupportPage })));
+const InternalToolsPage = lazy(() => import('./features/super-admin/routes/InternalToolsPage').then((m) => ({ default: m.InternalToolsPage })));
+
+// While a page downloads: a quiet spinner, no layout jump.
+const PageFallback = () => (
+  <div className="flex-1 min-h-[40vh] flex items-center justify-center" role="status" aria-label="Loading">
+    <div className="w-6 h-6 rounded-full border-2 border-primary/20 border-t-primary animate-spin" />
+  </div>
+);
 
 function App() {
   const { theme, accentColor } = useThemeStore();
@@ -96,6 +105,7 @@ function App() {
           <Toaster position="top-right" reverseOrder={false} />
           <GlobalAlerts />
           <GlobalTruncatedTooltip />
+          <Suspense fallback={<PageFallback />}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -279,6 +289,7 @@ function App() {
             {/* Fallback */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          </Suspense>
         </BrowserRouter>
       </ErrorBoundary>
     </OfflineSyncProvider>

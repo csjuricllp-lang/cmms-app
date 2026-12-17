@@ -199,6 +199,23 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       teamIds: userOrg.teams?.map((t) => t.teamId) || [],
       organizationId: userOrg.organizationId,
       locationIds: (userOrg as any).locationRefs?.map((l: any) => l.id) || [],
+      tenancyAccess: this.tenancyAccess(userOrg),
     };
+  }
+
+  /**
+   * The role and access the TenancyInterceptor applies, computed with its exact
+   * rules from the membership this request just loaded, so the interceptor does
+   * not have to read the same rows from the database again.
+   */
+  private tenancyAccess(userOrg: any) {
+    const role = userOrg.role?.name;
+    if (!role) return undefined;
+    const rolePerms = userOrg.role?.permissions?.map((p: any) => p.key) || [];
+    const customPerms = userOrg.customPermissions?.map((p: any) => p.key) || [];
+    const access = resolveMemberAccess(role, userOrg, [
+      ...new Set<string>([...rolePerms, ...customPerms]),
+    ]);
+    return { role, ...access };
   }
 }

@@ -25,8 +25,18 @@ export class TenancyInterceptor implements NestInterceptor {
           let role = user.role || 'API_CLIENT';
           let roleName = user.roleName || user.role || 'API_CLIENT';
 
-          // Refresh permissions from DB to prevent mid-session revocation leaks
-          if (user.userOrgId) {
+          // Fresh permissions for this request. The JWT check has just read them
+          // from the database (tenancyAccess); only API keys and other callers
+          // without it need the lookup.
+          if (user.tenancyAccess) {
+            const access = user.tenancyAccess;
+            role = access.role;
+            roleName = access.role;
+            ({ permissions, assignedOnly, verifierClasses } = access);
+            request.user.permissions = permissions;
+            request.user.role = role;
+            request.user.roleName = roleName;
+          } else if (user.userOrgId) {
             const userOrg = await this.prisma.userOrganization.findUnique({
               where: { id: user.userOrgId },
               include: {

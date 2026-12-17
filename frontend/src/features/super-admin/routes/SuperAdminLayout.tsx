@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { Outlet, NavLink } from 'react-router-dom';
 import { LayoutDashboard, Building2, Users, ArrowLeft, ShieldCheck, Settings, Activity, FileText, Database, LifeBuoy, Code, CreditCard, ToggleLeft, Radio, Lock } from 'lucide-react';
 
@@ -210,7 +210,9 @@ export const SuperAdminLayout = () => {
           <h1 className="text-xl font-semibold text-gray-800">Super Admin Control Center</h1>
         </header>
         <div className="p-8 flex-1 max-w-7xl mx-auto w-full">
-          <Outlet />
+          <Suspense fallback={<div className="flex-1 min-h-[40vh] flex items-center justify-center" role="status" aria-label="Loading"><div className="w-6 h-6 rounded-full border-2 border-primary/20 border-t-primary animate-spin" /></div>}>
+              <Outlet />
+          </Suspense>
         </div>
       </main>
     </div>

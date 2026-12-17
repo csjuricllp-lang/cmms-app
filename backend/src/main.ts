@@ -19,6 +19,7 @@ process.on('uncaughtException', (err: any) => {
 });
 
 import helmet from 'helmet';
+import { corsOrigin } from './common/cors-origins';
 
 // Patch BigInt serialization for Prisma
 (BigInt.prototype as any).toJSON = function () {
@@ -82,14 +83,6 @@ async function bootstrap() {
     }),
   );
 
-  const allowedOrigins = process.env.CORS_ORIGINS
-    ? process.env.CORS_ORIGINS.split(',').map((o) => o.trim())
-    : [
-        'http://localhost:5173',
-        'http://localhost:5174',
-        'https://cmms-app-4l4d.vercel.app',
-      ];
-
   app.use((req, res, next) => {
     if (req.headers['access-control-request-private-network']) {
       res.header('Access-Control-Allow-Private-Network', 'true');
@@ -98,18 +91,7 @@ async function bootstrap() {
   });
 
   app.enableCors({
-    origin: (origin, callback) => {
-      if (!origin) return callback(null, true);
-      // Allow localhost (any port) and the exact allowed origins
-      if (
-        allowedOrigins.includes(origin) ||
-        /^https?:\/\/localhost(:\d+)?$/.test(origin)
-      ) {
-        callback(null, true);
-      } else {
-        callback(new Error('Not allowed by CORS'));
-      }
-    },
+    origin: corsOrigin,
     credentials: true,
   });
 

@@ -44,10 +44,12 @@ export const useDashboardStats = () => {
             if (!isManager && userOrgId) {
                 params.worker = userOrgId;
             }
-            const response = await api.get('/analytics/dashboard', { params });
+            // Lightweight endpoint: only what the Dashboard shows (the full report is /analytics/dashboard)
+            const response = await api.get('/analytics/dashboard-summary', { params });
             return response.data;
         },
-        refetchInterval: 30000,
+        refetchInterval: 60000,
+        refetchIntervalInBackground: false,
         enabled: !!role
     });
 };

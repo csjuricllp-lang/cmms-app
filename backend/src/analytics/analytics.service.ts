@@ -4,6 +4,7 @@ import { TenancyContext } from '../common/tenancy.context';
 import { Prisma } from '@prisma/client';
 import { toZonedTime, fromZonedTime } from 'date-fns-tz';
 import { SLAService } from '../sla/sla.service';
+import { calculateTrendString } from './trend';
 
 @Injectable()
 export class AnalyticsService {
@@ -11,6 +12,282 @@ export class AnalyticsService {
     private prisma: PrismaService,
     private slaService: SLAService,
   ) {}
+
+  /**
+   * Only the numbers the Dashboard page shows, computed with the same formulas as
+   * getDashboardStats but in two parallel rounds instead of ~70 queries in a row.
+   * The Analytics page still uses getDashboardStats for its full report.
+   */
+  async getDashboardSummary(
+    organizationId: string,
+    filters?: any,
+    userContext?: any,
+  ) {
+    const timezone = filters?.timezone || 'UTC';
+    const assetWhere = this.buildWhere(organizationId, filters, userContext);
+    const woWhere = this.buildWOWhere(organizationId, filters, userContext);
+    const requestWhere = this.buildRequestWhere(organizationId, filters);
+
+    const dateRangeCondition = this.getDateRangeCondition(
+      filters?.dateRange,
+      timezone,
+    );
+    const rangeStart =
+      dateRangeCondition?.gte ||
+      fromZonedTime(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), timezone);
+    const rangeEnd = dateRangeCondition?.lte;
+
+    // Previous period of the same length, for the trend arrows
+    const periodDuration = Date.now() - rangeStart.getTime();
+    const prevPeriodStart = new Date(rangeStart.getTime() - periodDuration);
+    const prevPeriodEnd = rangeStart;
+    const prevCreated = { gte: prevPeriodStart, lte: prevPeriodEnd };
+    const pmCreated = dateRangeCondition ? dateRangeCondition : { gte: rangeStart };
+
+    const mttrQuery = rangeEnd
+      ? this.prisma.$queryRaw`
+          SELECT
+            AVG(EXTRACT(EPOCH FROM ("completedAt" - "createdAt"))) as "mttrSeconds",
+            COUNT(id)::int as "totalCount"
+          FROM "WorkOrder"
+          WHERE "organizationId" = ${organizationId}
+          AND ("status" IN ('COMPLETED', 'CLOSED') OR "completedAt" IS NOT NULL)
+          AND "completedAt" >= ${rangeStart}
+          AND "completedAt" <= ${rangeEnd}
+          AND "deletedAt" IS NULL
+        `
+      : this.prisma.$queryRaw`
+          SELECT
+            AVG(EXTRACT(EPOCH FROM ("completedAt" - "createdAt"))) as "mttrSeconds",
+            COUNT(id)::int as "totalCount"
+          FROM "WorkOrder"
+          WHERE "organizationId" = ${organizationId}
+          AND ("status" IN ('COMPLETED', 'CLOSED') OR "completedAt" IS NOT NULL)
+          AND "completedAt" >= ${rangeStart}
+          AND "deletedAt" IS NULL
+        `;
+
+    const mwtQuery = rangeEnd
+      ? this.prisma.$queryRaw`
+          SELECT
+            AVG(EXTRACT(EPOCH FROM ("startDate" - "createdAt"))) as "mwtSeconds",
+            COUNT(id)::int as "totalCount"
+          FROM "WorkOrder"
+          WHERE "organizationId" = ${organizationId}
+          AND "maintenanceType" != 'PREVENTIVE'
+          AND "startDate" IS NOT NULL
+          AND "createdAt" >= ${rangeStart}
+          AND "createdAt" <= ${rangeEnd}
+          AND "deletedAt" IS NULL
+        `
+      : this.prisma.$queryRaw`
+          SELECT
+            AVG(EXTRACT(EPOCH FROM ("startDate" - "createdAt"))) as "mwtSeconds",
+            COUNT(id)::int as "totalCount"
+          FROM "WorkOrder"
+          WHERE "organizationId" = ${organizationId}
+          AND "maintenanceType" != 'PREVENTIVE'
+          AND "startDate" IS NOT NULL
+          AND "createdAt" >= ${rangeStart}
+          AND "deletedAt" IS NULL
+        `;
+
+    // Round 1: everything that depends only on the filters
+    const [
+      totalWorkOrders,
+      totalRequests,
+      workOrderStatus,
+      mttrRaw,
+      mwtRaw,
+      scheduledPMs,
+      completedPMs,
+      assets,
+      lotoWOs,
+      complianceCompletedWOs,
+      assetBreakout,
+      prevWorkOrdersCount,
+      prevCompletedWOs,
+      prevScheduledPMs,
+      prevCompletedPMs,
+      prevStartedWOs,
+      prevLotoWOs,
+    ] = await Promise.all([
+      this.prisma.workOrder.count({ where: woWhere }),
+      this.prisma.maintenanceRequest.count({ where: requestWhere }),
+      this.prisma.workOrder.groupBy({ where: woWhere, by: ['status'], _count: true }),
+      mttrQuery as Promise<any[]>,
+      mwtQuery as Promise<any[]>,
+      this.prisma.workOrder.count({
+        where: { ...woWhere, maintenanceType: 'PREVENTIVE', createdAt: pmCreated },
+      }),
+      this.prisma.workOrder.count({
+        where: {
+          ...woWhere,
+          maintenanceType: 'PREVENTIVE',
+          status: { in: ['COMPLETED', 'CLOSED'] },
+          createdAt: pmCreated,
+        },
+      }),
+      this.prisma.asset.findMany({
+        take: 10000,
+        where: assetWhere,
+        select: { totalDowntimeMinutes: true, createdAt: true },
+      }),
+      this.prisma.workOrder.findMany({
+        take: 10000,
+        where: { ...woWhere, requiresLOTO: true },
+        select: { lotoVerified: true },
+      }),
+      this.prisma.workOrder.findMany({
+        take: 10000,
+        where: { ...woWhere, status: { in: ['COMPLETED', 'CLOSED'] } },
+        select: {
+          dueDate: true,
+          completedAt: true,
+          closedAt: true,
+          updatedAt: true,
+          completedOnTime: true,
+        },
+      }),
+      this.prisma.workOrder.groupBy({
+        where: { ...woWhere, assetId: { not: null }, totalCost: { gt: 0 } },
+        by: ['assetId'],
+        _sum: { totalCost: true },
+        orderBy: { _sum: { totalCost: 'desc' } },
+        take: 5,
+      }),
+      this.prisma.workOrder.count({ where: { ...woWhere, createdAt: prevCreated } }),
+      this.prisma.workOrder.findMany({
+        take: 10000,
+        where: { ...woWhere, status: 'COMPLETED', completedAt: prevCreated },
+        select: { createdAt: true, completedAt: true },
+      }),
+      this.prisma.workOrder.count({
+        where: { ...woWhere, maintenanceType: 'PREVENTIVE', createdAt: prevCreated },
+      }),
+      this.prisma.workOrder.count({
+        where: {
+          ...woWhere,
+          maintenanceType: 'PREVENTIVE',
+          status: 'COMPLETED',
+          createdAt: prevCreated,
+        },
+      }),
+      this.prisma.workOrder.findMany({
+        take: 10000,
+        where: {
+          ...woWhere,
+          maintenanceType: { not: 'PREVENTIVE' },
+          startDate: { not: null },
+          createdAt: prevCreated,
+        },
+        select: { createdAt: true, startDate: true },
+      }),
+      this.prisma.workOrder.findMany({
+        take: 10000,
+        where: { ...woWhere, requiresLOTO: true, createdAt: prevCreated },
+        select: { lotoVerified: true },
+      }),
+    ]);
+
+    // Round 2: names for the top-cost assets
+    const breakoutAssetIds = assetBreakout.map((b: any) => b.assetId).filter(Boolean);
+    const breakoutAssets = breakoutAssetIds.length
+      ? await this.prisma.asset.findMany({
+          where: { id: { in: breakoutAssetIds } },
+          select: { id: true, name: true },
+        })
+      : [];
+    const assetNames = new Map(breakoutAssets.map((a: any) => [a.id, a.name]));
+
+    const mttrHours =
+      mttrRaw?.[0]?.totalCount > 0 ? Number(mttrRaw[0].mttrSeconds) / 3600 : 0;
+    const mwtHours =
+      mwtRaw?.[0]?.totalCount > 0 ? Number(mwtRaw[0].mwtSeconds) / 3600 : 0;
+
+    const pmComplianceRate =
+      scheduledPMs > 0 ? Number(((completedPMs / scheduledPMs) * 100).toFixed(1)) : 100;
+
+    const lotoComplianceRate =
+      lotoWOs.length > 0
+        ? Number(
+            (
+              (lotoWOs.filter((w: any) => w.lotoVerified).length / lotoWOs.length) *
+              100
+            ).toFixed(1),
+          )
+        : 100;
+
+    let totalUptimeMinutes = 0;
+    let totalPossibleMinutes = 0;
+    assets.forEach((asset: any) => {
+      const ageMinutes = Math.max(
+        0,
+        Math.floor((Date.now() - new Date(asset.createdAt).getTime()) / 60000),
+      );
+      totalPossibleMinutes += ageMinutes;
+      totalUptimeMinutes += ageMinutes - (asset.totalDowntimeMinutes || 0);
+    });
+    const assetAvailability =
+      totalPossibleMinutes > 0
+        ? Number(((totalUptimeMinutes / totalPossibleMinutes) * 100).toFixed(1))
+        : 100;
+
+    const compliantCount = complianceCompletedWOs.filter((wo: any) => {
+      if (typeof wo.completedOnTime === 'boolean') return wo.completedOnTime;
+      if (!wo.dueDate) return true;
+      const compDateRaw = wo.completedAt || wo.closedAt || wo.updatedAt;
+      if (!compDateRaw) return false;
+      return new Date(compDateRaw) <= new Date(wo.dueDate);
+    }).length;
+    const scheduleCompliance =
+      complianceCompletedWOs.length > 0
+        ? Number(((compliantCount / complianceCompletedWOs.length) * 100).toFixed(1))
+        : 0;
+
+    // Previous period values
+    const prevRepairMs = prevCompletedWOs.reduce(
+      (sum: number, wo: any) =>
+        sum + (new Date(wo.completedAt).getTime() - new Date(wo.createdAt).getTime()),
+      0,
+    );
+    const prevMTTRHours =
+      prevCompletedWOs.length > 0 ? prevRepairMs / prevCompletedWOs.length / 3_600_000 : 0;
+    const prevPmComplianceRate =
+      prevScheduledPMs > 0 ? (prevCompletedPMs / prevScheduledPMs) * 100 : 100;
+    const prevMWTHours = this.slaService.calculateMWT(prevStartedWOs as any);
+    const prevLotoComplianceRate =
+      prevLotoWOs.length > 0
+        ? (prevLotoWOs.filter((w: any) => w.lotoVerified).length / prevLotoWOs.length) * 100
+        : 100;
+
+    const mwtRounded = Number(mwtHours.toFixed(2));
+
+    return {
+      overview: {
+        totalWorkOrders,
+        totalRequests,
+        mttrHours: mttrHours.toFixed(2),
+        mwtHours: mwtRounded,
+        pmComplianceRate,
+        lotoComplianceRate,
+        assetAvailability,
+        trends: {
+          workOrders: calculateTrendString(totalWorkOrders, prevWorkOrdersCount),
+          mttr: calculateTrendString(mttrHours, prevMTTRHours),
+          loto: calculateTrendString(lotoComplianceRate, prevLotoComplianceRate, true),
+          pm: calculateTrendString(pmComplianceRate, prevPmComplianceRate, true),
+          mwt: calculateTrendString(mwtRounded, prevMWTHours),
+        },
+      },
+      workOrderStatus,
+      complianceMetrics: { scheduleCompliance },
+      topAssetsByCost: assetBreakout.map((b: any) => ({
+        name: assetNames.get(b.assetId) || 'Unknown',
+        totalCost: Number(b._sum.totalCost || 0),
+      })),
+    };
+  }
 
   async getDashboardStats(
     organizationId: string,
@@ -2252,27 +2529,6 @@ export class AnalyticsService {
             prevLotoWOs.length) *
           100
         : 100;
-
-    const calculateTrendString = (
-      curr: number,
-      prev: number,
-      isPercentageDiff = false,
-    ) => {
-      if (isPercentageDiff) {
-        const diff = curr - prev;
-        if (diff === 0) return '0%';
-        return (diff > 0 ? '+' : '') + diff.toFixed(1) + '%';
-      } else {
-        // No previous value means there is nothing to compare against:
-        // return null rather than a misleading "+100%".
-        if (prev === 0) {
-          return curr > 0 ? null : '0%';
-        }
-        const pct = ((curr - prev) / prev) * 100;
-        if (pct === 0) return '0%';
-        return (pct > 0 ? '+' : '') + pct.toFixed(1) + '%';
-      }
-    };
 
     const trends = {
       workOrders: calculateTrendString(totalWorkOrders, prevWorkOrdersCount),
