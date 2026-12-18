@@ -35,6 +35,8 @@ export interface RequestStatusModalProps {
     request: any | null;
     onClose: () => void;
     onStageChange?: (newStage: string) => void;
+    /** True when the signed-in user raised this request (or is its department's Dept Lead), so they may close it. */
+    allowClosedOption?: boolean;
 }
 
 /**
@@ -45,6 +47,7 @@ export const RequestStatusModal: React.FC<RequestStatusModalProps> = ({
     request,
     onClose,
     onStageChange,
+    allowClosedOption = false,
 }) => {
     useEffect(() => {
         if (!isOpen) return;
@@ -242,7 +245,7 @@ export const RequestStatusModal: React.FC<RequestStatusModalProps> = ({
                                     {onStageChange ? (
                                         <StageSelect
                                             value={request.status}
-                                            allowClosedOption={false}
+                                            allowClosedOption={allowClosedOption}
                                             onChange={onStageChange}
                                         />
                                     ) : (

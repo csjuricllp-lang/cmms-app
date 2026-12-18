@@ -250,6 +250,17 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
     const canAcceptSelectedRequest = isMobileRequesterOfRequest ||
         canAcceptForDepartment(me?.roleName, me?.departmentId, selectedRequest?.departmentId);
 
+    // Same rule, for any request (used by the stage popup opened from the list)
+    const canAcceptRequest = (req: any): boolean => {
+        if (!req) return false;
+        const isRequester = Boolean(
+            (mobileUserOrgId && (req.requesterId === mobileUserOrgId || req.requester?.id === mobileUserOrgId)) ||
+            (mobileUserId && (req.requester?.userId === mobileUserId || req.requester?.user?.id === mobileUserId)) ||
+            (mobileUserEmail && req.requester?.user?.email && req.requester.user.email.toLowerCase() === mobileUserEmail)
+        );
+        return isRequester || canAcceptForDepartment(me?.roleName, me?.departmentId, req.departmentId);
+    };
+
     const requesterDepartmentName = useMemo(() => {
         if (mobileUser?.department && typeof mobileUser.department === 'string' && mobileUser.department.trim()) {
             return mobileUser.department.trim();
@@ -2791,6 +2802,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                 isOpen={!!statusPreviewRequest}
                 onClose={() => setStatusPreviewRequest(null)}
                 request={statusPreviewRequest}
+                allowClosedOption={canAcceptRequest(statusPreviewRequest)}
                 onStageChange={isOwnerOrAdmin && transitionStage ? (newStage) => {
                     if (statusPreviewRequest?.id) {
                         transitionStage.mutate({ id: statusPreviewRequest.id, stage: newStage });

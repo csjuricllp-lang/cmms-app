@@ -2357,6 +2357,20 @@ export const RequestsPage = () => {
         return canAcceptForDepartment(me?.roleName, me?.departmentId, selectedRequest?.departmentId);
     }, [isCurrentRequesterOfRequest, users, currentUserOrgId, currentUserId, selectedRequest]);
 
+    // Same rule as above, for any request (used by the stage popup opened from the list)
+    const canAcceptRequest = (req: any): boolean => {
+        if (!req) return false;
+        const isRequester = Boolean(
+            (currentUserOrgId && (req.requesterId === currentUserOrgId || req.requester?.id === currentUserOrgId)) ||
+            (currentUserId && (req.requester?.userId === currentUserId || req.requester?.user?.id === currentUserId)) ||
+            (currentUserEmail && req.requester?.user?.email && req.requester.user.email.toLowerCase() === currentUserEmail)
+        );
+        if (isRequester) return true;
+        const me = (Array.isArray(users) ? users : []).find((u: any) =>
+            (currentUserOrgId && u.userOrgId === currentUserOrgId) || (currentUserId && u.id === currentUserId));
+        return canAcceptForDepartment(me?.roleName, me?.departmentId, req.departmentId);
+    };
+
     const getInitials = (name: string) => {
         if (!name) return '?';
         return name
@@ -6826,6 +6840,7 @@ export const RequestsPage = () => {
                 isOpen={!!statusPreviewRequest}
                 request={statusPreviewRequest}
                 onClose={() => setStatusPreviewRequest(null)}
+                allowClosedOption={canAcceptRequest(statusPreviewRequest)}
                 onStageChange={isOwnerOrAdmin ? (newStage) => {
                     if (statusPreviewRequest?.id) {
                         transitionStage.mutate({ id: statusPreviewRequest.id, stage: newStage });
