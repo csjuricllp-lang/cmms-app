@@ -67,24 +67,33 @@ export class PlatformAnalyticsService {
       value: p._count._all,
     }));
 
-    // Historical Growth (Line Chart Data for last 6 months)
-    const historicalGrowth: { month: string; tenants: number }[] = [];
+    // Growth chart: for each of the last 6 months, how many companies existed at
+    // the end of that month (deleted ones count until they were deleted) and how
+    // many joined during it. Months follow Indian time, not the server's UTC clock.
+    const IST_MS = 330 * 60 * 1000;
+    const orgDates = await this.prisma.organization.findMany({
+      select: { createdAt: true, deletedAt: true },
+    });
+    const nowIst = new Date(Date.now() + IST_MS);
+    const historicalGrowth: { month: string; tenants: number; joined: number }[] = [];
     for (let i = 5; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(1); // first, so e.g. 31 March minus one month is not 3 March
-      d.setMonth(d.getMonth() - i);
-      d.setHours(0, 0, 0, 0);
-
-      const endD = new Date(d);
-      endD.setMonth(endD.getMonth() + 1);
-
-      const count = await this.prisma.organization.count({
-        where: { createdAt: { gte: d, lt: endD } },
-      });
-
+      const y = nowIst.getUTCFullYear();
+      const m = nowIst.getUTCMonth() - i;
+      // Month start/end as real instants (midnight IST).
+      const start = new Date(Date.UTC(y, m, 1) - IST_MS);
+      const end = new Date(Date.UTC(y, m + 1, 1) - IST_MS);
+      const cutoff = end.getTime() < Date.now() ? end : new Date();
+      let total = 0;
+      let joined = 0;
+      for (const o of orgDates) {
+        const created = o.createdAt.getTime();
+        if (created < cutoff.getTime() && (!o.deletedAt || o.deletedAt.getTime() >= cutoff.getTime())) total++;
+        if (created >= start.getTime() && created < end.getTime()) joined++;
+      }
       historicalGrowth.push({
-        month: d.toLocaleString('default', { month: 'short', year: '2-digit' }),
-        tenants: count,
+        month: new Date(Date.UTC(y, m, 1)).toLocaleString('en-IN', { month: 'short', year: '2-digit', timeZone: 'UTC' }),
+        tenants: total,
+        joined,
       });
     }
 

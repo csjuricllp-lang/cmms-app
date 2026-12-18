@@ -72,19 +72,29 @@ export const OverviewPage = () => {
 
       <div  className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 min-h-[350px]">
-          <h3 className="text-lg font-semibold text-gray-900 mb-6">Companies over the last 6 months</h3>
+          <h3 className="text-lg font-semibold text-gray-900 mb-6">Total companies, last 6 months</h3>
           {metrics?.historicalGrowth ? (
             <div className="h-[250px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={metrics.historicalGrowth}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
                   <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill: '#6b7280', fontSize: 12}} dy={10} />
-                  <YAxis axisLine={false} tickLine={false} tick={{fill: '#6b7280', fontSize: 12}} dx={-10} />
-                  <RechartsTooltip 
-                    contentStyle={{borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'}} 
+                  <YAxis allowDecimals={false} domain={[0, 'auto']} width={32} axisLine={false} tickLine={false} tick={{fill: '#6b7280', fontSize: 12}} dx={-6} />
+                  <RechartsTooltip
                     cursor={{stroke: '#e5e7eb', strokeWidth: 2}}
+                    content={({ active, payload }: any) => {
+                      if (!active || !payload?.length) return null;
+                      const d = payload[0].payload;
+                      return (
+                        <div className="bg-white rounded-lg shadow-md border border-gray-100 px-3 py-2 text-[13px]">
+                          <div className="font-medium text-gray-900">{d.month}</div>
+                          <div className="text-gray-700">{d.tenants} {d.tenants === 1 ? 'company' : 'companies'} in total</div>
+                          <div className="text-gray-500">{d.joined ?? 0} joined this month</div>
+                        </div>
+                      );
+                    }}
                   />
-                  <Line type="monotone" dataKey="tenants" name="Companies" stroke="#6366f1" strokeWidth={3} dot={{r: 4, fill: '#6366f1', strokeWidth: 2, stroke: '#fff'}} activeDot={{r: 6}} />
+                  <Line type="linear" dataKey="tenants" name="Companies" stroke="#6366f1" strokeWidth={2.5} dot={{r: 3.5, fill: '#6366f1', strokeWidth: 2, stroke: '#fff'}} activeDot={{r: 5}} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
