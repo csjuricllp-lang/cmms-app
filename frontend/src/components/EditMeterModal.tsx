@@ -118,7 +118,7 @@ export const EditMeterModal = ({ isOpen, onClose, meter }: EditMeterModalProps) 
 
                                 {/* Frequency */}
                                 <div className="space-y-1.5">
-                                    <label className="text-[14px] font-medium text-foreground/90">Frequency <span className="text-red-500">*</span></label>
+                                    <label className="text-[14px] font-medium text-foreground/90">Reading frequency (days) <span className="text-red-500">*</span></label>
                                     <div className="relative">
                                         <input 
                                             type="number" 

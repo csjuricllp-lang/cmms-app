@@ -84,6 +84,28 @@ const PM_INCLUDES = {
   },
 } as const;
 
+/**
+ * The meter reading at which a meter PM next fires.
+ * "Every N" / "Increases by N" count on from the current reading; "Reaches",
+ * "Exceeds", "Falls below" and the legacy THRESHOLD compare against N itself.
+ */
+export function initialNextMeterReading(
+  triggerType: string | null | undefined,
+  interval: number | string | Prisma.Decimal | null | undefined,
+  currentValue: number | string | Prisma.Decimal | null | undefined,
+): Prisma.Decimal {
+  const t = String(triggerType || 'INTERVAL').toUpperCase();
+  const value = new Prisma.Decimal(interval || 0);
+  const isAbsolute =
+    t === 'THRESHOLD' ||
+    t.startsWith('REACHES') ||
+    t.startsWith('EXCEEDS') ||
+    t.startsWith('FALLS_BELOW');
+  return isAbsolute
+    ? value
+    : new Prisma.Decimal(currentValue || 0).plus(value);
+}
+
 export type PMScheduleWithRelations = Prisma.PMScheduleGetPayload<{
   include: typeof PM_INCLUDES;
 }>;
@@ -444,18 +466,11 @@ export class PreventiveMaintenanceService {
           where: { id: currentMeterId, organizationId: TenancyContext.organizationId || '' },
         });
         if (meter) {
-          const triggerType =
-            createPMScheduleDto.meterTriggerType || 'INTERVAL';
-          const interval = new Prisma.Decimal(
-            createPMScheduleDto.meterInterval || 0,
+          const nextReading = initialNextMeterReading(
+            createPMScheduleDto.meterTriggerType,
+            createPMScheduleDto.meterInterval,
+            meter.currentValue,
           );
-
-          let nextReading = new Prisma.Decimal(meter.currentValue || 0).plus(
-            interval,
-          );
-          if (triggerType === 'THRESHOLD') {
-            nextReading = interval; // In threshold mode, the interval input is the target value
-          }
 
           meterData = {
             meterId: currentMeterId,
@@ -1288,6 +1303,41 @@ export class PreventiveMaintenanceService {
           cleanRest.anchorDay = fields.anchorDay;
         }
       }
+    }
+
+    // Meter rule changed (meter, trigger, value, or switched to a meter PM):
+    // work out the reading that fires it again, or it would keep the old target
+    // (or none at all, so it would never fire).
+    const changed = (key: string, a: any, b: any) =>
+      cleanRest[key] !== undefined && String(a ?? '') !== String(b ?? '');
+    const finalFrequencyType = cleanRest.frequencyType ?? existing?.frequencyType;
+    const finalMeterId =
+      cleanRest.meterId !== undefined ? cleanRest.meterId : existing?.meterId;
+    const meterRuleChanged =
+      changed('meterId', cleanRest.meterId, existing?.meterId) ||
+      changed('meterTriggerType', cleanRest.meterTriggerType, existing?.meterTriggerType) ||
+      (cleanRest.meterInterval !== undefined &&
+        Number(cleanRest.meterInterval) !== Number(existing?.meterInterval ?? NaN)) ||
+      changed('frequencyType', cleanRest.frequencyType, existing?.frequencyType) ||
+      ((existing as any)?.nextMeterReading == null && !!finalMeterId);
+    if (
+      meterRuleChanged &&
+      finalMeterId &&
+      (finalFrequencyType === 'METER' || finalFrequencyType === 'HYBRID')
+    ) {
+      const meter = await this.prisma.meter.findFirst({
+        where: { id: finalMeterId, organizationId, deletedAt: null },
+        select: { currentValue: true },
+      });
+      if (!meter) {
+        throw new BadRequestException('The selected meter was not found.');
+      }
+      cleanRest.lastMeterReading = meter.currentValue || 0;
+      cleanRest.nextMeterReading = initialNextMeterReading(
+        cleanRest.meterTriggerType ?? existing?.meterTriggerType,
+        cleanRest.meterInterval ?? existing?.meterInterval,
+        meter.currentValue,
+      );
     }
 
     // Handle nested updates for parts and tasks

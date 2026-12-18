@@ -73,11 +73,12 @@ export class MetersController {
   addReading(
     @Request() req,
     @Param('id') id: string,
-    @Body() readingData: { value: number; notes?: string },
+    @Body() readingData: { value: number; notes?: string; allowDecrease?: boolean },
   ) {
     return this.metersService.addReading(
       {
         value: readingData.value,
+        allowDecrease: readingData.allowDecrease === true,
         meterId: id,
         notes:
           typeof readingData.notes === 'string'

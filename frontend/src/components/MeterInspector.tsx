@@ -65,6 +65,8 @@ export const MeterInspector = ({ meter, onClose }: MeterInspectorProps) => {
     const [newReadingValue, setNewReadingValue] = useState<number | ''>('');
     const [readingMode, setReadingMode] = useState<'TOTAL' | 'ADDED'>('TOTAL');
     const [readingNote, setReadingNote] = useState('');
+    // Gauges (pressure, level, temperature) can go down; counters shouldn't, so a lower value needs a tick
+    const [confirmLower, setConfirmLower] = useState(false);
 
     const { data: fullMeter, isLoading } = useQuery({
         queryKey: ['meters', meter.id],
@@ -134,7 +136,7 @@ export const MeterInspector = ({ meter, onClose }: MeterInspectorProps) => {
     };
 
     const addReadingMutation = useMutation({
-        mutationFn: async (payload: { value: number; notes?: string }) => api.post(`/meters/${meter.id}/readings`, payload),
+        mutationFn: async (payload: { value: number; notes?: string; allowDecrease?: boolean }) => api.post(`/meters/${meter.id}/readings`, payload),
         onSuccess: (response: any) => {
             refreshMeter();
             queryClient.invalidateQueries({ queryKey: ['pm-schedules'] });
@@ -146,6 +148,7 @@ export const MeterInspector = ({ meter, onClose }: MeterInspectorProps) => {
             setIsAddingReading(false);
             setNewReadingValue('');
             setReadingNote('');
+            setConfirmLower(false);
         },
         onError: (err) => toast.error(errorMessage(err, 'Failed to save reading')),
     });
@@ -189,7 +192,7 @@ export const MeterInspector = ({ meter, onClose }: MeterInspectorProps) => {
             toast.error('Enter a reading value');
             return;
         }
-        addReadingMutation.mutate({ value: newTotal, notes: readingNote.trim() || undefined });
+        addReadingMutation.mutate({ value: newTotal, notes: readingNote.trim() || undefined, allowDecrease: readingTooLow && confirmLower });
     };
 
     const chartData = [...readings]
@@ -651,7 +654,7 @@ export const MeterInspector = ({ meter, onClose }: MeterInspectorProps) => {
                                         type="number"
                                         value={newReadingValue}
                                         onChange={(e) => setNewReadingValue(e.target.value === '' ? '' : Number(e.target.value))}
-                                        onKeyDown={(e) => { if (e.key === 'Enter' && !readingTooLow) handleLogReading(); }}
+                                        onKeyDown={(e) => { if (e.key === 'Enter' && (!readingTooLow || confirmLower)) handleLogReading(); }}
                                         className="w-full h-9 px-3 bg-card border border-border rounded-md text-[13px] text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                                         placeholder="0"
                                         autoFocus
@@ -660,7 +663,15 @@ export const MeterInspector = ({ meter, onClose }: MeterInspectorProps) => {
                                         <p className="text-[12px] text-muted-foreground">New total: {formatNumber(newTotal)} {unit}</p>
                                     )}
                                     {readingTooLow && (
-                                        <p className="text-[12px] text-rose-600">The new reading can't be lower than the current {formatNumber(currentValue)} {unit}.</p>
+                                        <label className="flex items-start gap-2 text-[12px] text-amber-700 cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                checked={confirmLower}
+                                                onChange={(e) => setConfirmLower(e.target.checked)}
+                                                className="mt-0.5 w-3.5 h-3.5 accent-amber-600"
+                                            />
+                                            <span>This is lower than the current {formatNumber(currentValue)} {unit}. Tick to confirm it's correct (for example a pressure or level gauge that has dropped).</span>
+                                        </label>
                                     )}
                                 </div>
 
@@ -682,7 +693,7 @@ export const MeterInspector = ({ meter, onClose }: MeterInspectorProps) => {
                                 </button>
                                 <button
                                     onClick={handleLogReading}
-                                    disabled={addReadingMutation.isPending || newTotal === null || readingTooLow}
+                                    disabled={addReadingMutation.isPending || newTotal === null || (readingTooLow && !confirmLower)}
                                     className={cn(primaryButton, 'disabled:opacity-50')}
                                 >
                                     {addReadingMutation.isPending ? 'Saving...' : 'Save reading'}

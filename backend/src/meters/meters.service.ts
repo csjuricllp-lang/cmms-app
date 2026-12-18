@@ -16,21 +16,49 @@ export class MetersService {
     private preventiveMaintenanceService: PreventiveMaintenanceService,
   ) {}
 
-  async create(createMeterDto: CreateMeterDto) {
-    const data = { ...createMeterDto };
-    const { assignedToId, locationId, categoryId, imageUrl, ...restDto } = data;
-
-    let actualAssignedToId: string | undefined = undefined;
-    if (assignedToId) {
-      const assignedUserOrg = await this.prisma.userOrganization.findFirst({
-        where: {
-          organizationId: TenancyContext.organizationId || '',
-          userId: assignedToId,
-        },
+  /** Checks linked records belong to this company; returns the membership id for the worker. */
+  private async resolveLinks(dto: {
+    assetId?: string;
+    categoryId?: string | null;
+    assignedToId?: string | null;
+  }): Promise<string | null | undefined> {
+    const organizationId = TenancyContext.organizationId || '';
+    if (dto.assetId) {
+      const asset = await this.prisma.asset.findFirst({
+        where: { id: dto.assetId, organizationId, deletedAt: null },
         select: { id: true },
       });
-      actualAssignedToId = assignedUserOrg ? assignedUserOrg.id : assignedToId;
+      if (!asset) throw new BadRequestException('The selected asset was not found.');
     }
+    if (dto.categoryId) {
+      const category = await this.prisma.category.findFirst({
+        where: { id: dto.categoryId, organizationId },
+        select: { id: true },
+      });
+      if (!category) throw new BadRequestException('The selected category was not found.');
+    }
+    if (dto.assignedToId === undefined) return undefined;
+    if (!dto.assignedToId) return null;
+    // The form may send either the membership id or the user id
+    const member = await this.prisma.userOrganization.findFirst({
+      where: {
+        organizationId,
+        OR: [{ id: dto.assignedToId }, { userId: dto.assignedToId }],
+      },
+      select: { id: true },
+    });
+    if (!member) throw new BadRequestException('The selected worker was not found.');
+    return member.id;
+  }
+
+  async create(createMeterDto: CreateMeterDto) {
+    const data = { ...createMeterDto };
+    // organizationId always comes from the signed-in company, never the form
+    const { assignedToId, locationId, categoryId, imageUrl, organizationId: _ignored, ...restDto } = data;
+
+    const actualAssignedToId =
+      (await this.resolveLinks({ assetId: restDto.assetId, categoryId, assignedToId: assignedToId || undefined })) ||
+      undefined;
 
     // Auto-inherit location from asset if not explicitly provided
     let resolvedLocationId = locationId || undefined;
@@ -131,21 +159,17 @@ export class MetersService {
 
   async update(id: string, updateMeterDto: UpdateMeterDto) {
     await this.findOne(id);
-    const { assignedToId, ...rest } = updateMeterDto;
+    // organizationId and the reading total can't be changed through an edit
+    const { assignedToId, organizationId: _ignored, currentValue: _cv, ...rest } =
+      updateMeterDto as any;
 
-    let actualAssignedToId: string | undefined = assignedToId;
-    if (assignedToId && assignedToId !== '') {
-      const assignedUserOrg = await this.prisma.userOrganization.findFirst({
-        where: {
-          organizationId: TenancyContext.organizationId || '',
-          userId: assignedToId,
-        },
-        select: { id: true },
-      });
-      if (assignedUserOrg) actualAssignedToId = assignedUserOrg.id;
-    } else if (assignedToId === '') {
-      actualAssignedToId = null as any;
-    }
+    const actualAssignedToId = await this.resolveLinks({
+      assetId: rest.assetId,
+      categoryId: rest.categoryId,
+      assignedToId,
+    });
+    if (rest.categoryId === '') rest.categoryId = null;
+    if (rest.locationId === '') rest.locationId = null;
 
     return this.prisma.meter.update({
       where: { id },
@@ -248,13 +272,29 @@ export class MetersService {
   async addReading(createMeterReadingDto: any, userOrgId?: string) {
     const meter = await this.findOne(createMeterReadingDto.meterId);
 
-    // Validate sequential logic (prevent readings lower than current value)
+    const value = Number(createMeterReadingDto.value);
     if (
+      createMeterReadingDto.value === null ||
+      createMeterReadingDto.value === '' ||
+      !Number.isFinite(value) ||
+      Math.abs(value) > 1e12
+    ) {
+      throw new BadRequestException('Enter a valid number for the reading.');
+    }
+    createMeterReadingDto.value = value;
+
+    // A lower reading is usually a typo on running-hour or distance meters, but
+    // gauges (pressure, level, temperature) do go down, and "falls below"
+    // triggers depend on it. Lower readings need an explicit confirmation.
+    const hasReadings = (meter.readings?.length ?? 0) > 0;
+    if (
+      hasReadings &&
       meter.currentValue !== null &&
-      createMeterReadingDto.value < Number(meter.currentValue)
+      value < Number(meter.currentValue) &&
+      !createMeterReadingDto.allowDecrease
     ) {
       throw new BadRequestException(
-        `New reading (${createMeterReadingDto.value}) cannot be lower than the current reading (${meter.currentValue}).`,
+        `New reading (${value}) is lower than the current reading (${meter.currentValue}). Confirm to save a lower reading.`,
       );
     }
 
