@@ -20,6 +20,7 @@ export class AutoReorderService {
       JOB_KEY,
       'Parts Auto-Reorder',
       'Daily at midnight',
+      () => this.handleAutoReorder(),
     );
   }
 

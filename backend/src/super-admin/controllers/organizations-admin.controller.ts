@@ -9,7 +9,9 @@ import {
   Patch,
   Body,
   Delete,
+  UseInterceptors,
 } from '@nestjs/common';
+import { SystemAuditInterceptor } from '../audit/system-audit.interceptor';
 import { OrganizationsAdminService } from '../services/organizations-admin.service';
 import { SystemAdminGuard } from '../guards/system-admin.guard';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
@@ -20,12 +22,14 @@ import {
   CreateOrganizationDto,
   UpdateOrganizationStatusDto,
   SuspendOrganizationDto,
-  UpdateOrganizationTierDto,
+  UpdateOrganizationPlanDto,
+  UpdateModulesDto,
   HardDeleteOrganizationDto,
 } from '../dto/organizations.dto';
 
 @Controller('system/organizations')
 @UseGuards(JwtAuthGuard, SystemAdminGuard)
+@UseInterceptors(SystemAuditInterceptor)
 @AllowAnyRole()
 export class OrganizationsAdminController {
   constructor(private readonly orgAdminService: OrganizationsAdminService) {}
@@ -34,10 +38,14 @@ export class OrganizationsAdminController {
   async getOrganizations(
     @Query('page') page?: string,
     @Query('limit') limit?: string,
+    @Query('search') search?: string,
+    @Query('status') status?: string,
   ) {
     return this.orgAdminService.findAll(
       page ? parseInt(page, 10) : 1,
       limit ? parseInt(limit, 10) : 20,
+      search,
+      status,
     );
   }
 
@@ -52,6 +60,7 @@ export class OrganizationsAdminController {
   }
 
   @Patch(':id/status')
+  @RequireSystemRole(SystemRole.SUPER_ADMIN)
   async updateStatus(
     @Param('id') id: string,
     @Body() dto: UpdateOrganizationStatusDto,
@@ -59,35 +68,41 @@ export class OrganizationsAdminController {
     return this.orgAdminService.updateStatus(id, dto.status, dto.reason);
   }
 
-  @Patch(':id/tier')
-  async updateTier(
+  @Patch(':id/plan')
+  @RequireSystemRole(SystemRole.SUPER_ADMIN)
+  async updatePlan(
     @Param('id') id: string,
-    @Body() dto: UpdateOrganizationTierDto,
+    @Body() dto: UpdateOrganizationPlanDto,
   ) {
-    return this.orgAdminService.updateTier(id, dto.planId);
+    return this.orgAdminService.updatePlan(id, dto);
   }
 
   @Patch(':id/approve')
+  @RequireSystemRole(SystemRole.SUPER_ADMIN)
   async approveSignup(@Param('id') id: string) {
     return this.orgAdminService.updateStatus(id, 'ACTIVE');
   }
 
   @Patch(':id/suspend')
+  @RequireSystemRole(SystemRole.SUPER_ADMIN)
   async suspend(@Param('id') id: string, @Body() dto: SuspendOrganizationDto) {
     return this.orgAdminService.updateStatus(id, 'SUSPENDED', dto.reason);
   }
 
   @Patch(':id/reactivate')
+  @RequireSystemRole(SystemRole.SUPER_ADMIN)
   async reactivate(@Param('id') id: string) {
     return this.orgAdminService.updateStatus(id, 'ACTIVE');
   }
 
   @Patch(':id/archive')
+  @RequireSystemRole(SystemRole.SUPER_ADMIN)
   async archive(@Param('id') id: string) {
     return this.orgAdminService.updateStatus(id, 'ARCHIVED');
   }
 
   @Patch(':id/request-deletion')
+  @RequireSystemRole(SystemRole.SUPER_ADMIN)
   async requestPermanentDeletion(@Param('id') id: string) {
     return this.orgAdminService.updateStatus(id, 'PENDING_DELETION');
   }
@@ -100,13 +115,14 @@ export class OrganizationsAdminController {
   @Patch(':id/modules')
   async updateModules(
     @Param('id') id: string,
-    @Body() dto: { modules: string[] },
+    @Body() dto: UpdateModulesDto,
   ) {
     return this.orgAdminService.updateModules(id, dto.modules);
   }
 
   @Patch(':id')
   @Put(':id')
+  @RequireSystemRole(SystemRole.SUPER_ADMIN)
   async updateOrganization(@Param('id') id: string, @Body() data: any) {
     return this.orgAdminService.updateOrganization(id, data);
   }
@@ -117,9 +133,6 @@ export class OrganizationsAdminController {
     @Param('id') id: string,
     @Body() dto: HardDeleteOrganizationDto,
   ) {
-    // Controller will extract the dto.confirmationName.
-    // However, I need to pass it to the service. Wait, I should look at the service signature.
-    // The service probably only takes `id`. I will need to update the service to take confirmationName and validate it.
     return this.orgAdminService.hardDeleteOrganization(
       id,
       dto.confirmationName,

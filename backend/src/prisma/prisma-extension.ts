@@ -146,7 +146,8 @@ export const getExtendedClient = (prisma: PrismaClient) => {
           }
 
           // 2. MULTI-TENANCY: Force organizationId scoping
-          if (isMultiTenant) {
+          // (not for Control Center requests, which manage every company)
+          if (isMultiTenant && !TenancyContext.isPlatformScope) {
             const isBypass = args?.where?.bypassTenantCheck || args?.bypassTenantCheck;
             if (isBypass) {
               if (args?.where) delete args.where.bypassTenantCheck;

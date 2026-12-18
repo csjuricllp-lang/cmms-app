@@ -20,6 +20,7 @@ export class AuditArchiverService {
       JOB_KEY,
       'Audit Log Archiver',
       'Weekly (Sunday midnight)',
+      () => this.archiveOldLogs(),
     );
   }
 

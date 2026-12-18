@@ -17,7 +17,9 @@ export class PermitsScheduler {
     private auditLogService: AuditLogsService,
     private cronHealth: CronHealthService,
   ) {
-    this.cronHealth.register(JOB_KEY, 'Permit Auto-Expiry', 'Every hour');
+    this.cronHealth.register(JOB_KEY, 'Permit Auto-Expiry', 'Every hour',
+      () => this.handleExpiredPermits(),
+    );
   }
 
   @Cron(CronExpression.EVERY_HOUR)

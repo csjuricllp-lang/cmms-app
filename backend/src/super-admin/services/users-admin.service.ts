@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 
 @Injectable()
@@ -124,8 +129,9 @@ export class UsersAdminService {
           deactivationReason: true,
           deactivatedById: true,
           organizations: {
+            where: { deletedAt: null },
             include: {
-              organization: { select: { id: true, name: true } },
+              organization: { select: { id: true, name: true, status: true } },
               role: { select: { id: true, name: true } },
             },
           },
@@ -176,25 +182,28 @@ export class UsersAdminService {
     const org = await this.prisma.organization.findUnique({ where: { id: organizationId } });
     if (!org) throw new NotFoundException('Organization not found');
 
+    // Use the role asked for; otherwise the least-privileged everyday role.
+    // Never fall back to "whatever role was created first", which is usually Admin.
     let role: any = null;
     if (roleName) {
       role = await this.prisma.role.findFirst({
-        where: { organizationId, name: roleName },
+        where: { organizationId, name: { equals: roleName, mode: 'insensitive' } },
       });
-    }
-    if (!role) {
-      role = await this.prisma.role.findFirst({
-        where: { organizationId },
-        orderBy: { createdAt: 'asc' },
-      });
-    }
-    if (!role) {
-      role = await this.prisma.role.create({
-        data: {
-          name: 'TECHNICIAN',
-          organizationId,
-        },
-      });
+      if (!role) {
+        throw new BadRequestException(
+          `"${org.name}" has no role called "${roleName}".`,
+        );
+      }
+    } else {
+      for (const name of ['TECHNICIAN', 'Technician', 'REQUESTER', 'Requester']) {
+        role = await this.prisma.role.findFirst({ where: { organizationId, name } });
+        if (role) break;
+      }
+      if (!role) {
+        role = await this.prisma.role.create({
+          data: { name: 'TECHNICIAN', organizationId },
+        });
+      }
     }
 
     return this.prisma.userOrganization.upsert({
@@ -211,6 +220,7 @@ export class UsersAdminService {
       },
       update: {
         roleId: role.id,
+        deletedAt: null,
       },
       include: {
         organization: { select: { id: true, name: true } },
@@ -220,17 +230,45 @@ export class UsersAdminService {
   }
 
   async toggleTesterStatus(userId: string, isTester: boolean) {
+    await this.requireUser(userId);
     return this.prisma.user.update({
       where: { id: userId },
       data: { isTester },
+      select: { id: true, isTester: true },
     });
   }
 
-  async suspendUser(userId: string, reason: string, adminId: string) {
-    // Delete all refresh tokens to kill active sessions immediately
-    await this.prisma.refreshToken.deleteMany({
-      where: { userId },
+  private async requireUser(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, systemRole: true },
     });
+    if (!user) throw new NotFoundException('User not found');
+    return user;
+  }
+
+  /** Admins cannot lock themselves out, and support staff cannot act on platform admins. */
+  private async assertCanManage(targetId: string, actor: { id: string; systemRole?: string }) {
+    const target = await this.requireUser(targetId);
+    if (target.id === actor.id) {
+      throw new ForbiddenException('You cannot do this to your own account.');
+    }
+    if (target.systemRole !== 'NONE' && actor.systemRole !== 'SUPER_ADMIN') {
+      throw new ForbiddenException('Only a super admin can manage another platform admin.');
+    }
+    return target;
+  }
+
+  async suspendUser(
+    userId: string,
+    reason: string,
+    actor: { id: string; systemRole?: string },
+  ) {
+    await this.assertCanManage(userId, actor);
+
+    // End every session: refresh tokens go, and bumping tokenVersion voids
+    // access tokens that are already out there.
+    await this.prisma.refreshToken.deleteMany({ where: { userId } });
 
     return this.prisma.user.update({
       where: { id: userId },
@@ -238,12 +276,15 @@ export class UsersAdminService {
         isActive: false,
         deactivatedAt: new Date(),
         deactivationReason: reason,
-        deactivatedById: adminId,
+        deactivatedById: actor.id,
+        tokenVersion: { increment: 1 },
       },
+      select: { id: true, isActive: true, deactivatedAt: true, deactivationReason: true },
     });
   }
 
   async activateUser(userId: string) {
+    await this.requireUser(userId);
     return this.prisma.user.update({
       where: { id: userId },
       data: {
@@ -251,19 +292,33 @@ export class UsersAdminService {
         deactivatedAt: null,
         deactivationReason: null,
         deactivatedById: null,
+        lockedUntil: null,
+        failedLoginAttempts: 0,
       },
+      select: { id: true, isActive: true },
     });
   }
 
-  async signOutAllSessions(userId: string) {
-    return this.prisma.refreshToken.deleteMany({
-      where: { userId },
-    });
+  async signOutAllSessions(userId: string, actor: { id: string; systemRole?: string }) {
+    await this.assertCanManage(userId, actor);
+    const [{ count }] = await this.prisma.$transaction([
+      this.prisma.refreshToken.deleteMany({ where: { userId } }),
+      this.prisma.user.update({
+        where: { id: userId },
+        data: { tokenVersion: { increment: 1 } },
+        select: { id: true },
+      }),
+    ]);
+    return { success: true, sessionsEnded: count };
   }
 
   async signOutSession(userId: string, sessionId: string) {
-    return this.prisma.refreshToken.delete({
+    const session = await this.prisma.refreshToken.findFirst({
       where: { id: sessionId, userId },
+      select: { id: true },
     });
+    if (!session) throw new NotFoundException('Session not found');
+    await this.prisma.refreshToken.delete({ where: { id: sessionId } });
+    return { success: true };
   }
 }

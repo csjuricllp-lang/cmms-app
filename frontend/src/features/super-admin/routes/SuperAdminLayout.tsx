@@ -1,11 +1,21 @@
 import React, { Suspense } from 'react';
 import { Outlet, NavLink } from 'react-router-dom';
-import { LayoutDashboard, Building2, Users, ArrowLeft, ShieldCheck, Settings, Activity, FileText, Database, LifeBuoy, Code, CreditCard, ToggleLeft, Radio, Lock } from 'lucide-react';
+import { LayoutDashboard, Building2, Users, ArrowLeft, ShieldCheck, Settings, Activity, FileText, Database, LifeBuoy, Code, CreditCard, Radio, Lock } from 'lucide-react';
+import toast from 'react-hot-toast';
 
 export const SuperAdminLayout = () => {
   const [isVerified, setIsVerified] = React.useState(true);
   const [code, setCode] = React.useState('');
   const [isNavigating, setIsNavigating] = React.useState(false);
+
+  // Message left by a view-as session that just ended (see impersonation.ts).
+  React.useEffect(() => {
+    const notice = sessionStorage.getItem('superAdminNotice');
+    if (notice) {
+      sessionStorage.removeItem('superAdminNotice');
+      toast(notice);
+    }
+  }, []);
 
   const handleNavClick = (e: React.MouseEvent) => {
     // If the click is on an anchor tag (NavLink) and we are currently throttling navigation, block it
@@ -127,10 +137,6 @@ export const SuperAdminLayout = () => {
               <NavLink to="/super-admin/settings" className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
                 <Settings size={18} />
                 <span className="font-medium text-sm">Configuration</span>
-              </NavLink>
-              <NavLink to="/super-admin/feature-flags" className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
-                <ToggleLeft size={18} />
-                <span className="font-medium text-sm">Feature Flags</span>
               </NavLink>
               <NavLink to="/super-admin/broadcasts" className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
                 <Radio size={18} />

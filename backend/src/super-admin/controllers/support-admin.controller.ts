@@ -7,7 +7,9 @@ import {
   UseGuards,
   Request,
   Body,
+  UseInterceptors,
 } from '@nestjs/common';
+import { SystemAuditInterceptor } from '../audit/system-audit.interceptor';
 import { SupportAdminService } from '../services/support-admin.service';
 import { SystemAdminGuard } from '../guards/system-admin.guard';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
@@ -19,6 +21,7 @@ import { ImpersonateUserDto, ReplyToTicketDto } from '../dto/support-admin.dto';
 @Controller('system/support')
 @UseGuards(JwtAuthGuard, SystemAdminGuard)
 @AllowAnyRole()
+@UseInterceptors(SystemAuditInterceptor)
 export class SupportAdminController {
   constructor(private readonly supportAdminService: SupportAdminService) {}
 
@@ -49,7 +52,11 @@ export class SupportAdminController {
     @Request() req: any,
     @Param('userId') targetUserId: string,
   ) {
-    return this.supportAdminService.resetPassword(req.user.id, targetUserId);
+    return this.supportAdminService.resetPassword(
+      req.user.id,
+      targetUserId,
+      req.ip,
+    );
   }
 
   // ==========================================

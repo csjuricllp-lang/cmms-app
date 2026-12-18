@@ -20,7 +20,9 @@ export class NotificationsService {
     private readonly pushService: PushNotificationService,
     private readonly cronHealth: CronHealthService,
   ) {
-    this.cronHealth.register(JOB_KEY, 'Overdue WO Alerts', 'Daily at 8 AM');
+    this.cronHealth.register(JOB_KEY, 'Overdue WO Alerts', 'Daily at 8 AM',
+      () => this.checkOverdueWorkOrders(),
+    );
   }
 
   // Run every morning at 8:00 AM (or more frequently for testing)

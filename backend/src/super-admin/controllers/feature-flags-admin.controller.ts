@@ -6,7 +6,9 @@ import {
   Param,
   UseGuards,
   Delete,
+  UseInterceptors,
 } from '@nestjs/common';
+import { SystemAuditInterceptor } from '../audit/system-audit.interceptor';
 import { FeatureFlagsAdminService } from '../services/feature-flags-admin.service';
 import { SystemAdminGuard } from '../guards/system-admin.guard';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
@@ -21,6 +23,7 @@ import {
 @Controller('system/feature-flags')
 @UseGuards(JwtAuthGuard, SystemAdminGuard)
 @AllowAnyRole()
+@UseInterceptors(SystemAuditInterceptor)
 export class FeatureFlagsAdminController {
   constructor(
     private readonly featureFlagsAdminService: FeatureFlagsAdminService,

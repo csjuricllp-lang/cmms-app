@@ -1,11 +1,21 @@
-import { IsString, IsNotEmpty, IsNumber, IsEnum } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsNumber,
+  IsEnum,
+  IsInt,
+  Min,
+  Max,
+} from 'class-validator';
 
 export class SeedDataDto {
   @IsString()
   @IsNotEmpty()
   organizationId: string;
 
-  @IsNumber()
+  @IsInt()
+  @Min(1)
+  @Max(500)
   count: number;
 
   @IsString()

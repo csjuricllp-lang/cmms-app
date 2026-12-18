@@ -1,4 +1,11 @@
-import { Controller, Get, UseGuards, Sse } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  UseGuards,
+  Sse,
+  UseInterceptors,
+} from '@nestjs/common';
+import { SystemAuditInterceptor } from '../audit/system-audit.interceptor';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Observable } from 'rxjs';
 import { SystemAdminGuard } from '../guards/system-admin.guard';
@@ -12,6 +19,7 @@ import {
 @Controller('system/logs')
 @UseGuards(JwtAuthGuard, SystemAdminGuard)
 @AllowAnyRole()
+@UseInterceptors(SystemAuditInterceptor)
 export class SystemLogsAdminController {
   constructor(private eventEmitter: EventEmitter2) {}
 

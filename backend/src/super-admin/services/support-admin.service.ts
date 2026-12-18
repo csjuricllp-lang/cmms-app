@@ -16,6 +16,7 @@ export class SupportAdminService {
 
     return this.prisma.user.findMany({
       where: {
+        deletedAt: null,
         OR: [
           { email: { contains: query, mode: 'insensitive' } },
           { name: { contains: query, mode: 'insensitive' } },
@@ -28,6 +29,7 @@ export class SupportAdminService {
         isActive: true,
         lockedUntil: true,
         organizations: {
+          where: { deletedAt: null, organization: { deletedAt: null } },
           select: {
             organization: { select: { id: true, name: true, status: true } },
             role: { select: { name: true } },
@@ -47,7 +49,7 @@ export class SupportAdminService {
   ) {
     // Verify the target user is actually a member of the requested org
     const membership = await this.prisma.userOrganization.findFirst({
-      where: { userId: targetUserId, organizationId },
+      where: { userId: targetUserId, organizationId, deletedAt: null },
       include: { user: true, organization: true },
     });
 
@@ -68,14 +70,20 @@ export class SupportAdminService {
     );
   }
 
-  async resetPassword(adminUserId: string, targetUserId: string) {
+  async resetPassword(
+    adminUserId: string,
+    targetUserId: string,
+    ipAddress?: string,
+  ) {
     const user = await this.prisma.user.findUnique({
       where: { id: targetUserId },
     });
-    if (!user) throw new NotFoundException('Target user not found');
+    if (!user || user.deletedAt) throw new NotFoundException('User not found');
 
-    // Utilize existing AuthService logic (this sends the email under the hood)
-    await this.authService.forgotPassword(user.email);
+    // Same token flow as "Forgot password". Email can fail (e.g. SMTP blocked
+    // on the host), so the link is handed back for the admin to pass on.
+    const result = await this.authService.forgotPassword(user.email);
+    const emailSent = !!result?.sent;
 
     // Log the action
     await this.prisma.systemAuditLog.create({
@@ -85,20 +93,54 @@ export class SupportAdminService {
         actorId: adminUserId,
         targetEntity: 'USER',
         targetId: targetUserId,
-        ipAddress: '127.0.0.1',
-        snapshot: { targetEmail: user.email },
+        ipAddress: ipAddress || null,
+        snapshot: { targetEmail: user.email, emailSent },
       },
     });
 
     return {
       success: true,
-      message: `Password reset instructions sent to ${user.email}`,
+      emailSent,
+      resetLink: result?.resetUrl ?? null,
+      message: emailSent
+        ? `Password reset email sent to ${user.email}. The link works for 1 hour.`
+        : `The email could not be sent. Share this link with ${user.email} yourself. It works for 1 hour.`,
     };
   }
 
   // ==========================================
   // Native Ticketing System
   // ==========================================
+
+  /** In-app notice to the person who opened the ticket; never fails the admin action. */
+  private async notifyCreator(
+    ticket: { id: string; subject: string; creatorId: string; organizationId: string },
+    title: string,
+  ) {
+    try {
+      const membership = await this.prisma.userOrganization.findFirst({
+        where: {
+          userId: ticket.creatorId,
+          organizationId: ticket.organizationId,
+          deletedAt: null,
+        },
+        select: { id: true },
+      });
+      if (!membership) return;
+      await this.prisma.notification.create({
+        data: {
+          type: 'SUPPORT_REPLY',
+          title,
+          content: ticket.subject,
+          userId: membership.id,
+          organizationId: ticket.organizationId,
+          metaData: { actionUrl: `/support?ticket=${ticket.id}` },
+        },
+      });
+    } catch {
+      // The reply itself is saved; a missed notice is not worth an error.
+    }
+  }
 
   async getTickets(status?: string) {
     const whereClause = status && status !== 'ALL' ? { status } : {};
@@ -150,22 +192,29 @@ export class SupportAdminService {
       },
     });
 
-    // Mark ticket as IN_PROGRESS if it was OPEN
-    if (ticket.status === 'OPEN') {
-      await this.prisma.supportTicket.update({
-        where: { id: ticketId },
-        data: { status: 'IN_PROGRESS' },
-      });
-    }
+    // Answered tickets move to IN_PROGRESS (a reply also reopens a resolved one);
+    // the update also bumps updatedAt so the ticket sorts to the top.
+    await this.prisma.supportTicket.update({
+      where: { id: ticketId },
+      data: { status: 'IN_PROGRESS' },
+    });
+    await this.notifyCreator(ticket, 'Support replied to your ticket');
 
     return message;
   }
 
   async resolveTicket(adminUserId: string, ticketId: string) {
+    const existing = await this.prisma.supportTicket.findUnique({
+      where: { id: ticketId },
+      select: { id: true },
+    });
+    if (!existing) throw new NotFoundException('Ticket not found');
+
     const ticket = await this.prisma.supportTicket.update({
       where: { id: ticketId },
       data: { status: 'RESOLVED' },
     });
+    await this.notifyCreator(ticket, 'Your support ticket was resolved');
 
     await this.prisma.systemAuditLog.create({
       data: {
@@ -174,7 +223,6 @@ export class SupportAdminService {
         actorId: adminUserId,
         targetEntity: 'SUPPORT_TICKET',
         targetId: ticketId,
-        ipAddress: '127.0.0.1',
       },
     });
 

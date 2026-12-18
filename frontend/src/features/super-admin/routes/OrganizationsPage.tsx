@@ -3,8 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { Search, ChevronRight, Filter, MoreVertical, ExternalLink, UserCog, CheckCircle, Ban, AlertTriangle, Plus, Columns } from 'lucide-react';
 import { superAdminClient } from '../api/superAdminClient';
 import { toast } from 'react-hot-toast';
+import { beginImpersonation } from '../impersonation';
+import { ORG_STATUS_OPTIONS, orgStatusLabel, orgStatusClass, errorMessage } from '../format';
 
-const statuses = ['ALL', 'ACTIVE', 'INACTIVE', 'SUSPENDED'];
+const statuses = ORG_STATUS_OPTIONS;
 
 export const OrganizationsPage = () => {
   const [orgs, setOrgs] = useState<any[]>([]);
@@ -82,13 +84,20 @@ export const OrganizationsPage = () => {
   }, [page]);
 
   const handleStatusChange = async (orgId: string, newStatus: string) => {
+    const org = orgs.find(o => o.id === orgId);
+    let reason: string | undefined;
+    if (newStatus === 'SUSPENDED') {
+      const answer = window.prompt(`Why are you suspending ${org?.name || 'this company'}? Its users are signed out and cannot sign in until you reactivate it.`);
+      if (!answer || !answer.trim()) return;
+      reason = answer.trim();
+    }
     try {
-      await superAdminClient.patch(`/organizations/${orgId}/status`, { status: newStatus });
+      await superAdminClient.patch(`/organizations/${orgId}/status`, { status: newStatus, reason });
       setOrgs(orgs.map(o => o.id === orgId ? { ...o, status: newStatus } : o));
-      toast.success(`Organization ${newStatus.toLowerCase()} successfully`);
+      toast.success(newStatus === 'SUSPENDED' ? 'Company suspended' : 'Company reactivated');
       setActiveDropdown(null);
     } catch (error) {
-      toast.error(`Failed to update organization status`);
+      toast.error(errorMessage(error, 'Could not update the company'));
     }
   };
 
@@ -103,36 +112,22 @@ export const OrganizationsPage = () => {
         reason: impersonateReason
       });
 
-      if (data.token) {
-        // Backup super admin token
-        const currentToken = localStorage.getItem('token');
-        if (currentToken) {
-          localStorage.setItem('superAdminToken', currentToken);
-        }
-        
-        // Swap to impersonation token
-        localStorage.setItem('token', data.token);
-        
-        toast.success(`Impersonation started for ${targetImpersonate.name}`);
-        
-        // Hard refresh to reload the app as the tenant
-        window.location.href = '/dashboard';
-      }
+      await beginImpersonation(data, targetImpersonate.name);
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to start impersonation');
+      toast.error(errorMessage(error, 'Could not open this company'));
       setIsImpersonating(false);
     }
   };
 
   const handleCreateSandbox = async () => {
     try {
-      const name = window.prompt("Enter name for new Sandbox Organization:");
+      const name = window.prompt("Name for the sandbox company (for trying things out; it starts with no users):");
       if (!name) return;
       await superAdminClient.post('/organizations', { name });
-      toast.success("Sandbox Organization created!");
+      toast.success("Sandbox company created");
       fetchOrgs(searchQuery, statusFilter, 1);
     } catch (error) {
-      toast.error("Failed to create Sandbox Organization");
+      toast.error(errorMessage(error, 'Could not create the sandbox company'));
     }
   };
 
@@ -145,7 +140,7 @@ export const OrganizationsPage = () => {
           className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
         >
           <Plus size={18} />
-          <span>Add Sandbox Organization</span>
+          <span>Add sandbox company</span>
         </button>
       </div>
 
@@ -172,7 +167,7 @@ export const OrganizationsPage = () => {
               className="pl-9 pr-8 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm appearance-none bg-white text-gray-700 font-medium cursor-pointer"
             >
               {statuses.map(s => (
-                <option key={s} value={s}>{s === 'ALL' ? 'All Statuses' : s.replace('_', ' ')}</option>
+                <option key={s} value={s}>{orgStatusLabel(s)}</option>
               ))}
             </select>
           </div>
@@ -281,16 +276,8 @@ export const OrganizationsPage = () => {
                     
                     {visibleColumns.status && (
                       <td className="px-6 py-4 cursor-pointer" onClick={() => navigate(`/super-admin/organizations/${org.id}`)}>
-                        <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
-                          org.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : 
-                          org.status === 'TRIAL' ? 'bg-blue-100 text-blue-800' :
-                          org.status === 'PAST_DUE' ? 'bg-amber-100 text-amber-800' :
-                          org.status === 'SUSPENDED' ? 'bg-red-100 text-red-800' :
-                          org.status === 'CANCELLED' ? 'bg-gray-800 text-white' :
-                          org.status === 'ARCHIVED' ? 'bg-gray-100 text-gray-600' :
-                          'bg-gray-100 text-gray-700'
-                        }`}>
-                          {org.status}
+                        <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${orgStatusClass(org.status)}`}>
+                          {orgStatusLabel(org.status)}
                         </span>
                       </td>
                     )}
@@ -329,7 +316,7 @@ export const OrganizationsPage = () => {
                                 className="w-full text-left px-4 py-2 text-sm text-indigo-700 hover:bg-indigo-50 flex items-center gap-2 font-medium"
                               >
                                 <UserCog size={14} />
-                                Login As...
+                                View as company
                               </button>
                               
                               <div className="h-px bg-gray-100 my-1"></div>
@@ -424,7 +411,7 @@ export const OrganizationsPage = () => {
                     <AlertTriangle className="h-6 w-6 text-amber-600" />
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-gray-900">Impersonate Tenant</h3>
+                    <h3 className="text-xl font-bold text-gray-900">View as this company</h3>
                     <p className="text-sm text-gray-500">You are about to log in as <span className="font-semibold text-gray-700">{targetImpersonate.name}</span>.</p>
                   </div>
                 </div>
@@ -441,7 +428,7 @@ export const OrganizationsPage = () => {
                 <form onSubmit={handleImpersonate}>
                   <div className="mb-6">
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Reason for impersonation <span className="text-red-500">*</span>
+                      Reason <span className="text-red-500">*</span>
                     </label>
                     <textarea
                       required
@@ -467,7 +454,7 @@ export const OrganizationsPage = () => {
                       disabled={!impersonateReason.trim() || isImpersonating}
                       className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                     >
-                      {isImpersonating ? 'Logging in...' : 'Proceed & Login'}
+                      {isImpersonating ? 'Opening…' : 'Open company'}
                     </button>
                   </div>
                 </form>

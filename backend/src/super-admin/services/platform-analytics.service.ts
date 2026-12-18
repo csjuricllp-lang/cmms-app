@@ -8,17 +8,22 @@ export class PlatformAnalyticsService {
   constructor(private prisma: PrismaService) {}
 
   async getMetricsSnapshot() {
-    const totalOrgs = await this.prisma.organization.count();
-
-    const activeOrgs = await this.prisma.organization.count({
-      where: { status: 'ACTIVE' },
+    const totalOrgs = await this.prisma.organization.count({
+      where: { deletedAt: null },
     });
 
-    const totalUsers = await this.prisma.user.count();
+    const activeOrgs = await this.prisma.organization.count({
+      where: { status: 'ACTIVE', deletedAt: null },
+    });
+
+    const totalUsers = await this.prisma.user.count({
+      where: { deletedAt: null },
+    });
 
     const recentActivity = await this.prisma.systemAuditLog.findMany({
       take: 10,
       orderBy: { createdAt: 'desc' },
+      include: { user: { select: { name: true, email: true } } },
     });
 
     const thirtyDaysAgo = new Date();
@@ -41,7 +46,8 @@ export class PlatformAnalyticsService {
 
     const orgsNeedingAttention = await this.prisma.organization.findMany({
       where: {
-        status: { in: ['SUSPENDED', 'PENDING_DELETION'] },
+        status: { in: ['SUSPENDED', 'PENDING_DELETION', 'PENDING_APPROVAL'] },
+        deletedAt: null,
       },
       take: 5,
       orderBy: { updatedAt: 'desc' },
@@ -51,22 +57,22 @@ export class PlatformAnalyticsService {
     // Subscriptions by Plan (Pie Chart Data)
     const plansDistribution = await this.prisma.organization.groupBy({
       by: ['plan'],
-      _count: {
-        plan: true,
-      },
+      where: { deletedAt: null },
+      _count: { _all: true },
     });
 
+    // Organizations without a plan used to be counted as 0 and dropped.
     const formattedPlans = plansDistribution.map((p) => ({
-      name: p.plan,
-      value: p._count.plan,
+      name: p.plan || 'No plan',
+      value: p._count._all,
     }));
 
     // Historical Growth (Line Chart Data for last 6 months)
     const historicalGrowth: { month: string; tenants: number }[] = [];
     for (let i = 5; i >= 0; i--) {
       const d = new Date();
+      d.setDate(1); // first, so e.g. 31 March minus one month is not 3 March
       d.setMonth(d.getMonth() - i);
-      d.setDate(1);
       d.setHours(0, 0, 0, 0);
 
       const endD = new Date(d);
@@ -83,6 +89,8 @@ export class PlatformAnalyticsService {
     }
 
     return {
+      // Every query above succeeded, so the API and database are reachable.
+      systemHealth: 'ONLINE',
       totalOrganizations: totalOrgs,
       activeOrganizations: activeOrgs,
       totalUsers,
@@ -108,24 +116,61 @@ export class PlatformAnalyticsService {
 
     const where: any = {};
 
+    const and: any[] = [];
     if (search) {
-      where.OR = [
-        { actionType: { contains: search, mode: 'insensitive' } },
-        { targetEntity: { contains: search, mode: 'insensitive' } },
-      ];
+      and.push({
+        OR: [
+          { actionType: { contains: search, mode: 'insensitive' } },
+          { targetEntity: { contains: search, mode: 'insensitive' } },
+          { targetId: { contains: search, mode: 'insensitive' } },
+          { user: { email: { contains: search, mode: 'insensitive' } } },
+          { user: { name: { contains: search, mode: 'insensitive' } } },
+        ],
+      });
     }
 
-    if (actor) {
-      where.userId = actor; // assuming actor is a userId
+    // 'system' = automatic entries with no person behind them,
+    // 'admin' = actions a signed-in person took, anything else = that user's id.
+    if (actor === 'system') {
+      and.push({ actorId: null });
+    } else if (actor === 'admin') {
+      and.push({ actorId: { not: null } });
+    } else if (actor) {
+      and.push({ actorId: actor });
     }
 
+    // Admin actions are stored under SYSTEM with the company as the target.
     if (organization) {
-      where.organizationId = organization;
+      and.push({
+        OR: [{ targetId: organization }, { organizationId: organization }],
+      });
     }
 
+    const actionPatterns: Record<string, any> = {
+      CREATE: { actionType: { startsWith: 'POST' } },
+      UPDATE: {
+        OR: [
+          { actionType: { startsWith: 'PATCH' } },
+          { actionType: { startsWith: 'PUT' } },
+        ],
+      },
+      DELETE: { actionType: { startsWith: 'DELETE' } },
+      LOGIN: {
+        OR: [
+          { actionType: { contains: 'LOGIN' } },
+          { actionType: { contains: 'LOCKED' } },
+          { actionType: { contains: 'IMPERSONATION' } },
+        ],
+      },
+    };
     if (action) {
-      where.actionType = action;
+      and.push(
+        actionPatterns[action] || {
+          actionType: { contains: action, mode: 'insensitive' },
+        },
+      );
     }
+    if (and.length) where.AND = and;
 
     if (date) {
       const now = new Date();

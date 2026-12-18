@@ -25,3 +25,13 @@ export class SignOutSessionDto {
   @IsNotEmpty()
   sessionId: string;
 }
+
+export class AssignOrganizationDto {
+  @IsString()
+  @IsNotEmpty()
+  organizationId: string;
+
+  @IsOptional()
+  @IsString()
+  roleName?: string;
+}

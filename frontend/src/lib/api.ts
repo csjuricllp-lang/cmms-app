@@ -82,6 +82,22 @@ api.interceptors.response.use(
             }
         }
 
+        // A platform admin's "view as" session never refreshes into the admin's
+        // own account: when it ends, go back to the Control Center.
+        if (error.response?.status === 401 && localStorage.getItem('superAdminToken')) {
+            const { endImpersonation } = await import('../features/super-admin/impersonation');
+            await endImpersonation('The view-as session ended.');
+            return Promise.reject(error);
+        }
+
+        // Keep the reason a company was blocked so the login page can show it.
+        if (error.response?.status === 401) {
+            const reason = error.response?.data?.message;
+            if (typeof reason === 'string' && /company|subscription/i.test(reason)) {
+                sessionStorage.setItem('loginNotice', reason);
+            }
+        }
+
         // --- Auth Token Intercept ---
         if (
             error.response?.status === 401 &&

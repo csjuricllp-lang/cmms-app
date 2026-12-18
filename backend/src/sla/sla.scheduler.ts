@@ -14,7 +14,9 @@ export class SLAScheduler {
     @Inject('BullQueue_notifications') private notifyQueue: any,
     private cronHealth: CronHealthService,
   ) {
-    this.cronHealth.register(JOB_KEY, 'SLA Escalation Engine', 'Every hour');
+    this.cronHealth.register(JOB_KEY, 'SLA Escalation Engine', 'Every hour',
+      () => this.checkSLAEscalations(),
+    );
   }
 
   @Cron(CronExpression.EVERY_HOUR)

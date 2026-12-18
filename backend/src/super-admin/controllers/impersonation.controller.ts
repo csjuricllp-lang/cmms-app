@@ -7,7 +7,10 @@ import {
   Request,
   Param,
   Patch,
+  UseInterceptors,
+  BadRequestException,
 } from '@nestjs/common';
+import { SystemAuditInterceptor } from '../audit/system-audit.interceptor';
 import { ImpersonationService } from '../services/impersonation.service';
 import { SystemAdminGuard } from '../guards/system-admin.guard';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
@@ -15,6 +18,7 @@ import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 @Controller('system/impersonation')
 @UseGuards(JwtAuthGuard, SystemAdminGuard)
 @AllowAnyRole()
+@UseInterceptors(SystemAuditInterceptor)
 export class ImpersonationController {
   constructor(private readonly impersonationService: ImpersonationService) {}
 
@@ -23,21 +27,26 @@ export class ImpersonationController {
     @Request() req: any,
     @Body('organizationId') organizationId: string,
     @Body('reason') reason?: string,
+    @Body('userId') userId?: string,
   ) {
-    const systemAdminId = req.user.id;
-    const isTester = req.user.isTester;
-    const ipAddress = req.ip;
+    if (!organizationId) {
+      throw new BadRequestException('organizationId is required.');
+    }
     return this.impersonationService.startImpersonation(
-      systemAdminId,
+      req.user.id,
       organizationId,
-      reason,
-      ipAddress,
-      isTester,
+      reason?.trim(),
+      req.ip,
+      false,
+      userId || undefined,
     );
   }
 
   @Patch(':sessionId/end')
-  async endImpersonation(@Param('sessionId') sessionId: string) {
-    return this.impersonationService.endImpersonation(sessionId);
+  async endImpersonation(
+    @Param('sessionId') sessionId: string,
+    @Request() req: any,
+  ) {
+    return this.impersonationService.endImpersonation(sessionId, req.user);
   }
 }

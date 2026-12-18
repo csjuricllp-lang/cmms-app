@@ -10,7 +10,7 @@ import {
 export class IssueCreditDto {
   @IsNumber()
   @Min(1)
-  @Max(10000) // Safeguard against massive arbitrary credits
+  @Max(500000) // ₹5 lakh per credit: a safeguard against typing errors
   amount: number;
 
   @IsString()

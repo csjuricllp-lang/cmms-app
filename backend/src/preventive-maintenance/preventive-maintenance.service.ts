@@ -5,7 +5,9 @@ import {
   NotFoundException,
   ForbiddenException,
   BadRequestException,
+  Optional,
 } from '@nestjs/common';
+import { CronHealthService } from '../super-admin/services/cron-health.service';
 import { OnEvent, EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from '../prisma/prisma.service';
 import { Cron, CronExpression } from '@nestjs/schedule';
@@ -95,7 +97,15 @@ export class PreventiveMaintenanceService {
     private dateService: DateService,
     private notificationsService: NotificationsService,
     private eventEmitter: EventEmitter2,
-  ) {}
+    @Optional() private cronHealth?: CronHealthService,
+  ) {
+    this.cronHealth?.register(
+      'pm-generation',
+      'PM Job Card Generation',
+      'Every minute',
+      () => this.processSchedules(),
+    );
+  }
 
   @OnEvent(AppEvents.METER_READING_LOGGED)
   async handleMeterReading(payload: MeterReadingLoggedPayload) {

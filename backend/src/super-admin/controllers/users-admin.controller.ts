@@ -8,7 +8,9 @@ import {
   Body,
   Request,
   Post,
+  UseInterceptors,
 } from '@nestjs/common';
+import { SystemAuditInterceptor } from '../audit/system-audit.interceptor';
 import { UsersAdminService } from '../services/users-admin.service';
 import { SystemAdminGuard } from '../guards/system-admin.guard';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
@@ -18,11 +20,13 @@ import {
   SuspendUserDto,
   ToggleTesterDto,
   SignOutSessionDto,
+  AssignOrganizationDto,
 } from '../dto/users-admin.dto';
 
 @Controller('system/users')
 @UseGuards(JwtAuthGuard, SystemAdminGuard)
 @AllowAnyRole()
+@UseInterceptors(SystemAuditInterceptor)
 export class UsersAdminController {
   constructor(private readonly usersAdminService: UsersAdminService) {}
 
@@ -50,7 +54,7 @@ export class UsersAdminController {
   @Post(':id/assign-organization')
   async assignToOrganization(
     @Param('id') id: string,
-    @Body() dto: { organizationId: string; roleName?: string },
+    @Body() dto: AssignOrganizationDto,
   ) {
     return this.usersAdminService.assignToOrganization(
       id,
@@ -73,8 +77,7 @@ export class UsersAdminController {
     @Body() dto: SuspendUserDto,
     @Request() req: any,
   ) {
-    const adminId = req.user.id;
-    return this.usersAdminService.suspendUser(id, dto.reason, adminId);
+    return this.usersAdminService.suspendUser(id, dto.reason, req.user);
   }
 
   @Patch(':id/activate')
@@ -83,8 +86,8 @@ export class UsersAdminController {
   }
 
   @Post(':id/sign-out')
-  async signOutAllSessions(@Param('id') id: string) {
-    return this.usersAdminService.signOutAllSessions(id);
+  async signOutAllSessions(@Param('id') id: string, @Request() req: any) {
+    return this.usersAdminService.signOutAllSessions(id, req.user);
   }
 
   @Post(':id/sign-out-session')

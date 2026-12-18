@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Param, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Param,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
+import { SystemAuditInterceptor } from '../audit/system-audit.interceptor';
 import { SecurityAdminService } from '../services/security-admin.service';
 import { SystemAdminGuard } from '../guards/system-admin.guard';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
@@ -7,6 +15,7 @@ import { AllowAnyRole } from '../../auth/decorators/allow-any-role.decorator';
 @Controller('system/security')
 @UseGuards(JwtAuthGuard, SystemAdminGuard)
 @AllowAnyRole()
+@UseInterceptors(SystemAuditInterceptor)
 export class SecurityAdminController {
   constructor(private readonly securityAdminService: SecurityAdminService) {}
 

@@ -1,4 +1,12 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  BadRequestException,
+  HttpException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
+import { CronHealthService } from './cron-health.service';
+import { QueuesAdminService } from './queues-admin.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { faker } from '@faker-js/faker';
 import { TenancyContext } from '../../common/tenancy.context';
@@ -9,14 +17,38 @@ export class InternalToolsService {
   constructor(
     private prisma: PrismaService,
     private auditLogsService: AuditLogsService,
+    private cronHealth: CronHealthService,
+    private queuesAdmin: QueuesAdminService,
   ) {}
+
+  /**
+   * Fake records only ever go into sandbox companies: ones created from the
+   * Control Center, or with no members other than test accounts. A paying
+   * customer's data is never touched.
+   */
+  private async assertSandbox(org: any) {
+    if ((org.featureFlags as any)?.sandbox === true) return;
+    const realMembers = await this.prisma.userOrganization.count({
+      where: {
+        organizationId: org.id,
+        deletedAt: null,
+        user: { isTester: false, NOT: { email: { endsWith: '@test.local' } } },
+      },
+    });
+    if (realMembers > 0) {
+      throw new BadRequestException(
+        `"${org.name}" is a real company with ${realMembers} member(s). Test data can only be added to sandbox companies.`,
+      );
+    }
+  }
 
   async seedData(organizationId: string, count: number, type: string) {
     try {
       const org = await this.prisma.organization.findUnique({
         where: { id: organizationId },
       });
-      if (!org) throw new Error('Organization not found');
+      if (!org) throw new NotFoundException('Organization not found');
+      await this.assertSandbox(org);
 
       const results = { count: 0, type };
 
@@ -69,7 +101,7 @@ export class InternalToolsService {
             results.count = count;
             break;
           default:
-            throw new Error('Unsupported seed type');
+            throw new BadRequestException(`Unknown data type "${type}".`);
         }
 
         await this.auditLogsService.create(
@@ -86,6 +118,7 @@ export class InternalToolsService {
         data: results,
       };
     } catch (error: any) {
+      if (error instanceof HttpException) throw error;
       throw new InternalServerErrorException(error.message);
     }
   }
@@ -321,34 +354,42 @@ export class InternalToolsService {
     await this.prisma.meter.createMany({ data });
   }
 
+  /** Clears failed jobs from every background queue (there is no separate cache). */
   async clearCache(target: string) {
-    await this.auditLogsService.create(
-      'InternalTool',
-      'GLOBAL',
-      'CLEAR_CACHE',
-      { target },
-    );
-    if (target === 'redis') {
-      // In a real scenario we might inject ioredis here, but this is a placeholder
-      return { success: true, message: 'Redis cache flush simulated' };
+    if (target !== 'queues') {
+      throw new BadRequestException(`Unknown target "${target}".`);
     }
-    if (target === 'queues') {
-      return { success: true, message: 'Failed queues cleared' };
+    const statuses: any[] = await this.queuesAdmin.getQueuesStatus();
+    let queuesCleared = 0;
+    for (const q of statuses) {
+      if (q?.error) continue;
+      try {
+        await this.queuesAdmin.clearFailed(q.name);
+        queuesCleared++;
+      } catch {
+        // a queue that is not connected is skipped
+      }
     }
-    throw new Error('Unsupported cache target');
+    return {
+      success: true,
+      message: `Cleared failed jobs in ${queuesCleared} queue${queuesCleared === 1 ? '' : 's'}`,
+    };
   }
 
   async triggerCron(jobName: string) {
-    await this.auditLogsService.create(
-      'InternalTool',
-      'GLOBAL',
-      'TRIGGER_CRON',
-      { jobName },
-    );
-    // In a real scenario we'd inject the Cron services and call them directly
+    const result = await this.cronHealth.runNow(jobName);
+    if (!result) {
+      throw new NotFoundException(`No job called "${jobName}" can be run on demand.`);
+    }
+    if (!result.ok) {
+      throw new InternalServerErrorException(
+        `Job "${jobName}" failed: ${result.error || 'unknown error'}`,
+      );
+    }
     return {
       success: true,
-      message: `Cron job ${jobName} triggered successfully`,
+      message: `Job "${result.status?.label || jobName}" finished`,
+      status: result.status,
     };
   }
 }

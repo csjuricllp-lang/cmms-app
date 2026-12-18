@@ -6,19 +6,19 @@ export class SecurityAdminService {
   constructor(private readonly prisma: PrismaService) {}
 
   async getMetrics() {
-    // 1. Active Admin Sessions (System Admins with logins in last 24h, rough heuristic)
+    // 1. Platform admins who are signed in right now (hold an unexpired session)
     const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
-    const activeAdminSessions = await this.prisma.systemAuditLog.count({
+    const activeAdminSessions = await this.prisma.user.count({
       where: {
-        actionType: 'LOGIN_SUCCESS',
-        createdAt: { gte: twentyFourHoursAgo },
+        systemRole: { not: 'NONE' },
+        refreshTokens: { some: { expiresAt: { gt: new Date() } } },
       },
     });
 
-    // 2. Failed Logins (24h)
+    // 2. Wrong-password attempts in the last 24h (written by the login service)
     const failedLogins = await this.prisma.systemAuditLog.count({
       where: {
-        actionType: 'LOGIN_FAILED',
+        actionType: { in: ['LOGIN_FAILED', 'ACCOUNT_LOCKED'] },
         createdAt: { gte: twentyFourHoursAgo },
       },
     });
@@ -86,8 +86,9 @@ export class SecurityAdminService {
   async getImpersonations() {
     return this.prisma.systemAuditLog.findMany({
       where: {
-        actionType: 'IMPERSONATION_STARTED',
+        actionType: { in: ['IMPERSONATION_STARTED', 'ORG_IMPERSONATION_STARTED'] },
       },
+      include: { user: { select: { id: true, name: true, email: true } } },
       orderBy: { createdAt: 'desc' },
       take: 50,
     });

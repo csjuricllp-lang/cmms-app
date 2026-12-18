@@ -9,7 +9,9 @@ import {
   Body,
   UseGuards,
   Req,
+  UseInterceptors,
 } from '@nestjs/common';
+import { SystemAuditInterceptor } from '../audit/system-audit.interceptor';
 import { BroadcastsAdminService } from '../services/broadcasts-admin.service';
 import { SystemAdminGuard } from '../guards/system-admin.guard';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
@@ -17,6 +19,7 @@ import { CreateBroadcastDto, UpdateBroadcastDto } from '../dto/broadcasts.dto';
 
 @Controller('system/broadcasts')
 @AllowAnyRole()
+@UseInterceptors(SystemAuditInterceptor)
 export class BroadcastsAdminController {
   constructor(
     private readonly broadcastsAdminService: BroadcastsAdminService,

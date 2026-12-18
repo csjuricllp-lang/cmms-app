@@ -12,6 +12,8 @@ export interface TenancyStore {
   permissions: string[];
   assignedOnly?: boolean; // Contractors and operators: assigned work orders only
   verifierClasses?: string[]; // Asset criticalities this technician may verify
+  /** Control Center request by a platform admin: reads across all companies. */
+  platformScope?: boolean;
 }
 
 @Injectable({ scope: Scope.DEFAULT })
@@ -36,6 +38,15 @@ export class TenancyContext {
         'TenancyContext: no organizationId in scope — request escaped AsyncLocalStorage context',
       );
     return id;
+  }
+
+  /** Runs fn with no tenancy context at all, the way scheduled jobs run. */
+  static runOutside<T>(fn: () => T): T {
+    return this.storage.exit(fn);
+  }
+
+  static get isPlatformScope(): boolean {
+    return this.storage.getStore()?.platformScope === true;
   }
 
   /** Safe getter — returns null instead of throwing when no context is in scope */

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import { errorMessage } from '../format';
 import { 
   Search, 
   ShieldAlert, 
@@ -85,7 +86,7 @@ export const UsersPage = () => {
         if (updated) setSelectedUser(updated);
       }
     } catch (error) {
-      toast.error('Failed to fetch users');
+      toast.error(errorMessage(error, 'Could not load users'));
     } finally {
       setLoading(false);
     }
@@ -108,20 +109,29 @@ export const UsersPage = () => {
   const handleAction = async (userId: string, action: 'suspend' | 'sign-out' | 'reactivate' | 'sign-out-session') => {
     try {
       if (action === 'suspend') {
-        const reason = window.prompt("Reason for suspension:");
-        if (!reason) return;
-        await superAdminClient.patch(`/users/${userId}/suspend`, { reason });
+        const reason = window.prompt('Why are you suspending this person? They will be signed out everywhere. (At least 10 characters)');
+        if (reason === null) return;
+        if (reason.trim().length < 10) {
+          toast.error('The reason must be at least 10 characters');
+          return;
+        }
+        await superAdminClient.patch(`/users/${userId}/suspend`, { reason: reason.trim() });
       } else if (action === 'reactivate') {
         await superAdminClient.patch(`/users/${userId}/activate`);
       } else if (action === 'sign-out') {
+        if (!window.confirm('Sign this person out on every device?')) return;
         await superAdminClient.post(`/users/${userId}/sign-out`);
       } else {
         await superAdminClient.post(`/users/${userId}/${action}`);
       }
-      toast.success(`User action successful`);
+      toast.success(
+        action === 'suspend' ? 'User suspended' :
+        action === 'reactivate' ? 'User reactivated' :
+        'User signed out everywhere',
+      );
       fetchUsers();
     } catch (error) {
-      toast.error(`Failed to perform action`);
+      toast.error(errorMessage(error, 'That did not work'));
     }
   };
 
@@ -131,7 +141,7 @@ export const UsersPage = () => {
       toast.success('Session signed out successfully');
       fetchUsers();
     } catch (error) {
-      toast.error('Failed to sign out session');
+      toast.error(errorMessage(error, 'Could not end the session'));
     }
   };
 
@@ -141,7 +151,7 @@ export const UsersPage = () => {
       toast.success(`Tester status ${!user.isTester ? 'granted' : 'revoked'}`);
       fetchUsers();
     } catch (error) {
-      toast.error('Failed to update tester status');
+      toast.error(errorMessage(error, 'Could not change tester access'));
     }
   };
 

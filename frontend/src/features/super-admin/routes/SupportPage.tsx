@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { LifeBuoy, Search, UserCheck, Key, ShieldAlert, AlertTriangle, Inbox, MessageSquare, CheckCircle, Send } from 'lucide-react';
 import { superAdminClient } from '../api/superAdminClient';
 import toast from 'react-hot-toast';
+import { beginImpersonation } from '../impersonation';
+import { errorMessage, orgStatusLabel } from '../format';
 
 export const SupportPage = () => {
   const [activeTab, setActiveTab] = useState<'inbox' | 'diagnostics'>('inbox');
@@ -10,6 +12,7 @@ export const SupportPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const [resetLink, setResetLink] = useState<{ email: string; link: string } | null>(null);
 
   // Inbox State
   const [tickets, setTickets] = useState<any[]>([]);
@@ -29,7 +32,7 @@ export const SupportPage = () => {
       const res = await superAdminClient.get('/support/tickets');
       setTickets(res.data);
     } catch (err) {
-      toast.error('Failed to load tickets');
+      toast.error(errorMessage(err, 'Could not load tickets'));
     } finally {
       setLoadingTickets(false);
     }
@@ -40,7 +43,7 @@ export const SupportPage = () => {
       const res = await superAdminClient.get(`/support/tickets/${ticketId}`);
       setSelectedTicket(res.data);
     } catch (err) {
-      toast.error('Failed to load ticket details');
+      toast.error(errorMessage(err, 'Could not open the ticket'));
     }
   };
 
@@ -55,7 +58,7 @@ export const SupportPage = () => {
       loadTicketDetails(selectedTicket.id); // refresh chat
       fetchTickets(); // refresh list to update counts/status
     } catch (err) {
-      toast.error('Failed to send reply');
+      toast.error(errorMessage(err, 'Could not send the reply'));
     }
   };
 
@@ -69,7 +72,7 @@ export const SupportPage = () => {
       setSelectedTicket(null);
       fetchTickets();
     } catch (err) {
-      toast.error('Failed to resolve ticket');
+      toast.error(errorMessage(err, 'Could not resolve the ticket'));
     }
   };
 
@@ -81,38 +84,58 @@ export const SupportPage = () => {
       setLoading(true);
       const res = await superAdminClient.get(`/support/users/search?q=${encodeURIComponent(searchQuery)}`);
       setUsers(res.data);
-      if (res.data.length === 0) toast('No users found matching that query.');
+      if (res.data.length === 0) toast('No one matches that search.');
     } catch (err) {
-      toast.error('Search failed');
+      toast.error(errorMessage(err, 'Search failed'));
     } finally {
       setLoading(false);
     }
   };
 
-  const handleImpersonate = async (targetUserId: string, targetName: string) => {
-    if (!window.confirm(`WARNING: You are about to initiate an impersonation session as ${targetName}. This action grants you full access to their organization's data and is strictly audited. Proceed?`)) {
+  const handleImpersonate = async (user: any) => {
+    const memberships: any[] = (user.organizations || []).filter((m: any) => m.organization);
+    if (memberships.length === 0) {
+      toast.error(`${user.name || user.email} does not belong to any company.`);
       return;
     }
+    let membership = memberships[0];
+    if (memberships.length > 1) {
+      const list = memberships.map((m, i) => `${i + 1}. ${m.organization.name}`).join('\n');
+      const pick = window.prompt(`${user.name || user.email} is in more than one company. Type the number of the one to open:\n${list}`, '1');
+      if (pick === null) return;
+      const idx = Number(pick) - 1;
+      if (!memberships[idx]) return toast.error('That number is not in the list');
+      membership = memberships[idx];
+    }
+    const reason = window.prompt(
+      `You will see ${membership.organization.name} exactly as ${user.name || user.email} sees it, for up to 1 hour. This is logged.\n\nReason (at least 10 characters):`,
+    );
+    if (reason === null) return;
+    if (reason.trim().length < 10) return toast.error('The reason must be at least 10 characters');
     try {
-      const res = await superAdminClient.post(`/support/impersonate/${targetUserId}`);
-      const { access_token, refresh_token } = res.data;
-      localStorage.setItem('superAdmin_token', localStorage.getItem('token') || '');
-      localStorage.setItem('token', access_token);
-      localStorage.setItem('refresh_token', refresh_token);
-      toast.success(`Impersonation started. Reloading app...`);
-      setTimeout(() => { window.location.href = '/dashboard'; }, 1000);
+      const res = await superAdminClient.post(`/support/impersonate/${user.id}`, {
+        organizationId: membership.organization.id,
+        reason: reason.trim(),
+      });
+      await beginImpersonation(res.data, `${user.name || user.email} at ${membership.organization.name}`);
     } catch (err) {
-      toast.error('Impersonation failed');
+      toast.error(errorMessage(err, 'Could not start the session'));
     }
   };
 
-  const handleResetPassword = async (targetUserId: string) => {
-    if (!window.confirm('Send a password reset email to this user?')) return;
+  const handleResetPassword = async (user: any) => {
+    if (!window.confirm(`Create a password reset link for ${user.email}? Their current password keeps working until they set a new one.`)) return;
     try {
-      const res = await superAdminClient.post(`/support/reset-password/${targetUserId}`);
-      toast.success(res.data.message || 'Password reset triggered');
+      const res = await superAdminClient.post(`/support/reset-password/${user.id}`);
+      if (res.data.emailSent) {
+        setResetLink(null);
+        toast.success(res.data.message);
+      } else if (res.data.resetLink) {
+        setResetLink({ email: user.email, link: res.data.resetLink });
+        toast(res.data.message, { duration: 6000 });
+      }
     } catch (err) {
-      toast.error('Failed to trigger password reset');
+      toast.error(errorMessage(err, 'Could not create a reset link'));
     }
   };
 
@@ -120,11 +143,11 @@ export const SupportPage = () => {
     <div className="space-y-6 h-full flex flex-col">
       <div className="flex justify-between items-center shrink-0">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <LifeBuoy className="h-6 w-6 text-indigo-600" />
-            Support Access Gateway
+          <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
+            <LifeBuoy className="h-5 w-5 text-indigo-600" />
+            Support
           </h2>
-          <p className="text-gray-500 mt-1 text-sm">Customer diagnostics and Tier 2 impersonation tools.</p>
+          <p className="text-gray-500 mt-1 text-sm">Find a user, send a password reset, or see the app as they see it.</p>
         </div>
       </div>
 
@@ -138,7 +161,7 @@ export const SupportPage = () => {
                 : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
             }`}
           >
-            <Inbox size={18} /> Ticketing Inbox
+            <Inbox size={18} /> Tickets
           </button>
           <button
             onClick={() => setActiveTab('diagnostics')}
@@ -148,7 +171,7 @@ export const SupportPage = () => {
                 : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
             }`}
           >
-            <Search size={18} /> User Diagnostics
+            <Search size={18} /> Find a user
           </button>
         </nav>
       </div>
@@ -158,7 +181,7 @@ export const SupportPage = () => {
           <div className="bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-md flex gap-3">
             <AlertTriangle className="h-5 w-5 text-amber-500 flex-shrink-0" />
             <div className="text-sm text-amber-700">
-              <strong>Strictly Audited Environment.</strong> Any impersonation session initiated from this gateway is permanently logged and visible in the Security Center. Ensure you have documented customer consent before accessing their data.
+              Every view-as session is logged with your reason and shown in the Security Center. Get the customer's permission before you look at their data.
             </div>
           </div>
 
@@ -172,7 +195,7 @@ export const SupportPage = () => {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search users by Name or Email..."
+                  placeholder="Name or email"
                   className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                 />
               </div>
@@ -181,82 +204,89 @@ export const SupportPage = () => {
                 disabled={loading || searchQuery.length < 2}
                 className="px-6 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50"
               >
-                {loading ? 'Searching...' : 'Search Diagnostics'}
+                {loading ? 'Searching…' : 'Search'}
               </button>
             </form>
           </div>
 
+          {resetLink && (
+            <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4 space-y-2">
+              <p className="text-sm text-indigo-900">
+                Email is not working right now. Send this link to <span className="font-medium">{resetLink.email}</span> yourself. It works for 1 hour.
+              </p>
+              <div className="flex gap-2">
+                <input readOnly value={resetLink.link} onFocus={(e) => e.target.select()} className="flex-1 min-w-0 px-3 py-2 border border-indigo-200 rounded-md text-sm bg-white" />
+                <button
+                  onClick={() => navigator.clipboard.writeText(resetLink.link).then(() => toast.success('Link copied'))}
+                  className="px-3 py-2 bg-white border border-gray-300 text-gray-700 rounded-md text-sm font-medium hover:bg-gray-50"
+                >
+                  Copy
+                </button>
+              </div>
+            </div>
+          )}
+
           {users.length > 0 && (
             <div className="bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col">
-              <div className="p-5 border-b border-gray-200 bg-gray-50 rounded-t-xl">
-                <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                  <UserCheck size={18} className="text-gray-500" />
-                  Diagnostics Results ({users.length})
+              <div className="px-5 py-3 border-b border-gray-200 bg-gray-50 rounded-t-xl">
+                <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
+                  <UserCheck size={16} className="text-gray-500" />
+                  {users.length} {users.length === 1 ? 'person' : 'people'} found
                 </h3>
               </div>
-              <div className="p-0 overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wide">User</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wide">Tenant / Role</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wide">Status</th>
-                      <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wide">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
-                    {users.map((user) => {
-                      const membership = user.organizations?.[0];
-                      return (
-                        <tr key={user.id} className="hover:bg-gray-50">
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="text-sm font-medium text-gray-900">{user.name}</div>
-                            <div className="text-xs text-gray-500">{user.email}</div>
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="text-sm text-gray-900">{membership?.organization?.name || 'No Org'}</div>
-                            <div className="text-xs text-gray-500">{membership?.role?.name || 'No Role'}</div>
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            {user.lockedUntil && new Date(user.lockedUntil) > new Date() ? (
-                              <span className="px-2.5 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Locked</span>
-                            ) : user.isActive ? (
-                              <span className="px-2.5 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Active</span>
-                            ) : (
-                              <span className="px-2.5 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Inactive</span>
-                            )}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-3">
-                            <button onClick={() => handleResetPassword(user.id)} className="text-gray-600 hover:text-indigo-600 inline-flex items-center gap-1">
-                              <Key size={16} /> Reset
-                            </button>
-                            <button onClick={() => handleImpersonate(user.id, user.name)} className="text-red-600 hover:text-red-900 inline-flex items-center gap-1">
-                              <ShieldAlert size={16} /> Impersonate
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+              <ul className="divide-y divide-gray-200">
+                {users.map((user) => {
+                  const memberships: any[] = user.organizations || [];
+                  const locked = user.lockedUntil && new Date(user.lockedUntil) > new Date();
+                  return (
+                    <li key={user.id} className="px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-medium text-gray-900 truncate">{user.name || user.email}</span>
+                          {locked ? (
+                            <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-red-100 text-red-800">Locked</span>
+                          ) : user.isActive ? (
+                            <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-800">Active</span>
+                          ) : (
+                            <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-gray-100 text-gray-800">Suspended</span>
+                          )}
+                        </div>
+                        <div className="text-xs text-gray-500 truncate">{user.email}</div>
+                        <div className="text-xs text-gray-500 mt-1">
+                          {memberships.length === 0
+                            ? 'Not in any company'
+                            : memberships.map((m: any) => `${m.organization?.name}${m.role?.name ? ` (${m.role.name})` : ''}${m.organization?.status && m.organization.status !== 'ACTIVE' ? `, ${orgStatusLabel(m.organization.status).toLowerCase()}` : ''}`).join(' · ')}
+                        </div>
+                      </div>
+                      <div className="flex gap-4 text-sm font-medium shrink-0">
+                        <button onClick={() => handleResetPassword(user)} className="text-gray-600 hover:text-indigo-600 inline-flex items-center gap-1">
+                          <Key size={16} /> Reset password
+                        </button>
+                        <button onClick={() => handleImpersonate(user)} disabled={memberships.length === 0} className="text-red-600 hover:text-red-900 inline-flex items-center gap-1 disabled:opacity-40">
+                          <ShieldAlert size={16} /> View as user
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           )}
         </div>
       )}
 
       {activeTab === 'inbox' && (
-        <div className="flex-1 flex gap-6 min-h-[600px] max-h-[800px]">
+        <div className="flex-1 flex flex-col lg:flex-row gap-6 lg:min-h-[600px] lg:max-h-[800px]">
           {/* Ticket List (Left Pane) */}
-          <div className="w-1/3 flex flex-col bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+          <div className="lg:w-1/3 max-h-80 lg:max-h-none flex flex-col bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
             <div className="p-4 border-b border-gray-200 bg-gray-50">
-              <h3 className="font-semibold text-gray-900 flex items-center gap-2"><Inbox size={18} /> Open Tickets</h3>
+              <h3 className="font-semibold text-gray-900 flex items-center gap-2"><Inbox size={18} /> Tickets</h3>
             </div>
             <div className="flex-1 overflow-y-auto p-2 space-y-1">
               {loadingTickets ? (
                 <div className="p-4 text-center text-gray-500">Loading tickets...</div>
               ) : tickets.length === 0 ? (
-                <div className="p-4 text-center text-gray-500">No tickets found.</div>
+                <div className="p-4 text-center text-gray-500">No tickets yet.</div>
               ) : (
                 tickets.map(ticket => (
                   <div
@@ -270,8 +300,8 @@ export const SupportPage = () => {
                       {ticket.status === 'IN_PROGRESS' && <span className="bg-blue-100 text-blue-800 text-xs px-2 py-0.5 rounded-full font-medium">Active</span>}
                       {ticket.status === 'RESOLVED' && <span className="bg-gray-100 text-gray-800 text-xs px-2 py-0.5 rounded-full font-medium">Closed</span>}
                     </div>
-                    <div className="text-xs text-gray-500">{ticket.organization.name} ? {ticket.creator.name}</div>
-                    <div className="text-xs text-gray-400 mt-1">{ticket._count.messages} messages ? {new Date(ticket.updatedAt).toLocaleDateString()}</div>
+                    <div className="text-xs text-gray-500 truncate">{ticket.organization?.name} · {ticket.creator?.name || ticket.creator?.email}</div>
+                    <div className="text-xs text-gray-400 mt-1">{ticket._count?.messages ?? 0} messages · {new Date(ticket.updatedAt).toLocaleDateString('en-IN')}</div>
                   </div>
                 ))
               )}
@@ -279,12 +309,12 @@ export const SupportPage = () => {
           </div>
 
           {/* Chat Interface (Right Pane) */}
-          <div className="flex-1 flex flex-col bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+          <div className="flex-1 min-h-[400px] flex flex-col bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
             {selectedTicket ? (
               <>
                 <div className="p-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
                   <div>
-                    <h3 className="font-bold text-lg text-gray-900">{selectedTicket.subject}</h3>
+                    <h3 className="font-semibold text-base text-gray-900">{selectedTicket.subject}</h3>
                     <p className="text-sm text-gray-500">From: {selectedTicket.creator.name} ({selectedTicket.organization.name})</p>
                   </div>
                   {selectedTicket.status !== 'RESOLVED' && (

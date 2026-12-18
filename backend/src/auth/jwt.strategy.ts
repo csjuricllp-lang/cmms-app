@@ -4,6 +4,10 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { UsersService } from '../users/users.service';
 import { PrismaService } from '../prisma/prisma.service';
+import {
+  organizationAccessError,
+  shouldEnforceBillingCached,
+} from './org-access';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -39,7 +43,28 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
           'Impersonation session has ended or is invalid.',
         );
       }
+      // Only the platform admin who started the session may use it, and only
+      // while they still hold a system role.
+      const adminId = payload.impersonatedBy || payload.sub;
+      const admin = await this.prisma.user.findUnique({
+        where: { id: adminId },
+        select: { systemRole: true, isActive: true, deletedAt: true },
+      });
+      if (
+        session.systemAdminUserId !== adminId ||
+        !admin ||
+        admin.systemRole === 'NONE' ||
+        !admin.isActive ||
+        admin.deletedAt
+      ) {
+        throw new UnauthorizedException('Impersonation session is not valid.');
+      }
+    }
 
+    // Company-level session (the admin themselves, looking into a company).
+    // A user-level session (sub = the user) falls through and resolves that
+    // user's real role and permissions below.
+    if (payload.isImpersonation && (!payload.impersonatedBy || payload.impersonatedBy === payload.sub)) {
       return {
         id: payload.sub,
         userId: payload.sub,
@@ -67,6 +92,17 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     const user = result;
     const userOrg = result.userOrg;
 
+    // A user-level impersonation token stops working the moment its session ends.
+    if (payload.sessionId) {
+      const session = await this.prisma.impersonationSession.findUnique({
+        where: { id: payload.sessionId },
+        select: { endedAt: true },
+      });
+      if (!session || session.endedAt) {
+        throw new UnauthorizedException('Impersonation session has ended.');
+      }
+    }
+
     if (user.tokenVersion !== payload.tokenVersion) {
       throw new UnauthorizedException('Session has been revoked.');
     }
@@ -77,6 +113,17 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
     if (!user.isActive || user.deletedAt) {
       throw new UnauthorizedException('User account is deactivated or deleted');
+    }
+
+    // Suspended, closed or expired companies are cut off on the next request.
+    // Impersonated sessions are the platform admin looking in, so they pass.
+    if (!payload.sessionId) {
+      const orgBlock = organizationAccessError(userOrg.organization, {
+        systemRole: user.systemRole,
+        enforceBilling: await shouldEnforceBillingCached(this.prisma),
+        membershipEndsAt: (userOrg as any).subscriptionEndsAt,
+      });
+      if (orgBlock) throw new UnauthorizedException(orgBlock);
     }
 
     const rolePermissions =
@@ -200,6 +247,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       organizationId: userOrg.organizationId,
       locationIds: (userOrg as any).locationRefs?.map((l: any) => l.id) || [],
       tenancyAccess: this.tenancyAccess(userOrg),
+      ...(payload.isImpersonation
+        ? { isImpersonation: true, impersonatedBy: payload.impersonatedBy }
+        : {}),
     };
   }
 

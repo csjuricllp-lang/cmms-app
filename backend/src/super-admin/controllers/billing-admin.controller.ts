@@ -1,5 +1,14 @@
 import { AllowAnyRole } from '../../auth/decorators/allow-any-role.decorator';
-import { Controller, Get, Post, Param, Body, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Param,
+  Body,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
+import { SystemAuditInterceptor } from '../audit/system-audit.interceptor';
 import { BillingAdminService } from '../services/billing-admin.service';
 import { SystemAdminGuard } from '../guards/system-admin.guard';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
@@ -10,6 +19,7 @@ import { IssueCreditDto } from '../dto/billing.dto';
 @Controller('system/billing')
 @UseGuards(JwtAuthGuard, SystemAdminGuard)
 @AllowAnyRole()
+@UseInterceptors(SystemAuditInterceptor)
 export class BillingAdminController {
   constructor(private readonly billingAdminService: BillingAdminService) {}
 

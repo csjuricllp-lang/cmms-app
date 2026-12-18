@@ -14,7 +14,12 @@ export const LoginPage = () => {
     const [tempToken, setTempToken] = useState('');
     const [twoFactorCode, setTwoFactorCode] = useState('');
     const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    // A reason the previous session ended (e.g. the company was suspended), shown once.
+    const [error, setError] = useState<string | null>(() => {
+        const notice = sessionStorage.getItem('loginNotice');
+        if (notice) sessionStorage.removeItem('loginNotice');
+        return notice;
+    });
     const navigate = useNavigate();
 
     // Enforce default branding accent and workspace mood for the organization (Cobalt Royal Blue + Porcelain Light)

@@ -1,4 +1,12 @@
-import { Controller, Post, Body, UseGuards, Param } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  UseGuards,
+  Param,
+  UseInterceptors,
+} from '@nestjs/common';
+import { SystemAuditInterceptor } from '../audit/system-audit.interceptor';
 import { InternalToolsService } from '../services/internal-tools.service';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { SystemAdminGuard } from '../guards/system-admin.guard';
@@ -10,6 +18,7 @@ import { SeedDataDto, ClearCacheDto } from '../dto/internal-tools.dto';
 @Controller('system/internal')
 @UseGuards(JwtAuthGuard, SystemAdminGuard)
 @AllowAnyRole()
+@UseInterceptors(SystemAuditInterceptor)
 export class InternalToolsController {
   constructor(private readonly internalToolsService: InternalToolsService) {}
 

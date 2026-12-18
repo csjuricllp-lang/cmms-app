@@ -6,7 +6,9 @@ import {
   Body,
   Patch,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { SystemAuditInterceptor } from '../audit/system-audit.interceptor';
 import { SubscriptionAdminService } from '../services/subscription-admin.service';
 import { SystemAdminGuard } from '../guards/system-admin.guard';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
@@ -22,6 +24,7 @@ import {
 @Controller('system/subscriptions')
 @UseGuards(JwtAuthGuard, SystemAdminGuard)
 @AllowAnyRole()
+@UseInterceptors(SystemAuditInterceptor)
 export class SubscriptionAdminController {
   constructor(
     private readonly subscriptionAdminService: SubscriptionAdminService,

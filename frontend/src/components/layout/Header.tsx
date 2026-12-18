@@ -32,6 +32,7 @@ const ROUTE_LABELS: Record<string, string> = {
     '/audit':         'Audit Activity',
     '/files':         'Files',
     '/settings':      'Settings',
+    '/support':       'Help and support',
 };
 
 // Build breadcrumb segments from a pathname
@@ -284,12 +285,14 @@ export const Header = () => {
                     <div className="h-7 w-[1px] bg-border mx-1" />
                 </div>
 
-                <button
+                <NavLink
+                    to="/support"
                     className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-primary/10 text-primary/70 hover:text-primary transition-all"
-                    title="Help"
+                    title="Help and support"
+                    aria-label="Help and support"
                 >
                     <HelpCircle className="w-4.5 h-4.5" />
-                </button>
+                </NavLink>
 
                 <NotificationsPopover />
             </div>

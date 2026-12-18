@@ -51,6 +51,7 @@ const SettingsPage = lazy(() => import('./pages/Settings').then((m) => ({ defaul
 const SsoCallbackPage = lazy(() => import('./pages/SsoCallback').then((m) => ({ default: m.SsoCallbackPage })));
 const Workflows = lazy(() => import('./pages/Settings/Workflows').then((m) => ({ default: m.Workflows })));
 const CreateAssetPage = lazy(() => import('./pages/CreateAsset').then((m) => ({ default: m.CreateAssetPage })));
+const CustomerSupportPage = lazy(() => import('./pages/Support').then((m) => ({ default: m.SupportPage })));
 const NotificationsPage = lazy(() => import('./pages/Notifications').then((m) => ({ default: m.NotificationsPage })));
 const JoinPage = lazy(() => import('./pages/Join').then((m) => ({ default: m.JoinPage })));
 const MobileScanner = lazy(() => import('./pages/MobileScanner').then((m) => ({ default: m.MobileScanner })));
@@ -60,7 +61,6 @@ const OrganizationsPage = lazy(() => import('./features/super-admin/routes/Organ
 const OrganizationDetailPage = lazy(() => import('./features/super-admin/routes/OrganizationDetailPage').then((m) => ({ default: m.OrganizationDetailPage })));
 const UsersPage = lazy(() => import('./features/super-admin/routes/UsersPage').then((m) => ({ default: m.UsersPage })));
 const SuperAdminAuditLogPage = lazy(() => import('./features/super-admin/routes/AuditLogPage').then((m) => ({ default: m.AuditLogPage })));
-const FeatureFlagsPage = lazy(() => import('./features/super-admin/routes/FeatureFlagsPage').then((m) => ({ default: m.FeatureFlagsPage })));
 const SystemHealthPage = lazy(() => import('./features/super-admin/routes/SystemHealthPage').then((m) => ({ default: m.SystemHealthPage })));
 const BroadcastsPage = lazy(() => import('./features/super-admin/routes/BroadcastsPage').then((m) => ({ default: m.BroadcastsPage })));
 const SubscriptionsPage = lazy(() => import('./features/super-admin/routes/SubscriptionsPage').then((m) => ({ default: m.SubscriptionsPage })));
@@ -246,6 +246,7 @@ function App() {
                 </ProtectedRoute>
               } />
               <Route path="/notifications" element={<NotificationsPage />} />
+              <Route path="/support" element={<CustomerSupportPage />} />
 
               <Route path="/settings" element={
                 <ProtectedRoute requiredPermission="settings.manage" requiredRole={['ADMINISTRATOR', 'OWNER', 'ADMIN', 'MAINTENANCE MANAGER', 'MANAGEMENT']}>
@@ -271,7 +272,8 @@ function App() {
               <Route path="users" element={<UsersPage />} />
               <Route path="subscriptions" element={<SubscriptionsPage />} />
               <Route path="audit-log" element={<SuperAdminAuditLogPage />} />
-              <Route path="feature-flags" element={<FeatureFlagsPage />} />
+              {/* Feature flags are not wired to any feature yet; per-company on/off lives on the Modules tab. */}
+              <Route path="feature-flags" element={<Navigate to="/super-admin/organizations" replace />} />
               <Route path="system-health" element={<SystemHealthPage />} />
               <Route path="broadcasts" element={<BroadcastsPage />} />
               <Route path="settings" element={<SystemSettingsPage />} />

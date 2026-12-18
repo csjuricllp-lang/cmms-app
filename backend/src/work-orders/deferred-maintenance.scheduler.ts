@@ -15,7 +15,9 @@ export class DeferredMaintenanceScheduler {
     private notifications: NotificationsService,
     private cronHealth: CronHealthService,
   ) {
-    this.cronHealth.register(JOB_KEY, 'Deferred WO Un-defer', 'Daily at 9 AM');
+    this.cronHealth.register(JOB_KEY, 'Deferred WO Un-defer', 'Daily at 9 AM',
+      () => this.handleOverdueDeferredWorkOrders(),
+    );
   }
 
   @Cron(CronExpression.EVERY_DAY_AT_9AM)

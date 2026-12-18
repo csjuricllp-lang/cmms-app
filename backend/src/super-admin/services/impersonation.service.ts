@@ -6,6 +6,7 @@ import {
 import { PrismaService } from '../../prisma/prisma.service';
 import { JwtService } from '@nestjs/jwt';
 import { AuthService } from '../../auth/auth.service';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class ImpersonationService {
@@ -34,6 +35,9 @@ export class ImpersonationService {
     const org = await this.prisma.organization.findUnique({
       where: { id: targetOrganizationId },
     });
+    if (org && org.deletedAt) {
+      throw new BadRequestException('This organization has been deleted.');
+    }
 
     if (!org) {
       throw new NotFoundException('Organization not found');
@@ -50,7 +54,7 @@ export class ImpersonationService {
         where: { id: targetUserId },
         include: {
           organizations: {
-            where: { organizationId: targetOrganizationId },
+            where: { organizationId: targetOrganizationId, deletedAt: null },
             include: {
               organization: true,
               role: { include: { permissions: true } },
@@ -94,9 +98,8 @@ export class ImpersonationService {
       };
 
       // We sign a new token with the added claims, preserving the expiry
-      token = this.jwtService.sign(newTokenPayload, {
-        expiresIn: (process.env.JWT_ACCESS_EXPIRY || '15m') as any,
-      });
+      // Impersonation is short-lived on purpose; the admin starts a new session if needed.
+      token = this.jwtService.sign(newTokenPayload, { expiresIn: '1h' });
 
       // Decode, inject, and re-sign the refresh token as well
       const decodedRefresh = this.jwtService.decode(tokens.refreshToken);
@@ -111,7 +114,6 @@ export class ImpersonationService {
       });
 
       // Persist the refresh token to the DB so it can actually be refreshed
-      const bcrypt = require('bcryptjs');
       const refreshExpiryDays = parseInt(
         process.env.JWT_REFRESH_EXPIRY_DAYS || '7',
         10,
@@ -161,17 +163,20 @@ export class ImpersonationService {
         },
       });
 
-      token = this.jwtService.sign({
-        sub: systemAdminId,
-        email: 'impersonator@system', // Or fetch system admin's email if needed
-        organizationId: targetOrganizationId,
-        isImpersonation: true,
-        sessionId: session.id,
-        impersonatedBy: systemAdminId,
-      });
+      token = this.jwtService.sign(
+        {
+          sub: systemAdminId,
+          email: 'impersonator@system',
+          organizationId: targetOrganizationId,
+          isImpersonation: true,
+          sessionId: session.id,
+          impersonatedBy: systemAdminId,
+        },
+        { expiresIn: '1h' },
+      );
 
-      // Org-level sessions don't have a specific user to attach a refresh token to,
-      // so we don't issue one. They must re-impersonate every 15 minutes.
+      // Org-level sessions have no user to attach a refresh token to; they
+      // last one hour and the admin starts a new one if needed.
       refreshToken = null;
 
       await this.prisma.systemAuditLog.create({
@@ -197,7 +202,21 @@ export class ImpersonationService {
     };
   }
 
-  async endImpersonation(sessionId: string) {
+  async endImpersonation(
+    sessionId: string,
+    actor: { id: string; systemRole?: string },
+  ) {
+    const session = await this.prisma.impersonationSession.findUnique({
+      where: { id: sessionId },
+    });
+    if (!session) throw new NotFoundException('Impersonation session not found');
+    if (
+      session.systemAdminUserId !== actor.id &&
+      actor.systemRole !== 'SUPER_ADMIN'
+    ) {
+      throw new BadRequestException('You can only end your own sessions.');
+    }
+    if (session.endedAt) return session;
     return this.prisma.impersonationSession.update({
       where: { id: sessionId },
       data: { endedAt: new Date() },

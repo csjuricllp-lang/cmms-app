@@ -1,4 +1,13 @@
-import { IsBoolean, IsString, IsOptional, IsNumber } from 'class-validator';
+import {
+  IsBoolean,
+  IsString,
+  IsOptional,
+  IsInt,
+  IsNumber,
+  Min,
+  Max,
+  MaxLength,
+} from 'class-validator';
 
 export class UpdateSystemConfigDto {
   @IsBoolean()
@@ -7,13 +16,16 @@ export class UpdateSystemConfigDto {
 
   @IsString()
   @IsOptional()
+  @MaxLength(500)
   maintenanceMessage?: string;
 
   @IsBoolean()
   @IsOptional()
   allowPublicRegistration?: boolean;
 
-  @IsNumber()
+  @IsInt()
+  @Min(1)
+  @Max(500)
   @IsOptional()
   maxUploadSizeMb?: number;
 

@@ -13,7 +13,9 @@ export class ScheduledReportsService {
     private prisma: PrismaService,
     private cronHealth: CronHealthService,
   ) {
-    this.cronHealth.register(JOB_KEY, 'Scheduled Reports Sender', 'Every hour');
+    this.cronHealth.register(JOB_KEY, 'Scheduled Reports Sender', 'Every hour',
+      () => this.handleCron(),
+    );
   }
 
   async create(organizationId: string, data: any) {

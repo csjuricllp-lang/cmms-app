@@ -7,7 +7,9 @@ import {
   Param,
   Query,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { SystemAuditInterceptor } from '../audit/system-audit.interceptor';
 import { QueuesAdminService } from '../services/queues-admin.service';
 import { CronHealthService } from '../services/cron-health.service';
 import { SystemAdminGuard } from '../guards/system-admin.guard';
@@ -18,6 +20,7 @@ import { RequireSystemRole } from '../../auth/decorators/require-system-role.dec
 @Controller('system/queues')
 @UseGuards(JwtAuthGuard, SystemAdminGuard)
 @AllowAnyRole()
+@UseInterceptors(SystemAuditInterceptor)
 export class QueuesAdminController {
   constructor(
     private readonly queuesAdminService: QueuesAdminService,

@@ -16,6 +16,33 @@ export class TenancyInterceptor implements NestInterceptor {
     const request = context.switchToHttp().getRequest();
     const user = request.user || request.apiKey;
 
+    // Control Center API: a platform admin works across all companies, so the
+    // request is not tied to the admin's own company.
+    const path: string = (request.originalUrl || request.url || '').split('?')[0];
+    if (
+      request.user?.systemRole &&
+      request.user.systemRole !== 'NONE' &&
+      !request.user.isImpersonation &&
+      /^\/(api\/)?system\//.test(path)
+    ) {
+      return from(
+        TenancyContext.runAsync(
+          {
+            organizationId: '',
+            userId: request.user.userId || request.user.id,
+            userOrgId: 'PLATFORM_ADMIN',
+            role: 'SUPER_ADMIN',
+            roleName: 'SUPER_ADMIN',
+            teamIds: [],
+            locationIds: [],
+            permissions: ['ALL'],
+            platformScope: true,
+          },
+          () => firstValueFrom(next.handle(), { defaultValue: undefined }),
+        ),
+      );
+    }
+
     if (user && user.organizationId) {
       return from(
         (async () => {

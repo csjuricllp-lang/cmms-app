@@ -4,6 +4,7 @@ import { SuperAdminModule } from './super-admin/super-admin.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { APP_INTERCEPTOR, APP_GUARD, APP_FILTER } from '@nestjs/core';
 import { ThrottlerGuard } from '@nestjs/throttler';
+import { MaintenanceGuard } from './common/guards/maintenance.guard';
 import { TenancyInterceptor } from './common/tenancy.interceptor';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { AppController } from './app.controller';
@@ -32,6 +33,7 @@ import { InvitationsModule } from './invitations/invitations.module';
 import { MailModule } from './mail/mail.module';
 import { AuditLogsModule } from './audit-logs/audit-logs.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { SupportTicketsModule } from './support-tickets/support-tickets.module';
 import { SLAModule } from './sla/sla.module';
 import { EventsModule } from './events/events.module';
 import { QueuesModule } from './queues/queues.module';
@@ -96,6 +98,7 @@ import { PermissionsGuard } from './auth/guards/permissions.guard';
     MailModule,
     AuditLogsModule,
     NotificationsModule,
+    SupportTicketsModule,
     SLAModule,
     EventsModule,
     QueuesModule,
@@ -140,6 +143,11 @@ import { PermissionsGuard } from './auth/guards/permissions.guard';
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
+    },
+    {
+      // After JwtAuthGuard so it knows who is calling (platform admins bypass).
+      provide: APP_GUARD,
+      useClass: MaintenanceGuard,
     },
     {
       provide: APP_GUARD,

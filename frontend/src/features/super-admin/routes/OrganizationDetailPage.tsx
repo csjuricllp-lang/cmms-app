@@ -7,6 +7,16 @@ import {
 } from 'lucide-react';
 import { superAdminClient } from '../api/superAdminClient';
 import toast from 'react-hot-toast';
+import { beginImpersonation } from '../impersonation';
+import {
+  orgStatusLabel,
+  orgStatusClass,
+  subscriptionLabel,
+  subscriptionClass,
+  formatINR,
+  formatDate,
+  errorMessage,
+} from '../format';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: Building2 },
@@ -63,47 +73,48 @@ export const OrganizationDetailPage = () => {
     </div>
   );
 
-  const handleAction = async (action: string) => {
-    try {
-      if (action === 'delete') {
-        const confirmName = window.prompt(`Type "${org.name}" to confirm permanent deletion:`);
-        if (confirmName !== org.name) {
-          if (confirmName !== null) toast.error("Confirmation name didn't match.");
-          return;
-        }
-      } else if (action === 'suspend' || action === 'archive') {
-        const reason = window.prompt(`Reason for ${action}:`);
-        if (!reason) return;
+  // Suspend, archive and close all sign the company's users out (see the server's
+  // org-access rule); reactivate lets them back in.
+  const handleAction = async (action: 'suspend' | 'reactivate' | 'archive' | 'close') => {
+    let body: any = undefined;
+    if (action === 'suspend') {
+      const reason = window.prompt(`Why are you suspending ${org.name}? Its users are signed out and cannot sign in until you reactivate it.`);
+      if (!reason || !reason.trim()) return;
+      body = { reason: reason.trim() };
+    } else if (action === 'archive') {
+      if (!window.confirm(`Archive ${org.name}? Its users lose access until you reactivate it. No data is deleted.`)) return;
+    } else if (action === 'close') {
+      const confirmName = window.prompt(`Close ${org.name}'s account? Its users lose access and it is marked for deletion (data is kept until you delete it under Compliance). Type "${org.name}" to confirm:`);
+      if (confirmName === null) return;
+      if (confirmName !== org.name) {
+        toast.error("The name didn't match.");
+        return;
       }
-      
-      const endpointAction = action === 'delete' ? 'request-deletion' : action;
-      await superAdminClient.patch(`/organizations/${org.id}/${endpointAction}`);
-      toast.success(`Action ${action} completed`);
+    }
+    const endpoint = action === 'close' ? 'request-deletion' : action;
+    try {
+      await superAdminClient.patch(`/organizations/${org.id}/${endpoint}`, body);
+      const done: Record<string, string> = {
+        suspend: 'Company suspended',
+        reactivate: 'Company reactivated',
+        archive: 'Company archived',
+        close: 'Company account closed',
+      };
+      toast.success(done[action]);
       fetchOrg();
     } catch (error) {
-      toast.error(`Failed to perform ${action}`);
+      toast.error(errorMessage(error, 'Could not update the company'));
     }
   };
 
   const startImpersonation = async () => {
-    const reason = window.prompt(`Reason for accessing ${org.name}'s account:`);
-    if (!reason) return;
-    
+    const reason = window.prompt(`Why do you need to open ${org.name}'s account? (Recorded in the audit log.)`);
+    if (!reason || !reason.trim()) return;
     try {
-      const { data } = await superAdminClient.post(`/impersonation/start`, { organizationId: org.id, reason });
-      localStorage.setItem('impersonationToken', data.token);
-      localStorage.setItem('impersonationOrg', org.name);
-      localStorage.setItem('impersonationReason', reason);
-      localStorage.setItem('impersonationStartTime', new Date().toISOString());
-      localStorage.setItem('organization', JSON.stringify({
-        id: org.id,
-        name: org.name,
-        plan: org.plan,
-        modules: org.modules || [],
-      }));
-      window.location.href = '/dashboard';
+      const { data } = await superAdminClient.post(`/impersonation/start`, { organizationId: org.id, reason: reason.trim() });
+      await beginImpersonation(data, org.name);
     } catch (error) {
-      toast.error('Failed to initiate impersonation session');
+      toast.error(errorMessage(error, 'Could not open this company'));
     }
   };
 
@@ -118,16 +129,8 @@ export const OrganizationDetailPage = () => {
           <div>
             <div className="flex items-center gap-3">
               <h1 className="text-2xl font-bold text-gray-900">{org.name}</h1>
-              <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${
-                org.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : 
-                org.status === 'TRIAL' ? 'bg-blue-100 text-blue-800' :
-                org.status === 'PAST_DUE' ? 'bg-amber-100 text-amber-800' :
-                org.status === 'SUSPENDED' ? 'bg-red-100 text-red-800' :
-                org.status === 'CANCELLED' ? 'bg-gray-800 text-white' :
-                org.status === 'ARCHIVED' ? 'bg-gray-100 text-gray-600' :
-                'bg-gray-100 text-gray-700'
-              }`}>
-                {org.status}
+              <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${orgStatusClass(org.status)}`}>
+                {orgStatusLabel(org.status)}
               </span>
             </div>
             <p className="text-sm text-gray-500 mt-1 font-mono">{org.id}</p>
@@ -136,12 +139,12 @@ export const OrganizationDetailPage = () => {
         
         <div className="flex items-center gap-2 flex-wrap">
           <button onClick={startImpersonation} className="flex items-center gap-2 px-3 py-1.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 rounded-md text-sm font-medium transition-colors">
-            <LogIn size={16} /> View as Customer
+            <LogIn size={16} /> View as company
           </button>
           
           <div className="w-px h-6 bg-gray-200 mx-2"></div>
           
-          {org.status !== 'SUSPENDED' ? (
+          {org.status === 'ACTIVE' ? (
             <button onClick={() => handleAction('suspend')} className="px-3 py-1.5 bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 rounded-md text-sm font-medium transition-colors">
               Suspend
             </button>
@@ -155,8 +158,8 @@ export const OrganizationDetailPage = () => {
             Archive
           </button>
           
-          <button onClick={() => handleAction('delete')} className="px-3 py-1.5 bg-red-50 border border-red-200 text-red-700 hover:bg-red-100 rounded-md text-sm font-medium transition-colors">
-            Remove
+          <button onClick={() => handleAction('close')} disabled={org.status === 'PENDING_DELETION'} className="px-3 py-1.5 bg-red-50 border border-red-200 text-red-700 hover:bg-red-100 rounded-md text-sm font-medium transition-colors disabled:opacity-50">
+            Close account
           </button>
         </div>
       </div>
@@ -207,7 +210,7 @@ export const OrganizationDetailPage = () => {
 
       {/* Tabs */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="flex border-b border-gray-100 overflow-x-auto hide-scrollbar">
+        <div className="flex flex-wrap border-b border-gray-100">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -215,7 +218,7 @@ export const OrganizationDetailPage = () => {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-6 py-4 text-sm font-medium transition-colors relative whitespace-nowrap ${
+                className={`flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors relative whitespace-nowrap ${
                   isActive ? 'text-indigo-600' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
                 }`}
               >
@@ -225,7 +228,6 @@ export const OrganizationDetailPage = () => {
                   <div
                     
                     className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-600"
-                    initial={false}
                   />
                 )}
               </button>
@@ -262,92 +264,144 @@ export const OrganizationDetailPage = () => {
 // --- Subcomponents for Tabs ---
 
 const OverviewTab = ({ org, onUpdate }: { org: any, onUpdate: () => void }) => {
+  const sub = org.subscription || {};
+  const toDateInput = (v?: string | null) => (v ? new Date(v).toISOString().split('T')[0] : '');
   const [isEditing, setIsEditing] = useState(false);
-  const [status, setStatus] = useState(org.status || 'ACTIVE');
-  const [renewal, setRenewal] = useState(org.subscription?.renewalDate ? org.subscription.renewalDate.split('T')[0] : '');
-  const [reason, setReason] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState({
+    plan: org.plan || '',
+    status: sub.status || 'ACTIVE',
+    accessEndsAt: toDateInput(org.subscriptionEndsAt),
+    maxUsers: sub.maxUsers ?? '',
+    maxAssets: sub.maxAssets ?? '',
+  });
+
+  const expired = org.subscriptionEndsAt && new Date(org.subscriptionEndsAt) < new Date();
 
   const handleSave = async () => {
-    if (status !== org.status && !reason) {
-      toast.error('Reason is required when changing status');
+    if (!form.plan.trim()) {
+      toast.error('Plan name is required');
       return;
     }
     try {
-      if (status !== org.status) {
-        await superAdminClient.patch(`/organizations/${org.id}/status`, { status, reason });
-      }
-      toast.success('Subscription status updated');
+      setSaving(true);
+      await superAdminClient.patch(`/organizations/${org.id}/plan`, {
+        plan: form.plan.trim().toUpperCase(),
+        status: form.status,
+        accessEndsAt: form.accessEndsAt || null,
+        maxUsers: form.maxUsers === '' ? null : Number(form.maxUsers),
+        maxAssets: form.maxAssets === '' ? null : Number(form.maxAssets),
+      });
+      toast.success('Plan and access saved');
       setIsEditing(false);
       onUpdate();
     } catch (error) {
-      toast.error('Failed to update status');
+      toast.error(errorMessage(error, 'Could not save the plan'));
+    } finally {
+      setSaving(false);
     }
   };
 
+  const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
+    <div className="min-w-0">
+      <span className="block text-xs font-medium text-gray-500 mb-1">{label}</span>
+      <div className="text-sm font-medium text-gray-900 truncate">{children}</div>
+    </div>
+  );
+
   return (
-    <div className="max-w-2xl">
-      <h3 className="text-sm font-bold text-gray-400 mb-4">Subscription Status & Renewal</h3>
-      
+    <div className="max-w-3xl">
+      <h3 className="text-sm font-semibold text-gray-900 mb-1">Plan and access</h3>
+      <p className="text-xs text-gray-500 mb-4">
+        When billing enforcement is on (Configuration), users cannot sign in after the access date. Seat and asset limits apply straight away.
+      </p>
+
       {!isEditing ? (
-        <div className="bg-gray-50 p-5 rounded-xl border border-gray-200 flex items-center justify-between">
-          <div className="grid grid-cols-2 gap-8 flex-1">
-            <div>
-              <span className="block text-xs font-medium text-gray-500 mb-1">Status</span>
-              <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-200 text-gray-800'
-              }`}>{status}</span>
-            </div>
-            <div>
-              <span className="block text-xs font-medium text-gray-500 mb-1">Renewal Date</span>
-              <span className="text-sm font-medium text-gray-900">{renewal || 'N/A'}</span>
-            </div>
+        <div className="bg-gray-50 p-5 rounded-xl border border-gray-200 flex flex-wrap items-start justify-between gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 flex-1 min-w-0">
+            <Field label="Account">
+              <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${orgStatusClass(org.status)}`}>{orgStatusLabel(org.status)}</span>
+            </Field>
+            <Field label="Plan">{org.plan ? org.plan.charAt(0) + org.plan.slice(1).toLowerCase() : '—'}</Field>
+            <Field label="Subscription">
+              <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${subscriptionClass(sub.status)}`}>{subscriptionLabel(sub.status)}</span>
+            </Field>
+            <Field label="Access until">
+              <span className={expired ? 'text-red-600' : ''}>{org.subscriptionEndsAt ? formatDate(org.subscriptionEndsAt) : 'No end date'}{expired ? ' (expired)' : ''}</span>
+            </Field>
+            <Field label="Seats">{sub.maxUsers ? `${org._count?.members || 0} of ${sub.maxUsers}` : `${org._count?.members || 0} (no limit)`}</Field>
+            <Field label="Assets">{sub.maxAssets ? `${org._count?.assets || 0} of ${sub.maxAssets}` : `${org._count?.assets || 0} (no limit)`}</Field>
           </div>
-          <button onClick={() => setIsEditing(true)} className="p-2 text-gray-400 hover:text-indigo-600 transition-colors">
+          <button onClick={() => setIsEditing(true)} className="px-3 py-1.5 text-sm font-medium text-indigo-600 hover:bg-indigo-50 rounded-md transition-colors">
             Edit
           </button>
         </div>
       ) : (
         <div className="bg-gray-50 p-5 rounded-xl border border-gray-200 space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">Status</label>
-              <select 
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
+              <label className="block text-xs font-medium text-gray-700 mb-1">Plan name</label>
+              <input
+                value={form.plan}
+                onChange={(e) => setForm({ ...form, plan: e.target.value })}
+                list="plan-names"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                placeholder="e.g. Professional"
+              />
+              <datalist id="plan-names">
+                {['FREE', 'STARTER', 'PROFESSIONAL', 'ENTERPRISE'].map((p) => <option key={p} value={p} />)}
+              </datalist>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-700 mb-1">Subscription</label>
+              <select
+                value={form.status}
+                onChange={(e) => setForm({ ...form, status: e.target.value })}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               >
                 <option value="TRIAL">Trial</option>
-                <option value="ACTIVE">Active</option>
-                <option value="PAST_DUE">Past Due</option>
-                <option value="SUSPENDED">Suspended</option>
+                <option value="ACTIVE">Paid</option>
                 <option value="CANCELLED">Cancelled</option>
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">Renewal Date</label>
-              <input 
+              <label className="block text-xs font-medium text-gray-700 mb-1">Access until</label>
+              <input
                 type="date"
-                value={renewal}
-                onChange={(e) => setRenewal(e.target.value)}
+                value={form.accessEndsAt}
+                onChange={(e) => setForm({ ...form, accessEndsAt: e.target.value })}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
               />
+              <p className="text-xs text-gray-500 mt-1">Leave empty for no end date.</p>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-medium text-gray-700 mb-1">Max users</label>
+                <input
+                  type="number"
+                  min={1}
+                  value={form.maxUsers}
+                  onChange={(e) => setForm({ ...form, maxUsers: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="No limit"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-gray-700 mb-1">Max assets</label>
+                <input
+                  type="number"
+                  min={1}
+                  value={form.maxAssets}
+                  onChange={(e) => setForm({ ...form, maxAssets: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                  placeholder="No limit"
+                />
+              </div>
             </div>
           </div>
-          {status !== org.status && (
-            <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">Reason for Status Change (Required)</label>
-              <input 
-                type="text"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
-                placeholder="e.g., Customer requested cancellation"
-              />
-            </div>
-          )}
           <div className="flex gap-2 justify-end pt-2">
-            <button onClick={() => setIsEditing(false)} className="px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 rounded-md">Cancel</button>
-            <button onClick={handleSave} className="px-3 py-1.5 text-sm bg-indigo-600 text-white rounded-md hover:bg-indigo-700">Save Changes</button>
+            <button onClick={() => setIsEditing(false)} disabled={saving} className="px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 rounded-md">Cancel</button>
+            <button onClick={handleSave} disabled={saving} className="px-3 py-1.5 text-sm bg-indigo-600 text-white rounded-md hover:bg-indigo-700 disabled:opacity-60">{saving ? 'Saving…' : 'Save'}</button>
           </div>
         </div>
       )}
@@ -462,18 +516,13 @@ const MembersTab = ({ org }: { org: any }) => {
 const BillingTab = ({ org, onUpdate }: { org: any, onUpdate: () => void }) => {
   const [invoices, setInvoices] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  
-  // Credit/Refund states
-  const [actionType, setActionType] = useState('credit');
-  const [amount, setAmount] = useState('');
-  const [reason, setReason] = useState('');
 
-  // Subscription states
   const sub = org.subscription || {};
+  const toDateInput = (v?: string | null) => (v ? new Date(v).toISOString().split('T')[0] : '');
   const [subLoading, setSubLoading] = useState(false);
-  const [renewalDate, setRenewalDate] = useState(sub.renewalDate ? new Date(sub.renewalDate).toISOString().split('T')[0] : '');
+  const [renewalDate, setRenewalDate] = useState(toDateInput(sub.renewalDate || org.subscriptionEndsAt));
   const [cancelReason, setCancelReason] = useState('');
-  const [trialEndDate, setTrialEndDate] = useState(sub.trialEndsAt ? new Date(sub.trialEndsAt).toISOString().split('T')[0] : '');
+  const [trialEndDate, setTrialEndDate] = useState(toDateInput(sub.trialEndsAt));
   const [trialReason, setTrialReason] = useState('');
 
   const fetchInvoices = async () => {
@@ -482,7 +531,7 @@ const BillingTab = ({ org, onUpdate }: { org: any, onUpdate: () => void }) => {
       const { data } = await superAdminClient.get(`/billing/${org.id}/invoices`);
       setInvoices(data || []);
     } catch (error) {
-      toast.error('Failed to load billing history');
+      toast.error(errorMessage(error, 'Could not load invoices'));
     } finally {
       setLoading(false);
     }
@@ -492,48 +541,61 @@ const BillingTab = ({ org, onUpdate }: { org: any, onUpdate: () => void }) => {
     fetchInvoices();
   }, [org.id]);
 
-  const handleAdjustRenewal = async () => {
-    if (!renewalDate) return toast.error('Please select a date');
+  const run = async (fn: () => Promise<unknown>, success: string, fallback: string) => {
     try {
       setSubLoading(true);
-      await superAdminClient.patch(`/subscriptions/${org.id}/renewal`, { newDate: renewalDate });
-      toast.success('Renewal date adjusted');
+      await fn();
+      toast.success(success);
       onUpdate();
-    } catch (err) {
-      toast.error('Failed to adjust renewal date');
+    } catch (error) {
+      toast.error(errorMessage(error, fallback));
     } finally {
       setSubLoading(false);
     }
   };
 
-  const handleCancelSubscription = async () => {
-    if (!cancelReason) return toast.error('Cancellation requires a reason');
-    if (!window.confirm('Are you sure you want to cancel this subscription?')) return;
-    try {
-      setSubLoading(true);
-      await superAdminClient.post(`/subscriptions/${org.id}/cancel`, { reason: cancelReason });
-      toast.success('Subscription cancelled');
-      setCancelReason('');
-      onUpdate();
-    } catch (err) {
-      toast.error('Failed to cancel subscription');
-    } finally {
-      setSubLoading(false);
-    }
+  const handleAdjustRenewal = () => {
+    if (!renewalDate) return toast.error('Pick a date');
+    run(
+      () => superAdminClient.patch(`/subscriptions/${org.id}/renewal`, { newDate: renewalDate }),
+      'Renewal date saved. Access now runs until this date.',
+      'Could not change the renewal date',
+    );
   };
 
-  const handleExtendTrial = async () => {
-    if (!trialEndDate || !trialReason) return toast.error('Date and reason required');
+  const handleExtendTrial = () => {
+    if (!trialEndDate || !trialReason.trim()) return toast.error('Pick an end date and give a reason');
+    run(
+      () => superAdminClient.post(`/subscriptions/${org.id}/trial/extend`, { newEndDate: trialEndDate, reason: trialReason.trim() }),
+      'Trial saved',
+      'Could not save the trial',
+    );
+  };
+
+  const handleCancelSubscription = () => {
+    if (!cancelReason.trim()) return toast.error('Give a reason for cancelling');
+    if (!window.confirm(`Cancel ${org.name}'s subscription? Access continues until the end of the paid term, then stops.`)) return;
+    run(
+      () => superAdminClient.post(`/subscriptions/${org.id}/cancel`, { reason: cancelReason.trim() }),
+      'Subscription cancelled',
+      'Could not cancel the subscription',
+    );
+  };
+
+  const handleCredit = async (inv: any) => {
+    const outstanding = Number(inv.amount || 0) - Number(inv.creditsApplied || 0);
+    const amountStr = window.prompt(`Credit amount in ₹ for this invoice (up to ${formatINR(outstanding)}):`);
+    if (!amountStr) return;
+    const amount = Number(amountStr);
+    if (!amount || amount <= 0) return toast.error('Enter an amount above zero');
+    const reason = window.prompt('Reason for the credit (recorded in the audit log):');
+    if (!reason || !reason.trim()) return;
     try {
-      setSubLoading(true);
-      await superAdminClient.post(`/subscriptions/${org.id}/trial/extend`, { newEndDate: trialEndDate, reason: trialReason });
-      toast.success('Trial extended');
-      setTrialReason('');
-      onUpdate();
-    } catch (err) {
-      toast.error('Failed to extend trial');
-    } finally {
-      setSubLoading(false);
+      await superAdminClient.post(`/billing/invoices/${inv.id}/credit`, { amount, reason: reason.trim() });
+      toast.success('Credit applied');
+      fetchInvoices();
+    } catch (error) {
+      toast.error(errorMessage(error, 'Could not apply the credit'));
     }
   };
 
@@ -541,132 +603,76 @@ const BillingTab = ({ org, onUpdate }: { org: any, onUpdate: () => void }) => {
     .filter(inv => inv.status === 'PAID')
     .reduce((sum, inv) => sum + Number(inv.amount || 0), 0);
 
-  const handleCreditRefund = () => {
-    if (!amount || !reason) {
-      toast.error('Amount and reason are required');
-      return;
-    }
-    const confirm = window.confirm(`Are you sure you want to issue a ${actionType} of $${amount}?`);
-    if (confirm) {
-      toast.success(`${actionType === 'credit' ? 'Credit applied' : 'Refund initiated'} successfully`);
-      setAmount('');
-      setReason('');
-    }
-  };
-
   return (
     <div className="space-y-8">
-      {/* Subscription Management Panel */}
       <div>
-        <div className="flex justify-between items-end mb-4">
-          <h3 className="text-sm font-bold text-gray-400">Subscription Management</h3>
-          <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${
-                sub.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : 
-                sub.status === 'TRIAL' ? 'bg-blue-100 text-blue-800' :
-                sub.status === 'CANCELLED' ? 'bg-red-100 text-red-800' : 'bg-gray-100 text-gray-800'
-              }`}>
-            {sub.status || 'NO SUBSCRIPTION'}
+        <div className="flex flex-wrap justify-between items-end gap-2 mb-4">
+          <div>
+            <h3 className="text-sm font-semibold text-gray-900">Subscription</h3>
+            <p className="text-xs text-gray-500">Plan name, seats and the access date are edited under Overview.</p>
+          </div>
+          <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${subscriptionClass(sub.status)}`}>
+            {subscriptionLabel(sub.status)}
           </span>
         </div>
-        
+
         <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
-          <div className="p-5 grid grid-cols-1 md:grid-cols-2 gap-8 bg-gray-50/50 border-b border-gray-100">
-            {/* Plan Info */}
-            <div>
-              <span className="block text-xs font-medium text-gray-500 mb-1">Current Plan Tier</span>
-              <div className="flex items-center gap-2">
-                <span className="text-lg font-bold text-gray-900">{sub.planId || org.plan || 'UNKNOWN'}</span>
-                <button className="text-xs font-medium text-indigo-600 hover:text-indigo-800">Change Tier</button>
-              </div>
+          <div className="p-5 grid grid-cols-2 md:grid-cols-4 gap-6 bg-gray-50/50 border-b border-gray-100">
+            <div className="min-w-0">
+              <span className="block text-xs font-medium text-gray-500 mb-1">Plan</span>
+              <span className="text-sm font-semibold text-gray-900">{org.plan ? org.plan.charAt(0) + org.plan.slice(1).toLowerCase() : '—'}</span>
             </div>
-            {/* Start / End Dates */}
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <span className="block text-xs font-medium text-gray-500 mb-1">Start Date</span>
-                <span className="text-sm font-medium text-gray-900">{sub.startDate ? new Date(sub.startDate).toLocaleDateString() : 'N/A'}</span>
-              </div>
-              <div>
-                <span className="block text-xs font-medium text-gray-500 mb-1">End / Cancel Date</span>
-                <span className="text-sm font-medium text-gray-900">{sub.endDate ? new Date(sub.endDate).toLocaleDateString() : 'N/A'}</span>
-              </div>
+            <div>
+              <span className="block text-xs font-medium text-gray-500 mb-1">Started</span>
+              <span className="text-sm font-medium text-gray-900">{formatDate(sub.startDate || org.createdAt)}</span>
+            </div>
+            <div>
+              <span className="block text-xs font-medium text-gray-500 mb-1">Access until</span>
+              <span className="text-sm font-medium text-gray-900">{org.subscriptionEndsAt ? formatDate(org.subscriptionEndsAt) : 'No end date'}</span>
+            </div>
+            <div>
+              <span className="block text-xs font-medium text-gray-500 mb-1">Trial ends</span>
+              <span className="text-sm font-medium text-gray-900">{formatDate(sub.trialEndsAt)}</span>
             </div>
           </div>
 
           <div className="p-5 grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Renewal Adjustment */}
             <div className="space-y-3">
-              <label className="block text-xs font-semibold text-gray-700">Adjust Renewal Date</label>
+              <label className="block text-xs font-semibold text-gray-700">Renewal date</label>
               <input type="date" value={renewalDate} onChange={e => setRenewalDate(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md sm:text-sm" />
-              <button disabled={subLoading} onClick={handleAdjustRenewal} className="w-full px-3 py-2 bg-white border border-gray-300 text-gray-700 rounded-md text-sm font-medium hover:bg-gray-50">
-                Update Renewal
+              <button disabled={subLoading} onClick={handleAdjustRenewal} className="w-full px-3 py-2 bg-white border border-gray-300 text-gray-700 rounded-md text-sm font-medium hover:bg-gray-50 disabled:opacity-60">
+                Save renewal date
               </button>
             </div>
 
-            {/* Trial Extension */}
-            {sub.status === 'TRIAL' && (
-              <div className="space-y-3">
-                <label className="block text-xs font-semibold text-gray-700">Extend Trial</label>
-                <input type="date" value={trialEndDate} onChange={e => setTrialEndDate(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md sm:text-sm mb-2" />
-                <input type="text" placeholder="Reason for extension" value={trialReason} onChange={e => setTrialReason(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md sm:text-sm" />
-                <button disabled={subLoading} onClick={handleExtendTrial} className="w-full px-3 py-2 bg-blue-50 border border-blue-200 text-blue-700 rounded-md text-sm font-medium hover:bg-blue-100">
-                  Extend Trial
-                </button>
-              </div>
-            )}
+            <div className="space-y-3">
+              <label className="block text-xs font-semibold text-gray-700">{sub.status === 'TRIAL' ? 'Extend trial' : 'Start a trial'}</label>
+              <input type="date" value={trialEndDate} onChange={e => setTrialEndDate(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md sm:text-sm" />
+              <input type="text" placeholder="Reason" value={trialReason} onChange={e => setTrialReason(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md sm:text-sm" />
+              <button disabled={subLoading} onClick={handleExtendTrial} className="w-full px-3 py-2 bg-blue-50 border border-blue-200 text-blue-700 rounded-md text-sm font-medium hover:bg-blue-100 disabled:opacity-60">
+                {sub.status === 'TRIAL' ? 'Extend trial' : 'Start trial'}
+              </button>
+            </div>
 
-            {/* Cancellation */}
             {sub.status !== 'CANCELLED' && (
               <div className="space-y-3">
-                <label className="block text-xs font-semibold text-red-700">Cancel Subscription</label>
-                <input type="text" placeholder="Reason for cancellation" value={cancelReason} onChange={e => setCancelReason(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md sm:text-sm" />
-                <button disabled={subLoading} onClick={handleCancelSubscription} className="w-full px-3 py-2 bg-red-50 border border-red-200 text-red-700 rounded-md text-sm font-medium hover:bg-red-100">
-                  Cancel Immediately
+                <label className="block text-xs font-semibold text-red-700">Cancel subscription</label>
+                <input type="text" placeholder="Reason" value={cancelReason} onChange={e => setCancelReason(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md sm:text-sm" />
+                <p className="text-xs text-gray-500">Access continues to the end of the paid term.</p>
+                <button disabled={subLoading} onClick={handleCancelSubscription} className="w-full px-3 py-2 bg-red-50 border border-red-200 text-red-700 rounded-md text-sm font-medium hover:bg-red-100 disabled:opacity-60">
+                  Cancel subscription
                 </button>
               </div>
             )}
           </div>
         </div>
       </div>
-      {/* Action Form */}
-      <div>
-        <h3 className="text-sm font-bold text-gray-400 mb-4">Issue Credit / Refund</h3>
-        <div className="bg-gray-50 p-5 border border-gray-200 rounded-xl max-w-3xl">
-          <div className="flex flex-col sm:flex-row gap-6">
-            <div className="space-y-3">
-              <label className="block text-xs font-medium text-gray-700">Type</label>
-              <div className="flex gap-4">
-                <label className="flex items-center gap-2 text-sm cursor-pointer">
-                  <input type="radio" name="actionType" checked={actionType === 'credit'} onChange={() => setActionType('credit')} className="text-indigo-600 focus:ring-indigo-500" />
-                  Credit
-                </label>
-                <label className="flex items-center gap-2 text-sm cursor-pointer">
-                  <input type="radio" name="actionType" checked={actionType === 'refund'} onChange={() => setActionType('refund')} className="text-indigo-600 focus:ring-indigo-500" />
-                  Refund
-                </label>
-              </div>
-            </div>
-            <div className="w-32">
-              <label className="block text-xs font-medium text-gray-700 mb-1">Amount ($)</label>
-              <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} min="0" step="0.01" className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="0.00" />
-            </div>
-            <div className="flex-1">
-              <label className="block text-xs font-medium text-gray-700 mb-1">Reason</label>
-              <input type="text" value={reason} onChange={(e) => setReason(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="Required" />
-            </div>
-            <div className="flex items-end">
-              <button onClick={handleCreditRefund} className="px-4 py-2 bg-indigo-600 text-white rounded-md text-sm font-medium hover:bg-indigo-700 transition-colors">
-                Submit
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
 
       <div>
-        <div className="flex justify-between items-end mb-4">
-          <h3 className="text-sm font-bold text-gray-400">Invoices & Payment History</h3>
+        <div className="flex flex-wrap justify-between items-end gap-2 mb-4">
+          <h3 className="text-sm font-semibold text-gray-900">Invoices</h3>
           <div className="text-sm font-medium bg-emerald-50 text-emerald-800 px-3 py-1 rounded-md border border-emerald-200">
-            Lifetime total paid: ${totalPaid.toFixed(2)}
+            Total paid: {formatINR(totalPaid, 2)}
           </div>
         </div>
 
@@ -674,8 +680,8 @@ const BillingTab = ({ org, onUpdate }: { org: any, onUpdate: () => void }) => {
           <table className="w-full text-left border-collapse text-sm">
             <thead className="bg-gray-50 text-gray-500 border-b border-gray-200">
               <tr>
-                <th className="px-4 py-3 font-medium">Invoice Number</th>
-                <th className="px-4 py-3 font-medium">Date Issued</th>
+                <th className="px-4 py-3 font-medium">Invoice</th>
+                <th className="px-4 py-3 font-medium">Issued</th>
                 <th className="px-4 py-3 font-medium">Amount</th>
                 <th className="px-4 py-3 font-medium">Status</th>
                 <th className="px-4 py-3 font-medium text-right">Action</th>
@@ -684,21 +690,27 @@ const BillingTab = ({ org, onUpdate }: { org: any, onUpdate: () => void }) => {
             <tbody className="divide-y divide-gray-100 bg-white">
               {invoices.map((inv) => (
                 <tr key={inv.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-4 font-medium text-gray-900">{inv.number || inv.id.split('-')[0].toUpperCase()}</td>
-                  <td className="px-4 py-4 text-gray-500">{new Date(inv.issueDate || inv.createdAt).toLocaleDateString()}</td>
-                  <td className="px-4 py-4 font-medium">${Number(inv.amount || 0).toFixed(2)} {inv.currency || 'USD'}</td>
+                  <td className="px-4 py-4 font-medium text-gray-900">{inv.id.split('-')[0].toUpperCase()}</td>
+                  <td className="px-4 py-4 text-gray-500">{formatDate(inv.issueDate || inv.createdAt)}</td>
+                  <td className="px-4 py-4 font-medium">
+                    {formatINR(inv.amount, 2)}
+                    {Number(inv.creditsApplied || 0) > 0 && (
+                      <span className="block text-xs text-gray-500">{formatINR(inv.creditsApplied, 2)} credited</span>
+                    )}
+                  </td>
                   <td className="px-4 py-4">
-                    <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${
+                    <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${
                       inv.status === 'PAID' ? 'bg-emerald-100 text-emerald-800' :
                       inv.status === 'FAILED' ? 'bg-red-100 text-red-800' :
-                      inv.status === 'REFUNDED' ? 'bg-purple-100 text-purple-800' :
                       'bg-amber-100 text-amber-800'
                     }`}>
-                      {inv.status || 'OPEN'}
+                      {inv.status === 'PAID' ? 'Paid' : inv.status === 'FAILED' ? 'Failed' : 'Unpaid'}
                     </span>
                   </td>
                   <td className="px-4 py-4 text-right">
-                    <button className="text-indigo-600 hover:text-indigo-800 text-sm font-medium">View PDF</button>
+                    {inv.status !== 'PAID' && (
+                      <button onClick={() => handleCredit(inv)} className="text-indigo-600 hover:text-indigo-800 text-sm font-medium">Apply credit</button>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -1136,66 +1148,112 @@ const ModulesTab = ({ org, onUpdate }: { org: any; onUpdate: () => void }) => {
 };
 
 const UsageTab = ({ org }: { org: any }) => {
+  const [usage, setUsage] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [maxUsers, setMaxUsers] = useState('');
+  const [maxAssets, setMaxAssets] = useState('');
+  const [reason, setReason] = useState('');
+
+  const load = async () => {
+    try {
+      setLoading(true);
+      const { data } = await superAdminClient.get(`/usage/${org.id}`);
+      setUsage(data);
+      setMaxUsers(data.allowances?.maxUsers ? String(data.allowances.maxUsers) : '');
+      setMaxAssets(data.allowances?.maxAssets ? String(data.allowances.maxAssets) : '');
+    } catch (error) {
+      toast.error(errorMessage(error, 'Could not load usage'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load();
+  }, [org.id]);
+
+  const save = async () => {
+    if (reason.trim().length < 10) return toast.error('Give a reason of at least 10 characters');
+    const body: Record<string, unknown> = { reason: reason.trim() };
+    if (maxUsers) body.maxUsers = Number(maxUsers);
+    if (maxAssets) body.maxAssets = Number(maxAssets);
+    if (!body.maxUsers && !body.maxAssets) return toast.error('Enter at least one limit');
+    try {
+      setSaving(true);
+      await superAdminClient.post(`/usage/${org.id}/exception`, body);
+      toast.success('Limits saved');
+      setReason('');
+      load();
+    } catch (error) {
+      toast.error(errorMessage(error, 'Could not save the limits'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading && !usage) return <div className="py-12 text-center text-sm text-gray-500">Loading usage…</div>;
+  if (!usage) return <div className="py-12 text-center text-sm text-gray-500">Usage is not available.</div>;
+
+  const cur = usage.currentUsage || {};
+  const lim = usage.allowances || {};
+  const Bar = ({ label, used, limit }: { label: string; used: number; limit: number | null }) => (
+    <div>
+      <div className="flex justify-between text-sm mb-1">
+        <span className="font-medium text-gray-700">{label}</span>
+        <span className="text-gray-500">{used.toLocaleString('en-IN')}{limit ? ` of ${limit.toLocaleString('en-IN')}` : ' (no limit)'}</span>
+      </div>
+      <div className="w-full bg-gray-200 rounded-full h-2">
+        <div
+          className={`h-2 rounded-full ${limit && used >= limit ? 'bg-red-500' : 'bg-indigo-600'}`}
+          style={{ width: `${limit ? Math.min((used / limit) * 100, 100) : 0}%` }}
+        ></div>
+      </div>
+    </div>
+  );
 
   return (
-    <div className="space-y-8">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div>
-          <h3 className="text-sm font-medium text-gray-900 mb-4">Usage vs Allowance</h3>
-          <div className="space-y-6">
-            <div>
-              <div className="flex justify-between text-sm mb-1">
-                <span className="font-medium text-gray-700">Users (Seats)</span>
-                <span className="text-gray-500">{org._count?.members || 0} / 20</span>
-              </div>
-              <div className="w-full bg-gray-200 rounded-full h-2">
-                <div className="bg-indigo-600 h-2 rounded-full" style={{ width: `${Math.min(((org._count?.members || 0) / 20) * 100, 100)}%` }}></div>
-              </div>
-            </div>
-            <div>
-              <div className="flex justify-between text-sm mb-1">
-                <span className="font-medium text-gray-700">Assets</span>
-                <span className="text-gray-500">{org._count?.assets || 0} / 500</span>
-              </div>
-              <div className="w-full bg-gray-200 rounded-full h-2">
-                <div className="bg-amber-500 h-2 rounded-full" style={{ width: `${Math.min(((org._count?.assets || 0) / 500) * 100, 100)}%` }}></div>
-              </div>
-            </div>
-            <div>
-              <div className="flex justify-between text-sm mb-1">
-                <span className="font-medium text-gray-700">Storage (GB)</span>
-                <span className="text-gray-500">{((org.totalStorageBytes || 0) / (1024 * 1024 * 1024)).toFixed(2)} / 10</span>
-              </div>
-              <div className="w-full bg-gray-200 rounded-full h-2">
-                <div className="bg-indigo-600 h-2 rounded-full" style={{ width: `${Math.min((((org.totalStorageBytes || 0) / (1024 * 1024 * 1024)) / 10) * 100, 100)}%` }}></div>
-              </div>
-            </div>
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div>
+        <h3 className="text-sm font-semibold text-gray-900 mb-4">Usage</h3>
+        <div className="space-y-5">
+          <Bar label="Users" used={cur.users || 0} limit={lim.maxUsers} />
+          <Bar label="Assets" used={cur.assets || 0} limit={lim.maxAssets} />
+          <div className="flex justify-between text-sm border-t border-gray-100 pt-4">
+            <span className="font-medium text-gray-700">Job cards</span>
+            <span className="text-gray-500">{(cur.workOrders || 0).toLocaleString('en-IN')}</span>
           </div>
+          <div className="flex justify-between text-sm">
+            <span className="font-medium text-gray-700">File storage</span>
+            <span className="text-gray-500">{Number(cur.storageMB || 0).toLocaleString('en-IN')} MB</span>
+          </div>
+          {usage.exceptionReason && (
+            <p className="text-xs text-gray-500">Last limit change: {usage.exceptionReason}</p>
+          )}
         </div>
+      </div>
 
-        <div>
-          <h3 className="text-sm font-medium text-gray-900 mb-4">Manual Limit Override</h3>
-          <div className="bg-gray-50 p-5 border border-gray-200 rounded-xl space-y-4">
+      <div>
+        <h3 className="text-sm font-semibold text-gray-900 mb-1">Limits</h3>
+        <p className="text-xs text-gray-500 mb-4">The company cannot add users or assets past these numbers. Leave a box empty to keep it as it is.</p>
+        <div className="bg-gray-50 p-5 border border-gray-200 rounded-xl space-y-4">
+          <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">Resource</label>
-              <select className="w-full px-3 py-2 border border-gray-300 rounded-md sm:text-sm">
-                <option>Users (Seats)</option>
-                <option>Assets</option>
-                <option>Storage</option>
-              </select>
+              <label className="block text-xs font-medium text-gray-700 mb-1">Max users</label>
+              <input type="number" min={1} max={5000} value={maxUsers} onChange={e => setMaxUsers(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md sm:text-sm" placeholder="No limit" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">New Limit</label>
-              <input type="number" className="w-full px-3 py-2 border border-gray-300 rounded-md sm:text-sm" placeholder="Enter new allowance" />
+              <label className="block text-xs font-medium text-gray-700 mb-1">Max assets</label>
+              <input type="number" min={1} max={100000} value={maxAssets} onChange={e => setMaxAssets(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md sm:text-sm" placeholder="No limit" />
             </div>
-            <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">Reason (Mandatory)</label>
-              <input type="text" className="w-full px-3 py-2 border border-gray-300 rounded-md sm:text-sm" placeholder="e.g. Approved by Sales VP" />
-            </div>
-            <button className="w-full px-4 py-2 bg-indigo-600 text-white rounded-md text-sm font-medium hover:bg-indigo-700 transition-colors" onClick={() => toast.success('Limit successfully overridden')}>
-              Apply Override
-            </button>
           </div>
+          <div>
+            <label className="block text-xs font-medium text-gray-700 mb-1">Reason</label>
+            <input type="text" value={reason} onChange={e => setReason(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-md sm:text-sm" placeholder="e.g. Agreed on the call with the plant head" />
+          </div>
+          <button disabled={saving} className="w-full px-4 py-2 bg-indigo-600 text-white rounded-md text-sm font-medium hover:bg-indigo-700 transition-colors disabled:opacity-60" onClick={save}>
+            {saving ? 'Saving…' : 'Save limits'}
+          </button>
         </div>
       </div>
     </div>
@@ -1235,11 +1293,11 @@ const ComplianceTab = ({ org }: { org: any }) => {
     if (confirmation === org.name) {
       try {
         setDeleting(true);
-        await superAdminClient.delete(`/organizations/${org.id}/hard-delete`);
+        await superAdminClient.delete(`/organizations/${org.id}/hard-delete`, { data: { confirmationName: org.name } });
         toast.success(`Organization ${org.name} has been permanently deleted.`);
         window.location.href = '/super-admin/organizations'; // redirect back to org list
       } catch (error) {
-        toast.error('Failed to hard delete organization');
+        toast.error(errorMessage(error, 'Could not delete the company'));
       } finally {
         setDeleting(false);
       }

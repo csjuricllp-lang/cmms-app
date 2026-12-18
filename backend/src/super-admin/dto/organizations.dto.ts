@@ -1,4 +1,16 @@
-import { IsString, IsEnum, IsOptional, IsNotEmpty } from 'class-validator';
+import {
+  IsString,
+  IsEnum,
+  IsOptional,
+  IsNotEmpty,
+  IsIn,
+  IsInt,
+  Min,
+  Max,
+  IsArray,
+  MaxLength,
+  ValidateIf,
+} from 'class-validator';
 
 export class CreateOrganizationDto {
   @IsString()
@@ -32,10 +44,41 @@ export class SuspendOrganizationDto {
   reason: string;
 }
 
-export class UpdateOrganizationTierDto {
+export class UpdateOrganizationPlanDto {
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  planId: string;
+  @MaxLength(50)
+  plan?: string;
+
+  @IsOptional()
+  @IsIn(['TRIAL', 'ACTIVE', 'CANCELLED'])
+  status?: 'TRIAL' | 'ACTIVE' | 'CANCELLED';
+
+  /** ISO date; null or '' removes the end date (open-ended access). */
+  @IsOptional()
+  @ValidateIf((o, v) => v !== null && v !== '')
+  @IsString()
+  accessEndsAt?: string | null;
+
+  @IsOptional()
+  @ValidateIf((o, v) => v !== null)
+  @IsInt()
+  @Min(1)
+  @Max(100000)
+  maxUsers?: number | null;
+
+  @IsOptional()
+  @ValidateIf((o, v) => v !== null)
+  @IsInt()
+  @Min(1)
+  @Max(1000000)
+  maxAssets?: number | null;
+}
+
+export class UpdateModulesDto {
+  @IsArray()
+  @IsString({ each: true })
+  modules: string[];
 }
 
 export class HardDeleteOrganizationDto {

@@ -7,8 +7,15 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 
+/** Bumped when settings are saved so every guard instance re-reads at once. */
+let cacheGeneration = 0;
+export function clearMaintenanceCache() {
+  cacheGeneration++;
+}
+
 @Injectable()
 export class MaintenanceGuard implements CanActivate {
+  private seenGeneration = 0;
   private readonly logger = new Logger(MaintenanceGuard.name);
 
   // Basic in-memory cache to avoid hitting the DB on every single request
@@ -24,13 +31,24 @@ export class MaintenanceGuard implements CanActivate {
     const request = context.switchToHttp().getRequest();
     const user = request.user;
 
-    // Super Admins bypass maintenance mode
-    if (user && user.role === 'SUPER_ADMIN') {
+    // Platform admins (and their impersonation sessions) keep working so they
+    // can finish the maintenance and switch it off.
+    if (user && ((user.systemRole && user.systemRole !== 'NONE') || user.isImpersonation)) {
+      return true;
+    }
+    // Sign-in and the Control Center API stay reachable; without this a platform
+    // admin could not sign in to turn maintenance mode off again.
+    const path: string = (request.originalUrl || request.url || '').split('?')[0];
+    if (/^\/(api\/)?(auth|system)(\/|$)/.test(path) || /^\/(api\/)?health/.test(path)) {
       return true;
     }
 
     const now = Date.now();
-    if (now - this.lastCheck > this.CACHE_TTL_MS) {
+    if (
+      now - this.lastCheck > this.CACHE_TTL_MS ||
+      this.seenGeneration !== cacheGeneration
+    ) {
+      this.seenGeneration = cacheGeneration;
       try {
         const config = await this.prisma.platformConfiguration.findUnique({
           where: { id: 'global' },

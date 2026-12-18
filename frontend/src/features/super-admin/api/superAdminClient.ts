@@ -6,7 +6,7 @@ const API_URL = import.meta.env.VITE_API_URL || 'https://cmms-app-1-zmfn.onrende
 export const superAdminClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/system` : '/system',
   withCredentials: true,
-  timeout: 8000,
+  timeout: 30000, // exports and first requests after a cold start can take a while
   headers: {
     'Content-Type': 'application/json',
   },

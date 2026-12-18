@@ -5,6 +5,7 @@ import {
   ConflictException,
   NotImplementedException,
   BadRequestException,
+  ForbiddenException,
 } from '@nestjs/common';
 import * as qrcode from 'qrcode';
 import { authenticator } from 'otplib';
@@ -18,6 +19,10 @@ import { PrismaService } from '../prisma/prisma.service';
 import { OnboardingService } from './onboarding.service';
 import { randomUUID } from 'crypto';
 import { MailService } from '../mail/mail.service';
+import {
+  assertOrganizationAccessible,
+  organizationAccessError,
+} from './org-access';
 
 @Injectable()
 export class AuthService {
@@ -28,6 +33,43 @@ export class AuthService {
     private onboardingService: OnboardingService,
     private mailService: MailService,
   ) {}
+
+  /** Wrong passwords allowed before the account is locked for LOCKOUT_MINUTES. */
+  private static readonly MAX_FAILED_LOGINS = 5;
+  private static readonly LOCKOUT_MINUTES = 15;
+
+  private async recordFailedLogin(user: any, ip: string, userAgent?: string) {
+    const attempts = (user.failedLoginAttempts || 0) + 1;
+    const lock = attempts >= AuthService.MAX_FAILED_LOGINS;
+    await this.prisma.user
+      .update({
+        where: { id: user.id },
+        data: lock
+          ? {
+              failedLoginAttempts: 0,
+              lockedUntil: new Date(
+                Date.now() + AuthService.LOCKOUT_MINUTES * 60 * 1000,
+              ),
+            }
+          : { failedLoginAttempts: attempts },
+      })
+      .catch(() => {});
+    await this.prisma.systemAuditLog
+      .create({
+        data: {
+          organizationId: 'SYSTEM',
+          actionType: lock ? 'ACCOUNT_LOCKED' : 'LOGIN_FAILED',
+          targetEntity: 'USER',
+          targetId: user.id,
+          actorId: user.id,
+          ipAddress: ip,
+          userAgent: userAgent || null,
+          snapshot: { attempts },
+        },
+      })
+      .catch(() => {});
+    return lock;
+  }
 
   private async shouldEnforceBilling(): Promise<boolean> {
     const config = await this.prisma.platformConfiguration.findUnique({
@@ -41,9 +83,42 @@ export class AuthService {
     // --- 1. Validate Credentials ---
     const user: any = await this.usersService.findByEmail(loginDto.email);
 
+    if (user?.lockedUntil && new Date(user.lockedUntil) > new Date()) {
+      const minutes = Math.max(
+        1,
+        Math.ceil((new Date(user.lockedUntil).getTime() - Date.now()) / 60000),
+      );
+      throw new UnauthorizedException(
+        `Too many wrong passwords. This account is locked for ${minutes} more minute${minutes === 1 ? '' : 's'}.`,
+      );
+    }
+
     if (!user || !(await bcrypt.compare(loginDto.password, user.password))) {
+      if (user) {
+        const locked = await this.recordFailedLogin(user, ip, userAgent);
+        if (locked) {
+          throw new UnauthorizedException(
+            `Too many wrong passwords. This account is locked for ${AuthService.LOCKOUT_MINUTES} minutes.`,
+          );
+        }
+      }
       throw new UnauthorizedException('Invalid email or password.');
     }
+
+    if (user.failedLoginAttempts || user.lockedUntil) {
+      await this.prisma.user
+        .update({
+          where: { id: user.id },
+          data: { failedLoginAttempts: 0, lockedUntil: null },
+        })
+        .catch(() => {});
+    }
+
+    // Memberships the user was removed from do not count.
+    user.organizations = (user.organizations || []).filter(
+      (m: any) => !m.deletedAt,
+    );
+    const enforceBilling = await this.shouldEnforceBilling();
 
     // --- 2. Tenant Discovery (SaaS Multi-Tenant logic) ---
     let organizationId = loginDto.organizationId;
@@ -55,11 +130,22 @@ export class AuthService {
           'Your account is not linked to any active CMMS organization.',
         );
       }
-      // Smart select: Skip the system/global org and prefer a real org
+      // Smart select: skip the system/global org, and prefer a company the
+      // user can actually use (not suspended, closed or expired).
       const SYSTEM_ORG_ID = '00000000-0000-0000-0000-000000000000';
-      const realOrg = user.organizations.find(
-        (o: any) => o.organizationId !== SYSTEM_ORG_ID,
-      );
+      const usable = (o: any) =>
+        !organizationAccessError(o.organization, {
+          systemRole: user.systemRole,
+          enforceBilling,
+          membershipEndsAt: o.subscriptionEndsAt,
+        });
+      const realOrg =
+        user.organizations.find(
+          (o: any) => o.organizationId !== SYSTEM_ORG_ID && usable(o),
+        ) ||
+        user.organizations.find(
+          (o: any) => o.organizationId !== SYSTEM_ORG_ID,
+        );
       organizationId = realOrg
         ? realOrg.organizationId
         : user.organizations[0].organizationId;
@@ -100,6 +186,12 @@ export class AuthService {
         'You do not have permission to access this organization.',
       );
     }
+
+    assertOrganizationAccessible(organization, {
+      systemRole: user.systemRole,
+      enforceBilling,
+      membershipEndsAt: membership.subscriptionEndsAt,
+    });
 
     if (!user.isActive) {
       // Flowchart: Show Appropriate Message (locked etc.) + Audit Log
@@ -186,9 +278,19 @@ export class AuthService {
       throw new UnauthorizedException('CMMS Organization not found.');
     }
 
-    const activeOrgMembership =
-      user.organizations.find((org: any) => org.organizationId === organization.id) ||
-      user.organizations[0];
+    const activeOrgMembership = user.organizations.find(
+      (org: any) => org.organizationId === organization.id && !org.deletedAt,
+    );
+    if (!activeOrgMembership) {
+      throw new UnauthorizedException(
+        'You do not have permission to access this organization.',
+      );
+    }
+    assertOrganizationAccessible(organization, {
+      systemRole: user.systemRole,
+      enforceBilling: await this.shouldEnforceBilling(),
+      membershipEndsAt: activeOrgMembership.subscriptionEndsAt,
+    });
 
     return this.createLoginSession(user, activeOrgMembership, organization, ip, userAgent);
   }
@@ -404,7 +506,7 @@ export class AuthService {
   ) {
     const user: any = await this.usersService.findOne(userId);
     const membership = user.organizations.find(
-      (org: any) => org.organizationId === targetOrgId,
+      (org: any) => org.organizationId === targetOrgId && !org.deletedAt,
     );
 
     if (!membership) {
@@ -441,6 +543,10 @@ export class AuthService {
     if (!user.isActive) {
       throw new UnauthorizedException('User account is suspended.');
     }
+
+    assertOrganizationAccessible(membership.organization, {
+      systemRole: user.systemRole,
+    });
 
     // Revoke previous refresh token on organization switch if provided
     if (oldRefreshToken) {
@@ -555,11 +661,14 @@ export class AuthService {
 
       // Restore the organization context from the refresh token payload.
       // Falls back to first org for tokens issued before this fix was deployed.
+      const liveMemberships = (user.organizations || []).filter(
+        (o: any) => !o.deletedAt,
+      );
       const membership = refreshOrganizationId
-        ? (user.organizations.find(
+        ? (liveMemberships.find(
             (o: any) => o.organizationId === refreshOrganizationId,
-          ) ?? user.organizations[0])
-        : user.organizations[0];
+          ) ?? liveMemberships[0])
+        : liveMemberships[0];
 
       if (!membership) {
         throw new UnauthorizedException(
@@ -584,6 +693,15 @@ export class AuthService {
         membership.subscriptionEndsAt < now
       ) {
         throw new UnauthorizedException('Your user subscription has expired.');
+      }
+
+      // Suspended or closed companies cannot refresh their way back in
+      // (impersonated sessions are the platform admin looking in).
+      if (!payload.sessionId) {
+        const orgBlock = organizationAccessError(membership.organization, {
+          systemRole: user.systemRole,
+        });
+        if (orgBlock) throw new UnauthorizedException(orgBlock);
       }
 
       // Check impersonation status if present
@@ -645,6 +763,14 @@ export class AuthService {
         refresh_token: newRefreshToken,
       };
     } catch (e) {
+      // Keep a specific reason (e.g. company suspended) so the login page can show it.
+      if (
+        e instanceof UnauthorizedException &&
+        e.message &&
+        e.message !== 'Unauthorized'
+      ) {
+        throw e;
+      }
       throw new UnauthorizedException('Invalid refresh token');
     }
   }
@@ -734,6 +860,17 @@ export class AuthService {
   }
 
   async register(data: RegisterDto) {
+    // The platform admin can close sign-up of new companies in the Control Center.
+    const platform = await this.prisma.platformConfiguration.findUnique({
+      where: { id: 'global' },
+      select: { allowPublicRegistration: true },
+    });
+    if (platform && platform.allowPublicRegistration === false) {
+      throw new ForbiddenException(
+        'New company sign-ups are closed. Please contact us to get an account.',
+      );
+    }
+
     const existingUser = await this.usersService.findByEmail(data.email);
     if (existingUser)
       throw new ConflictException(
@@ -858,6 +995,7 @@ export class AuthService {
         if (!organization) {
           throw new UnauthorizedException('Organization not found.');
         }
+        assertOrganizationAccessible(organization);
 
         // 2. Find Requested Role
         const role = await tx.role.findFirst({
@@ -952,7 +1090,7 @@ export class AuthService {
 
     if (!user) {
       // Don't leak that the user doesn't exist
-      return;
+      return null;
     }
 
     const resetToken = randomUUID();
@@ -967,7 +1105,8 @@ export class AuthService {
       },
     });
 
-    await this.mailService.sendPasswordResetEmail(user.email, resetToken);
+    // The public endpoint discards this; the support desk uses the link when email is down.
+    return this.mailService.sendPasswordResetEmail(user.email, resetToken);
   }
 
   async resetPassword(token: string, newPassword: string) {

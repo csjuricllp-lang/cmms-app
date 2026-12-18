@@ -407,7 +407,11 @@ export class MailService {
     }
   }
 
-  async sendPasswordResetEmail(email: string, token: string) {
+  /** Returns whether a real email went out, plus the link so callers can share it by hand. */
+  async sendPasswordResetEmail(
+    email: string,
+    token: string,
+  ): Promise<{ sent: boolean; resetUrl: string }> {
     const frontendUrl =
       this.configService.get<string>('FRONTEND_URL') || 'http://localhost:3000';
     const resetUrl = `${frontendUrl}/reset-password/${token}`;
@@ -442,14 +446,17 @@ export class MailService {
         this.logger.log(
           `Real password reset email sent successfully to ${email}`,
         );
+        return { sent: true, resetUrl };
       } catch (error) {
         this.logger.error(
           `Failed to send real password reset email to ${email}: ${error.message}`,
         );
+        return { sent: false, resetUrl };
       }
     } else {
       this.logger.log(`[MAIL MOCK] Sending Password Reset to ${email}`);
       this.logger.log(`[MAIL MOCK] Link: ${resetUrl}`);
+      return { sent: false, resetUrl };
     }
   }
 }

@@ -1,4 +1,8 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 
 @Injectable()
@@ -6,16 +10,29 @@ export class UsageAdminService {
   constructor(private prisma: PrismaService) {}
 
   async getUsage(organizationId: string) {
-    const [userCount, assetCount, workOrderCount, subscription] =
+    const org = await this.prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { id: true },
+    });
+    if (!org) throw new NotFoundException('Organization not found');
+
+    const [userCount, assetCount, workOrderCount, storage, subscription] =
       await Promise.all([
         this.prisma.userOrganization.count({
           where: {
             organizationId,
-            user: { isTester: false },
+            deletedAt: null,
+            user: { isTester: false, deletedAt: null },
           },
         }),
-        this.prisma.asset.count({ where: { organizationId } }),
-        this.prisma.workOrder.count({ where: { organizationId } }),
+        this.prisma.asset.count({ where: { organizationId, deletedAt: null } }),
+        this.prisma.workOrder.count({
+          where: { organizationId, deletedAt: null },
+        }),
+        this.prisma.document.aggregate({
+          where: { organizationId },
+          _sum: { size: true },
+        }),
         this.prisma.organizationSubscription.findUnique({
           where: { organizationId },
         }),
@@ -26,14 +43,16 @@ export class UsageAdminService {
         users: userCount,
         assets: assetCount,
         workOrders: workOrderCount,
-        storageMB: 0, // Storage calculation placeholder
+        storageMB:
+          Math.round((Number(storage._sum.size || 0) / (1024 * 1024)) * 100) / 100,
       },
       allowances: {
-        maxUsers: subscription?.maxUsers || null,
-        maxAssets: subscription?.maxAssets || null,
-        maxWorkOrders: subscription?.maxWorkOrders || null,
-        maxStorageMB: subscription?.maxStorageMB || null,
+        maxUsers: subscription?.maxUsers ?? null,
+        maxAssets: subscription?.maxAssets ?? null,
+        maxWorkOrders: subscription?.maxWorkOrders ?? null,
+        maxStorageMB: subscription?.maxStorageMB ?? null,
       },
+      exceptionReason: subscription?.allowanceExceptionReason ?? null,
     };
   }
 
@@ -48,6 +67,11 @@ export class UsageAdminService {
     reason: string,
   ) {
     if (!reason) throw new BadRequestException('Exception requires a reason');
+    const org = await this.prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: { plan: true },
+    });
+    if (!org) throw new NotFoundException('Organization not found');
 
     return this.prisma.organizationSubscription.upsert({
       where: { organizationId },
@@ -57,7 +81,7 @@ export class UsageAdminService {
       },
       create: {
         organizationId,
-        planId: 'custom-exception', // Or standard plan id
+        planId: org.plan || 'CUSTOM',
         ...limits,
         allowanceExceptionReason: reason,
       },
