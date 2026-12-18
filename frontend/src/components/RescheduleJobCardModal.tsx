@@ -65,13 +65,16 @@ export const RescheduleJobCardModal: React.FC<RescheduleJobCardModalProps> = ({
         }
     }, [isOpen, workOrder]);
 
-    if (!isOpen || !workOrder) return null;
-
     const cleanId = String(workOrder?.id || '').split('__')[0];
-    const originalDueDate = workOrder.customFields?.originalDueDate || workOrder.dueDate;
+    // Hooks must run on every render, so this sits above the early return below
     const historyEntries = useMemo(() => {
+        if (!isOpen || !workOrder) return [];
         return getRescheduleAudits(cleanId, workOrder);
     }, [cleanId, workOrder, isOpen]);
+
+    if (!isOpen || !workOrder) return null;
+
+    const originalDueDate = workOrder.customFields?.originalDueDate || workOrder.dueDate;
 
     const handleSave = async (e: React.FormEvent) => {
         e.preventDefault();

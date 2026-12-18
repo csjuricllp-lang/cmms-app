@@ -352,22 +352,12 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
     const hasParts = !!(order.partsUsed && order.partsUsed.length > 0);
     const hasTime = !!((order.timeLogs && order.timeLogs.length > 0) || ((order as any).actualHours && (order as any).actualHours > 0));
 
-    // Filter time logs where technician has a defined hourly rate (> 0)
-    const applicableLaborLogs = React.useMemo(() => {
-        return (order.timeLogs || []).filter((log: any) => Number(log.hourlyRate || 0) > 0);
-    }, [order.timeLogs]);
-
-    const applicableLaborHours = React.useMemo(() => {
-        return applicableLaborLogs.reduce((acc: number, log: any) => acc + Number(log.hoursLogged || 0), 0);
-    }, [applicableLaborLogs]);
-
-    const applicableLaborCost = React.useMemo(() => {
-        return applicableLaborLogs.reduce((acc: number, log: any) => acc + Number(log.totalCost || 0), 0);
-    }, [applicableLaborLogs]);
-
-    const totalLoggedHours = React.useMemo(() => {
-        return (order.timeLogs || []).reduce((acc: number, log: any) => acc + Number(log.hoursLogged || 0), 0);
-    }, [order.timeLogs]);
+    // Filter time logs where technician has a defined hourly rate (> 0).
+    // Plain calculations, not hooks: they sit below the early return above.
+    const applicableLaborLogs = (order.timeLogs || []).filter((log: any) => Number(log.hourlyRate || 0) > 0);
+    const applicableLaborHours = applicableLaborLogs.reduce((acc: number, log: any) => acc + Number(log.hoursLogged || 0), 0);
+    const applicableLaborCost = applicableLaborLogs.reduce((acc: number, log: any) => acc + Number(log.totalCost || 0), 0);
+    const totalLoggedHours = (order.timeLogs || []).reduce((acc: number, log: any) => acc + Number(log.hoursLogged || 0), 0);
 
     const unratedLogsCount = (order.timeLogs || []).length - applicableLaborLogs.length;
     const checklistItems = order.checklist?.items || order.tasks || [];

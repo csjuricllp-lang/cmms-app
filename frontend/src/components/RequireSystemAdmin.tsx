@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { Navigate } from 'react-router-dom';
 
 export const RequireSystemAdmin: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -8,7 +8,8 @@ export const RequireSystemAdmin: React.FC<{ children: React.ReactNode }> = ({ ch
         return <Navigate to="/login" replace />;
     }
 
-    const isSystemAdmin = useMemo(() => {
+    // Plain function, not a hook: it runs after the early return above
+    const isSystemAdmin = (() => {
         try {
             const userStr = localStorage.getItem('user');
             if (userStr) {
@@ -27,7 +28,7 @@ export const RequireSystemAdmin: React.FC<{ children: React.ReactNode }> = ({ ch
             console.error("Failed to parse token for system role", e);
         }
         return false;
-    }, [token]);
+    })();
 
     if (!isSystemAdmin) {
         return <Navigate to="/dashboard" replace />;
