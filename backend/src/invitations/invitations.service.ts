@@ -80,7 +80,10 @@ export class InvitationsService {
       isAdmin = false,
     } = inviteDto;
 
-    return this.prisma.$transaction(async (tx: any) => {
+    // Database work only inside the transaction. Sending the email used to happen in
+    // here too; a slow or blocked SMTP server outlasted Prisma's 5s transaction
+    // timeout, rolled the invitation back and returned a 500.
+    const result: any = await this.prisma.$transaction(async (tx: any) => {
       // 1. Verify seat limit with lock
       await this.checkSeatLimit(orgId, tx);
 
@@ -216,30 +219,36 @@ export class InvitationsService {
         });
       }
 
-      // 4. Send Email (non-blocking for copy-link fallback)
-      try {
-        await this.mailService.sendInvitationEmail(
-          email,
-          token,
-          invitation.organization.name,
-        );
-      } catch (error) {
-        this.logger.error(
-          `Failed to send invitation email to ${email}: ${error.message}`,
-        );
-        await tx.invitation.update({
-          where: { id: invitation.id },
-          data: { deliveryStatus: 'FAILED' },
-        }).catch(() => {});
-      }
-
       return {
         message: 'Invitation processed successfully',
         token,
         invitationId: invitation.id,
         expiresAt: invitation.expiresAt,
+        orgName: invitation.organization.name,
       };
     });
+
+    // Restored membership: nothing to email.
+    if (!result.token) return result;
+
+    // 4. Send the email in the background once the invitation is saved, so the
+    // response (and the copy-link option) never waits on SMTP.
+    const { orgName, ...response } = result;
+    this.mailService
+      .sendInvitationEmail(email, result.token, orgName)
+      .catch(async (error) => {
+        this.logger.error(
+          `Failed to send invitation email to ${email}: ${error.message}`,
+        );
+        await this.prisma.invitation
+          .update({
+            where: { id: result.invitationId },
+            data: { deliveryStatus: 'FAILED' },
+          })
+          .catch(() => {});
+      });
+
+    return response;
   }
 
   async resend(id: string, orgId: string) {
@@ -273,21 +282,20 @@ export class InvitationsService {
       },
     });
 
-    try {
-      await this.mailService.sendInvitationEmail(
-        invitation.email,
-        token,
-        invitation.organization.name,
-      );
-    } catch (error) {
-      this.logger.error(
-        `Failed to send resent invitation email to ${invitation.email}: ${error.message}`,
-      );
-      await this.prisma.invitation.update({
-        where: { id: invitation.id },
-        data: { deliveryStatus: 'FAILED' },
-      }).catch(() => {});
-    }
+    // Send in the background so a slow SMTP server never holds up the response.
+    this.mailService
+      .sendInvitationEmail(invitation.email, token, invitation.organization.name)
+      .catch(async (error) => {
+        this.logger.error(
+          `Failed to send resent invitation email to ${invitation.email}: ${error.message}`,
+        );
+        await this.prisma.invitation
+          .update({
+            where: { id: invitation.id },
+            data: { deliveryStatus: 'FAILED' },
+          })
+          .catch(() => {});
+      });
 
     return {
       message: 'Invitation resent successfully. Expiration clock reset to 48 hours.',
