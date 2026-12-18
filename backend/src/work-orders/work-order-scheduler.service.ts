@@ -351,6 +351,14 @@ export class WorkOrderSchedulerService {
           }
         }
 
+        // A job card that already has a technician keeps that technician — they have
+        // already been notified. Smart scheduling only finds them a time slot.
+        // If that technician is not in this scheduling pool, leave the job card alone.
+        if (wo.assignedToId) {
+          if (!techCursors[wo.assignedToId]) continue;
+          qualifiedTechs = technicians.filter((t) => t.id === wo.assignedToId);
+        }
+
         // 2. Proximity-Biased Load Selection
         const scoredTechs = qualifiedTechs
           .map((t) => {
@@ -372,6 +380,7 @@ export class WorkOrderSchedulerService {
           .sort((a, b) => a.score - b.score);
 
         if (scoredTechs.length === 0) {
+          if (wo.assignedToId) continue; // Their technician is full; others may still fit
           break; // All technicians are full, break the WO loop
         }
 
