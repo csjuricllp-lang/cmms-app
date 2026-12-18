@@ -1604,7 +1604,7 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                             <span className="text-[13px] text-muted-foreground">Primary Assignee</span>
                                             <div className="flex items-center gap-2 flex-wrap">
                                                 <button className="text-[14px] font-medium text-primary hover:underline w-fit">
-                                                    {(order.assignedTo as any)?.user?.name || 'Not assigned'}
+                                                    {(order.assignedTo as any)?.user?.name || (order.assignee && order.assignee !== 'Unassigned' ? order.assignee : null) || (order.assignedToId ? 'Assigned' : 'Not assigned')}
                                                 </button>
                                                 {(() => {
                                                     if (!(order.assignedTo as any)?.shift) return null;

@@ -246,7 +246,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                 } else {
                     setPrimaryAssigneeDisplay({
                         id: workOrder.assignedToId,
-                        name: (workOrder.assignedTo as any)?.user?.name || (workOrder.assignedTo as any)?.name || 'Assigned User',
+                        name: (workOrder.assignedTo as any)?.user?.name || (workOrder.assignedTo as any)?.name || ((workOrder as any).assignee && (workOrder as any).assignee !== 'Unassigned' ? (workOrder as any).assignee : 'Assigned User'),
                         type: 'INTERNAL',
                         avatarLetter: 'U',
                         avatarColor: 'bg-emerald-600',
