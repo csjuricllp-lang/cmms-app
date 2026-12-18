@@ -1,12 +1,40 @@
 import React, { Suspense } from 'react';
-import { Outlet, NavLink } from 'react-router-dom';
-import { LayoutDashboard, Building2, Users, ArrowLeft, ShieldCheck, Settings, Activity, FileText, Database, LifeBuoy, Code, CreditCard, Radio, Lock } from 'lucide-react';
+import { Outlet, NavLink, useLocation } from 'react-router-dom';
+import { LayoutDashboard, Building2, Users, ArrowLeft, ShieldCheck, Settings, Activity, FileText, Database, LifeBuoy, Code, CreditCard, Radio, Lock, Menu, X } from 'lucide-react';
 import toast from 'react-hot-toast';
+
+const NAV_GROUPS: { label?: string; items: { to: string; label: string; icon: any; end?: boolean }[] }[] = [
+  { items: [{ to: '/super-admin', label: 'Overview', icon: LayoutDashboard, end: true }] },
+  { label: 'Customers', items: [
+    { to: '/super-admin/organizations', label: 'Organizations', icon: Building2 },
+    { to: '/super-admin/users', label: 'Users', icon: Users },
+    { to: '/super-admin/subscriptions', label: 'Subscriptions', icon: CreditCard },
+  ] },
+  { label: 'Platform', items: [
+    { to: '/super-admin/settings', label: 'Configuration', icon: Settings },
+    { to: '/super-admin/broadcasts', label: 'Broadcasts', icon: Radio },
+  ] },
+  { label: 'System', items: [
+    { to: '/super-admin/system-health', label: 'System health', icon: Activity },
+    { to: '/super-admin/system-logs', label: 'System logs', icon: FileText },
+    { to: '/super-admin/security', label: 'Security center', icon: Lock },
+    { to: '/super-admin/audit-log', label: 'Audit log', icon: ShieldCheck },
+  ] },
+  { label: 'Data and support', items: [
+    { to: '/super-admin/data', label: 'Data management', icon: Database },
+    { to: '/super-admin/support', label: 'Support', icon: LifeBuoy },
+    { to: '/super-admin/internal', label: 'Tester tools', icon: Code },
+  ] },
+];
 
 export const SuperAdminLayout = () => {
   const [isVerified, setIsVerified] = React.useState(true);
   const [code, setCode] = React.useState('');
   const [isNavigating, setIsNavigating] = React.useState(false);
+  // Below the md breakpoint the menu is a slide-over opened from the top bar.
+  const [menuOpen, setMenuOpen] = React.useState(false);
+  const location = useLocation();
+  React.useEffect(() => setMenuOpen(false), [location.pathname]);
 
   // Message left by a view-as session that just ended (see impersonation.ts).
   React.useEffect(() => {
@@ -94,128 +122,51 @@ export const SuperAdminLayout = () => {
   return (
     <div className="flex h-screen overflow-hidden bg-gray-50 text-gray-900 font-sans">
       {/* Dark Sidebar specifically for Super Admin */}
-      <aside className="w-64 flex flex-col h-full bg-[#0f1226] text-white border-r border-[#1a1f3c] shadow-xl z-20">
-        <div className="h-16 flex items-center px-6 border-b border-[#1a1f3c]">
-          <span className="font-bold text-lg tracking-wide text-white flex items-center gap-2">
+      {menuOpen && <div className="fixed inset-0 bg-black/40 z-30 md:hidden" onClick={() => setMenuOpen(false)} />}
+      <aside className={`w-60 shrink-0 flex-col h-full bg-[#0f1226] ${menuOpen ? 'flex fixed inset-y-0 left-0 z-40' : 'hidden'} md:static md:flex text-white border-r border-[#1a1f3c] shadow-xl md:z-20`}>
+        <div className="h-12 shrink-0 flex items-center px-6 border-b border-[#1a1f3c]">
+          <span className="font-semibold text-[15px] text-white flex items-center gap-2">
             Control Center
           </span>
         </div>
         
-        <nav className="flex-1 py-4 px-4 space-y-6 overflow-y-auto custom-scrollbar" onClickCapture={handleNavClick}>
-          
-          <div>
-            <div className="mb-2 px-2 text-[11px] font-bold text-gray-500">Dashboard</div>
-            <div className="space-y-1">
-              <NavLink to="/super-admin" end className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
-                <LayoutDashboard size={18} />
-                <span className="font-medium text-sm">Overview</span>
-              </NavLink>
+        <nav className="flex-1 py-2.5 px-3 space-y-3 overflow-y-auto custom-scrollbar" onClickCapture={handleNavClick}>
+          {NAV_GROUPS.map((group, gi) => (
+            <div key={gi}>
+              {group.label && <div className="mb-0.5 px-3 text-[11px] leading-4 font-medium text-gray-500">{group.label}</div>}
+              <div className="space-y-0.5">
+                {group.items.map(({ to, label, icon: Icon, end }) => (
+                  <NavLink
+                    key={to}
+                    to={to}
+                    end={end}
+                    className={({ isActive }) => `flex items-center gap-2.5 px-3 h-7 rounded-lg text-[13px] font-medium transition-colors ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}
+                  >
+                    <Icon size={16} className="shrink-0" />
+                    <span className="truncate">{label}</span>
+                  </NavLink>
+                ))}
+              </div>
             </div>
-          </div>
-
-          <div>
-            <div className="mb-2 px-2 text-[11px] font-bold text-gray-500">Customers</div>
-            <div className="space-y-1">
-              <NavLink to="/super-admin/organizations" className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
-                <Building2 size={18} />
-                <span className="font-medium text-sm">Organizations</span>
-              </NavLink>
-              <NavLink to="/super-admin/users" className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
-                <Users size={18} />
-                <span className="font-medium text-sm">Users</span>
-              </NavLink>
-              <NavLink to="/super-admin/subscriptions" className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
-                <CreditCard size={18} />
-                <span className="font-medium text-sm">Subscriptions</span>
-              </NavLink>
-            </div>
-          </div>
-
-          <div>
-            <div className="mb-2 px-2 text-[11px] font-bold text-gray-500">Platform</div>
-            <div className="space-y-1">
-              <NavLink to="/super-admin/settings" className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
-                <Settings size={18} />
-                <span className="font-medium text-sm">Configuration</span>
-              </NavLink>
-              <NavLink to="/super-admin/broadcasts" className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
-                <Radio size={18} />
-                <span className="font-medium text-sm">Broadcasts</span>
-              </NavLink>
-            </div>
-          </div>
-
-          <div>
-            <div className="mb-2 px-2 text-[11px] font-bold text-gray-500">Operations</div>
-            <div className="space-y-1">
-              <NavLink to="/super-admin/system-health" className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
-                <Activity size={18} />
-                <span className="font-medium text-sm">System Health</span>
-              </NavLink>
-              <NavLink to="/super-admin/system-logs" className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
-                <FileText size={18} />
-                <span className="font-medium text-sm">System Logs</span>
-              </NavLink>
-            </div>
-          </div>
-
-          <div>
-            <div className="mb-2 px-2 text-[11px] font-bold text-gray-500">Security</div>
-            <div className="space-y-1">
-              <NavLink to="/super-admin/security" className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
-                <Lock size={18} />
-                <span className="font-medium text-sm">Security Center</span>
-              </NavLink>
-              <NavLink to="/super-admin/audit-log" className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
-                <ShieldCheck size={18} />
-                <span className="font-medium text-sm">Audit Log</span>
-              </NavLink>
-            </div>
-          </div>
-
-          <div>
-            <div className="mb-2 px-2 text-[11px] font-bold text-gray-500">Data & Support</div>
-            <div className="space-y-1">
-              <NavLink to="/super-admin/data" className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
-                <Database size={18} />
-                <span className="font-medium text-sm">Data Management</span>
-              </NavLink>
-              <NavLink to="/super-admin/support" className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
-                <LifeBuoy size={18} />
-                <span className="font-medium text-sm">Support</span>
-              </NavLink>
-            </div>
-          </div>
-
-          <div>
-            <div className="mb-2 px-2 text-[11px] font-bold text-gray-500">Internal</div>
-            <div className="space-y-1">
-              <NavLink to="/super-admin/internal" className={({ isActive }) => `flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}>
-                <Code size={18} />
-                <span className="font-medium text-sm">Tester Tools</span>
-              </NavLink>
-            </div>
-          </div>
-
+          ))}
         </nav>
 
-        <div className="p-4 border-t border-[#1a1f3c]">
-          <NavLink
-            to="/dashboard"
-            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-colors"
-          >
-            <ArrowLeft size={20} />
-            <span className="font-medium text-sm">Exit Control Center</span>
-          </NavLink>
-        </div>
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col h-full bg-gray-50 overflow-auto">
-        <header className="h-16 flex items-center px-8 border-b border-gray-200 bg-white shadow-sm z-10">
-          <h1 className="text-xl font-semibold text-gray-800">Super Admin Control Center</h1>
+      <main className="flex-1 min-w-0 flex flex-col h-full bg-gray-50 overflow-auto">
+        <header className="h-12 shrink-0 flex items-center justify-between gap-3 px-4 md:px-6 border-b border-gray-200 bg-white z-10">
+          <div className="flex items-center gap-2 min-w-0">
+            <button onClick={() => setMenuOpen(o => !o)} className="md:hidden p-1.5 -ml-1.5 rounded-lg text-gray-600 hover:bg-gray-100" aria-label={menuOpen ? 'Close menu' : 'Open menu'}>
+              {menuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
+            <h1 className="text-[14px] font-medium text-gray-700 truncate">Platform admin</h1>
+          </div>
+          <NavLink to="/dashboard" className="flex items-center gap-1.5 h-8 px-3 rounded-lg text-[13px] font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors shrink-0">
+            <ArrowLeft size={15} /> Exit Control Center
+          </NavLink>
         </header>
-        <div className="p-8 flex-1 max-w-7xl mx-auto w-full">
+        <div className="p-5 lg:p-6 flex-1 max-w-7xl mx-auto w-full min-w-0">
           <Suspense fallback={<div className="flex-1 min-h-[40vh] flex items-center justify-center" role="status" aria-label="Loading"><div className="w-6 h-6 rounded-full border-2 border-primary/20 border-t-primary animate-spin" /></div>}>
               <Outlet />
           </Suspense>
