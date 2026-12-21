@@ -10,7 +10,6 @@ import {
     Package, 
     BarChart, 
     Pin,
-    ChevronRight,
     Home
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -65,80 +64,87 @@ export const AnalyticsSidebar = ({
                     />
 
                     {/* Sidebar Panel */}
-                    <motion.div 
+                    <motion.div
                         initial={{ x: -320 }}
                         animate={{ x: 0 }}
                         exit={{ x: -320 }}
                         transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                        className="fixed left-0 top-0 bottom-0 w-[320px] bg-card border-r border-border shadow-2xl z-[501] flex flex-col"
+                        className="fixed left-0 top-0 bottom-0 w-[300px] max-w-[85vw] bg-card border-r border-border shadow-xl z-[501] flex flex-col"
+                        role="dialog"
+                        aria-label="All dashboards"
                     >
                         {/* Header */}
-                        <div className="p-6 border-b border-slate-100 flex items-center justify-between">
-                            <h2 className="text-[16px] font-semibold text-slate-800 tracking-tight">All Dashboards</h2>
-                            <button onClick={onClose} className="p-2 hover:bg-transparent rounded-lg transition-colors">
-                                <X className="w-5 h-5 text-slate-400" />
+                        <div className="h-12 px-4 border-b border-border flex items-center justify-between shrink-0">
+                            <h2 className="text-[15px] font-semibold text-foreground">All dashboards</h2>
+                            <button
+                                onClick={onClose}
+                                aria-label="Close"
+                                className="w-8 h-8 -mr-1.5 flex items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                            >
+                                <X className="w-4 h-4" />
                             </button>
                         </div>
 
                         {/* Search */}
-                        <div className="p-6 pb-2">
+                        <div className="px-4 pt-3 pb-2 shrink-0">
                             <div className="relative">
-                                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                                <input 
-                                    type="text" 
-                                    placeholder="Search dashboards..." 
+                                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                                <input
+                                    type="text"
+                                    placeholder="Search dashboards"
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
-                                    className="w-full bg-transparent border border-border rounded-xl py-2.5 pl-10 pr-4 text-[13px] font-medium text-foreground/90 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-slate-400"
+                                    className="w-full h-9 bg-card border border-border rounded-md pl-8 pr-3 text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/60"
                                 />
                             </div>
                         </div>
 
                         {/* List */}
-                        <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-6">
+                        <div className="flex-1 overflow-y-auto custom-scrollbar px-2 pb-3">
+                            {filteredDashboards.length === 0 && (
+                                <p className="px-2.5 py-6 text-center text-[13px] text-muted-foreground">No dashboards match "{search}".</p>
+                            )}
                             {(categories || []).map(cat => {
                                 const catDashboards = (filteredDashboards || []).filter(d => d.category === cat.name);
                                 if (catDashboards.length === 0) return null;
 
                                 return (
-                                    <div key={cat.name} className="space-y-1">
-                                        <div className="px-3 py-2 flex items-center gap-2 text-[11px] font-semibold text-slate-400 opacity-60">
-                                            <cat.icon className="w-3 h-3" />
+                                    <div key={cat.name} className="pt-3">
+                                        <div className="px-2.5 pb-1 flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+                                            <cat.icon className="w-3.5 h-3.5" />
                                             {cat.name}
                                         </div>
-                                        <div className="space-y-0.5">
-                                            {(catDashboards || []).map(d => (
-                                                <div 
-                                                    key={d.id}
-                                                    data-testid={`dashboard-item-${d.id}`}
-                                                    onClick={() => { onSelectTab(d.id); onClose(); }}
-                                                    className={cn(
-                                                        "group flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-all",
-                                                        activeTab === d.id ? "bg-primary/10 text-primary/90" : "hover:bg-transparent text-slate-600"
-                                                    )}
-                                                >
-                                                    <div className="flex items-center gap-3">
-                                                        <div className={cn(
-                                                            "w-1 h-1 rounded-full",
-                                                            activeTab === d.id ? "bg-primary shadow-[0_0_8px_rgba(79,70,229,0.5)]" : "bg-transparent"
-                                                        )} />
-                                                        <span className={cn("text-[13px] font-bold", activeTab === d.id ? "text-primary/90" : "text-slate-600")}>
-                                                            {d.label}
-                                                        </span>
-                                                    </div>
-                                                    <button 
-                                                        onClick={(e) => { e.stopPropagation(); onTogglePin(d.id); }}
+                                        <div className="space-y-px">
+                                            {(catDashboards || []).map(d => {
+                                                const isActive = activeTab === d.id;
+                                                const isPinned = pinnedIds.includes(d.id);
+                                                return (
+                                                    <div
+                                                        key={d.id}
+                                                        data-testid={`dashboard-item-${d.id}`}
+                                                        onClick={() => { onSelectTab(d.id); onClose(); }}
                                                         className={cn(
-                                                            "p-1.5 rounded-lg transition-all",
-                                                            pinnedIds.includes(d.id) 
-                                                                ? "text-primary bg-primary/15" 
-                                                                : "text-slate-300 hover:text-indigo-400 opacity-0 group-hover:opacity-100"
+                                                            "group flex items-center justify-between gap-2 h-8 pl-2.5 pr-1 rounded-md cursor-pointer transition-colors",
+                                                            isActive ? "bg-primary/10 text-primary" : "text-foreground hover:bg-muted"
                                                         )}
                                                     >
-                                                        <Pin className={cn("w-3.5 h-3.5", pinnedIds.includes(d.id) && "fill-current")} />
-                                                    </button>
-                                                </div>
-                                            ))}
+                                                        <span className="text-[13px] font-medium truncate">{d.label}</span>
+                                                        <button
+                                                            onClick={(e) => { e.stopPropagation(); onTogglePin(d.id); }}
+                                                            aria-label={isPinned ? `Unpin ${d.label}` : `Pin ${d.label}`}
+                                                            title={isPinned ? 'Unpin from tabs' : 'Pin to tabs'}
+                                                            className={cn(
+                                                                "w-6 h-6 shrink-0 flex items-center justify-center rounded transition-all",
+                                                                isPinned
+                                                                    ? "text-primary"
+                                                                    : "text-muted-foreground hover:text-primary opacity-0 group-hover:opacity-100 focus:opacity-100"
+                                                            )}
+                                                        >
+                                                            <Pin className={cn("w-3.5 h-3.5", isPinned && "fill-current")} />
+                                                        </button>
+                                                    </div>
+                                                );
+                                            })}
                                         </div>
                                     </div>
                                 );
@@ -146,16 +152,13 @@ export const AnalyticsSidebar = ({
                         </div>
 
                         {/* Footer */}
-                        <div className="p-6 border-t border-slate-100 bg-transparent/50">
-                            <button 
+                        <div className="px-2 py-2 border-t border-border shrink-0">
+                            <button
                                 onClick={() => { onSelectTab('Performance'); onClose(); }}
-                                className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-card hover:shadow-md transition-all text-slate-600 group"
+                                className="w-full h-8 flex items-center gap-2 px-2.5 rounded-md text-[13px] font-medium text-foreground hover:bg-muted transition-colors"
                             >
-                                <div className="w-8 h-8 rounded-lg bg-card flex items-center justify-center shadow-sm border border-slate-100 group-hover:bg-primary/10 group-hover:border-primary/10 transition-colors">
-                                    <Home className="w-4 h-4 text-slate-400 group-hover:text-primary" />
-                                </div>
-                                <span className="text-[13px] font-bold">Analytics Home</span>
-                                <ChevronRight className="w-4 h-4 ml-auto opacity-0 group-hover:opacity-100 transition-all" />
+                                <Home className="w-4 h-4 text-muted-foreground" />
+                                Analytics home
                             </button>
                         </div>
                     </motion.div>
