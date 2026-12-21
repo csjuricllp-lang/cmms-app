@@ -374,7 +374,6 @@ export const VendorDetailPage = () => {
                                         <DetailRow label="Hourly rate">{vendor.hourlyRate != null ? `${formatCurrency(vendor.hourlyRate)} / hour` : <NotSet />}</DetailRow>
                                         <DetailRow label="Responds within">{vendor.slaResponseHours != null ? `${vendor.slaResponseHours} hours` : <NotSet />}</DetailRow>
                                         <DetailRow label="Fixes within">{vendor.slaResolutionHours != null ? `${vendor.slaResolutionHours} hours` : <NotSet />}</DetailRow>
-                                        <DetailRow label="Service radius">{vendor.serviceRadius != null ? `${vendor.serviceRadius} miles` : <NotSet />}</DetailRow>
                                         <DetailRow label="Added">{formatDate(vendor.createdAt)}</DetailRow>
                                     </dl>
                                 </Card>

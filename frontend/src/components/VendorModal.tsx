@@ -39,14 +39,13 @@ export const VendorModal = ({ onClose, vendor, onSaved }: VendorModalProps) => {
         hourlyRate: vendor?.hourlyRate != null ? String(vendor.hourlyRate) : '',
         slaResponseHours: vendor?.slaResponseHours != null ? String(vendor.slaResponseHours) : '',
         slaResolutionHours: vendor?.slaResolutionHours != null ? String(vendor.slaResolutionHours) : '',
-        serviceRadius: vendor?.serviceRadius != null ? String(vendor.serviceRadius) : '',
         verificationStatus: vendor?.verificationStatus || 'Unverified',
     });
     const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
         setForm(prev => ({ ...prev, [key]: e.target.value }));
 
     const emailInvalid = form.email.trim() !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
-    const numberFields = ['hourlyRate', 'slaResponseHours', 'slaResolutionHours', 'serviceRadius'] as const;
+    const numberFields = ['hourlyRate', 'slaResponseHours', 'slaResolutionHours'] as const;
     const badNumber = numberFields.find(k => form[k].trim() !== '' && (isNaN(Number(form[k])) || Number(form[k]) < 0));
 
     const saveMutation = useMutation({
@@ -68,7 +67,6 @@ export const VendorModal = ({ onClose, vendor, onSaved }: VendorModalProps) => {
                 slaResolutionHours: form.slaResolutionHours.trim() === '' ? null : Math.round(Number(form.slaResolutionHours)),
                 verificationStatus: form.verificationStatus,
             };
-            if (form.serviceRadius.trim() !== '') payload.serviceRadius = Math.round(Number(form.serviceRadius));
             if (!isEdit) {
                 // Nothing to clear on a new record.
                 for (const key of Object.keys(payload)) if (payload[key] === '' || payload[key] === null) delete payload[key];
@@ -179,10 +177,6 @@ export const VendorModal = ({ onClose, vendor, onSaved }: VendorModalProps) => {
                                 <input value={form.hourlyRate} onChange={set('hourlyRate')} className={inputClass} inputMode="decimal" />
                             </div>
                             <div className="space-y-1">
-                                <label className={labelClass}>Service radius (miles)</label>
-                                <input value={form.serviceRadius} onChange={set('serviceRadius')} className={inputClass} inputMode="numeric" />
-                            </div>
-                            <div className="space-y-1">
                                 <label className={labelClass}>Responds within (hours)</label>
                                 <input value={form.slaResponseHours} onChange={set('slaResponseHours')} className={inputClass} inputMode="numeric" />
                             </div>
@@ -191,7 +185,7 @@ export const VendorModal = ({ onClose, vendor, onSaved }: VendorModalProps) => {
                                 <input value={form.slaResolutionHours} onChange={set('slaResolutionHours')} className={inputClass} inputMode="numeric" />
                             </div>
                         </div>
-                        {badNumber && <p className="text-[12px] text-rose-600">Rates, hours and radius must be numbers of 0 or more.</p>}
+                        {badNumber && <p className="text-[12px] text-rose-600">Rate and hours must be numbers of 0 or more.</p>}
                     </section>
                 </div>
 
