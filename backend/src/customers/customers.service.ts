@@ -1,8 +1,23 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateCustomerDto, UpdateCustomerDto } from './dto/customer.dto';
 import { Customer } from '@prisma/client';
 import { TenancyContext } from '../common/tenancy.context';
+
+/** Blank text from the form means "clear this field", not an empty string. */
+const blankToNull = <T extends Record<string, any>>(dto: T): T => {
+  const out: Record<string, any> = { ...dto };
+  for (const key of Object.keys(out)) {
+    if (typeof out[key] === 'string') {
+      out[key] = out[key].trim() === '' ? null : out[key].trim();
+    }
+  }
+  return out as T;
+};
 
 @Injectable()
 export class CustomersService {
@@ -10,9 +25,11 @@ export class CustomersService {
 
   async create(createCustomerDto: CreateCustomerDto): Promise<Customer> {
     const organizationId = TenancyContext.organizationId || '';
+    const data = blankToNull(createCustomerDto);
+    if (!data.name) throw new BadRequestException('Customer name is required');
     return this.prisma.customer.create({
       data: {
-        ...createCustomerDto,
+        ...(data as any),
         organizationId,
       },
     });
@@ -44,9 +61,11 @@ export class CustomersService {
     updateCustomerDto: UpdateCustomerDto,
   ): Promise<Customer> {
     await this.findOne(id);
+    const data = blankToNull(updateCustomerDto);
+    if (data.name === null) throw new BadRequestException('Customer name is required');
     return this.prisma.customer.update({
       where: { id },
-      data: updateCustomerDto,
+      data: data as any,
     });
   }
 
@@ -61,15 +80,22 @@ export class CustomersService {
 
   async bulkRemove(ids: string[]) {
     const organizationId = TenancyContext.organizationId;
-    await this.prisma.customer.updateMany({
+    if (!Array.isArray(ids) || ids.some((id) => typeof id !== 'string')) {
+      throw new BadRequestException('ids must be a list of customer IDs');
+    }
+    const result = await this.prisma.customer.updateMany({
       where: {
         id: { in: ids },
-        ...(organizationId ? { organizationId } : {}),
+        organizationId,
+        deletedAt: null,
       },
       data: {
         deletedAt: new Date(),
       },
     });
-    return { count: ids.length, message: `${ids.length} customers archived successfully` };
+    return {
+      count: result.count,
+      message: `${result.count} customer(s) deleted`,
+    };
   }
 }

@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import toast from 'react-hot-toast';
+import { CUSTOMER_CURRENCIES, customerCurrencyCode, formatCurrency } from '../lib/currency';
 import { CustomerModal } from './CustomerModal';
 import { ConfirmationModal } from './ConfirmationModal';
 
@@ -57,11 +58,13 @@ export const CustomerInspector = ({ customer, onClose }: CustomerInspectorProps)
                         </div>
                         <div>
                             <h2 className="text-2xl font-bold text-foreground tracking-tight">{customer.name}</h2>
+                            {customer.type && (
                             <div className="flex items-center gap-3 mt-1.5">
                                 <span className="text-[12px] font-bold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full border border-primary/10">
-                                    {customer.type || 'Internal'}
+                                    {customer.type}
                                 </span>
                             </div>
+                            )}
                         </div>
                     </div>
                     
@@ -100,7 +103,7 @@ export const CustomerInspector = ({ customer, onClose }: CustomerInspectorProps)
                             <div>
                                 <p className="text-[11px] font-semibold text-slate-400 mb-1">Hourly Rate</p>
                                 <p className="text-[14px] font-bold text-foreground">
-                                    {customer.hourlyRate ? `$${customer.hourlyRate}/hr` : 'Not Set'}
+                                    {customer.hourlyRate ? `${formatCurrency(customer.hourlyRate, customerCurrencyCode(customer.currency))}/hr` : 'Not Set'}
                                 </p>
                             </div>
                         </div>
@@ -111,7 +114,7 @@ export const CustomerInspector = ({ customer, onClose }: CustomerInspectorProps)
                             <div>
                                 <p className="text-[11px] font-semibold text-slate-400 mb-1">Currency</p>
                                 <p className="text-[14px] font-bold text-foreground truncate max-w-[150px]">
-                                    {customer.currency || 'USD'}
+                                    {(() => { const code = customerCurrencyCode(customer.currency); const found = CUSTOMER_CURRENCIES.find(([c]) => c === code); return found ? `${code} - ${found[1]}` : code; })()}
                                 </p>
                             </div>
                         </div>

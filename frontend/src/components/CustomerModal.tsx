@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { X, Loader2, ChevronDown, Plus, Trash } from 'lucide-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
+import toast from 'react-hot-toast';
+import { CUSTOMER_CURRENCIES, customerCurrencyCode, getCurrencySymbol } from '../lib/currency';
 
 interface CustomerModalProps {
     onClose: () => void;
@@ -23,34 +25,35 @@ export const CustomerModal = ({ onClose, customer }: CustomerModalProps) => {
         billingAddress: customer?.billingAddress || '',
         addressLine2: customer?.addressLine2 || '',
         addressLine3: customer?.addressLine3 || '',
-        currency: customer?.currency || 'USD - United States Dollar - $',
+        currency: customerCurrencyCode(customer?.currency),
         isVip: customer?.isVip || false,
         customFields: customer?.customFields ? (Array.isArray(customer.customFields) ? customer.customFields : []) : []
     });
 
     const saveMutation = useMutation({
         mutationFn: async (data: typeof formData) => {
-            const payload = {
+            const rate = String(data.hourlyRate).trim();
+            if (rate !== '' && (isNaN(Number(rate)) || Number(rate) < 0)) {
+                throw new Error('Hourly rate must be a number of 0 or more.');
+            }
+            // Blank text is sent as '' on edit so the server clears the field;
+            // a new customer simply leaves it out.
+            const payload: Record<string, unknown> = {
                 ...data,
-                email: data.email || undefined,
-                phone: data.phone || undefined,
-                website: data.website || undefined,
-                address: data.address || undefined,
-                description: data.description || undefined,
-                type: data.type || undefined,
-                billingName: data.billingName || undefined,
-                billingAddress: data.billingAddress || undefined,
-                addressLine2: data.addressLine2 || undefined,
-                addressLine3: data.addressLine3 || undefined,
-                hourlyRate: data.hourlyRate ? parseFloat(data.hourlyRate) : undefined,
-                customFields: data.customFields
+                name: data.name.trim(),
+                hourlyRate: rate === '' ? null : Number(rate),
+                customFields: data.customFields,
             };
+            if (!customer?.id) {
+                for (const key of Object.keys(payload)) if (payload[key] === '' || payload[key] === null) delete payload[key];
+            }
             if (customer?.id) {
                 return api.patch(`/customers/${customer.id}`, payload);
             }
             return api.post('/customers', payload);
         },
         onSuccess: () => {
+            toast.success(customer?.id ? 'Customer updated' : 'Customer added');
             queryClient.invalidateQueries({ queryKey: ['customers'] });
             if (customer?.id) {
                 queryClient.invalidateQueries({ queryKey: ['customer', customer.id] });
@@ -59,8 +62,7 @@ export const CustomerModal = ({ onClose, customer }: CustomerModalProps) => {
         },
         onError: (error: any) => {
             const msg = error?.response?.data?.message || error.message || 'Failed to save customer';
-            console.error('Customer save error:', error);
-            alert(Array.isArray(msg) ? msg[0] : msg);
+            toast.error(Array.isArray(msg) ? msg[0] : msg);
         }
     });
 
@@ -94,7 +96,7 @@ export const CustomerModal = ({ onClose, customer }: CustomerModalProps) => {
                     <button onClick={onClose} className="p-1 hover:bg-muted rounded-md transition-colors text-gray-400">
                         <X className="w-5 h-5" />
                     </button>
-                    <h2 className="text-[18px] font-semibold text-foreground">Create Customer</h2>
+                    <h2 className="text-[18px] font-semibold text-foreground">{customer?.id ? 'Edit Customer' : 'Create Customer'}</h2>
                 </div>
                 
                 <div className="flex items-center gap-2">
@@ -106,7 +108,7 @@ export const CustomerModal = ({ onClose, customer }: CustomerModalProps) => {
                     </button>
                     <button
                         onClick={() => saveMutation.mutate(formData)}
-                        disabled={saveMutation.isPending || !formData.name}
+                        disabled={saveMutation.isPending || !formData.name.trim()}
                         className="h-9 px-4 bg-primary text-white rounded-md text-[14px] font-medium hover:bg-primary/90 transition-colors flex items-center gap-2 disabled:opacity-50 shadow-sm"
                     >
                         {saveMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
@@ -189,7 +191,7 @@ export const CustomerModal = ({ onClose, customer }: CustomerModalProps) => {
                             <div>
                                 <label className={labelClasses}>Hourly Rate</label>
                                 <div className="relative">
-                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[14px]">$</span>
+                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[14px]">{getCurrencySymbol(formData.currency)}</span>
                                     <input
                                         type="text"
                                         className="w-full h-10 pl-7 pr-3 bg-card border border-border rounded-md text-[14px] focus:outline-none focus:border-primary/80 transition-colors"
@@ -249,9 +251,9 @@ export const CustomerModal = ({ onClose, customer }: CustomerModalProps) => {
                                         value={formData.currency}
                                         onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
                                     >
-                                        <option>USD - United States Dollar - $</option>
-                                        <option>EUR - Euro - €</option>
-                                        <option>GBP - British Pound - £</option>
+                                        {CUSTOMER_CURRENCIES.map(([code, label]) => (
+                                            <option key={code} value={code}>{code} - {label} - {getCurrencySymbol(code)}</option>
+                                        ))}
                                     </select>
                                     <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                                 </div>

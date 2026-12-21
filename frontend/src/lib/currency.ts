@@ -35,6 +35,27 @@ export const getTenantCurrency = (): string => {
     return 'INR';
 };
 
+/** Currencies a customer can be billed in. */
+export const CUSTOMER_CURRENCIES: Array<[string, string]> = [
+    ['INR', 'Indian Rupee'],
+    ['USD', 'US Dollar'],
+    ['EUR', 'Euro'],
+    ['GBP', 'British Pound'],
+    ['AED', 'UAE Dirham'],
+    ['JPY', 'Japanese Yen'],
+    ['CAD', 'Canadian Dollar'],
+    ['AUD', 'Australian Dollar'],
+];
+
+/**
+ * A customer's currency code. Saved as a code ("INR"); older records hold the
+ * old label ("USD - United States Dollar - $"). Unset means the company's own.
+ */
+export const customerCurrencyCode = (stored?: string | null): string => {
+    const code = (stored || '').trim().slice(0, 3).toUpperCase();
+    return CURRENCY_SYMBOLS[code] ? code : getTenantCurrency();
+};
+
 /**
  * Returns symbol for given currency code or tenant default
  */

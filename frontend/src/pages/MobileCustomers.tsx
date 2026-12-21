@@ -1,3 +1,4 @@
+import { customerCurrencyCode, formatCurrency } from '../lib/currency';
 import { useState, useEffect } from 'react';
 import { Search, MapPin, Mail, Phone, Users, Plus, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -36,7 +37,7 @@ export const MobileCustomers = ({
 
     // Type filter
     if (activeType === 'ALL') return matchesSearch;
-    const typeLower = (cust.type || 'internal').toLowerCase();
+    const typeLower = (cust.type || '').toLowerCase();
     return matchesSearch && typeLower === activeType.toLowerCase();
   });
 
@@ -134,7 +135,7 @@ export const MobileCustomers = ({
           <div className="space-y-3">
             {filteredCustomers.map((cust) => {
               const avatarColor = getAvatarColor(cust.id);
-              const totalRate = cust.hourlyRate ? `$${cust.hourlyRate}` : 'N/A';
+              const totalRate = cust.hourlyRate ? formatCurrency(cust.hourlyRate, customerCurrencyCode(cust.currency)) : 'N/A';
 
               return (
                 <motion.div
@@ -155,9 +156,11 @@ export const MobileCustomers = ({
                         <h3 className="text-[14px] font-semibold text-foreground leading-tight truncate">
                           {cust.name}
                         </h3>
+                        {cust.type && (
                         <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-primary/10 text-primary/90 border border-primary/10 shrink-0">
-                          {cust.type || 'Internal'}
+                          {cust.type}
                         </span>
+                        )}
                       </div>
                     </div>
 

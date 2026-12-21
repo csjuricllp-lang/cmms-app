@@ -5,16 +5,21 @@ import {
   IsString,
   IsBoolean,
   IsNumber,
+  Min,
+  MaxLength,
+  ValidateIf,
 } from 'class-validator';
 
 export class CreateCustomerDto {
   @IsString()
   @IsNotEmpty()
+  @MaxLength(200)
   name: string;
 
+  // Blank means "no email" (stored as null); anything else must be an address.
+  @ValidateIf((o) => o.email != null && String(o.email).trim() !== '')
   @IsEmail()
-  @IsOptional()
-  email?: string;
+  email?: string | null;
 
   @IsString()
   @IsOptional()
@@ -37,8 +42,9 @@ export class CreateCustomerDto {
   description?: string;
 
   @IsNumber()
+  @Min(0)
   @IsOptional()
-  hourlyRate?: number;
+  hourlyRate?: number | null;
 
   @IsBoolean()
   @IsOptional()
@@ -71,11 +77,13 @@ export class CreateCustomerDto {
 export class UpdateCustomerDto {
   @IsString()
   @IsOptional()
+  @MaxLength(200)
   name?: string;
 
+  // Blank means "no email" (stored as null); anything else must be an address.
+  @ValidateIf((o) => o.email != null && String(o.email).trim() !== '')
   @IsEmail()
-  @IsOptional()
-  email?: string;
+  email?: string | null;
 
   @IsString()
   @IsOptional()
@@ -98,8 +106,9 @@ export class UpdateCustomerDto {
   description?: string;
 
   @IsNumber()
+  @Min(0)
   @IsOptional()
-  hourlyRate?: number;
+  hourlyRate?: number | null;
 
   @IsBoolean()
   @IsOptional()
@@ -124,4 +133,7 @@ export class UpdateCustomerDto {
   @IsString()
   @IsOptional()
   currency?: string;
+
+  @IsOptional()
+  customFields?: any;
 }
