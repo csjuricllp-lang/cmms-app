@@ -1,3 +1,4 @@
+import { TenancyContext } from '../common/tenancy.context';
 import {
   Controller,
   Get,
@@ -11,6 +12,7 @@ import {
   UseInterceptors,
   Query,
   BadRequestException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { WorkOrderQueryDto } from './dto/work-order-query.dto';
@@ -94,8 +96,17 @@ export class WorkOrdersController {
 
   @RequirePermissions(Permissions.WORK_ORDERS.READ)
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.workOrdersService.findOne(id);
+  async findOne(@Param('id') id: string) {
+    const workOrder: any = await this.workOrdersService.findOne(id);
+    // A time entry's rate is that person's pay. Only people who manage staff
+    // see other people's rates and line costs; everyone sees their own.
+    if (!TenancyContext.hasPermission('users.manage') && Array.isArray(workOrder?.timeLogs)) {
+      const me = TenancyContext.tryGetUserOrgId();
+      workOrder.timeLogs = workOrder.timeLogs.map((log: any) =>
+        log.userId === me ? log : { ...log, hourlyRate: null, totalCost: null },
+      );
+    }
+    return workOrder;
   }
 
   @RequirePermissions(Permissions.WORK_ORDERS.UPDATE)
@@ -164,6 +175,10 @@ export class WorkOrdersController {
   @RequirePermissions(Permissions.WORK_ORDERS.READ)
   @Post(':id/invoice')
   generateInvoice(@Param('id') id: string) {
+    // The invoice lists each person's hourly rate.
+    if (!TenancyContext.hasPermission('users.manage')) {
+      throw new ForbiddenException('Only people who manage staff can create invoices.');
+    }
     return this.workOrdersService.generateInvoice(id);
   }
 

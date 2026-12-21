@@ -10,7 +10,6 @@ import {
   Query,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
-import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UpdateLocationAccessDto } from './dto/update-location-access.dto';
 import { HandoverUserDto } from './dto/handover-user.dto';
@@ -24,12 +23,6 @@ import { TenancyContext } from '../common/tenancy.context';
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
-
-  @RequirePermissions(Permission.MANAGE_USERS)
-  @Post()
-  create(@Body() createUserDto: CreateUserDto) {
-    return this.usersService.create(createUserDto);
-  }
 
   @RequirePermissions(
     Permission.READ_WORK_ORDER,

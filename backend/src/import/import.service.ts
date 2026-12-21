@@ -1781,8 +1781,10 @@ export class ImportService {
       case 'personnel':
       default:
         sheetName = 'People';
+        const seesRates = TenancyContext.hasPermission('users.manage');
         const users = await this.prisma.userOrganization.findMany({
           where: { organizationId },
+          omit: { hourlyRate: !seesRates, companyRate: !seesRates },
           include: {
             user: true,
             role: true,

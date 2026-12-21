@@ -66,7 +66,10 @@ export class UsersService {
       whereClause.user.isActive = false;
     }
 
+    // Pay rates only for people who manage staff.
+    const seesRates = TenancyContext.hasPermission('users.manage');
     const userOrgs = await this.prisma.userOrganization.findMany({
+      omit: { hourlyRate: !seesRates, companyRate: !seesRates },
       where: whereClause,
       include: {
         user: {
@@ -194,8 +197,10 @@ export class UsersService {
 
     // Tenant-scoped lookup: verify the user belongs to the current organization.
     // We fetch via UserOrganization so we only expose data for this tenant.
+    const seesRates = TenancyContext.hasPermission('users.manage');
     const membership = await this.prisma.userOrganization.findUnique({
       where: { userId_organizationId: { userId: id, organizationId } },
+      omit: { hourlyRate: !seesRates, companyRate: !seesRates },
       include: {
         user: {
           select: {

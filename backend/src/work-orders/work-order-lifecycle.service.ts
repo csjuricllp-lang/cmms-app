@@ -68,6 +68,7 @@ export class WorkOrderLifecycleService {
     const activeUserId = active.userId;
     const userOrg = await this.prisma.userOrganization.findUnique({
       where: { id: activeUserId },
+      select: { hourlyRate: true },
     });
     const hourlyRate = new Prisma.Decimal(userOrg?.hourlyRate || 0);
     const endTime = new Date();

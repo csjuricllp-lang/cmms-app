@@ -554,7 +554,7 @@ export const PeoplePage = () => {
                                             {visibleColumns.phone && <th className="px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide">Phone Number</th>}
                                             {visibleColumns.jobTitle && <th className="px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide">Job Title</th>}
                                             {visibleColumns.shift && <th className="px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide">Shift / Hours</th>}
-                                            {visibleColumns.hourlyRate && <th className="px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide">Hourly Rate</th>}
+                                            {visibleColumns.hourlyRate && canManageUsers && <th className="px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide">Hourly Rate</th>}
                                             {visibleColumns.companyName && <th className="px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide">Company Name</th>}
                                             {visibleColumns.lastLogin && <th className="px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide">Last Active</th>}
                                             {visibleColumns.dateCreated && <th className="px-3 py-2.5 text-[11px] font-semibold text-white/95 uppercase tracking-wide">Date Created</th>}
@@ -661,7 +661,7 @@ export const PeoplePage = () => {
                                                         )}
                                                     </td>
                                                 )}
-                                                {visibleColumns.hourlyRate && <td className="px-3 py-2.5 text-[13px] font-bold text-emerald-600">${Number(user.hourlyRate || 0).toFixed(2)}</td>}
+                                                {visibleColumns.hourlyRate && canManageUsers && <td className="px-3 py-2.5 text-[13px] font-bold text-emerald-600">${Number(user.hourlyRate || 0).toFixed(2)}</td>}
                                                 {visibleColumns.companyName && <td className="px-3 py-2.5 text-[13px] font-medium text-gray-600">{user.companyName || 'N/A'}</td>}
                                                 {visibleColumns.lastLogin && <td className="px-3 py-2.5 text-[13px] font-medium text-muted-foreground">{user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleDateString() : 'Never'}</td>}
                                                 {visibleColumns.dateCreated && <td className="px-3 py-2.5 text-[13px] font-medium text-muted-foreground">{user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'}</td>}

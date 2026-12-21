@@ -12,7 +12,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../auth/guards/permissions.guard';
 import { RequirePermissions } from '../auth/decorators/require-permissions.decorator';
-import { Permissions } from '../auth/permissions/permissions.constants';
+import { Permission } from '../auth/permissions/permission.enum';
 import { TenancyContext } from '../common/tenancy.context';
 import { ModuleAccessGuard } from '../auth/guards/module-access.guard';
 import { RequireModule } from '../auth/decorators/require-module.decorator';
@@ -26,7 +26,7 @@ export class ApiKeyController {
     private readonly prisma: PrismaService,
   ) {}
 
-  @RequirePermissions(Permissions.REPORTS.VIEW) // Add dedicated permission for keys or use proxy
+  @RequirePermissions(Permission.MANAGE_SETTINGS) // company admins only
   @Get()
   async getKeys() {
     const orgId = TenancyContext.organizationId;
@@ -43,14 +43,14 @@ export class ApiKeyController {
     });
   }
 
-  @RequirePermissions(Permissions.REPORTS.VIEW)
+  @RequirePermissions(Permission.MANAGE_SETTINGS) // company admins only
   @Post()
   async createKey(@Body() data: { name: string; scopes: string[] }) {
     const orgId = TenancyContext.organizationId || '';
     return this.apiKeyService.createKey(data.name, orgId, data.scopes);
   }
 
-  @RequirePermissions(Permissions.REPORTS.VIEW)
+  @RequirePermissions(Permission.MANAGE_SETTINGS) // company admins only
   @Delete(':id')
   async revokeKey(@Param('id') id: string) {
     return this.prisma.apiKey.update({

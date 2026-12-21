@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, User as UserIcon, Calendar, Clock, ChevronDown } from 'lucide-react';
 import { useWorkOrders } from '../hooks/useWorkOrders';
 import { useUsers } from '../hooks/useData';
+import { useUserRole } from '../hooks/useUserRole';
 import { cn } from '../lib/utils';
 import toast from 'react-hot-toast';
 
@@ -15,6 +16,9 @@ interface AddTimeModalProps {
 const AddTimeModal: React.FC<AddTimeModalProps> = ({ isOpen, onClose, workOrderId, defaultWorkerId }) => {
     const { addTimeLog } = useWorkOrders({ enabled: false });
     const { data: usersData } = useUsers();
+    // Pay rates are only shown to people who manage staff; for everyone else
+    // the server costs the entry at the worker's own rate.
+    const { canManageUsers } = useUserRole();
     
     const users = (Array.isArray(usersData) ? usersData : (usersData as any)?.items || []) as any[];
     
@@ -60,7 +64,7 @@ const AddTimeModal: React.FC<AddTimeModalProps> = ({ isOpen, onClose, workOrderI
                 data: {
                     userId: workerId || undefined,
                     hoursLogged: totalHours,
-                    hourlyRate,
+                    ...(canManageUsers ? { hourlyRate } : {}),
                     startTime: new Date(startedAt).toISOString(),
                     category: category || 'REGULAR',
                     description: `Logged via Add Time Modal`
@@ -91,7 +95,7 @@ const AddTimeModal: React.FC<AddTimeModalProps> = ({ isOpen, onClose, workOrderI
                 <div className="p-8 space-y-10">
                     <div className="grid grid-cols-12 gap-8">
                         {/* Worker */}
-                        <div className="col-span-8 space-y-2">
+                        <div className={cn(canManageUsers ? 'col-span-8' : 'col-span-12', 'space-y-2')}>
                             <label className="text-[14px] font-bold text-foreground/90">Worker <span className="text-rose-500">*</span></label>
                             <div className="relative group">
                                 <div className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center gap-2 pointer-events-none">
@@ -114,6 +118,7 @@ const AddTimeModal: React.FC<AddTimeModalProps> = ({ isOpen, onClose, workOrderI
                         </div>
 
                         {/* Hourly Rate */}
+                        {canManageUsers && (
                         <div className="col-span-4 space-y-2">
                             <label className="text-[14px] font-bold text-foreground/90">Hourly Rate</label>
                             <div className="relative">
@@ -126,6 +131,7 @@ const AddTimeModal: React.FC<AddTimeModalProps> = ({ isOpen, onClose, workOrderI
                                 />
                             </div>
                         </div>
+                        )}
                     </div>
 
                     <div className="grid grid-cols-12 gap-8">

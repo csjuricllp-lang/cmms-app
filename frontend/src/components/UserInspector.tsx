@@ -549,7 +549,7 @@ export const UserInspector = ({ user, onClose }: UserInspectorProps) => {
                                     <div>
                                         <p className="text-[11px] font-semibold text-muted-foreground mb-1">Labor Cost (H)</p>
                                         <p className="text-[16px] font-bold text-foreground">
-                                            {activeUser.hourlyRate ? `₹${Number(activeUser.hourlyRate).toFixed(2)}/hr` : 'Not Set'}
+                                            {activeUser.hourlyRate === undefined ? 'Admins only' : activeUser.hourlyRate ? `₹${Number(activeUser.hourlyRate).toFixed(2)}/hr` : 'Not Set'}
                                         </p>
                                     </div>
                                 </div>

@@ -369,10 +369,6 @@ export class AuthService {
           id: org.organization.id,
           name: org.organization.name,
           role: org.role?.name,
-          hourlyRate:
-            org.organizationId === activeOrgMembership.organizationId
-              ? org.hourlyRate
-              : null,
           skills: org.skills,
           settings: org.notificationSettings,
         })),

@@ -26,10 +26,17 @@ export class WorkOrderFinanceService {
   ) {
     const userOrgId = dto.userId || TenancyContext.userOrgId;
 
-    let hourlyRate: Prisma.Decimal = new Prisma.Decimal(dto.hourlyRate ?? 0);
-    if (dto.hourlyRate === undefined) {
+    // Only people who manage staff see pay rates, so only they may type one in.
+    // Everyone else is costed at the member's own rate, looked up here.
+    const mayOverrideRate =
+      dto.hourlyRate !== undefined && TenancyContext.hasPermission('users.manage');
+    let hourlyRate: Prisma.Decimal = new Prisma.Decimal(
+      mayOverrideRate ? dto.hourlyRate! : 0,
+    );
+    if (!mayOverrideRate) {
       const userOrg = await this.prisma.userOrganization.findUnique({
         where: { id: userOrgId },
+        select: { hourlyRate: true },
       });
       hourlyRate = new Prisma.Decimal(userOrg?.hourlyRate ?? 0);
     }
