@@ -1,3 +1,4 @@
+import { BillingModule } from './billing/billing.module';
 import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
 import { UploadLimitMiddleware } from './common/middlewares/upload-limit.middleware';
 import { SuperAdminModule } from './super-admin/super-admin.module';
@@ -124,6 +125,7 @@ import { PermissionsGuard } from './auth/guards/permissions.guard';
     ScheduledReportsModule,
     TagsModule,
     DepartmentsModule,
+    BillingModule,
   ],
   controllers: [AppController],
   providers: [

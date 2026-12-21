@@ -5,17 +5,29 @@ import {
   UseGuards,
   Req,
   InternalServerErrorException,
+  BadRequestException,
   NotFoundException,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { RequireModule } from '../auth/decorators/require-module.decorator';
-import { ModuleAccessGuard } from '../auth/guards/module-access.guard';
+import { RequirePermissions } from '../auth/decorators/permissions.decorator';
+import { Permission } from '../auth/permissions/permission.enum';
 import { PrismaService } from '../prisma/prisma.service';
 import { RazorpayService } from './razorpay/razorpay.service';
 
+/** Online card payment needs live keys and a plan set on the server. */
+const paymentsConfigured = () =>
+  Boolean(
+    process.env.RAZORPAY_KEY_ID &&
+      process.env.RAZORPAY_KEY_SECRET &&
+      process.env.RAZORPAY_ENTERPRISE_PLAN_ID,
+  );
+
+// Company admins see their plan here. It used to need a "settings" module
+// that no plan switches on, and had no permission rule, so every request
+// was refused and the page showed placeholder text.
 @Controller('billing')
-@UseGuards(JwtAuthGuard, ModuleAccessGuard)
-@RequireModule('settings')
+@UseGuards(JwtAuthGuard)
+@RequirePermissions(Permission.MANAGE_SETTINGS)
 export class TenantBillingController {
   constructor(
     private prisma: PrismaService,
@@ -47,6 +59,7 @@ export class TenantBillingController {
       status: org.status,
       subscriptionEndsAt: org.subscriptionEndsAt,
       recentPayments: payments,
+      paymentsEnabled: paymentsConfigured(),
     };
   }
 
@@ -54,9 +67,10 @@ export class TenantBillingController {
   async createCheckout(@Req() req: any) {
     const orgId = req.user.organizationId;
 
-    // In a real app, this would be a dynamic enterprise plan ID from config
-    const RAZORPAY_ENTERPRISE_PLAN_ID =
-      process.env.RAZORPAY_ENTERPRISE_PLAN_ID || 'plan_example_id';
+    if (!paymentsConfigured()) {
+      throw new BadRequestException('Online payment is not set up yet.');
+    }
+    const RAZORPAY_ENTERPRISE_PLAN_ID = process.env.RAZORPAY_ENTERPRISE_PLAN_ID!;
 
     // 1. Get organization info to create customer if needed
     const org = await this.prisma.organization.findUnique({
