@@ -627,39 +627,68 @@ export class PartsService {
     referenceId?: string,
     notes?: string,
   ) {
-    const organizationId = TenancyContext.organizationId;
-    // In a real app, userId comes from the request context (JWT)
-    // For now, we'll need to pass it or have a system user
-    // Let's assume we handle this in the service call
+    const organizationId = TenancyContext.organizationId || '';
+    const delta = Number(quantity);
+    if (!Number.isInteger(delta) || delta === 0) {
+      throw new BadRequestException('Enter a whole number of units to add or remove.');
+    }
 
-    return this.prisma.$transaction(async (tx: any) => {
-      const part = await tx.part.findUnique({ where: { id: partId } });
+    const result = await this.prisma.$transaction(async (tx: any) => {
+      const part = await tx.part.findFirst({
+        where: { id: partId, organizationId, deletedAt: null },
+      });
       if (!part) throw new NotFoundException('Part not found');
 
-      const newTotal = part.quantity + quantity;
-      if (newTotal < 0) throw new Error('Insufficient stock');
-
-      const updatedPart = await tx.part.update({
-        where: { id: partId },
-        data: { quantity: newTotal },
+      // Single conditional update so two people issuing at once can't go below zero
+      const updated = await tx.part.updateMany({
+        where: {
+          id: partId,
+          organizationId,
+          ...(delta < 0 ? { quantity: { gte: Math.abs(delta) } } : {}),
+        },
+        data: { quantity: { increment: delta } },
       });
-
-      // Trigger low stock alarm if below threshold!
-      if (updatedPart.quantity <= updatedPart.minQuantity && quantity < 0) {
-        this.notificationsService.notifyLowStock(updatedPart);
+      if (updated.count === 0) {
+        throw new BadRequestException(
+          `Not enough stock: ${part.quantity} on hand, tried to remove ${Math.abs(delta)}.`,
+        );
       }
 
-      return this.prisma.inventoryTransaction.create({
+      const transaction = await tx.inventoryTransaction.create({
         data: {
           partId,
-          quantity,
+          quantity: delta,
           type,
           referenceId,
           organizationId,
           userId: TenancyContext.userOrgId || 'SYSTEM',
         },
       });
+
+      // Who/why goes to the audit log (the stock history has no notes column)
+      await tx.auditLog.create({
+        data: {
+          action: `INVENTORY_${type}`,
+          model: 'Part',
+          entityId: partId,
+          userId: TenancyContext.userId || null,
+          organizationId,
+          oldData: { quantity: part.quantity },
+          newData: {
+            quantity: part.quantity + delta,
+            change: delta,
+            ...(notes ? { notes: String(notes).slice(0, 500) } : {}),
+          },
+        },
+      });
+
+      return { transaction, newQuantity: part.quantity + delta, part };
     });
+
+    if (result.newQuantity <= result.part.minQuantity && delta < 0) {
+      this.notificationsService.notifyLowStock({ ...result.part, quantity: result.newQuantity });
+    }
+    return result.transaction;
   }
 
   async addInventoryLine(partId: string, data: AddInventoryLineDto) {

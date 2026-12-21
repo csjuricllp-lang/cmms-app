@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import { isModuleEnabled } from '../lib/modules';
 import { useSearchParams } from 'react-router-dom';
 import {
     X, ChevronDown, Search, Plus, Filter,
@@ -675,7 +676,7 @@ export const InventoryPage = () => {
                     <PartInspector
                         part={selectedPart}
                         onClose={() => setSelectedPartId(null)}
-                        onIssuePO={(part) => {
+                        onIssuePO={!isModuleEnabled('procurement') ? undefined : (part) => {
                             setInitialPartForPO(part);
                             setIsCreatePOModalOpen(true);
                         }}
@@ -1914,7 +1915,7 @@ export const InventoryPage = () => {
                     <PartInspector
                         part={selectedPart}
                         onClose={() => setSelectedPartId(null)}
-                        onIssuePO={(part) => {
+                        onIssuePO={!isModuleEnabled('procurement') ? undefined : (part) => {
                             setInitialPartForPO(part);
                             setIsCreatePOModalOpen(true);
                         }}

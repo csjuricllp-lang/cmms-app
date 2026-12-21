@@ -1,4 +1,5 @@
 import { useState, useRef, useMemo } from 'react';
+import { PartTypeToggle, partTypeFromTags, applyPartTypeTag, type PartType } from './PartTypeToggle';
 import { X, Info, Loader2, Upload, FileText, ExternalLink, Trash, Paperclip, Plus, ChevronDown } from 'lucide-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
@@ -87,13 +88,15 @@ export const EditPartModal = ({ isOpen, onClose, part }: EditPartModalProps) => 
         tags: Array.isArray(part?.tags) ? part.tags.join(', ') : (part?.tags || ''),
         isNonStock: Boolean(part?.tags?.includes('non-stock') || part?.status === 'Non-stock' || (part?.minQuantity === 0 && Number(part?.quantity || 0) === 0)),
         isCritical: part?.criticality === 'CRITICAL',
+        partType: partTypeFromTags(part?.tags) as PartType,
         assignedToId: part?.assignedToId || '',
         teamId: part?.teamId || '',
         vendorId: part?.vendorId || '',
         customerId: part?.customerId || '',
         barcode: part?.barcode || '',
         cost: part?.cost || 0,
-        additionalInfo: part?.additionalInfo || '',
+        // Parts have no column for this; it lives in customFields (only configured fields are listed elsewhere)
+        additionalInfo: (part?.customFields as any)?.additionalInfo || part?.additionalInfo || '',
         customFields: (part?.customFields as Record<string, any>) || {},
         minQuantity: part?.minQuantity !== undefined && part?.minQuantity !== null ? part.minQuantity : 0,
         maxQuantity: part?.maxQuantity !== undefined && part?.maxQuantity !== null ? part.maxQuantity : '',
@@ -172,6 +175,7 @@ export const EditPartModal = ({ isOpen, onClose, part }: EditPartModalProps) => 
             } else if (typeof data.tags === 'string' && data.tags.trim()) {
                 currentTags = data.tags.split(',').map((t: string) => t.trim()).filter(Boolean);
             }
+            currentTags = applyPartTypeTag(currentTags, data.partType);
             if (data.isNonStock) {
                 if (!currentTags.includes('non-stock')) currentTags.push('non-stock');
             } else {
@@ -196,8 +200,10 @@ export const EditPartModal = ({ isOpen, onClose, part }: EditPartModalProps) => 
                 cost: Number(data.cost),
                 minQuantity: data.isNonStock ? 0 : (Number(data.minQuantity) || 0),
                 maxQuantity: data.maxQuantity !== '' && data.maxQuantity !== undefined ? Number(data.maxQuantity) : null,
-                additionalInfo: data.additionalInfo,
-                customFields: data.customFields || {},
+                customFields: {
+                    ...(data.customFields || {}),
+                    additionalInfo: (data.additionalInfo || '').trim() || undefined,
+                },
                 syncAllLines: syncAll,
                 attachments
             });
@@ -329,17 +335,11 @@ export const EditPartModal = ({ isOpen, onClose, part }: EditPartModalProps) => 
                                     </div>
                                 </div>
 
-                                <div className="space-y-2">
-                                    <label className="text-xs font-medium text-slate-600">Tags</label>
-                                    <div className="relative">
-                                        <input 
-                                            type="text" 
-                                            readOnly
-                                            className="w-full h-10 px-3 border border-slate-300 rounded text-sm text-foreground focus:outline-none cursor-pointer"
-                                        />
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"><path d="m6 9 6 6 6-6"/></svg>
-                                    </div>
-                                </div>
+                                <PartTypeToggle
+                                    value={formData.partType}
+                                    onChange={(partType) => setFormData({ ...formData, partType })}
+                                    labelClassName="text-xs font-medium text-slate-600"
+                                />
                             </section>
 
                             {/* Image Section */}

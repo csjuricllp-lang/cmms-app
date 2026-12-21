@@ -43,6 +43,11 @@ export class AutoReorderService {
             autoReorderEnabled: true,
             partVendors: { some: {} },
             deletedAt: null,
+            // Only companies that use purchase orders (an empty module list means all modules are on)
+            organization: {
+              deletedAt: null,
+              OR: [{ modules: { isEmpty: true } }, { modules: { has: 'procurement' } }],
+            },
           },
           include: {
             partVendors: { include: { Vendor: true } },

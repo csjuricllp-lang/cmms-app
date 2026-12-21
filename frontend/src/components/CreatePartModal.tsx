@@ -1,4 +1,6 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
+import { isModuleEnabled } from '../lib/modules';
+import { PartTypeToggle, partTypeFromTags, applyPartTypeTag, type PartType } from './PartTypeToggle';
 import { Plus, Info, ChevronDown, Trash, Loader2, Upload, FileText, CheckCircle2, Image as ImageIcon, ExternalLink, Paperclip } from 'lucide-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
@@ -105,6 +107,7 @@ export const CreatePartModal = ({ isOpen, onClose, part }: CreatePartModalProps)
         tags: part?.tags || '',
         manufacturer: part?.manufacturer || '',
         isNonStock: false,
+        partType: partTypeFromTags(part?.tags) as PartType,
         isCritical: part?.criticality === 'CRITICAL',
         autoReorderEnabled: part?.autoReorderEnabled || false,
         vendorId: part?.vendorId || '',
@@ -139,6 +142,7 @@ export const CreatePartModal = ({ isOpen, onClose, part }: CreatePartModalProps)
                 tags: part?.tags || '',
                 manufacturer: part?.manufacturer || '',
                 isNonStock: false,
+        partType: partTypeFromTags(part?.tags) as PartType,
                 isCritical: part?.criticality === 'CRITICAL',
                 autoReorderEnabled: part?.autoReorderEnabled || false,
                 vendorId: part?.vendorId || '',
@@ -280,6 +284,7 @@ export const CreatePartModal = ({ isOpen, onClose, part }: CreatePartModalProps)
             } else if (typeof data.tags === 'string' && data.tags.trim()) {
                 currentTags = data.tags.split(',').map((t: string) => t.trim()).filter(Boolean);
             }
+            currentTags = applyPartTypeTag(currentTags, data.partType);
             if (data.isNonStock) {
                 if (!currentTags.includes('non-stock')) currentTags.push('non-stock');
             } else {
@@ -294,7 +299,7 @@ export const CreatePartModal = ({ isOpen, onClose, part }: CreatePartModalProps)
                 categoryId: data.categoryId || undefined,
                 tags: currentTags.join(', '),
                 criticality: data.isCritical ? 'CRITICAL' : 'MEDIUM',
-                autoReorderEnabled: data.autoReorderEnabled,
+                autoReorderEnabled: isModuleEnabled('procurement') ? data.autoReorderEnabled : false,
                 quantity: totalQty !== undefined ? totalQty : Number(firstLine.quantity) || 0,
                 minQuantity: data.isNonStock ? 0 : (Number(firstLine.minQty) || 0),
                 maxQuantity: Number(firstLine.maxQty) || 100,
@@ -412,14 +417,12 @@ export const CreatePartModal = ({ isOpen, onClose, part }: CreatePartModalProps)
                                         <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                                     </div>
                                 </div>
-                                <div className="space-y-1.5">
-                                    <label className="text-[11px] font-bold text-slate-600">Tags</label>
-                                    <div className="relative">
-                                        <select value={formData.tags} onChange={(e) => setFormData({...formData, tags: e.target.value})} className="w-full h-9 px-3 border border-slate-300 rounded text-xs text-foreground focus:outline-none focus:border-primary/80 appearance-none bg-card cursor-pointer">
-                                            <option value="">Select Categories</option>
-                                        </select>
-                                        <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                                    </div>
+                                <div className="col-span-2">
+                                    <PartTypeToggle
+                                        value={formData.partType}
+                                        onChange={(partType) => setFormData({ ...formData, partType })}
+                                        labelClassName="text-[11px] font-bold text-slate-600"
+                                    />
                                 </div>
                                 <div className="space-y-1.5 col-span-2">
                                     <label className="text-[11px] font-bold text-slate-600">Description</label>
@@ -583,7 +586,7 @@ export const CreatePartModal = ({ isOpen, onClose, part }: CreatePartModalProps)
                                         <input type="checkbox" className="hidden" checked={formData.isCritical} onChange={() => setFormData({...formData, isCritical: !formData.isCritical})} />
                                     </label>
 
-                                    {(isAdmin || isOwner) && (
+                                    {(isAdmin || isOwner) && isModuleEnabled('procurement') && (
                                         <label className="flex items-start gap-4 cursor-pointer group">
                                             <div className={cn("mt-0 w-8 h-4.5 rounded-full relative transition-colors duration-200 ease-in-out shrink-0", formData.autoReorderEnabled ? "bg-primary" : "bg-slate-300")}>
                                                 <div className={cn("w-3.5 h-3.5 bg-card rounded-full absolute top-0.5 transition-transform duration-200 shadow-sm", formData.autoReorderEnabled ? "translate-x-[14px]" : "translate-x-0.5")} />
