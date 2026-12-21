@@ -2091,6 +2091,10 @@ export class PreventiveMaintenanceService {
           schedule.requiresLOTO || schedule.asset?.requiresLOTO,
         ),
         signatureRequired: Boolean(schedule.requiresSignature),
+        // The PM's "Est. Time (Hrs)" becomes the job card's estimate (scheduler load, planning)
+        ...(Number(schedule.durationHours) > 0
+          ? { estimatedHours: Number(schedule.durationHours) }
+          : {}),
         status: 'OPEN',
         technicians: additionalWorkers?.length
           ? {

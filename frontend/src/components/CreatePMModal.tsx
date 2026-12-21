@@ -57,8 +57,8 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
     const [woTitle, setWoTitle] = useState('');
     const [woDescription, setWoDescription] = useState('');
     const [categoryId, setCategoryId] = useState('');
-    const [segment, setSegment] = useState('Production & Machinery');
-    const [assetOwnedBy, setAssetOwnedBy] = useState('Moulding Dept');
+    const [segment, setSegment] = useState('');
+    const [assetOwnedBy, setAssetOwnedBy] = useState('');
     const [priority, setPriority] = useState<'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' | 'NONE'>('MEDIUM');
     const [isEditingName, setIsEditingName] = useState(false);
 
@@ -540,8 +540,8 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
         setSelectedAssetId(assetId);
         const asset = assetList.find((a: any) => a.id === assetId);
         if (asset) {
-            setAssetNo(asset.barCode || asset.model || 'ACC-0001');
-            setAssetDesc(asset.name || 'Machine Equipment');
+            setAssetNo(asset.barCode || asset.model || '');
+            setAssetDesc(asset.name || '');
             if (!woTitle || woTitle.trim() === '' || woTitle === 'Preventive Maintenance') {
                 setWoTitle(`${asset.name} Maintenance`);
             }
@@ -552,7 +552,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                 setSegment(asset.categoryRef?.name || asset.category);
             }
             if (asset.custodian?.user?.name || asset.location?.name) {
-                setAssetOwnedBy(asset.custodian?.user?.name || asset.location?.name || 'Moulding Dept');
+                setAssetOwnedBy(asset.custodian?.user?.name || asset.location?.name || '');
             }
             // Auto pre-select meter if available
             const assetMeters = meterList.filter((m: any) => m.assetId === assetId);
@@ -635,8 +635,8 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
             if (triggerStrategy === 'METER') effectiveFreqType = 'METER';
             else if (triggerStrategy === 'HYBRID') effectiveFreqType = 'HYBRID';
 
-            const effectiveAssetNo = assetNo.trim() || currentAsset?.barCode || currentAsset?.model || 'ACC-0001';
-            const effectiveAssetDesc = assetDesc.trim() || currentAsset?.name || 'Asset 01 – Injection Moulding Machine';
+            const effectiveAssetNo = assetNo.trim() || currentAsset?.barCode || currentAsset?.model || '';
+            const effectiveAssetDesc = assetDesc.trim() || currentAsset?.name || assetList.find((a: any) => a.id === targetAssetId)?.name || 'Machine';
 
             const selectedToolNames = specialTools
                 .filter(t => selectedToolIds.includes(t.id))
@@ -645,14 +645,14 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
             // Enrich description with plant engineering metadata matching Master PM Register columns
             const plantMetaTags = [
                 `PM NO: ${pmNo.trim() || dynamicPmCode}`,
-                `ASSET NO: ${effectiveAssetNo}`,
+                effectiveAssetNo ? `ASSET NO: ${effectiveAssetNo}` : '',
                 `ASSET DESCRIPTION: ${effectiveAssetDesc}`,
                 `WHO: ${who}`,
-                `Asset Owned By: ${assetOwnedBy.trim() || 'Moulding Dept'}`,
-                `Segment: ${segment.trim() || 'Production & Machinery'}`,
+                assetOwnedBy.trim() ? `Asset Owned By: ${assetOwnedBy.trim()}` : '',
+                segment.trim() ? `Segment: ${segment.trim()}` : '',
                 `Complexity: ${complexity}`,
                 `Criticality: ${criticality} = ${criticality === 'A' ? 'high' : criticality === 'B' ? 'medium' : 'low'} impact`,
-                `Consumables: ${plannedConsumables.trim() || '-'}`,
+                plannedConsumables.trim() ? `Consumables: ${plannedConsumables.trim()}` : '',
                 selectedToolNames.length > 0 ? `Required Tools: ${selectedToolNames.join(', ')}` : '',
                 lastPerformedDate ? `Last Performed: ${lastPerformedDate}` : '',
                 lastPersonnel ? `Last Personnel: ${lastPersonnel.trim()}` : '',
