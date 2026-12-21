@@ -1,3 +1,4 @@
+import { isModuleEnabled } from '../lib/modules';
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { 
@@ -1631,6 +1632,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                 )}
                             </div>
 
+                            {isModuleEnabled('procurement') && (
                             <div className="space-y-3 pt-6 relative">
                                 <label className="text-xs font-semibold text-muted-foreground tracking-wide">Purchase Order</label>
                                 <div 
@@ -1665,6 +1667,7 @@ export const EditWorkOrderModal: React.FC<EditWorkOrderModalProps> = ({ isOpen, 
                                     </div>
                                 )}
                             </div>
+                            )}
 
                             <div className="pt-8 flex items-center justify-between">
                                 <div className="space-y-1">

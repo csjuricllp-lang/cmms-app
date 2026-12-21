@@ -830,6 +830,7 @@ export const InventoryPage = () => {
                                                 exit={{ opacity: 0, y: 10, scale: 0.95 }}
                                                 className="absolute top-full right-0 w-[240px] bg-card rounded-xl shadow-2xl border border-border z-50 py-2 mt-1"
                                             >
+                                                {isModuleEnabled('procurement') && (
                                                 <button
                                                     onClick={() => { setIsPlanningHubOpen(true); setIsMoreMenuOpen(false); }}
                                                     className="w-full text-left px-4 py-2.5 text-[13px] font-medium text-foreground hover:bg-muted transition-colors flex items-center gap-2"
@@ -837,6 +838,7 @@ export const InventoryPage = () => {
                                                     <Sparkles className="w-4 h-4 text-amber-500" />
                                                     Inventory Planning Hub
                                                 </button>
+                                                )}
                                                 <button
                                                     onClick={() => { setIsImportModalOpen(true); setIsMoreMenuOpen(false); }}
                                                     className="w-full text-left px-4 py-2.5 text-[13px] font-medium text-foreground hover:bg-muted transition-colors flex items-center gap-2"

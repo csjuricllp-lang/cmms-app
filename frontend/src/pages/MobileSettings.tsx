@@ -1,3 +1,4 @@
+import { isModuleEnabled } from '../lib/modules';
 import { useState } from 'react';
 import {
     Settings2, Box, Package, Bell, Building2,
@@ -49,7 +50,7 @@ const sections = [
             { id: 'parts', label: 'Parts & Inventory', icon: Package },
             { id: 'requests', label: 'Requests', icon: Bell },
             { id: 'workorders', label: 'Work Orders', icon: ClipboardList },
-            { id: 'purchaseorders', label: 'Purchase Orders', icon: ShoppingCart },
+            ...(isModuleEnabled('procurement') ? [{ id: 'purchaseorders', label: 'Purchase Orders', icon: ShoppingCart }] : []),
             { id: 'meters', label: 'Meters', icon: Gauge },
             { id: 'tags', label: 'Tags', icon: Tag },
         ]

@@ -1,3 +1,4 @@
+import { isModuleEnabled } from '../lib/modules';
 import { useDashboardStats, useLocations, useAuditLogs, usePurchaseOrders } from '../hooks/useData';
 import { useWorkOrders } from '../hooks/useWorkOrders';
 import { useNavigate } from 'react-router-dom';
@@ -335,7 +336,7 @@ export const Dashboard = () => {
 
                 {/* Purchasing and costs */}
                 <div className="flex flex-col gap-3 min-h-0 xl:col-span-3">
-                    {isManager && (
+                    {isManager && isModuleEnabled('procurement') && (
                         <Panel
                             title={isActualManager ? 'Pending approvals' : 'My purchase orders'}
                             icon={Boxes}

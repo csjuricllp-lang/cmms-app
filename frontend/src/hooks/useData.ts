@@ -1,3 +1,4 @@
+import { isModuleEnabled } from '../lib/modules';
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery, keepPreviousData } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import { uploadOrQueueFile } from '../lib/offlineQueue';
@@ -1135,7 +1136,7 @@ export const usePurchaseOrders = (params?: { search?: string; tags?: string; sta
             const response = await api.get(`/purchase-orders?${queryParams.toString()}`);
             return Array.isArray(response.data) ? response.data : response.data.items || [];
         },
-        enabled: isManager
+        enabled: isManager && isModuleEnabled('procurement')
     });
 };
 

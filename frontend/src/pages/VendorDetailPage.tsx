@@ -1,3 +1,4 @@
+import { isModuleEnabled } from '../lib/modules';
 import { useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Download, ExternalLink, Loader2, Mail, MoreHorizontal, Plus, Search, Send, Star, Trash2, Upload, X } from 'lucide-react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -205,7 +206,7 @@ export const VendorDetailPage = () => {
     const tabs: { id: Tab; label: string }[] = [
         { id: 'overview', label: 'Overview' },
         { id: 'jobs', label: `Job Cards (${stats.totalWorkOrders ?? workOrders.length})` },
-        { id: 'orders', label: `Purchase orders (${stats.purchaseOrderCount ?? orders.length})` },
+        ...(isModuleEnabled('procurement') ? [{ id: 'orders' as Tab, label: `Purchase orders (${stats.purchaseOrderCount ?? orders.length})` }] : []),
         { id: 'parts', label: `Parts (${parts.length})` },
         { id: 'files', label: `Files (${files.length})` },
         { id: 'compliance', label: `Compliance (${compliance.total})` },
@@ -313,12 +314,14 @@ export const VendorDetailPage = () => {
                                 note={`${stats.totalWorkOrders ?? workOrders.length} in total`}
                                 onClick={() => setTab('jobs')}
                             />
+                            {isModuleEnabled('procurement') && (
                             <StatTile
                                 label="Purchase order spend"
                                 value={formatCurrency(stats.purchaseOrderSpend || 0)}
                                 note={`${stats.purchaseOrderCount || 0} order${stats.purchaseOrderCount === 1 ? '' : 's'} (excl. drafts, denied, cancelled)`}
                                 onClick={() => setTab('orders')}
                             />
+                            )}
                             <StatTile label="Parts supplied" value={parts.length} note={parts.length ? `${parts.filter(p => p.isPreferred).length} as preferred supplier` : 'None linked'} onClick={() => setTab('parts')} />
                             <StatTile
                                 label="Compliance documents"
@@ -341,6 +344,7 @@ export const VendorDetailPage = () => {
                                     )}
                                 </Card>
 
+                                {isModuleEnabled('procurement') && (
                                 <Card
                                     title="Recent purchase orders"
                                     count={orders.length}
@@ -348,6 +352,7 @@ export const VendorDetailPage = () => {
                                 >
                                     {orders.length ? ordersTable(orders.slice(0, 5)) : <Empty>No purchase orders with this provider yet.</Empty>}
                                 </Card>
+                                )}
                             </div>
 
                             <div className="space-y-5">

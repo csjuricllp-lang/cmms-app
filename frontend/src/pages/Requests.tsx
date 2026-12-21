@@ -1,3 +1,4 @@
+import { isModuleEnabled } from '../lib/modules';
 import { useState, useEffect, useMemo } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { 
@@ -4276,7 +4277,7 @@ export const RequestsPage = () => {
                                         { name: 'Parts & Inventory', icon: Package },
                                         { name: 'Request Board', icon: Inbox },
                                         { name: 'Work Orders', icon: ClipboardList },
-                                        { name: 'Purchase Orders', icon: FileText },
+                                        ...(isModuleEnabled('procurement') ? [{ name: 'Purchase Orders', icon: FileText }] : []),
                                         { name: 'Meters', icon: Gauge },
                                         { name: 'Tags', icon: Tag }
                                     ].map((item) => (

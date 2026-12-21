@@ -1,3 +1,4 @@
+import { isModuleEnabled } from '../lib/modules';
 import React, { useState, useMemo } from 'react';
 import {
     Package, AlertTriangle, CheckCircle2, TrendingDown, Layers,
@@ -403,6 +404,7 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                         <span className="font-semibold">{metrics.lowStockCount}</span>
                     </div>
 
+                    {isModuleEnabled('procurement') && (
                     <button
                         type="button"
                         onClick={onOpenPlanningHub}
@@ -411,6 +413,7 @@ export const InventoryConfigView: React.FC<InventoryConfigViewProps> = ({
                         <Sparkles className="w-3.5 h-3.5" />
                         <span>Auto-Replenish Hub</span>
                     </button>
+                    )}
                 </div>
             </div>
 

@@ -1,3 +1,4 @@
+import { isModuleEnabled } from '../../lib/modules';
 import { useState, useEffect, useMemo } from 'react';
 import {
     ClipboardList,
@@ -255,7 +256,7 @@ export const Sidebar = () => {
                         <div key={group.title}>
                             {/* Group label */}
                             <p className="px-2.5 mb-1 text-[11px] font-medium text-muted-foreground select-none">
-                                {group.title}
+                                {group.title === 'Procurement' && !isModuleEnabled('procurement') ? 'Partners' : group.title}
                             </p>
                             <div className="space-y-0.5">
                                 {visibleItems.map((item: any) => (

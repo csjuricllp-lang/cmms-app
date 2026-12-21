@@ -1,3 +1,4 @@
+import { isModuleEnabled } from '../lib/modules';
 import { useUserRole } from '../hooks/useUserRole';
 import { 
     X, ChevronDown, IndianRupee, Edit3, 
@@ -1800,6 +1801,7 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                 </div>
                                             </div>
 
+                                            {isModuleEnabled('procurement') && (
                                             <div className="p-6 rounded-xl bg-muted/50 border border-slate-100 space-y-4">
                                                 <div className="flex items-center gap-3">
                                                     <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-500">
@@ -1811,6 +1813,7 @@ export const WorkOrderDetailModal: React.FC<WorkOrderDetailModalProps> = ({ isOp
                                                     {order.purchaseOrderId ? `Linked PO Ref: ${order.purchaseOrderId}` : 'No PO Link Reconciliation Required'}
                                                 </p>
                                             </div>
+                                            )}
                                         </div>
                                     </div>
                                 </div>

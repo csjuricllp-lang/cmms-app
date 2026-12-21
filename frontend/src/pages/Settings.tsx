@@ -1,3 +1,4 @@
+import { isModuleEnabled } from '../lib/modules';
 import { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -74,7 +75,7 @@ export const SettingsPage = () => {
                 { id: 'parts', label: 'Parts & Inventory', icon: Package },
                 { id: 'requests', label: 'Request Board', icon: Bell },
                 { id: 'workorders', label: 'Work Orders', icon: ClipboardList },
-                { id: 'purchaseorders', label: 'Purchase Orders', icon: ShoppingCart },
+                ...(isModuleEnabled('procurement') ? [{ id: 'purchaseorders', label: 'Purchase Orders', icon: ShoppingCart }] : []),
                 { id: 'meters', label: 'Meters', icon: Gauge },
                 { id: 'tags', label: 'Tags', icon: Tag },
             ]

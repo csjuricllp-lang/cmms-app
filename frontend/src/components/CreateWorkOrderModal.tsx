@@ -1,3 +1,4 @@
+import { isModuleEnabled } from '../lib/modules';
 import React, { useState, useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { 
@@ -1808,6 +1809,7 @@ export const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({ isOp
                                 </div>
 
                                 {/* Purchase Order Section */}
+                                {isModuleEnabled('procurement') && (
                                 <section id="section-purchase-order" className="space-y-6 pb-4">
                                     <div className="space-y-1">
                                         <h3 className="text-[20px] font-semibold text-black">Purchase Order</h3>
@@ -1951,6 +1953,7 @@ export const CreateWorkOrderModal: React.FC<CreateWorkOrderModalProps> = ({ isOp
                                         </div>
                                     </div>
                                 </section>
+                                )}
 
                                 {/* Signature Section */}
                                 <div className="bg-primary p-8 rounded-[24px] shadow-xl shadow-primary/20 flex items-center justify-between text-white">
