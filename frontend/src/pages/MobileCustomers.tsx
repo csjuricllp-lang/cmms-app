@@ -1,4 +1,4 @@
-import { customerCurrencyCode, formatCurrency } from '../lib/currency';
+import { formatCurrency } from '../lib/currency';
 import { useState, useEffect } from 'react';
 import { Search, MapPin, Mail, Phone, Users, Plus, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -135,7 +135,7 @@ export const MobileCustomers = ({
           <div className="space-y-3">
             {filteredCustomers.map((cust) => {
               const avatarColor = getAvatarColor(cust.id);
-              const totalRate = cust.hourlyRate ? formatCurrency(cust.hourlyRate, customerCurrencyCode(cust.currency)) : 'N/A';
+              const totalRate = cust.hourlyRate ? formatCurrency(cust.hourlyRate) : 'N/A';
 
               return (
                 <motion.div

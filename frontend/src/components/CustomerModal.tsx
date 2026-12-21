@@ -3,7 +3,7 @@ import { X, Loader2, ChevronDown, Plus, Trash } from 'lucide-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import toast from 'react-hot-toast';
-import { CUSTOMER_CURRENCIES, customerCurrencyCode, getCurrencySymbol } from '../lib/currency';
+import { getCurrencySymbol } from '../lib/currency';
 
 interface CustomerModalProps {
     onClose: () => void;
@@ -25,7 +25,6 @@ export const CustomerModal = ({ onClose, customer }: CustomerModalProps) => {
         billingAddress: customer?.billingAddress || '',
         addressLine2: customer?.addressLine2 || '',
         addressLine3: customer?.addressLine3 || '',
-        currency: customerCurrencyCode(customer?.currency),
         isVip: customer?.isVip || false,
         customFields: customer?.customFields ? (Array.isArray(customer.customFields) ? customer.customFields : []) : []
     });
@@ -191,7 +190,7 @@ export const CustomerModal = ({ onClose, customer }: CustomerModalProps) => {
                             <div>
                                 <label className={labelClasses}>Hourly Rate</label>
                                 <div className="relative">
-                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[14px]">{getCurrencySymbol(formData.currency)}</span>
+                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[14px]">{getCurrencySymbol()}</span>
                                     <input
                                         type="text"
                                         className="w-full h-10 pl-7 pr-3 bg-card border border-border rounded-md text-[14px] focus:outline-none focus:border-primary/80 transition-colors"
@@ -242,21 +241,6 @@ export const CustomerModal = ({ onClose, customer }: CustomerModalProps) => {
                                     value={formData.addressLine3}
                                     onChange={(e) => setFormData({ ...formData, addressLine3: e.target.value })}
                                 />
-                            </div>
-                            <div>
-                                <label className={labelClasses}>Currency</label>
-                                <div className="relative">
-                                    <select 
-                                        className="w-full h-10 px-3 bg-card border border-border rounded-md text-[14px] appearance-none focus:outline-none focus:border-primary/80 transition-colors"
-                                        value={formData.currency}
-                                        onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
-                                    >
-                                        {CUSTOMER_CURRENCIES.map(([code, label]) => (
-                                            <option key={code} value={code}>{code} - {label} - {getCurrencySymbol(code)}</option>
-                                        ))}
-                                    </select>
-                                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-                                </div>
                             </div>
                         </div>
                     </div>

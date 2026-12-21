@@ -1,4 +1,4 @@
-import { customerCurrencyCode, formatCurrency } from '../lib/currency';
+import { formatCurrency } from '../lib/currency';
 import { useState } from 'react';
 import { 
     Search, 
@@ -116,7 +116,7 @@ export const CustomersPage = () => {
                 <AnimatePresence>
                     {selectedCustomer && (
                         <CustomerInspector 
-                            customer={selectedCustomer} 
+                            customer={customers.find((c: any) => c.id === selectedCustomer.id) || selectedCustomer} 
                             onClose={() => setSelectedCustomer(null)} 
                         />
                     )}
@@ -476,10 +476,10 @@ export const CustomersPage = () => {
                                         {visibleColumns.hourlyRate && (
                                             <td className="px-3 py-2.5 text-muted-foreground border-r border-slate-100 whitespace-nowrap">
                                                 <span 
-                                                    data-hover-tooltip={customer.hourlyRate ? `Billed hourly rate: ${formatCurrency(customer.hourlyRate, customerCurrencyCode(customer.currency))}/hr` : "No hourly rate set"}
+                                                    data-hover-tooltip={customer.hourlyRate ? `Billed hourly rate: ${formatCurrency(customer.hourlyRate)}/hr` : "No hourly rate set"}
                                                     className="cursor-pointer"
                                                 >
-                                                    {customer.hourlyRate ? formatCurrency(customer.hourlyRate, customerCurrencyCode(customer.currency)) : 'N/A'}
+                                                    {customer.hourlyRate ? formatCurrency(customer.hourlyRate) : 'N/A'}
                                                 </span>
                                             </td>
                                         )}
@@ -568,7 +568,7 @@ export const CustomersPage = () => {
             <AnimatePresence>
                 {selectedCustomer && (
                     <CustomerInspector 
-                        customer={selectedCustomer} 
+                        customer={customers.find((c: any) => c.id === selectedCustomer.id) || selectedCustomer} 
                         onClose={() => setSelectedCustomer(null)} 
                     />
                 )}
