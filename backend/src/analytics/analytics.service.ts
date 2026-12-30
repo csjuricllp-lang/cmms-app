@@ -147,6 +147,7 @@ export class AnalyticsService {
           closedAt: true,
           updatedAt: true,
           completedOnTime: true,
+          customFields: true,
         },
       }),
       this.prisma.workOrder.groupBy({
@@ -236,7 +237,8 @@ export class AnalyticsService {
     const compliantCount = complianceCompletedWOs.filter((wo: any) => {
       if (typeof wo.completedOnTime === 'boolean') return wo.completedOnTime;
       if (!wo.dueDate) return true;
-      const compDateRaw = wo.completedAt || wo.closedAt || wo.updatedAt;
+      // A repair put under observation counts as done when the repair was done.
+      const compDateRaw = wo.customFields?.repairDoneAt || wo.completedAt || wo.closedAt || wo.updatedAt;
       if (!compDateRaw) return false;
       return new Date(compDateRaw) <= new Date(wo.dueDate);
     }).length;
@@ -1417,6 +1419,7 @@ export class AnalyticsService {
         maintenanceType: true,
         completedAt: true,
         completedOnTime: true,
+        customFields: true,
       },
     });
 
@@ -1424,12 +1427,21 @@ export class AnalyticsService {
     const completedWOs = wosHealth.filter((w: any) => w.status === 'COMPLETED' || w.status === 'CLOSED');
     const totalWOsCompleted = completedWOs.length;
 
+    // Finished = when the repair was done (before any observation period), else completion.
+    const finishedAt = (w: any) => w.customFields?.repairDoneAt || w.completedAt;
     const adoptionOnTimeCount = completedWOs.filter((w: any) => {
       if (w.completedOnTime === false) return false;
       if (w.completedOnTime === true) return true;
       if (!w.dueDate) return true;
-      if (w.completedAt && w.dueDate) return new Date(w.completedAt) <= new Date(w.dueDate);
+      if (finishedAt(w) && w.dueDate) return new Date(finishedAt(w)) <= new Date(w.dueDate);
       return true;
+    }).length;
+    // Against the first date set, before any re-planning (how good the first guess was).
+    const originalOnTimeCount = completedWOs.filter((w: any) => {
+      const first = w.customFields?.originalDueDate || w.dueDate;
+      if (!first) return true;
+      const done = finishedAt(w);
+      return done ? new Date(done) <= new Date(first) : true;
     }).length;
 
     const completionPercentage =
@@ -1439,6 +1451,10 @@ export class AnalyticsService {
     const onTimePercentage =
       totalWOsCompleted > 0
         ? Math.min(100, Math.max(0, (adoptionOnTimeCount / totalWOsCompleted) * 100)).toFixed(1)
+        : '0.0';
+    const onTimeOriginalPercentage =
+      totalWOsCompleted > 0
+        ? Math.min(100, Math.max(0, (originalOnTimeCount / totalWOsCompleted) * 100)).toFixed(1)
         : '0.0';
 
     const sevenDaysAgo = new Date();
@@ -1550,6 +1566,7 @@ export class AnalyticsService {
       health: {
         completionPercentage,
         onTimePercentage,
+        onTimeOriginalPercentage,
         pieCharts: {
           hasCategory: {
             yes: wosHealth.filter((w: any) => !!w.category || !!w.categoryId).length,

@@ -541,13 +541,10 @@ export class PreventiveMaintenanceService {
             currentStartDate,
             cleanRest.dueDateTime,
           )),
-          endDate: cleanRest.endDate
-            ? (() => {
-                const d = new Date(cleanRest.endDate);
-                d.setUTCHours(23, 59, 59, 999);
-                return d;
-              })()
-            : null,
+          endDate: this.endOfPickedDay(
+            cleanRest.endDate,
+            await this.assetTimezone(assetRow.assetId),
+          ),
           plannedParts: plannedParts
             ? {
                 create: plannedParts
@@ -1180,17 +1177,6 @@ export class PreventiveMaintenanceService {
     if (cleanRest.nextDueDate === '') {
       cleanRest.nextDueDate = null;
     }
-    if (cleanRest.endDate === '' || cleanRest.endDate === null) {
-      cleanRest.endDate = null;
-    } else if (cleanRest.endDate) {
-      const parsedEnd = new Date(cleanRest.endDate);
-      if (!isNaN(parsedEnd.getTime())) {
-        parsedEnd.setUTCHours(23, 59, 59, 999);
-        cleanRest.endDate = parsedEnd;
-      } else {
-        cleanRest.endDate = null;
-      }
-    }
 
     const additionalWorkersId = cleanRest.additionalWorkers;
     delete cleanRest.additionalWorkers;
@@ -1198,6 +1184,14 @@ export class PreventiveMaintenanceService {
     // Vulnerability Fix: IDOR Prevention - verify ownership before updating
     const existing = await this.findOne(id);
     const organizationId = TenancyContext.organizationId || '';
+
+    if (cleanRest.endDate !== undefined) {
+      const endAssetId = cleanRest.assetId || existing?.assetId;
+      cleanRest.endDate = this.endOfPickedDay(
+        cleanRest.endDate,
+        endAssetId ? await this.assetTimezone(endAssetId) : scheduleTimezone({}),
+      );
+    }
 
     // Robust ID Resolution: Ensure assignedToId maps to a valid UserOrganization ID in this org
     if (cleanRest.assignedToId) {
@@ -1303,6 +1297,21 @@ export class PreventiveMaintenanceService {
           cleanRest.anchorDay = fields.anchorDay;
         }
       }
+    }
+
+    // Only the time of day changed: keep the same next day, at the new time.
+    if (
+      !cleanRest.nextDueDate &&
+      cleanRest.dueDateTime &&
+      cleanRest.dueDateTime !== existing?.dueDateTime &&
+      existing?.nextDueDate
+    ) {
+      const tz = await this.assetTimezone(cleanRest.assetId || existing.assetId);
+      cleanRest.nextDueDate = atLocalTime(
+        localDateKey(existing.nextDueDate, tz),
+        cleanRest.dueDateTime,
+        tz,
+      );
     }
 
     // Meter rule changed (meter, trigger, value, or switched to a meter PM):
@@ -1555,12 +1564,13 @@ export class PreventiveMaintenanceService {
     const now = this.dateService.now();
     let processed = 0;
     let hasMore = true;
-    let batches = 0;
-    const skippedIds = new Set<string>();
+    // Soonest first, a page at a time, so every PM is looked at each minute
+    // (not just the first few hundred), with a time limit so runs never pile up.
+    const deadline = Date.now() + 45_000;
+    let cursor: string | undefined;
+    const maxAdvanceWindow = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000);
 
-    while (hasMore && batches < 5) {
-      batches++;
-      const maxAdvanceWindow = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000);
+    while (hasMore && Date.now() < deadline) {
       const activeSchedules = await this.prisma.pMSchedule.findMany({
         where: {
           isActive: true,
@@ -1568,15 +1578,15 @@ export class PreventiveMaintenanceService {
           deletedAt: null,
           frequencyType: { in: ['DAYS', 'WEEKS', 'MONTHS', 'YEARS', 'HYBRID'] },
           nextDueDate: { lte: maxAdvanceWindow },
-          id:
-            skippedIds.size > 0 ? { notIn: Array.from(skippedIds) } : undefined,
           organization: { deletedAt: null },
           asset: {
             deletedAt: null,
             status: { notIn: ['DISPOSED' as any, 'DECOMMISSIONED' as any] },
           },
         },
-        take: 100,
+        orderBy: [{ nextDueDate: 'asc' }, { id: 'asc' }],
+        take: 200,
+        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
         select: {
           id: true,
           nextDueDate: true,
@@ -1587,10 +1597,10 @@ export class PreventiveMaintenanceService {
         },
       });
 
-      if (activeSchedules.length < 100) hasMore = false;
+      if (activeSchedules.length < 200) hasMore = false;
+      cursor = activeSchedules[activeSchedules.length - 1]?.id;
 
       for (const schedule of activeSchedules) {
-        skippedIds.add(schedule.id);
         const rule = calendarRule(schedule);
         if (!rule || !schedule.nextDueDate) continue;
         const cutoff = addDaysMs(
@@ -1648,6 +1658,7 @@ export class PreventiveMaintenanceService {
         plannedTasks: true,
         additionalWorkers: true,
         files: true,
+        inactivePeriods: true,
       },
     });
     if (!s || s.deletedAt || !s.isActive || s.status !== 'ACTIVE' || !s.nextDueDate) {
@@ -1697,6 +1708,18 @@ export class PreventiveMaintenanceService {
 
     // Seasonal PMs: an occurrence outside the season is skipped, not generated.
     if (s.isSeasonal && !inSeason(localMonth(occurrence, tz), s.startMonth, s.endMonth)) {
+      await save(step(occurrence));
+      return false;
+    }
+
+    // Pause periods (e.g. plant shutdown): an occurrence inside one is skipped.
+    const day = localDateKey(occurrence, tz);
+    const paused = ((s as any).inactivePeriods || []).some((p: any) => {
+      const from = pickedDateKey(new Date(p.startDate).toISOString(), tz);
+      const to = pickedDateKey(new Date(p.endDate).toISOString(), tz);
+      return from && to && day >= from && day <= to;
+    });
+    if (paused) {
       await save(step(occurrence));
       return false;
     }
@@ -1753,11 +1776,10 @@ export class PreventiveMaintenanceService {
     this.logger.log('Checking for due Meter-based PM schedules...');
     let processed = 0;
     let hasMore = true;
-    let batches = 0;
-    const skippedIds = new Set<string>();
+    const deadline = Date.now() + 45_000;
+    let cursor: string | undefined;
 
-    while (hasMore && batches < 5) {
-      batches++;
+    while (hasMore && Date.now() < deadline) {
       const meterSchedules = await this.prisma.pMSchedule.findMany({
         where: {
           isActive: true,
@@ -1765,15 +1787,16 @@ export class PreventiveMaintenanceService {
           deletedAt: null,
           frequencyType: { in: ['METER', 'HYBRID'] },
           meterId: { not: null },
-          id:
-            skippedIds.size > 0 ? { notIn: Array.from(skippedIds) } : undefined,
+          nextMeterReading: { not: null },
           organization: { deletedAt: null },
           asset: {
             deletedAt: null,
             status: { notIn: ['DISPOSED' as any, 'DECOMMISSIONED' as any] },
           },
         },
-        take: 100,
+        orderBy: { id: 'asc' },
+        take: 200,
+        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
         include: {
           meter: true,
           plannedParts: { include: { part: true } },
@@ -1786,10 +1809,10 @@ export class PreventiveMaintenanceService {
         },
       });
 
-      if (meterSchedules.length < 100) hasMore = false;
+      if (meterSchedules.length < 200) hasMore = false;
+      cursor = meterSchedules[meterSchedules.length - 1]?.id;
 
       for (const schedule of meterSchedules) {
-        skippedIds.add(schedule.id);
         const meterObj = (schedule as any).meter;
         if (!meterObj || schedule.nextMeterReading === null) continue;
 
@@ -1871,7 +1894,9 @@ export class PreventiveMaintenanceService {
                   return;
                 }
 
-                const created = await this.generateWorkOrder(freshSchedule, tx);
+                const created = await this.generateWorkOrder(freshSchedule, tx, {
+                  meterTriggered: true,
+                });
                 // The last meter work order is still open: keep this reading due
                 // so the service is raised as soon as that one is closed.
                 if (!created) return;
@@ -1947,23 +1972,31 @@ export class PreventiveMaintenanceService {
     return processed;
   }
 
-  private applyTime(dateObj: Date, timeStr?: string | null): Date {
-    const d = new Date(dateObj);
-    if (timeStr && typeof timeStr === 'string') {
-      const match = timeStr.match(/(\d+):(\d+)\s*(AM|PM)?/i);
-      if (match) {
-        let hours = parseInt(match[1], 10);
-        const mins = parseInt(match[2], 10);
-        const ampm = match[3] ? match[3].toUpperCase() : null;
-        if (ampm === 'PM' && hours < 12) hours += 12;
-        if (ampm === 'AM' && hours === 12) hours = 0;
-        d.setHours(hours, mins, 0, 0);
-      }
+  /**
+   * Due date of a job card raised by a meter reading: the PM's "due N hours /
+   * days / weeks after" setting, or else the PM's time of day (location time),
+   * today if still ahead, otherwise tomorrow. Never a time already past.
+   */
+  private meterJobDueDate(schedule: any): Date {
+    const now = this.dateService.now();
+    const offset = Math.max(0, Math.floor(Number(schedule.meterWODueValue) || 0));
+    if (offset > 0) {
+      const unit = String(schedule.meterWODueUnit || 'DAYS').toUpperCase();
+      if (unit === 'HOURS') return new Date(now.getTime() + offset * 3600_000);
+      return addDaysMs(now, unit === 'WEEKS' ? offset * 7 : offset);
     }
-    return d;
+    const tz = scheduleTimezone(schedule);
+    const today = atLocalTime(localDateKey(now, tz), schedule.dueDateTime, tz);
+    return today > now
+      ? today
+      : nextOccurrence(today, { unit: 'DAYS', value: 1 }, tz, schedule.dueDateTime);
   }
 
-  private async generateWorkOrder(schedule: any, tx: any = this.prisma) {
+  private async generateWorkOrder(
+    schedule: any,
+    tx: any = this.prisma,
+    opts: { meterTriggered?: boolean } = {},
+  ) {
     const existingOpen = await tx.workOrder.findFirst({
       where: {
         pmScheduleId: schedule.id,
@@ -1979,21 +2012,12 @@ export class PreventiveMaintenanceService {
       return null;
     }
 
-    let dueDate = schedule.nextDueDate
-      ? new Date(schedule.nextDueDate)
-      : new Date();
-    if (!schedule.nextDueDate || schedule.frequencyType === 'METER') {
-      dueDate = this.applyTime(dueDate, schedule.dueDateTime);
-    }
-    if (schedule.frequencyType === 'METER' && schedule.meterWODueValue) {
-      const offset = schedule.meterWODueValue;
-      dueDate = new Date();
-      if (schedule.meterWODueUnit === 'HOURS')
-        dueDate.setHours(dueDate.getHours() + offset);
-      else if (schedule.meterWODueUnit === 'WEEKS')
-        dueDate.setDate(dueDate.getDate() + offset * 7);
-      else dueDate.setDate(dueDate.getDate() + offset);
-    }
+    // Calendar work is due on its PM date; meter work (and a hybrid PM fired
+    // by its meter) is due counted from now, not on the calendar date.
+    const dueDate: Date =
+      opts.meterTriggered || schedule.frequencyType === 'METER' || !schedule.nextDueDate
+        ? this.meterJobDueDate(schedule)
+        : new Date(schedule.nextDueDate);
 
     let finalDescription =
       schedule.woDescription ||
@@ -2147,9 +2171,10 @@ export class PreventiveMaintenanceService {
         workOrderNo: workOrder.workOrderNo,
         assignedToId: workOrder.assignedToId,
       });
-      if (workOrder.assignedToId) {
-        this.notificationsService.notifyAssignment(workOrder);
-      }
+      void this.alertPmJobCard(
+        workOrder,
+        (additionalWorkers || []).map((w: any) => w.id),
+      );
     } catch (e: any) {
       this.logger.error(
         `Failed to emit notification for PM generated WO: ${e.message}`,
@@ -2157,6 +2182,63 @@ export class PreventiveMaintenanceService {
     }
 
     return workOrder;
+  }
+
+  /**
+   * Who hears about a new PM job card: the lead and every qualified technician
+   * on it. If nobody is on it, the people who can assign jobs are told instead,
+   * so an unassigned PM job card is never silent.
+   */
+  private async alertPmJobCard(workOrder: any, technicianIds: string[]) {
+    try {
+      const people = Array.from(
+        new Set([workOrder.assignedToId, ...technicianIds].filter(Boolean)),
+      ) as string[];
+      if (people.length > 0) {
+        for (const id of people) {
+          await this.notificationsService
+            .notifyAssignment({ ...workOrder, assignedToId: id })
+            .catch((e: any) => this.logger.error(`PM alert failed: ${e.message}`));
+        }
+        return;
+      }
+      const canAssign = ['work-orders.assign'];
+      const planners = await this.prisma.userOrganization.findMany({
+        where: {
+          organizationId: workOrder.organizationId,
+          OR: [
+            // Owners and admins hold every right by role name, not by a list
+            {
+              role: {
+                name: {
+                  in: ['OWNER', 'ADMIN', 'ADMINISTRATOR'],
+                  mode: 'insensitive',
+                },
+              },
+            },
+            { role: { permissions: { some: { key: { in: canAssign } } } } },
+            { customPermissions: { some: { key: { in: canAssign } } } },
+          ],
+        },
+        select: { id: true },
+        take: 20,
+      });
+      const ref = workOrder.workOrderNo || String(workOrder.id).substring(0, 8);
+      for (const p of planners) {
+        await this.notificationsService
+          .create({
+            type: 'WORK_ORDER_ASSIGNED',
+            title: 'PM job card needs a technician',
+            content: `PM job card #${ref}: "${workOrder.title}" was created with nobody assigned. Please assign it.`,
+            userId: p.id,
+            organizationId: workOrder.organizationId,
+            metaData: { workOrderId: workOrder.id },
+          })
+          .catch((e: any) => this.logger.error(`PM alert failed: ${e.message}`));
+      }
+    } catch (e: any) {
+      this.logger.error(`PM alert failed for job card ${workOrder.id}: ${e.message}`);
+    }
   }
 
   private async calculateInitialNextDueDate(
@@ -2169,6 +2251,14 @@ export class PreventiveMaintenanceService {
     const key = pickedDateKey(startDateStr, timezone);
     if (!key) return undefined;
     return atLocalTime(key, dueDateTimeStr, timezone);
+  }
+
+  /** Last minute of the picked end day, on the location's clock. */
+  private endOfPickedDay(input: any, timezone: string): Date | null {
+    if (input === null || input === undefined || input === '') return null;
+    const key = pickedDateKey(input instanceof Date ? input.toISOString() : String(input), timezone);
+    if (!key) return null;
+    return new Date(atLocalTime(key, '11:59 PM', timezone).getTime() + 59_999);
   }
 
   private async assetTimezone(assetId: string): Promise<string> {

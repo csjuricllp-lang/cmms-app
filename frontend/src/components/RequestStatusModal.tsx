@@ -246,6 +246,7 @@ export const RequestStatusModal: React.FC<RequestStatusModalProps> = ({
                                         <StageSelect
                                             value={request.status}
                                             allowClosedOption={allowClosedOption}
+                                            hasJobCard={Boolean(request.workOrderId)}
                                             onChange={onStageChange}
                                         />
                                     ) : (

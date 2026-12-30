@@ -59,6 +59,7 @@ import { ImageViewerModal } from '../components/ImageViewerModal';
 import { RequestAssetPreviewDrawer } from '../components/RequestAssetPreviewDrawer';
 import { RequestStatusModal, REQUEST_STATUS_META } from '../components/RequestStatusModal';
 import { StageSelect } from '../components/StageSelect';
+import { WaitingStageDialog } from '../components/WaitingStageDialog';
 
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
@@ -2126,9 +2127,9 @@ export const RequestsPage = () => {
         }
     });
 
-    const transitionStage = useMutation({
-        mutationFn: async ({ id, stage, reason }: { id: string; stage: string; reason?: string }) => {
-            const response = await api.patch(`/requests/${id}/stage`, { stage, reason });
+    const transitionStageRaw = useMutation({
+        mutationFn: async ({ id, stage, reason, expectedDate }: { id: string; stage: string; reason?: string; expectedDate?: string }) => {
+            const response = await api.patch(`/requests/${id}/stage`, { stage, reason, ...(expectedDate ? { expectedDate } : {}) });
             return response.data;
         },
         onSuccess: (_, variables) => {
@@ -2149,6 +2150,35 @@ export const RequestsPage = () => {
             toast.error(typeof errorMsg === 'string' ? errorMsg : Array.isArray(errorMsg) ? errorMsg.join(', ') : 'Failed to update stage');
         }
     });
+
+    // Partly Resolved = the job is waiting: ask why (and the new expected date) first.
+    const [waitingAsk, setWaitingAsk] = useState<{ vars: any; opts?: any } | null>(null);
+    const transitionStage = {
+        ...transitionStageRaw,
+        mutate: (vars: { id: string; stage: string; reason?: string; expectedDate?: string }, opts?: any) => {
+            if (vars.stage === 'PARTIALLY_CLOSED' && !vars.reason) {
+                setWaitingAsk({ vars, opts });
+                return;
+            }
+            transitionStageRaw.mutate(vars, opts);
+        },
+    } as typeof transitionStageRaw;
+    const waitingDialog = (
+        <WaitingStageDialog
+            open={!!waitingAsk}
+            busy={transitionStageRaw.isPending}
+            currentDueDate={(() => {
+                const r = waitingAsk ? requests.find((x: any) => x.id === waitingAsk.vars.id) : null;
+                return r?.workOrder?.dueDate || r?.dueDate || null;
+            })()}
+            onCancel={() => setWaitingAsk(null)}
+            onConfirm={(reason, expectedDate) => {
+                if (!waitingAsk) return;
+                transitionStageRaw.mutate({ ...waitingAsk.vars, reason, expectedDate }, waitingAsk.opts);
+                setWaitingAsk(null);
+            }}
+        />
+    );
 
     const rejectRequest = useMutation({
         mutationFn: async (arg: string | { id: string; reason?: string }) => {
@@ -2586,6 +2616,8 @@ export const RequestsPage = () => {
 
     if (isMobile && view === 'registry') {
         return (
+            <>
+            {waitingDialog}
             <MobileRequests
                 requests={requests}
                 locations={locations}
@@ -2629,6 +2661,7 @@ export const RequestsPage = () => {
                 progressOptions={progressOptions}
                 updateWorkOrderProgress={updateWorkOrderProgress}
             />
+            </>
         );
     }
 
@@ -6335,6 +6368,7 @@ export const RequestsPage = () => {
                                                             value={detailStage || selectedRequest?.status}
                                                             disabled={transitionStage.isPending}
                                                             allowClosedOption={canAcceptSelectedRequest}
+                                                            hasJobCard={Boolean(selectedRequest?.workOrderId)}
                                                             onChange={(newStage) => {
                                                                 setDetailStage(newStage);
                                                                 if (selectedRequestId) {
@@ -6377,6 +6411,9 @@ export const RequestsPage = () => {
                                                 )}
 
                                                 {/* Allocate & Dispatch */}
+                                                {isOwnerOrAdmin && (['TO_ACKNOWLEDGE', 'TO_ALLOCATE', 'PENDING'].includes(normalizedDetailStatus) || !selectedRequest.workOrderId) && !detailPrimaryWorkerId && (
+                                                    <span className="text-[12px] text-muted-foreground">Choose a technician to allocate</span>
+                                                )}
                                                 {isOwnerOrAdmin && (['TO_ACKNOWLEDGE', 'TO_ALLOCATE', 'PENDING'].includes(normalizedDetailStatus) || !selectedRequest.workOrderId) && (
                                                     <button
                                                         type="button"
@@ -6410,7 +6447,8 @@ export const RequestsPage = () => {
                                                                 }
                                                             }
                                                         }}
-                                                        disabled={approveRequest.isPending || !detailTitle.trim()}
+                                                        disabled={approveRequest.isPending || !detailTitle.trim() || !detailPrimaryWorkerId}
+                                                        title={!detailPrimaryWorkerId ? 'Choose a technician first' : undefined}
                                                         className="px-6 py-2.5 bg-primary hover:bg-primary/90 text-white text-xs font-bold rounded-lg transition-all shadow-md hover:shadow-primary/20 active:scale-95 disabled:opacity-50"
                                                     >
                                                         {approveRequest.isPending ? 'Allocating...' : 'Allocate & Dispatch'}
@@ -6837,6 +6875,7 @@ export const RequestsPage = () => {
                 onPreviewImage={(img) => setViewerImage(img)}
             />
 
+            {waitingDialog}
             <RequestStatusModal
                 isOpen={!!statusPreviewRequest}
                 request={statusPreviewRequest}

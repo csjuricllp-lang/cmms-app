@@ -50,7 +50,8 @@ export class SLAScheduler {
 
       const overdueWO = await this.prisma.workOrder.findMany({
         where: {
-          status: { notIn: ['COMPLETED', 'CLOSED'] },
+          // On Hold = paused (waiting for spares, under observation): not a breach.
+          status: { notIn: ['COMPLETED', 'CLOSED', 'ON_HOLD', 'CANCELLED'] },
           resolutionTimeTarget: { lte: now },
           isEscalated: false,
           deletedAt: null,

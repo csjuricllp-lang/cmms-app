@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { 
-  Search, MapPin, Building2, Users, Network, Plus, Loader2, 
+  Search, MapPin, Building2, Users, Plus, Loader2, 
   Map as MapIcon, SlidersHorizontal, Download, X, ChevronDown, List, Shield, UserCheck, Briefcase,
   MoreHorizontal, Calendar, QrCode
 } from 'lucide-react';
@@ -15,8 +15,7 @@ const ALL_COLUMNS = [
   { id: 'Name', label: 'Name', isMandatory: true },
   { id: 'Hierarchy', label: 'Hierarchy' },
   { id: 'Address', label: 'Address' },
-  { id: 'No. of Children', label: 'No. of Children' },
-  { id: 'Workers', label: 'Workers' },
+  { id: 'Workers', label: 'Tech Engineers' },
   { id: 'Teams', label: 'Teams' },
   { id: 'Customers', label: 'Customers' },
   { id: 'Vendors', label: 'Vendors' },
@@ -278,7 +277,6 @@ export const MobileLocations = ({
               <div className="space-y-3">
                 {filteredLocations.map((loc) => {
                   const totalWorkers = loc._count?.workers || 0;
-                  const totalSub = loc._count?.children || 0;
                   const totalTeams = loc._count?.teams || 0;
                   const totalCustomers = loc._count?.customers || 0;
                   const totalVendors = loc._count?.vendors || 0;
@@ -326,14 +324,9 @@ export const MobileLocations = ({
                         )}
 
                         <div className="flex flex-wrap items-center gap-2 pt-1">
-                          {totalSub > 0 && visibleColumnIds.includes('No. of Children') && (
-                            <span className="flex items-center gap-1 bg-transparent text-[11px] font-bold text-muted-foreground border border-slate-150 px-2 py-0.5 rounded-lg">
-                              <Network className="w-3.5 h-3.5 text-slate-400" /> {totalSub} sub-areas
-                            </span>
-                          )}
                           {totalWorkers > 0 && visibleColumnIds.includes('Workers') && (
                             <span className="flex items-center gap-1 bg-primary/10/50 text-[11px] font-bold text-primary border border-primary/10 px-2 py-0.5 rounded-lg">
-                              <Users className="w-3.5 h-3.5 text-indigo-400" /> {totalWorkers} workers
+                              <Users className="w-3.5 h-3.5 text-indigo-400" /> {totalWorkers} tech engineer{totalWorkers === 1 ? '' : 's'}
                             </span>
                           )}
                           {totalTeams > 0 && visibleColumnIds.includes('Teams') && (

@@ -32,8 +32,7 @@ const ALL_COLUMNS = [
     { id: 'Name', label: 'Name', isMandatory: true },
     { id: 'Hierarchy', label: 'Hierarchy' },
     { id: 'Address', label: 'Address' },
-    { id: 'No. of Children', label: 'No. of Children' },
-    { id: 'Workers', label: 'Workers' },
+    { id: 'Workers', label: 'Tech Engineers' },
     { id: 'Teams', label: 'Teams' },
     { id: 'Customers', label: 'Customers' },
     { id: 'Vendors', label: 'Vendors' },
@@ -580,8 +579,7 @@ export const LocationsPage = () => {
                                     {visibleColumnIds.includes('Name') && <th className="px-2.5 py-2.5 text-[11px] font-semibold text-white/90 uppercase tracking-wide whitespace-nowrap">Name</th>}
                                     {visibleColumnIds.includes('Hierarchy') && <th className="px-2.5 py-2.5 text-[11px] font-semibold text-white/90 uppercase tracking-wide whitespace-nowrap">Hierarchy</th>}
                                     {visibleColumnIds.includes('Address') && <th className="px-2.5 py-2.5 text-[11px] font-semibold text-white/90 uppercase tracking-wide whitespace-nowrap">Address</th>}
-                                    {visibleColumnIds.includes('No. of Children') && <th className="px-2.5 py-2.5 text-[11px] font-semibold text-white/90 uppercase tracking-wide whitespace-nowrap">No. of Children</th>}
-                                    {visibleColumnIds.includes('Workers') && <th className="px-2.5 py-2.5 text-[11px] font-semibold text-white/90 uppercase tracking-wide whitespace-nowrap text-center">Workers</th>}
+                                    {visibleColumnIds.includes('Workers') && <th className="px-2.5 py-2.5 text-[11px] font-semibold text-white/90 uppercase tracking-wide whitespace-nowrap text-center">Tech Engineers</th>}
                                     {visibleColumnIds.includes('Teams') && <th className="px-2.5 py-2.5 text-[11px] font-semibold text-white/90 uppercase tracking-wide whitespace-nowrap text-center">Teams</th>}
                                     {visibleColumnIds.includes('Customers') && <th className="px-2.5 py-2.5 text-[11px] font-semibold text-white/90 uppercase tracking-wide whitespace-nowrap text-center">Customers</th>}
                                     {visibleColumnIds.includes('Vendors') && <th className="px-2.5 py-2.5 text-[11px] font-semibold text-white/90 uppercase tracking-wide whitespace-nowrap text-center">Vendors</th>}
@@ -697,46 +695,10 @@ export const LocationsPage = () => {
                                                         </span>
                                                     </td>
                                                 )}
-                                                {visibleColumnIds.includes('No. of Children') && (
-                                                    <td className="px-2.5 py-2.5 whitespace-nowrap">
-                                                        {(() => {
-                                                            const direct = location.directChildrenCount ?? location._count?.children ?? 0;
-                                                            const total = location.totalChildrenCount ?? direct;
-                                                            if (direct === 0) {
-                                                                return (
-                                                                    <span 
-                                                                        data-hover-tooltip="No child locations nested under this location"
-                                                                        className="text-[13px] text-muted-foreground/50 font-medium cursor-pointer"
-                                                                    >
-                                                                        0 units
-                                                                    </span>
-                                                                );
-                                                            }
-                                                            return (
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={(e) => {
-                                                                        e.stopPropagation();
-                                                                        setActiveTab('Configuration');
-                                                                    }}
-                                                                    data-hover-tooltip={`Hierarchy Breakdown: ${direct} direct child location${direct === 1 ? '' : 's'} (${total} total nested units across all sub-levels)`}
-                                                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-bold bg-primary/10 text-primary hover:bg-primary/20 border border-primary/20 transition-all cursor-pointer shadow-2xs group-hover:scale-102"
-                                                                >
-                                                                    <span>{direct} {direct === 1 ? 'unit' : 'units'}</span>
-                                                                    {total > direct && (
-                                                                        <span className="text-[11px] text-muted-foreground font-semibold">
-                                                                            ({total} total)
-                                                                        </span>
-                                                                    )}
-                                                                </button>
-                                                            );
-                                                        })()}
-                                                    </td>
-                                                )}
                                                 {visibleColumnIds.includes('Workers') && (
                                                     <td className="px-2.5 py-2.5 text-center">
                                                         <span 
-                                                            data-hover-tooltip={`${location._count?.workers || 0} assigned worker${(location._count?.workers || 0) === 1 ? '' : 's'} stationed at ${location.name}`}
+                                                            data-hover-tooltip={`${location._count?.workers || 0} tech engineer${(location._count?.workers || 0) === 1 ? '' : 's'} assigned to ${location.name}`}
                                                             className="text-[13px] text-slate-600 cursor-pointer inline-block"
                                                         >
                                                             {location._count?.workers || 0}

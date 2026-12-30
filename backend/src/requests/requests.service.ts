@@ -8,6 +8,7 @@ import {
   BadRequestException,
   ForbiddenException,
   Logger,
+  Optional,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import {
@@ -21,6 +22,14 @@ import { ApproveRequestDto } from './dto/approve-request.dto';
 import { TenancyContext } from '../common/tenancy.context';
 import { acceptsForDepartment, seesOnlyOwnRequests } from '../auth/constants/app-roles';
 import { NotificationsService } from '../notifications/notifications.service';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { AppEvents } from '../events/app-events';
+import { DEFAULT_PM_TIMEZONE, atLocalTime, localDateKey } from '../preventive-maintenance/pm-recurrence';
+
+/** 11:59:59 PM today in the given timezone. */
+function endOfTodayIn(timezone: string): Date {
+  return new Date(atLocalTime(localDateKey(new Date(), timezone), '11:59 PM', timezone).getTime() + 59_999);
+}
 import { ensureDepartmentForLocationInTx } from '../departments/departments.service';
 
 export interface RequestProgressOption {
@@ -94,6 +103,7 @@ export class RequestsService {
   constructor(
     private prisma: PrismaService,
     private notificationsService: NotificationsService,
+    @Optional() private eventEmitter?: EventEmitter2,
   ) { }
 
   private normalizeCondition(value?: string | null): RequestCondition | null {
@@ -1577,6 +1587,13 @@ export class RequestsService {
       }
     }
 
+    // A request is allocated to a person: no technician, no allocation.
+    if (!dto?.assignedToId) {
+      throw new BadRequestException(
+        'Choose a technician before allocating this request.',
+      );
+    }
+
     return this.prisma.$transaction(async (tx: any) => {
       const request = await tx.maintenanceRequest.findFirst({
         where: { id, organizationId, deletedAt: null },
@@ -1651,17 +1668,16 @@ export class RequestsService {
       // D.4: Breakdown (from a request) - Pre-fill Due By target from Priority if not already specified
       // High = same day, Medium = 2 days, Low = 7 days.
       if (!effectiveDueDate) {
-        const targetDate = new Date();
         const p = String(confirmedPriority || '').toUpperCase();
         if (p === 'HIGH' || p === 'CRITICAL') {
-          targetDate.setHours(23, 59, 59, 999);
-        } else if (p === 'LOW') {
-          targetDate.setDate(targetDate.getDate() + 7);
+          // End of today on the plant's clock (the server runs on UTC).
+          effectiveDueDate = endOfTodayIn(DEFAULT_PM_TIMEZONE);
         } else {
-          // Medium default
-          targetDate.setDate(targetDate.getDate() + 2);
+          const targetDate = new Date();
+          // Low = 7 days, Medium = 2 days
+          targetDate.setDate(targetDate.getDate() + (p === 'LOW' ? 7 : 2));
+          effectiveDueDate = targetDate;
         }
-        effectiveDueDate = targetDate;
       }
 
       const workOrderNo = await nextWorkOrderNo(tx, request.organizationId);
@@ -1964,7 +1980,7 @@ export class RequestsService {
    */
   async transitionStage(
     id: string,
-    dto: { stage: string; reason?: string },
+    dto: { stage: string; reason?: string; expectedDate?: string },
     caller?: { userId?: string; userOrgId?: string; role?: string; roleName?: string },
   ) {
     const organizationId = TenancyContext.organizationId;
@@ -2104,6 +2120,38 @@ export class RequestsService {
       }
     }
 
+    // Work stages need a job card: the request must be allocated first.
+    if (
+      ['UNDER_OBSERVATION', 'PARTIALLY_CLOSED', 'RESOLVED'].includes(targetStage) &&
+      !request.workOrderId
+    ) {
+      throw new BadRequestException(
+        'Allocate this request to a technician first (Allocate & Dispatch). It has no job card yet.',
+      );
+    }
+    if (targetStage === 'ALLOCATED' && !request.workOrderId) {
+      throw new BadRequestException(
+        'Use Allocate & Dispatch and choose a technician to allocate this request.',
+      );
+    }
+
+    // "Partly Resolved" means the job is waiting (spares, machine not released...):
+    // the reason is needed because the job card is paused for it.
+    if (targetStage === 'PARTIALLY_CLOSED' && !String(reason || '').trim()) {
+      throw new BadRequestException(
+        'Give the reason the job is waiting (e.g. Spares awaited, Machine not released).',
+      );
+    }
+    if (dto.expectedDate) {
+      const exp = new Date(dto.expectedDate);
+      if (isNaN(exp.getTime())) {
+        throw new BadRequestException('The new expected date is not valid.');
+      }
+      if (exp.getTime() < Date.now() - 60_000) {
+        throw new BadRequestException('The new expected date cannot be in the past.');
+      }
+    }
+
     if (targetStage === 'TO_ALLOCATE' && !request.acknowledgedAt) {
       return this.acknowledge(id, callerUserOrgId || undefined);
     }
@@ -2122,7 +2170,7 @@ export class RequestsService {
       finalReason = reason?.trim() ? `Not Satisfied: ${reason.trim()}` : 'Returned to Allocated by Admin';
     }
 
-    return this.prisma.$transaction(async (tx: any) => {
+    const result = await this.prisma.$transaction(async (tx: any) => {
       await tx.maintenanceRequest.update({
         where: { id },
         data: {
@@ -2222,6 +2270,25 @@ export class RequestsService {
 
       return updatedReq;
     });
+
+    // Keep the job card in step (pause while waiting, resume when work restarts).
+    if (this.eventEmitter && request.workOrderId) {
+      try {
+        await this.eventEmitter.emitAsync(AppEvents.REQUEST_STAGE_CHANGED, {
+          organizationId,
+          requestId: id,
+          workOrderId: request.workOrderId,
+          fromStage: currentStage,
+          toStage: targetStage,
+          reason: finalReason,
+          expectedDate: dto.expectedDate || null,
+          userOrgId: callerUserOrgId || null,
+        });
+      } catch (e: any) {
+        this.logger.error(`Job card sync failed for request ${id}: ${e.message}`);
+      }
+    }
+    return result;
   }
 
   async remove(id: string) {

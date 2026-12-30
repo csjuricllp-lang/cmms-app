@@ -2213,11 +2213,14 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                 </button>
                                             )}
 
+                                            {isOwnerOrAdmin && ['TO_ACKNOWLEDGE', 'TO_ALLOCATE', 'PENDING'].includes(normalizedStage) && !detailPrimaryWorkerId && (
+                                                <span className="text-[12px] text-muted-foreground">Choose a technician to allocate</span>
+                                            )}
                                             {isOwnerOrAdmin && ['TO_ACKNOWLEDGE', 'TO_ALLOCATE', 'PENDING'].includes(normalizedStage) && (
                                                 <button
                                                     type="button"
                                                     onClick={handleApproveRequest}
-                                                    disabled={approveRequest.isPending || !detailTitle.trim()}
+                                                    disabled={approveRequest.isPending || !detailTitle.trim() || !detailPrimaryWorkerId}
                                                     className="w-full py-3 bg-primary hover:bg-primary/90 text-white text-xs font-semibold rounded-xl transition-all shadow-md hover:shadow-primary/20 active:scale-95 disabled:opacity-50"
                                                 >
                                                     {approveRequest.isPending ? 'Allocating...' : 'Allocate & Dispatch'}
@@ -2234,6 +2237,7 @@ export const MobileRequests: React.FC<MobileRequestsProps> = ({
                                                         variant="form-field"
                                                         value={selectedRequest?.status}
                                                         allowClosedOption={canAcceptSelectedRequest}
+                                                        hasJobCard={Boolean(selectedRequest?.workOrderId)}
                                                         onChange={(newStage) => {
                                                             if (selectedRequestId) {
                                                                 transitionStage.mutate({ id: selectedRequestId, stage: newStage });

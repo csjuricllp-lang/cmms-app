@@ -117,10 +117,10 @@ describe('CreatePMModal Component - Field Verification with Master PM Register',
     expect(screen.queryByText(/^PRIORITY$/i)).toBeNull();
 
     // 16. ELIGIBLE PERSONNEL
-    expect(screen.getAllByText(/ELIGIBLE PERSONNEL/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/qualified to do this job/i).length).toBeGreaterThan(0);
 
     // 17. PLANNED SPARES
-    expect(screen.getAllByText(/PLANNED SPARES/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/PLANNED SPARE PARTS/i).length).toBeGreaterThan(0);
 
     // 18. Advanced Execution Options removed per user request
     expect(screen.queryByText(/Advanced Execution Options/i)).toBeNull();

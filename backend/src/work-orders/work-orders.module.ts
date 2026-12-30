@@ -1,3 +1,4 @@
+import { RequestJobCardSyncListener } from './request-job-card-sync.listener';
 import { Module } from '@nestjs/common';
 import { WorkOrdersController } from './work-orders.controller';
 import { WorkOrdersService } from './work-orders.service';
@@ -34,6 +35,7 @@ import { DeferredMaintenanceScheduler } from './deferred-maintenance.scheduler';
     WorkOrderSchedulerService,
     FailureCodesService,
     DeferredMaintenanceScheduler,
+    RequestJobCardSyncListener,
   ],
   exports: [WorkOrdersService, FailureCodesService],
 })

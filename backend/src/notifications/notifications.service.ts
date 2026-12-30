@@ -25,8 +25,8 @@ export class NotificationsService {
     );
   }
 
-  // Run every morning at 8:00 AM (or more frequently for testing)
-  @Cron('0 8 * * *')
+  // Every morning at 8:00 AM India time (the server clock is UTC)
+  @Cron('0 8 * * *', { timeZone: 'Asia/Kolkata' })
   async checkOverdueWorkOrders() {
     this.cronHealth.markRunning(JOB_KEY);
     this.logger.log('Running @Cron to check for overdue work orders...');
@@ -49,6 +49,16 @@ export class NotificationsService {
       // Emit real-time push notification if user is online
       if (wo.assignedToId) {
         this.gateway.notifyOverdueAlert(wo.assignedToId, wo);
+
+        // Bell entry, so it is seen even if the person was offline
+        await this.create({
+          type: 'WORK_ORDER_OVERDUE',
+          title: 'Job card overdue',
+          content: `Job card #${wo.workOrderNo || wo.id.substring(0, 8)}: "${wo.title}" is past its due date.`,
+          userId: wo.assignedToId,
+          organizationId: wo.organizationId,
+          metaData: { workOrderId: wo.id },
+        }).catch(() => {});
 
         // Native PWA Push Notification
         await this.pushService.sendNotification(

@@ -19,7 +19,11 @@ export interface StageSelectProps {
     variant?: 'badge-only' | 'form-field';
     align?: 'left' | 'center' | 'right';
     allowClosedOption?: boolean;
+    /** false = the request has no job card yet, so work stages are not offered. */
+    hasJobCard?: boolean;
 }
+
+const WORK_STAGES = ['ALLOCATED', 'UNDER_OBSERVATION', 'PARTIALLY_CLOSED', 'RESOLVED'];
 
 export const StageSelect: React.FC<StageSelectProps> = ({
     value,
@@ -29,6 +33,7 @@ export const StageSelect: React.FC<StageSelectProps> = ({
     variant = 'badge-only',
     align = 'center',
     allowClosedOption = false,
+    hasJobCard,
 }) => {
     const [open, setOpen] = useState(false);
     const triggerRef = useRef<HTMLButtonElement>(null);
@@ -159,16 +164,24 @@ export const StageSelect: React.FC<StageSelectProps> = ({
                         const meta = REQUEST_STATUS_META[stageKey];
                         const isSelected = stageKey === normalizedValue;
                         const isClosedRestricted = stageKey === 'CLOSED' && !allowClosedOption;
+                        const needsAllocation =
+                            hasJobCard === false && (WORK_STAGES.includes(stageKey) || stageKey === 'CLOSED');
+                        const blocked = !isSelected && (isClosedRestricted || needsAllocation);
+                        const blockedText = needsAllocation
+                            ? stageKey === 'ALLOCATED'
+                                ? 'Use Allocate & Dispatch and choose a technician'
+                                : 'Allocate to a technician first'
+                            : 'Requester only — Accepted by requester or auto-closed';
                         return (
                             <button
                                 key={stageKey}
                                 type="button"
-                                disabled={disabled || isClosedRestricted}
-                                onClick={() => !isClosedRestricted && handleSelect(stageKey)}
-                                title={isClosedRestricted ? "Closed belongs strictly to the Requester upon acceptance (or 7-day auto-close)" : undefined}
+                                disabled={disabled || blocked}
+                                onClick={() => !blocked && handleSelect(stageKey)}
+                                title={blocked ? blockedText : undefined}
                                 className={cn(
                                     'w-full flex items-center justify-between gap-2.5 px-2.5 py-1.5 rounded-lg text-left transition-colors group',
-                                    isClosedRestricted ? 'opacity-40 cursor-not-allowed bg-muted/20' : isSelected ? 'bg-primary/10 cursor-pointer' : 'hover:bg-muted/60 cursor-pointer',
+                                    blocked ? 'opacity-40 cursor-not-allowed bg-muted/20' : isSelected ? 'bg-primary/10 cursor-pointer' : 'hover:bg-muted/60 cursor-pointer',
                                 )}
                             >
                                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -181,7 +194,7 @@ export const StageSelect: React.FC<StageSelectProps> = ({
                                         {meta.label}
                                     </span>
                                     <span className="text-[11px] text-muted-foreground line-clamp-1 group-hover:text-foreground/80">
-                                        {isClosedRestricted ? 'Requester only — Accepted by requester or auto-closed' : meta.description}
+                                        {blocked ? blockedText : meta.description}
                                     </span>
                                 </div>
                                 {isSelected && (

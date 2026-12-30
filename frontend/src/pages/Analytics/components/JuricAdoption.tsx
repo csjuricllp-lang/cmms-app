@@ -31,6 +31,7 @@ export const JuricAdoption = ({ data }: { data: AnalyticsData }) => {
     const health = adoptionMetricsSafe.health || {
         completionPercentage: "0.0",
         onTimePercentage: "0.0",
+        onTimeOriginalPercentage: "0.0",
         pieCharts: {
             hasCategory: { yes: 0, no: 0 },
             hasDueDate: { yes: 0, no: 0 },
@@ -182,6 +183,9 @@ export const JuricAdoption = ({ data }: { data: AnalyticsData }) => {
                         <div className="bg-card rounded-xl border border-border p-8 flex flex-col items-center justify-center text-center shadow-sm h-[200px] hover:shadow-md transition-all">
                             <span className="text-[42px] font-bold tracking-tight text-slate-800 dark:text-slate-100 mb-1">{health.onTimePercentage}%</span>
                             <span className="text-[11px] font-bold text-slate-400">On-Time Percentage</span>
+                            <span className="text-[12px] font-medium text-muted-foreground mt-2">
+                                Against first date: {(health as any).onTimeOriginalPercentage ?? health.onTimePercentage}%
+                            </span>
                         </div>
                     </div>
                     <div className="lg:col-span-3 space-y-6">

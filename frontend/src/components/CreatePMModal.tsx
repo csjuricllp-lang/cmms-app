@@ -27,6 +27,7 @@ import type { Checklist } from '../types';
 import { cn, toLocalDateKey } from '../lib/utils';
 import { useSpecialTools } from '../hooks/useSpecialTools';
 import { SpecialToolsDropdown } from './SpecialToolsDropdown';
+import { partTypeFromTags } from './PartTypeToggle';
 import toast from 'react-hot-toast';
 
 interface CreatePMModalProps {
@@ -91,7 +92,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
     const [complexity, setComplexity] = useState<'Low' | 'Medium' | 'High'>('Medium');
     const [criticality, setCriticality] = useState<'A' | 'B' | 'C'>('B');
     const [durationHours, setDurationHours] = useState<number>(1);
-    const [plannedConsumables, setPlannedConsumables] = useState<string>('Oil');
+    const [plannedConsumables, setPlannedConsumables] = useState<string>('');
     
     // Eligible Team & Personnel
     const [selectedTeamId, setSelectedTeamId] = useState<string>('');
@@ -769,7 +770,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
 
     return (
         <div className="fixed inset-0 z-[1000] bg-black/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 animate-in fade-in duration-200">
-            <div className="bg-card w-full max-w-[1300px] h-[95vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-border">
+            <div className="pm-form bg-card w-full max-w-[1300px] h-[95vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-border">
                 
                 {/* ── MODAL TOP BAR ── */}
                 <div className="px-5 py-3 border-b border-border bg-card flex items-center justify-between shrink-0">
@@ -784,8 +785,8 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
 
                             {/* Dynamic Plant PM NO Badge */}
                             <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 bg-primary/10 border border-primary/20 rounded-xl">
-                                <span className="text-[11px] font-semibold text-primary shrink-0">PM NO:</span>
-                                <span className="text-[12px] font-mono font-semibold text-primary truncate max-w-[150px]">
+                                <span className="text-[11px] font-semibold text-primary shrink-0">PM no.</span>
+                                <span className="text-[12px] font-semibold text-primary truncate max-w-[150px]">
                                     {pmNo.trim() || dynamicPmCode}
                                 </span>
                             </div>
@@ -837,7 +838,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                         <div className="space-y-1.5" ref={primaryAssetRef}>
                             <div className="flex items-center justify-between">
                                 <label className="text-[12px] font-semibold text-foreground flex items-center gap-1.5">
-                                    SELECT MACHINE / ASSET *
+                                    Machine / asset *
                                 </label>
                                 <span className="text-[11px] text-primary font-medium">Auto-fills Asset No, Description, LOTO &amp; Linked Tools</span>
                             </div>
@@ -930,7 +931,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                                             <div className="min-w-0 flex-1">
                                                                 <div className="flex items-center gap-1.5">
                                                                     {!isSearching && depth > 0 && (
-                                                                        <span className="text-[11px] text-muted-foreground/60 font-mono shrink-0">└</span>
+                                                                        <span className="text-[11px] text-muted-foreground/60 shrink-0">└</span>
                                                                     )}
                                                                     <span className={cn(
                                                                         "text-[9.5px] font-semibold px-1.5 py-0.5 rounded shrink-0",
@@ -1002,7 +1003,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                         value={pmNo}
                                         onChange={(e) => setPmNo(e.target.value)}
                                         placeholder={dynamicPmCode}
-                                        className="w-full px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-mono font-semibold text-primary outline-none focus:border-primary shadow-2xs"
+                                        className="w-full px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-semibold text-primary outline-none focus:border-primary shadow-2xs"
                                     />
                                     {pmNo && pmNo !== dynamicPmCode && (
                                         <button
@@ -1028,7 +1029,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                     onChange={(e) => setAssetNo(e.target.value)}
                                     placeholder="e.g. AST-0001"
                                     className={cn(
-                                        "w-full px-3 py-2 border border-border rounded-xl text-[13px] font-mono font-bold text-foreground outline-none shadow-2xs",
+                                        "w-full px-3 py-2 border border-border rounded-xl text-[13px] font-bold text-foreground outline-none shadow-2xs",
                                         selectedAssetId ? "bg-muted/60 text-muted-foreground cursor-not-allowed" : "bg-muted/30 focus:border-primary"
                                     )}
                                 />
@@ -1392,7 +1393,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                                 setDueDateTime(`${nextH}:${nextM} ${nextP}`);
                                             };
                                             return (
-                                                <div className="flex items-center gap-1.5">
+                                                <div className="flex flex-wrap items-center gap-1.5">
                                                     <select
                                                         value={hourStr}
                                                         onChange={(e) => update12h(e.target.value, minVal, period)}
@@ -1414,7 +1415,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                                             <option key={m} value={m}>{m}</option>
                                                         ))}
                                                     </select>
-                                                    <div className="flex rounded-xl border border-border overflow-hidden bg-muted/30">
+                                                    <div className="flex shrink-0 rounded-xl border border-border overflow-hidden bg-muted/30">
                                                         {(['AM', 'PM'] as const).map(p => (
                                                             <button
                                                                 key={p}
@@ -1524,7 +1525,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                                 min="1"
                                                 value={meterInterval}
                                                 onChange={(e) => setMeterInterval(parseFloat(e.target.value) || 1)}
-                                                className="w-full px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-mono font-semibold text-foreground outline-none focus:border-amber-500"
+                                                className="w-full px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-semibold text-foreground outline-none focus:border-amber-500"
                                             />
                                             <span className="text-[12px] font-bold text-muted-foreground shrink-0">units</span>
                                         </div>
@@ -1556,7 +1557,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                             </h3>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             {/* WHO Execution Responsibility */}
                             <div className="space-y-1">
                                 <label className="text-[11px] font-bold text-muted-foreground block">
@@ -1631,13 +1632,54 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                 <label className="text-[11px] font-bold text-muted-foreground block">
                                     Planned Consumables
                                 </label>
-                                <input
-                                    type="text"
-                                    value={plannedConsumables}
-                                    onChange={(e) => setPlannedConsumables(e.target.value)}
-                                    placeholder="e.g. Oil, Grease, Filter 200um, Screws, Battery"
-                                    className="w-full px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-bold text-foreground outline-none focus:border-primary"
-                                />
+                                {(() => {
+                                    const chosen = plannedConsumables.split(',').map(x => x.trim()).filter(Boolean);
+                                    const setChosen = (list: string[]) => setPlannedConsumables(list.join(', '));
+                                    const options = (parts || [])
+                                        .filter((pt: any) => partTypeFromTags(pt.tags) === 'CONSUMABLE')
+                                        .filter((pt: any) => !chosen.some(c => c.toLowerCase() === String(pt.name || '').trim().toLowerCase()));
+                                    const hasAny = (parts || []).some((pt: any) => partTypeFromTags(pt.tags) === 'CONSUMABLE');
+                                    return (
+                                        <div className="space-y-2">
+                                            <select
+                                                value=""
+                                                onChange={(e) => { if (e.target.value) setChosen([...chosen, e.target.value]); }}
+                                                disabled={options.length === 0}
+                                                aria-label="Add a consumable"
+                                                className="w-full px-3 py-2 bg-muted/30 border border-border rounded-xl text-[13px] font-semibold text-foreground outline-none focus:border-primary disabled:opacity-60"
+                                            >
+                                                <option value="">
+                                                    {!hasAny ? 'No consumables in stock list yet' : options.length === 0 ? 'All consumables added' : 'Add a consumable...'}
+                                                </option>
+                                                {options.map((pt: any) => (
+                                                    <option key={pt.id} value={String(pt.name).trim()}>
+                                                        {pt.name}{pt.partNumber ? ` (${pt.partNumber})` : ''} · Stock: {pt.quantityOnHand ?? 0}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                            {chosen.length > 0 && (
+                                                <div className="flex flex-wrap gap-1.5">
+                                                    {chosen.map((c, i) => (
+                                                        <span key={c + i} className="inline-flex items-center gap-1 pl-2.5 pr-1 py-0.5 bg-primary/10 text-primary rounded-lg text-[12px] font-semibold">
+                                                            {c}
+                                                            <button
+                                                                type="button"
+                                                                aria-label={`Remove ${c}`}
+                                                                onClick={() => setChosen(chosen.filter((_, j) => j !== i))}
+                                                                className="p-0.5 rounded hover:bg-primary/20 cursor-pointer"
+                                                            >
+                                                                <X className="w-3 h-3" />
+                                                            </button>
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                            )}
+                                            {!hasAny && (
+                                                <p className="text-[11px] text-muted-foreground">Mark parts as Consumable in Inventory to pick them here.</p>
+                                            )}
+                                        </div>
+                                    );
+                                })()}
                             </div>
 
                             <div>
@@ -1752,9 +1794,9 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                         <div className="space-y-2 pt-1">
                             <div className="flex items-center justify-between">
                                 <span className="text-[11px] font-bold text-muted-foreground">
-                                    Eligible Personnel (Certified Technicians)
+                                    Choose who is qualified to do this job
                                 </span>
-                                <span className="text-[11px] font-bold text-primary">{selectedWorkerIds.length} Qualified</span>
+                                <span className="text-[11px] font-bold text-primary">{selectedWorkerIds.length} selected</span>
                             </div>
 
                             {/* Interactive Technicians Grid */}
@@ -1809,13 +1851,12 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                     {/* ══════════════════════════════════════════════════════════
                         SECTION 5: PLANNED SPARES & CONSUMABLES
                     ══════════════════════════════════════════════════════════ */}
-                    <div className="bg-card border border-border rounded-3xl p-6 space-y-6">
-                        <div className="flex items-center justify-between border-b border-border/60 pb-4">
+                    <div className="bg-card border border-border rounded-2xl p-4 space-y-3.5">
+                        <div className="flex items-center justify-between gap-3 border-b border-border/60 pb-2.5">
                             <div>
-                                <h3 className="text-[16px] font-semibold text-foreground flex items-center gap-2">
+                                <h3 className="text-[15px] font-semibold text-foreground flex items-center gap-2">
                                     <Package className="w-4 h-4 text-primary" />
-                                    PLANNED SPARES (Parts)
-                                    <span className="text-[11px] text-primary font-bold bg-primary/10 px-1.5 py-0.2 rounded">Table Col</span>
+                                    Planned spare parts
                                 </h3>
                                 <p className="text-[12px] text-muted-foreground font-medium">Pre-allocated spare parts required for this preventive maintenance execution.</p>
                             </div>
@@ -1877,7 +1918,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                             ))}
 
                             {plannedParts.length === 0 && (
-                                <div className="py-6 border-2 border-dashed border-border rounded-2xl flex items-center justify-center text-muted-foreground text-[12px] font-semibold italic">
+                                <div className="py-4 border border-dashed border-border rounded-xl flex items-center justify-center text-muted-foreground text-[12px] font-medium">
                                     No replacement spare parts linked. Click "Add Spare Part" to allocate parts.
                                 </div>
                             )}
@@ -1888,10 +1929,10 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                     {/* ══════════════════════════════════════════════════════════
                         SECTION 6: PROCEDURES & CHECKLISTS
                     ══════════════════════════════════════════════════════════ */}
-                    <div className="bg-card border border-border rounded-3xl p-6 space-y-6">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-4">
+                    <div className="bg-card border border-border rounded-2xl p-4 space-y-3.5">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-2.5">
                             <div>
-                                <h3 className="text-[16px] font-semibold text-foreground flex items-center gap-2">
+                                <h3 className="text-[15px] font-semibold text-foreground flex items-center gap-2">
                                     <ClipboardList className="w-4 h-4 text-primary" />
                                     Checklist
                                 </h3>
@@ -1980,7 +2021,10 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                         })()}
 
                         {/* Inline Tasks List */}
-                        <div className="space-y-3">
+                        {tasks.length === 0 && !selectedChecklistId && (
+                            <p className="text-[12px] text-muted-foreground">No checks yet. Link a checklist or add a task.</p>
+                        )}
+                        <div className={cn("space-y-3", tasks.length === 0 && "hidden")}>
                             {tasks.map((task, index) => (
                                 <div key={task.id} className="flex items-center gap-3 p-3 bg-muted/20 border border-border rounded-xl">
                                     <span className="w-6 h-6 rounded-lg bg-primary/10 text-primary font-semibold text-[11px] flex items-center justify-center shrink-0">
@@ -2090,7 +2134,7 @@ export const CreatePMModal: React.FC<CreatePMModalProps> = ({ isOpen, onClose, s
                                         >
                                             <div>
                                                 <span className="text-[13px] font-semibold text-foreground block">{a.name}</span>
-                                                <span className="text-[11px] font-mono text-muted-foreground">{a.barCode || 'No Barcode'} · {a.location?.name || 'No Location'}</span>
+                                                <span className="text-[11px] text-muted-foreground">{a.barCode || 'No Barcode'} · {a.location?.name || 'No Location'}</span>
                                             </div>
                                             <span className="text-[11px] font-bold text-primary px-3 py-1 bg-primary/10 rounded-lg">Select</span>
                                         </button>

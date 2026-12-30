@@ -121,6 +121,7 @@ describe('RequestsService A.5.1 Stage Lifecycle', () => {
 
     beforeEach(() => {
       storedRequest.status = 'RESOLVED';
+      storedRequest.workOrderId = 'wo-1'; // allocated requests have a job card
       storedRequest.departmentId = 'dept-a';
       // The lead is linked to dept-a only
       mockPrisma.userOrganization.findFirst = jest.fn(async ({ where }: any) =>
@@ -143,6 +144,7 @@ describe('RequestsService A.5.1 Stage Lifecycle', () => {
       await expect(service.transitionStage('req-1', { stage: 'CLOSED' }, lead)).rejects.toThrow(ForbiddenException);
       storedRequest.departmentId = 'dept-a';
       storedRequest.status = 'ALLOCATED';
+      storedRequest.workOrderId = 'wo-1'; // allocated requests have a job card
       await expect(service.transitionStage('req-1', { stage: 'CLOSED' }, lead)).rejects.toThrow(BadRequestException);
     });
 
@@ -178,6 +180,7 @@ describe('RequestsService A.5.1 Stage Lifecycle', () => {
 
   it('allows Technician or Admin to move Allocated -> Under Observation, but blocks Requester', async () => {
     storedRequest.status = 'ALLOCATED';
+    storedRequest.workOrderId = 'wo-1'; // allocated requests have a job card
 
     await expect(
       service.transitionStage(
@@ -207,11 +210,12 @@ describe('RequestsService A.5.1 Stage Lifecycle', () => {
 
   it('allows Admin to move Under Observation -> Partly Resolved -> Resolved, but blocks Admin from closing directly', async () => {
     storedRequest.status = 'UNDER_OBSERVATION';
+    storedRequest.workOrderId = 'wo-1'; // allocated requests have a job card
     storedRequest.requesterId = 'uo-req';
 
     const partial = await service.transitionStage(
       'req-1',
-      { stage: 'PARTIALLY_CLOSED' },
+      { stage: 'PARTIALLY_CLOSED', reason: 'Spares awaited' },
       { role: 'MAINTENANCE MANAGER', userOrgId: 'admin-1' },
     );
     expect(partial.status).toBe('PARTIALLY_CLOSED');
@@ -229,6 +233,7 @@ describe('RequestsService A.5.1 Stage Lifecycle', () => {
 
   it('allows Admin to move request to RESOLVED', async () => {
     storedRequest.status = 'UNDER_OBSERVATION';
+    storedRequest.workOrderId = 'wo-1'; // allocated requests have a job card
 
     const resolved = await service.transitionStage(
       'req-1',
@@ -250,6 +255,7 @@ describe('RequestsService A.5.1 Stage Lifecycle', () => {
 
   it('allows Requester to Accept a RESOLVED request to CLOSED (final close)', async () => {
     storedRequest.status = 'RESOLVED';
+    storedRequest.workOrderId = 'wo-1'; // allocated requests have a job card
     storedRequest.requesterId = 'uo-req';
 
     const closed = await service.transitionStage(
@@ -273,6 +279,7 @@ describe('RequestsService A.5.1 Stage Lifecycle', () => {
 
   it('at RESOLVED requires a remark when Requester is Not Satisfied and moves back to ALLOCATED', async () => {
     storedRequest.status = 'RESOLVED';
+    storedRequest.workOrderId = 'wo-1'; // allocated requests have a job card
     storedRequest.requesterId = 'uo-req';
 
     // Fails without remark
@@ -332,6 +339,24 @@ describe('RequestsService A.5.1 Stage Lifecycle', () => {
           reason: expect.stringContaining('Auto-closed after 7 days'),
         }),
       }),
+    );
+  });
+
+  it('blocks work stages until the request is allocated (no job card yet)', async () => {
+    storedRequest.status = 'TO_ALLOCATE';
+    storedRequest.acknowledgedAt = new Date();
+    for (const stage of ['UNDER_OBSERVATION', 'PARTIALLY_CLOSED', 'RESOLVED', 'ALLOCATED']) {
+      await expect(
+        service.transitionStage('req-1', { stage }, { role: 'MAINTENANCE MANAGER', userOrgId: 'admin-1' }),
+      ).rejects.toThrow(BadRequestException);
+    }
+    expect(storedRequest.status).toBe('TO_ALLOCATE');
+  });
+
+  it('will not allocate without a technician', async () => {
+    storedRequest.status = 'TO_ALLOCATE';
+    await expect(service.approve('req-1', {} as any, 'admin-1')).rejects.toThrow(
+      'Choose a technician before allocating this request.',
     );
   });
 

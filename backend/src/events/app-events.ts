@@ -10,6 +10,19 @@ export enum AppEvents {
   WORKORDER_COMPLETED = 'workorder.completed',
   WORKORDER_DEFERRED = 'workorder.deferred',
   WORKORDER_RESUMED = 'workorder.resumed',
+  REQUEST_STAGE_CHANGED = 'request.stage.changed',
+}
+
+export interface RequestStageChangedPayload {
+  organizationId: string;
+  requestId: string;
+  workOrderId: string | null;
+  fromStage: string;
+  toStage: string;
+  reason?: string | null;
+  /** New expected finish date for the job card, when the planner gave one. */
+  expectedDate?: string | null;
+  userOrgId?: string | null;
 }
 
 export interface AssetUpdatedPayload {

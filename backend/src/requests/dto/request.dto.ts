@@ -1,4 +1,5 @@
 import {
+  IsDateString,
   IsEnum,
   IsNotEmpty,
   IsOptional,
@@ -40,6 +41,11 @@ export class TransitionRequestStageDto {
   @IsOptional()
   @MaxLength(500)
   reason?: string;
+
+  /** New expected finish date (e.g. when spares will arrive). */
+  @IsOptional()
+  @IsDateString()
+  expectedDate?: string;
 }
 
 export class CreateRequestDto {
